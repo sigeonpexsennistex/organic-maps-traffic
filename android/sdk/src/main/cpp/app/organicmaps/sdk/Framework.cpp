@@ -659,19 +659,43 @@ void Framework::SetIsolinesListener(IsolinesManager::IsolinesStateChangedFn cons
 
 bool Framework::IsTrafficEnabled()
 {
-  return m_work.GetTrafficManager().IsEnabled();
+  return m_work.IsTomTomTrafficEnabled();
+}
+
+void Framework::SetTomTomTrafficApiKey(std::string apiKey)
+{
+  m_work.SetTomTomTrafficApiKey(std::move(apiKey));
+}
+
+void Framework::SetTomTomTrafficFallbackApiKey(std::string apiKey)
+{
+  m_work.SetTomTomTrafficFallbackApiKey(std::move(apiKey));
+}
+
+bool Framework::IsTomTomTrafficRoutingEnabled()
+{
+  return m_work.IsTomTomTrafficRoutingEnabled();
+}
+
+void Framework::SetTomTomTrafficRoutingEnabled(bool enabled)
+{
+  m_work.SetTomTomTrafficRoutingEnabled(enabled);
+  NativeFramework()->SaveTomTomTrafficRoutingEnabled(enabled);
 }
 
 void Framework::EnableTraffic()
 {
-  m_work.GetTrafficManager().SetEnabled(true);
+  m_work.SetTomTomTrafficEnabled(true);
   NativeFramework()->SaveTrafficEnabled(true);
+  TrafficStateChanged(m_work.IsTomTomTrafficEnabled() ? TrafficManager::TrafficState::Enabled
+                                                      : TrafficManager::TrafficState::Disabled);
 }
 
 void Framework::DisableTraffic()
 {
-  m_work.GetTrafficManager().SetEnabled(false);
+  m_work.SetTomTomTrafficEnabled(false);
   NativeFramework()->SaveTrafficEnabled(false);
+  TrafficStateChanged(TrafficManager::TrafficState::Disabled);
 }
 
 void Framework::SetMyPositionModeListener(location::TMyPositionModeChanged const & fn)
@@ -1254,6 +1278,21 @@ JNIEXPORT void Java_app_organicmaps_sdk_Framework_nativeFollowRoute(JNIEnv * env
 JNIEXPORT void Java_app_organicmaps_sdk_Framework_nativeDisableFollowing(JNIEnv * env, jclass)
 {
   frm()->GetRoutingManager().DisableFollowMode();
+}
+
+JNIEXPORT jint Java_app_organicmaps_sdk_Framework_nativeGetFasterRouteTimeSavingsSec(JNIEnv *, jclass)
+{
+  return static_cast<jint>(frm()->GetRoutingManager().GetFasterRouteTimeSavingsSec());
+}
+
+JNIEXPORT jboolean Java_app_organicmaps_sdk_Framework_nativeAcceptFasterRoute(JNIEnv *, jclass)
+{
+  return static_cast<jboolean>(frm()->GetRoutingManager().AcceptFasterRoute());
+}
+
+JNIEXPORT void Java_app_organicmaps_sdk_Framework_nativeDeclineFasterRoute(JNIEnv *, jclass)
+{
+  frm()->GetRoutingManager().DeclineFasterRoute();
 }
 
 JNIEXPORT jobjectArray Java_app_organicmaps_sdk_Framework_nativeGenerateNotifications(JNIEnv * env, jclass,

@@ -59,8 +59,13 @@
 
 #include "std/target_os.hpp"
 
+#include <atomic>
 #include <functional>
+#include <iterator>
+#include <list>
+#include <map>
 #include <memory>
+#include <mutex>
 #include <optional>
 #include <string>
 #include <vector>
@@ -85,6 +90,8 @@ class Loader;
 // #define FIXED_LOCATION
 
 class RasterTileProvider;
+class TomTomTrafficTileProvider;
+struct TomTomTrafficLine;
 
 struct FrameworkParams
 {
@@ -168,6 +175,15 @@ protected:
 
   // POC source of raster background tiles (see tileBackgroundReadFn in CreateDrapeEngine).
   std::unique_ptr<RasterTileProvider> m_rasterTileProvider;
+  std::unique_ptr<TomTomTrafficTileProvider> m_tomTomTrafficTileProvider;
+  std::string m_tomTomTrafficApiKey;
+  std::string m_tomTomTrafficFallbackApiKey;
+  std::atomic<bool> m_tomTomTrafficEnabled = false;
+  bool m_tomTomTrafficOverlaySuppressed = false;
+  bool m_tomTomTrafficRoutingEnabled = false;
+  std::mutex m_tomTomTrafficLinesMutex;
+  std::map<df::TileKey, std::vector<std::string>> m_tomTomTrafficLineIds;
+  std::list<df::TileKey> m_tomTomTrafficLineLru;
 
   StorageDownloadingPolicy m_storageDownloadingPolicy;
   storage::Storage m_storage;
@@ -213,6 +229,9 @@ protected:
 
   // Builds m_rasterTileProvider for the given XYZ source and the "bg_tiles" disk cache.
   void CreateBackgroundTilesProvider(std::string const & url, uint32_t cacheSizeMB);
+  void CreateTomTomTrafficTilesProvider();
+  void SetTomTomTrafficLines(df::TileKey const & tileKey, std::vector<TomTomTrafficLine> && lines);
+  void ClearTomTomTrafficLines();
 
 public:
   explicit Framework(FrameworkParams const & params = {}, bool loadMaps = true);
@@ -730,6 +749,16 @@ public:
   // The settings UI calls this before committing and refuses to close on an enabled, malformed URL.
   static bool IsWellFormedBackgroundTilesURL(std::string const & url);
 
+  // Private-build traffic overlay. The key is supplied by the Android build configuration and is
+  // never persisted by the native core. The provider itself owns the quota enforcement.
+  void SetTomTomTrafficApiKey(std::string apiKey);
+  void SetTomTomTrafficFallbackApiKey(std::string apiKey);
+  void SetTomTomTrafficEnabled(bool enabled);
+  bool IsTomTomTrafficEnabled() const { return m_tomTomTrafficEnabled; }
+  void SetTomTomTrafficOverlaySuppressed(bool suppressed);
+  void SetTomTomTrafficRoutingEnabled(bool enabled);
+  bool IsTomTomTrafficRoutingEnabled() const { return m_tomTomTrafficRoutingEnabled; }
+
   void SetLargeFontsSize(bool isLargeSize);
   // Multiplied on top of the SetLargeFontsSize (Large Fonts) factor.
   void SetFontScaleFactor(double scaleFactor);
@@ -754,6 +783,9 @@ public:
 
   static bool LoadTrafficEnabled();
   static void SaveTrafficEnabled(bool trafficEnabled);
+
+  static bool LoadTomTomTrafficRoutingEnabled();
+  static void SaveTomTomTrafficRoutingEnabled(bool enabled);
 
   static bool LoadTrafficSimplifiedColors();
   static void SaveTrafficSimplifiedColors(bool simplified);
@@ -784,6 +816,7 @@ public:
 protected:
   /// RoutingManager::Delegate
   void OnRouteFollow(routing::RouterType type) override;
+  void OnRoutePreviewStateChanged(bool active) override;
   void InitRouting();
 
 public:

@@ -31,6 +31,7 @@ import app.organicmaps.sdk.location.SensorHelper;
 import app.organicmaps.sdk.location.TrackRecorder;
 import app.organicmaps.sdk.maplayer.isolines.IsolinesManager;
 import app.organicmaps.sdk.maplayer.subway.SubwayManager;
+import app.organicmaps.sdk.maplayer.traffic.TrafficManager;
 import app.organicmaps.sdk.routing.RoutingController;
 import app.organicmaps.sdk.util.Config;
 import app.organicmaps.sdk.util.log.Logger;
@@ -140,6 +141,8 @@ public class MwmApplication extends Application implements Application.ActivityL
     return mOrganicMaps.init(() -> {
       ThemeSwitcher.INSTANCE.synchronizeApplicationTheme();
       ProcessLifecycleOwner.get().getLifecycle().addObserver(mProcessLifecycleObserver);
+      TrafficManager.INSTANCE.setTomTomTrafficApiKey(BuildConfig.TOMTOM_TRAFFIC_API_KEY_1);
+      TrafficManager.INSTANCE.setTomTomTrafficFallbackApiKey(BuildConfig.TOMTOM_TRAFFIC_API_KEY_2);
       if (onComplete != null)
         onComplete.run();
     });

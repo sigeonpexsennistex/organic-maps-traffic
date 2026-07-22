@@ -30,6 +30,31 @@ JNIEXPORT void Java_app_organicmaps_sdk_maplayer_traffic_TrafficState_nativeEnab
   g_framework->EnableTraffic();
 }
 
+JNIEXPORT void Java_app_organicmaps_sdk_maplayer_traffic_TrafficState_nativeSetTomTomTrafficApiKey(JNIEnv * env,
+                                                                                                      jclass clazz,
+                                                                                                      jstring apiKey)
+{
+  g_framework->SetTomTomTrafficApiKey(jni::ToNativeString(env, apiKey));
+}
+
+JNIEXPORT void Java_app_organicmaps_sdk_maplayer_traffic_TrafficState_nativeSetTomTomTrafficFallbackApiKey(
+    JNIEnv * env, jclass clazz, jstring apiKey)
+{
+  g_framework->SetTomTomTrafficFallbackApiKey(jni::ToNativeString(env, apiKey));
+}
+
+JNIEXPORT jboolean Java_app_organicmaps_sdk_maplayer_traffic_TrafficState_nativeIsTomTomTrafficRoutingEnabled(
+    JNIEnv * env, jclass clazz)
+{
+  return static_cast<jboolean>(g_framework->IsTomTomTrafficRoutingEnabled());
+}
+
+JNIEXPORT void Java_app_organicmaps_sdk_maplayer_traffic_TrafficState_nativeSetTomTomTrafficRoutingEnabled(
+    JNIEnv * env, jclass clazz, jboolean enabled)
+{
+  g_framework->SetTomTomTrafficRoutingEnabled(enabled);
+}
+
 JNIEXPORT jboolean Java_app_organicmaps_sdk_maplayer_traffic_TrafficState_nativeIsEnabled(JNIEnv * env, jclass clazz)
 {
   return static_cast<jboolean>(g_framework->IsTrafficEnabled());

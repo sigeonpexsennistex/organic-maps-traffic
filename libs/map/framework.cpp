@@ -4,6 +4,7 @@
 #include "map/gps_tracker.hpp"
 #include "map/place_page_info.hpp"
 #include "map/raster_tile_provider.hpp"
+#include "map/tomtom_traffic_tile_provider.hpp"
 #include "map/relation_track.hpp"
 #include "map/track_mark.hpp"
 #include "map/user_mark.hpp"
@@ -26,6 +27,7 @@
 #include "drape_frontend/gps_track_point.hpp"
 #include "drape_frontend/relations_draw_info.hpp"
 #include "drape_frontend/tile_key.hpp"
+#include "drape_frontend/traffic_renderer.hpp"
 #include "drape_frontend/visual_params.hpp"
 
 #include "drape/drape_global.hpp"
@@ -79,6 +81,42 @@ using namespace std::placeholders;
 using platform::CountryFile;
 using platform::LocalCountryFile;
 
+namespace
+{
+enum class TomTomRoadClass
+{
+  Major,
+  Medium,
+  Local,
+  Unsupported
+};
+
+TomTomRoadClass GetTomTomRoadClass(std::string const & roadType)
+{
+  if (roadType == "Motorway" || roadType == "International road" || roadType == "Major road")
+    return TomTomRoadClass::Major;
+  if (roadType == "Secondary road" || roadType == "Connecting road" || roadType == "Major local road")
+    return TomTomRoadClass::Medium;
+  if (roadType == "Local road" || roadType == "Minor local road" || roadType == "Non public road" ||
+      roadType == "Parking road")
+    return TomTomRoadClass::Local;
+  return TomTomRoadClass::Unsupported;
+}
+
+df::RoadClass ToDrapeRoadClass(TomTomRoadClass roadClass)
+{
+  switch (roadClass)
+  {
+  case TomTomRoadClass::Major: return df::RoadClass::Class0;
+  case TomTomRoadClass::Medium: return df::RoadClass::Class1;
+  case TomTomRoadClass::Local:
+  case TomTomRoadClass::Unsupported: return df::RoadClass::Class2;
+  }
+  UNREACHABLE();
+}
+
+}  // namespace
+
 #ifdef FIXED_LOCATION
 Framework::FixedPosition::FixedPosition()
 {
@@ -100,6 +138,7 @@ std::string_view constexpr kAllow3dKey = "Allow3d";
 std::string_view constexpr kAllow3dBuildingsKey = "Buildings3d";
 std::string_view constexpr kAllowAutoZoom = "AutoZoom";
 std::string_view constexpr kTrafficEnabledKey = "TrafficEnabled";
+std::string_view constexpr kTomTomTrafficRoutingEnabledKey = "TomTomTrafficRoutingEnabled";
 std::string_view constexpr kTransitSchemeEnabledKey = "TransitSchemeEnabled";
 std::string_view constexpr kIsolinesEnabledKey = "IsolinesEnabled";
 std::string_view constexpr kOutdoorsEnabledKey = "OutdoorsEnabled";
@@ -1684,6 +1723,8 @@ void Framework::CreateDrapeEngine(ref_ptr<dp::GraphicsContextFactory> contextFac
 
   auto tileBackgroundReadFn = [this](df::TileKey const & tileKey, dp::BackgroundMode mode) -> bool
   {
+    if (mode == dp::BackgroundMode::Traffic)
+      return m_tomTomTrafficTileProvider && m_tomTomTrafficTileProvider->RequestTile(tileKey, mode);
     if (m_rasterTileProvider)
       return m_rasterTileProvider->RequestTile(tileKey, mode);
     return false;
@@ -1691,6 +1732,12 @@ void Framework::CreateDrapeEngine(ref_ptr<dp::GraphicsContextFactory> contextFac
 
   auto cancelTileBackgroundReadingFn = [this](df::TileKey const & tileKey, dp::BackgroundMode mode) -> void
   {
+    if (mode == dp::BackgroundMode::Traffic)
+    {
+      if (m_tomTomTrafficTileProvider)
+        m_tomTomTrafficTileProvider->CancelTile(tileKey, mode);
+      return;
+    }
     if (m_rasterTileProvider)
       m_rasterTileProvider->CancelTile(tileKey, mode);
   };
@@ -1752,6 +1799,8 @@ void Framework::CreateDrapeEngine(ref_ptr<dp::GraphicsContextFactory> contextFac
       std::move(params.m_renderInjectionHandler));
 
   m_drapeEngine = make_unique_dp<df::DrapeEngine>(std::move(p));
+  if (m_tomTomTrafficEnabled && !m_tomTomTrafficOverlaySuppressed)
+    m_drapeEngine->SetTomTomTrafficEnabled(true, true);
   m_drapeEngine->SetModelViewListener([this](ScreenBase const & screen)
   { GetPlatform().RunTask(Platform::Thread::Gui, [this, screen]() { OnViewportChanged(screen); }); });
   m_drapeEngine->SetTapEventInfoListener([this](df::TapInfo const & tapInfo)
@@ -2746,9 +2795,175 @@ void Framework::CreateBackgroundTilesProvider(std::string const & url, uint32_t 
     if (m_drapeEngine)
     {
       m_drapeEngine->AddTileBackgroundImage(imageUid, width, height, dp::TextureFormat::RGBA8, mode, std::move(rgba));
-      m_drapeEngine->SetTileBackgroundData(tileKey, imageUid, rect);
+      m_drapeEngine->SetTileBackgroundData(tileKey, imageUid, rect, mode);
     }
   });
+}
+
+void Framework::CreateTomTomTrafficTilesProvider()
+{
+  if (m_tomTomTrafficTileProvider)
+    return;
+
+  m_tomTomTrafficTileProvider = std::make_unique<TomTomTrafficTileProvider>(
+      [this](df::TileKey const & tileKey, dp::BackgroundMode mode, std::string const & imageUid, uint32_t width,
+             uint32_t height, m2::RectF const & rect, std::vector<uint8_t> && rgba)
+  {
+    // The provider runs on the HTTP transport thread. DrapeEngine only posts messages here, so the
+    // handoff is safe and does not cache TomTom's no-store responses.
+    if (m_drapeEngine)
+    {
+      m_drapeEngine->AddTileBackgroundImage(imageUid, width, height, dp::TextureFormat::RGBA8, mode, std::move(rgba));
+      m_drapeEngine->SetTileBackgroundData(tileKey, imageUid, rect, mode);
+    }
+  }, [this](df::TileKey const & tileKey, std::vector<TomTomTrafficLine> && lines)
+  {
+    // The decoded TomTom road geometry is rendered directly; DrapeApi posts its draw messages
+    // safely from this transport callback without blocking the UI thread.
+    SetTomTomTrafficLines(tileKey, std::move(lines));
+  });
+  if (!m_tomTomTrafficFallbackApiKey.empty())
+    m_tomTomTrafficTileProvider->SetFallbackApiKey(m_tomTomTrafficFallbackApiKey);
+}
+
+void Framework::SetTomTomTrafficLines(df::TileKey const & tileKey, std::vector<TomTomTrafficLine> && lines)
+{
+  // A tile request may complete after routing has hidden the map-wide overlay. Do not let that
+  // late callback redraw traffic roads over the route preview or navigation screen.
+  if (!m_tomTomTrafficEnabled.load() || m_tomTomTrafficOverlaySuppressed)
+    return;
+
+  df::DrapeApi::TLines drapeLines;
+  std::vector<std::string> newIds;
+  size_t index = 0;
+  for (auto const & line : lines)
+  {
+    if (line.m_points.size() < 2)
+      continue;
+
+    // TomTom's relative flow is in [0, 1]: lower means slower. These match the familiar
+    // green / yellow / orange / red traffic language while remaining readable on OM's base map.
+    dp::Color const color = line.m_trafficLevel < 0.15 ? dp::Color(218, 42, 42) :
+                            line.m_trafficLevel < 0.35 ? dp::Color(235, 112, 42) :
+                            line.m_trafficLevel < 0.70 ? dp::Color(239, 183, 44) :
+                                                         dp::Color(45, 164, 75);
+    int const widthZoom = std::min<int>(tileKey.m_zoomLevel, scales::GetUpperStyleScale());
+    float const trafficWidth =
+        df::TrafficRenderer::GetPixelWidth(ToDrapeRoadClass(GetTomTomRoadClass(line.m_roadType)), widthZoom);
+    std::string const id = "tomtom-traffic/" + tileKey.Coord2String() + "/" + std::to_string(index++);
+    drapeLines.emplace(id, df::DrapeApiLineData(line.m_points, color).Width(trafficWidth));
+    newIds.push_back(id);
+  }
+
+  std::vector<std::string> oldIds;
+  {
+    std::lock_guard lock(m_tomTomTrafficLinesMutex);
+    auto it = m_tomTomTrafficLineIds.find(tileKey);
+    if (it != m_tomTomTrafficLineIds.end())
+    {
+      oldIds = std::move(it->second);
+      m_tomTomTrafficLineIds.erase(it);
+    }
+    m_tomTomTrafficLineLru.remove(tileKey);
+    if (!newIds.empty())
+    {
+      m_tomTomTrafficLineIds.emplace(tileKey, std::move(newIds));
+      m_tomTomTrafficLineLru.push_back(tileKey);
+    }
+
+    // Keep enough nearby tiles for smooth panning without retaining an unbounded number of
+    // line buffers after a long trip around the map.
+    while (m_tomTomTrafficLineIds.size() > 90)
+    {
+      df::TileKey const expiredKey = m_tomTomTrafficLineLru.front();
+      m_tomTomTrafficLineLru.pop_front();
+      auto const expired = m_tomTomTrafficLineIds.find(expiredKey);
+      ASSERT(expired != m_tomTomTrafficLineIds.end(), ());
+      oldIds.insert(oldIds.end(), std::make_move_iterator(expired->second.begin()),
+                    std::make_move_iterator(expired->second.end()));
+      m_tomTomTrafficLineIds.erase(expired);
+    }
+  }
+
+  m_drapeApi.RemoveLines(oldIds);
+  m_drapeApi.AddLines(drapeLines);
+}
+
+void Framework::ClearTomTomTrafficLines()
+{
+  std::vector<std::string> ids;
+  {
+    std::lock_guard lock(m_tomTomTrafficLinesMutex);
+    for (auto & [tileKey, tileIds] : m_tomTomTrafficLineIds)
+    {
+      UNUSED_VALUE(tileKey);
+      ids.insert(ids.end(), std::make_move_iterator(tileIds.begin()), std::make_move_iterator(tileIds.end()));
+    }
+    m_tomTomTrafficLineIds.clear();
+    m_tomTomTrafficLineLru.clear();
+  }
+  m_drapeApi.RemoveLines(ids);
+}
+
+void Framework::SetTomTomTrafficApiKey(std::string apiKey)
+{
+  CreateTomTomTrafficTilesProvider();
+  m_tomTomTrafficApiKey = std::move(apiKey);
+  m_tomTomTrafficTileProvider->SetApiKey(m_tomTomTrafficApiKey);
+  m_routingManager.SetTomTomTrafficApiKey(m_tomTomTrafficApiKey);
+
+  // This private traffic build should be useful on first launch too. Later launches preserve the
+  // user's explicit Settings choices for map traffic and online routing independently.
+  bool trafficEnabled = false;
+  if (!settings::Get(kTrafficEnabledKey, trafficEnabled))
+  {
+    trafficEnabled = true;
+    SaveTrafficEnabled(true);
+  }
+  SetTomTomTrafficEnabled(trafficEnabled);
+
+  bool onlineRoutingEnabled = false;
+  if (!settings::Get(kTomTomTrafficRoutingEnabledKey, onlineRoutingEnabled))
+  {
+    onlineRoutingEnabled = true;
+    SaveTomTomTrafficRoutingEnabled(true);
+  }
+  SetTomTomTrafficRoutingEnabled(onlineRoutingEnabled);
+}
+
+void Framework::SetTomTomTrafficFallbackApiKey(std::string apiKey)
+{
+  m_tomTomTrafficFallbackApiKey = std::move(apiKey);
+  if (m_tomTomTrafficTileProvider)
+    m_tomTomTrafficTileProvider->SetFallbackApiKey(m_tomTomTrafficFallbackApiKey);
+}
+
+void Framework::SetTomTomTrafficEnabled(bool enabled)
+{
+  m_tomTomTrafficEnabled = enabled && m_tomTomTrafficTileProvider && m_tomTomTrafficTileProvider->HasApiKey();
+  if (!m_tomTomTrafficEnabled || m_tomTomTrafficOverlaySuppressed)
+    ClearTomTomTrafficLines();
+  if (m_drapeEngine)
+    m_drapeEngine->SetTomTomTrafficEnabled(m_tomTomTrafficEnabled && !m_tomTomTrafficOverlaySuppressed,
+                                            m_tomTomTrafficEnabled);
+}
+
+void Framework::SetTomTomTrafficOverlaySuppressed(bool suppressed)
+{
+  if (m_tomTomTrafficOverlaySuppressed == suppressed)
+    return;
+
+  m_tomTomTrafficOverlaySuppressed = suppressed;
+  if (suppressed)
+    ClearTomTomTrafficLines();
+  if (m_drapeEngine)
+    m_drapeEngine->SetTomTomTrafficEnabled(m_tomTomTrafficEnabled && !suppressed, m_tomTomTrafficEnabled);
+}
+
+void Framework::SetTomTomTrafficRoutingEnabled(bool enabled)
+{
+  m_tomTomTrafficRoutingEnabled = enabled;
+  m_routingManager.SetTomTomTrafficRoutingEnabled(enabled && !m_tomTomTrafficApiKey.empty());
 }
 
 void Framework::SetBackgroundTiles(bool enabled, std::string url, uint32_t cacheSizeMB, uint32_t areaOpacityPct)
@@ -2942,6 +3157,17 @@ bool Framework::LoadTrafficEnabled()
 void Framework::SaveTrafficEnabled(bool trafficEnabled)
 {
   settings::Set(kTrafficEnabledKey, trafficEnabled);
+}
+
+bool Framework::LoadTomTomTrafficRoutingEnabled()
+{
+  bool enabled = true;
+  return !settings::Get(kTomTomTrafficRoutingEnabledKey, enabled) || enabled;
+}
+
+void Framework::SaveTomTomTrafficRoutingEnabled(bool enabled)
+{
+  settings::Set(kTomTomTrafficRoutingEnabledKey, enabled);
 }
 
 bool Framework::LoadTrafficSimplifiedColors()
@@ -3799,6 +4025,13 @@ void Framework::OnRouteFollow(routing::RouterType type)
   // |isArrowGlued| parameter fully corresponds to |m_matchRoute| in RoutingSettings.
   // For pedestrian and bicycle modes, use compass heading when stopped (isArrowGlued = false).
   m_drapeEngine->FollowRoute(scale, scale3d, enableAutoZoom, !(isPedestrianRoute || isBicycleRoute) /* isArrowGlued */);
+}
+
+void Framework::OnRoutePreviewStateChanged(bool active)
+{
+  // The selected route carries its own traffic colors. Hiding the map-wide flow overlay while
+  // previewing or following it keeps the route readable without changing the user's Traffic setting.
+  SetTomTomTrafficOverlaySuppressed(active);
 }
 
 // RoutingManager::Delegate

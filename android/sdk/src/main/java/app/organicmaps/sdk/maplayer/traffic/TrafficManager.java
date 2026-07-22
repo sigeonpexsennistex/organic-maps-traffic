@@ -31,6 +31,34 @@ public enum TrafficManager {
     mInitialized = true;
   }
 
+  /** Supplies the private build's TomTom key to native code without writing it to preferences. */
+  public void setTomTomTrafficApiKey(@NonNull String apiKey)
+  {
+    checkInitialization();
+    TrafficState.nativeSetTomTomTrafficApiKey(apiKey);
+  }
+
+  /** Supplies the fallback TomTom key; native code switches to it automatically on 429. */
+  public void setTomTomTrafficFallbackApiKey(@NonNull String apiKey)
+  {
+    checkInitialization();
+    TrafficState.nativeSetTomTomTrafficFallbackApiKey(apiKey);
+  }
+
+  /** Returns whether driving routes use TomTom online traffic routing instead of offline maps. */
+  public boolean isTomTomTrafficRoutingEnabled()
+  {
+    checkInitialization();
+    return TrafficState.nativeIsTomTomTrafficRoutingEnabled();
+  }
+
+  /** Chooses TomTom online traffic routing or Organic Maps' downloaded-map router for driving. */
+  public void setTomTomTrafficRoutingEnabled(boolean enabled)
+  {
+    checkInitialization();
+    TrafficState.nativeSetTomTomTrafficRoutingEnabled(enabled);
+  }
+
   public void toggle()
   {
     checkInitialization();

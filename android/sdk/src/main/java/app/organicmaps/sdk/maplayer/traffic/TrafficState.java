@@ -95,6 +95,13 @@ enum TrafficState {
 
   static native void nativeEnable();
 
+  static native void nativeSetTomTomTrafficApiKey(@NonNull String apiKey);
+  static native void nativeSetTomTomTrafficFallbackApiKey(@NonNull String apiKey);
+
+  static native boolean nativeIsTomTomTrafficRoutingEnabled();
+
+  static native void nativeSetTomTomTrafficRoutingEnabled(boolean enabled);
+
   static native void nativeDisable();
 
   static native boolean nativeIsEnabled();
