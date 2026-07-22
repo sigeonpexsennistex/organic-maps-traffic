@@ -5,10 +5,10 @@ import android.content.SharedPreferences
 import app.organicmaps.BuildConfig
 
 /**
- * Manages dual TomTom API keys with per-key monthly request counters.
+ * Manages TomTom API keys with per-key monthly request counters.
  *
  * Keys are tried in order. The first key whose UTC-month counter is below the cap is used and
- * its counter is incremented atomically. If both keys are exhausted for the month, acquireKey()
+ * its counter is incremented atomically. If all keys are exhausted for the month, acquireKey()
  * returns null and the caller must skip the request.
  *
  * Counters are namespaced by UTC month (YYYYMM) so they reset automatically at the start of
@@ -24,7 +24,8 @@ class TomTomKeyManager(context: Context) {
 
     private val keys: List<String> = listOf(
         BuildConfig.TOMTOM_TRAFFIC_API_KEY_1,
-        BuildConfig.TOMTOM_TRAFFIC_API_KEY_2
+        BuildConfig.TOMTOM_TRAFFIC_API_KEY_2,
+        BuildConfig.TOMTOM_TRAFFIC_API_KEY_3
     ).filter { it.isNotEmpty() }
 
     /**
