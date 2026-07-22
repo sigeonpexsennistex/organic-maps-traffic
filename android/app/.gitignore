@@ -4,6 +4,7 @@
 # ignore private keys
 /google-services.json
 /secure.properties
+/tomtom.properties
 /release.keystore
 /secure.properties
 /libnotify.properties

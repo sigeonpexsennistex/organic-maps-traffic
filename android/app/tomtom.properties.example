@@ -1,0 +1,3 @@
+# Copy this file to tomtom.properties and add your personal TomTom API key.
+# Do not commit tomtom.properties or share the key.
+TOMTOM_TRAFFIC_API_KEY=
