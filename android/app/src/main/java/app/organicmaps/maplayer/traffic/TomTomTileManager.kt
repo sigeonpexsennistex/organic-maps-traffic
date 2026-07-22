@@ -14,10 +14,13 @@ import java.net.URL
 /**
  * Fetches TomTom traffic flow raster tiles and delivers them to a [TileCallback].
  *
- * Enforces the request discipline from docs/TOMTOM_TRAFFIC.md:
+ * New tiles (not seen in the last refresh) are fetched immediately with no cooldown,
+ * matching the Google Maps behaviour of instant traffic on pan/zoom to a new area.
+ * Re-fetching the same tiles (periodic refresh of an unchanged viewport) is throttled
+ * to at most once per minute, since TomTom only publishes updated flow data that often.
+ *
  *  - at most MAX_TILES_PER_REFRESH source tiles per refresh cycle
- *  - at most one refresh per minute
- *  - daily cap enforced by [TomTomKeyManager] (incremented before each HTTP attempt)
+ *  - monthly cap enforced by [TomTomKeyManager] (incremented before each HTTP attempt)
  *  - in-flight requests are deduplicated per tile coordinate
  *  - tiles are no-store; no disk or HTTP cache is used
  */
@@ -33,17 +36,32 @@ class TomTomTileManager(context: Context) {
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
     private val inFlight = mutableMapOf<TileKey, Job>()
+    private var lastTileSet = emptySet<TileKey>()
     private var lastRefreshMs = 0L
 
     @Synchronized
     fun refreshTiles(tiles: List<Triple<Int, Int, Int>>, callback: TileCallback) {
         val now = System.currentTimeMillis()
-        if (now - lastRefreshMs < MIN_REFRESH_INTERVAL_MS) return
-        lastRefreshMs = now
+        val requested = tiles.take(MAX_TILES_PER_REFRESH).map { (z, x, y) -> TileKey(z, x, y) }
 
-        val batch = tiles.take(MAX_TILES_PER_REFRESH)
-        for ((z, x, y) in batch) {
-            fetchTile(z, x, y, callback)
+        val newTiles = requested.filter { it !in lastTileSet }
+        val existingTiles = requested.filter { it in lastTileSet }
+
+        // Fetch tiles not seen before immediately — new viewport, pan, or zoom.
+        for (tile in newTiles) {
+            fetchTile(tile.z, tile.x, tile.y, callback)
+        }
+
+        // Re-fetch already-loaded tiles only if the refresh interval has elapsed.
+        if (existingTiles.isNotEmpty() && now - lastRefreshMs >= MIN_REFRESH_INTERVAL_MS) {
+            for (tile in existingTiles) {
+                fetchTile(tile.z, tile.x, tile.y, callback)
+            }
+        }
+
+        if (newTiles.isNotEmpty() || now - lastRefreshMs >= MIN_REFRESH_INTERVAL_MS) {
+            lastRefreshMs = now
+            lastTileSet = requested.toSet()
         }
     }
 
@@ -102,7 +120,7 @@ class TomTomTileManager(context: Context) {
     private data class TileKey(val z: Int, val x: Int, val y: Int)
 
     companion object {
-        private const val MAX_TILES_PER_REFRESH = 30
+        private const val MAX_TILES_PER_REFRESH = 60
         private const val MIN_REFRESH_INTERVAL_MS = 60_000L
         private const val CONNECT_TIMEOUT_MS = 10_000
         private const val READ_TIMEOUT_MS = 15_000

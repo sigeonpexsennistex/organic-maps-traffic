@@ -5,14 +5,17 @@ import android.content.SharedPreferences
 import app.organicmaps.BuildConfig
 
 /**
- * Manages dual TomTom API keys with per-key daily request counters.
+ * Manages dual TomTom API keys with per-key monthly request counters.
  *
- * Keys are tried in order. The first key whose UTC-day counter is below the cap is used and
- * its counter is incremented atomically. If both keys are exhausted for the day, acquireKey()
+ * Keys are tried in order. The first key whose UTC-month counter is below the cap is used and
+ * its counter is incremented atomically. If both keys are exhausted for the month, acquireKey()
  * returns null and the caller must skip the request.
  *
- * Counters are namespaced by UTC day (days since Unix epoch) so they reset automatically
- * at midnight UTC without any cleanup job.
+ * Counters are namespaced by UTC month (YYYYMM) so they reset automatically at the start of
+ * each calendar month without any cleanup job.
+ *
+ * The cap per key is 190,000 — leaving a 10,000-request safety buffer below TomTom's 200,000
+ * free-tier monthly allowance for Traffic Flow & Incidents Raster Tiles (as of mid-2026).
  */
 class TomTomKeyManager(context: Context) {
 
@@ -33,11 +36,11 @@ class TomTomKeyManager(context: Context) {
      */
     @Synchronized
     fun acquireKey(): String? {
-        val today = utcDay()
+        val month = utcMonth()
         for ((index, key) in keys.withIndex()) {
-            val countKey = "count_${index}_$today"
+            val countKey = "count_${index}_$month"
             val count = prefs.getInt(countKey, 0)
-            if (count < MAX_DAILY_REQUESTS_PER_KEY) {
+            if (count < MAX_MONTHLY_REQUESTS_PER_KEY) {
                 prefs.edit().putInt(countKey, count + 1).apply()
                 return key
             }
@@ -45,23 +48,25 @@ class TomTomKeyManager(context: Context) {
         return null
     }
 
-    /** Returns the remaining requests available across all keys for today. */
+    /** Returns the remaining requests available across all keys for this month. */
     @Synchronized
-    fun remainingToday(): Int {
-        val today = utcDay()
+    fun remainingThisMonth(): Int {
+        val month = utcMonth()
         var remaining = 0
         for (index in keys.indices) {
-            val count = prefs.getInt("count_${index}_$today", 0)
-            remaining += maxOf(0, MAX_DAILY_REQUESTS_PER_KEY - count)
+            val count = prefs.getInt("count_${index}_$month", 0)
+            remaining += maxOf(0, MAX_MONTHLY_REQUESTS_PER_KEY - count)
         }
         return remaining
     }
 
-    private fun utcDay(): Int = (System.currentTimeMillis() / MS_PER_DAY).toInt()
+    private fun utcMonth(): String {
+        val cal = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC"))
+        return "%d%02d".format(cal.get(java.util.Calendar.YEAR), cal.get(java.util.Calendar.MONTH) + 1)
+    }
 
     companion object {
         private const val PREFS_NAME = "tomtom_key_manager"
-        private const val MAX_DAILY_REQUESTS_PER_KEY = 43_200
-        private const val MS_PER_DAY = 86_400_000L
+        private const val MAX_MONTHLY_REQUESTS_PER_KEY = 190_000
     }
 }
