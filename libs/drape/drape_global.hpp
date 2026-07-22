@@ -66,6 +66,9 @@ enum BackgroundMode
 {
   Default = 0,
   Satellite,
+  // Transparent TomTom Traffic Flow tiles. Kept separate from Satellite so each layer has its
+  // own texture pool and can be rendered independently above the vector road layer.
+  Traffic,
 
   Count
 };

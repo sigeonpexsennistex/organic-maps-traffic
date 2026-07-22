@@ -139,6 +139,7 @@ public class MwmActivity extends BaseMwmFragmentActivity
   public static final String EXTRA_BOOKMARK_ID = "bookmark_id";
   public static final String EXTRA_TRACK_ID = "track_id";
   public static final String EXTRA_UPDATE_THEME = "update_theme";
+  public static final String EXTRA_FASTER_ROUTE_DEMO = "faster_route_demo";
   private static final String EXTRA_CONSUMED = "mwm.extra.intent.processed";
   private boolean mIntentConsumed = false;
   private boolean mPreciseLocationDialogShown = false;
@@ -257,6 +258,12 @@ public class MwmActivity extends BaseMwmFragmentActivity
     if (intent == null || mIntentConsumed)
       return;
     mIntentConsumed = true;
+
+    if (intent.getBooleanExtra(EXTRA_FASTER_ROUTE_DEMO, false))
+    {
+      showFasterRouteOffer(12 * 60, true /* demo */);
+      return;
+    }
 
     final long categoryId = intent.getLongExtra(EXTRA_CATEGORY_ID, -1);
     final long bookmarkId = intent.getLongExtra(EXTRA_BOOKMARK_ID, -1);
@@ -1347,6 +1354,34 @@ public class MwmActivity extends BaseMwmFragmentActivity
   @Override
   public void onBuiltRoute()
   {}
+
+  @Override
+  public void onFasterRouteAvailable(int timeSavingsSec)
+  {
+    showFasterRouteOffer(timeSavingsSec, false /* demo */);
+  }
+
+  private void showFasterRouteOffer(int timeSavingsSec, boolean demo)
+  {
+    int minutesSaved = Math.max(1, (timeSavingsSec + 30) / 60);
+    boolean[] accepted = {false};
+    new MaterialAlertDialogBuilder(this, R.style.MwmTheme_AlertDialog)
+        .setTitle(demo ? R.string.faster_route_demo_found : R.string.faster_route_found)
+        .setMessage(getString(R.string.faster_route_found_message, minutesSaved))
+        .setNegativeButton(R.string.cancel, null)
+        .setPositiveButton(R.string.take_faster_route, (dialog, which) -> {
+          accepted[0] = true;
+          if (demo)
+            Utils.showSnackbar(findViewById(R.id.coordinator), getString(R.string.faster_route_demo_taken));
+          else
+            RoutingController.get().acceptFasterRoute();
+        })
+        .setOnDismissListener(dialog -> {
+          if (!demo && !accepted[0])
+            RoutingController.get().declineFasterRoute();
+        })
+        .show();
+  }
 
   @Override
   public void onCommonBuildError(int lastResultCode, @NonNull String[] lastMissingMaps)

@@ -662,14 +662,9 @@ bool Framework::IsTrafficEnabled()
   return m_work.IsTomTomTrafficEnabled();
 }
 
-void Framework::SetTomTomTrafficApiKey(std::string apiKey)
+void Framework::SetTomTomTrafficApiKeys(std::vector<std::string> keys)
 {
-  m_work.SetTomTomTrafficApiKey(std::move(apiKey));
-}
-
-void Framework::SetTomTomTrafficFallbackApiKey(std::string apiKey)
-{
-  m_work.SetTomTomTrafficFallbackApiKey(std::move(apiKey));
+  m_work.SetTomTomTrafficApiKeys(std::move(keys));
 }
 
 bool Framework::IsTomTomTrafficRoutingEnabled()

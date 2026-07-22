@@ -31,6 +31,15 @@
     <item>@string/pref_appearance_scheduled</item>
   </string-array>
 
+  <string-array name="traffic_routing_options">
+    <item>@string/pref_traffic_routing_online</item>
+    <item>@string/pref_traffic_routing_offline</item>
+  </string-array>
+  <string-array name="traffic_routing_option_values" translatable="false">
+    <item>online</item>
+    <item>offline</item>
+  </string-array>
+
   <string-array name="speed_cameras">
     <item>@string/pref_tts_speedcams_auto</item>
     <item>@string/pref_tts_speedcams_always</item>

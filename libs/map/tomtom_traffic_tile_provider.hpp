@@ -11,6 +11,7 @@
 #include <string>
 #include <unordered_set>
 #include <vector>
+#include <cstddef>
 
 // Fetches TomTom Traffic Flow vector tiles directly on the device. TomTom marks these responses
 // no-store, so this provider deliberately has no disk or HTTP cache. The request counter is
@@ -38,8 +39,7 @@ public:
 
   TomTomTrafficTileProvider(TReadyFn onReady, TVectorReadyFn onVectorReady);
 
-  void SetApiKey(std::string apiKey);
-  void SetFallbackApiKey(std::string apiKey);
+  void SetApiKeys(std::vector<std::string> keys);
   bool HasApiKey() const;
 
   // Starts a request only when the currently-open minute batch still has capacity and the persisted
@@ -52,14 +52,13 @@ private:
   bool ReserveRequestLocked();
   bool IsActive(df::TileKey const & tileKey) const;
   bool DropActive(df::TileKey const & tileKey);
-
-  void TrySwitchToFallbackKey();
+  void RotateKey();
 
   TReadyFn const m_onReady;
   TVectorReadyFn const m_onVectorReady;
   mutable std::mutex m_mutex;
-  std::string m_apiKey;
-  std::string m_fallbackApiKey;
+  std::vector<std::string> m_apiKeys;
+  size_t m_activeKeyIndex = 0;
   std::unordered_set<df::TileKey> m_active;
   int64_t m_batchStartSeconds = 0;
   int64_t m_lastRequestSeconds = 0;

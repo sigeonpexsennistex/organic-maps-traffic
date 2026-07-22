@@ -771,7 +771,8 @@ void BackendRenderer::AcceptMessage(ref_ptr<Message> message)
     ref_ptr<SetTileBackgroundDataMessage> msg = message;
     m_commutator->PostMessage(
         ThreadsCommutator::RenderThread,
-        make_unique_dp<SetTileBackgroundDataMessage>(msg->GetTileKey(), msg->GetImageUid(), msg->GetRect()),
+        make_unique_dp<SetTileBackgroundDataMessage>(msg->GetTileKey(), msg->GetImageUid(), msg->GetRect(),
+                                                      msg->GetMode()),
         MessagePriority::Normal);
     break;
   }

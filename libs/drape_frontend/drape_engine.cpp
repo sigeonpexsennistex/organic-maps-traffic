@@ -998,10 +998,17 @@ void DrapeEngine::AddTileBackgroundImage(std::string const & uid, uint32_t width
 }
 
 void DrapeEngine::SetTileBackgroundData(df::TileKey const & tileKey, std::string const & imageUid,
-                                        m2::RectF const & rect)
+                                        m2::RectF const & rect, dp::BackgroundMode mode)
 {
   m_threadCommutator->PostMessage(ThreadsCommutator::ResourceUploadThread,
-                                  make_unique_dp<SetTileBackgroundDataMessage>(tileKey, imageUid, rect),
+                                  make_unique_dp<SetTileBackgroundDataMessage>(tileKey, imageUid, rect, mode),
+                                  MessagePriority::Normal);
+}
+
+void DrapeEngine::SetTomTomTrafficEnabled(bool enabled, bool routeTrafficEnabled)
+{
+  m_threadCommutator->PostMessage(ThreadsCommutator::RenderThread,
+                                  make_unique_dp<EnableTomTomTrafficMessage>(enabled, routeTrafficEnabled),
                                   MessagePriority::Normal);
 }
 

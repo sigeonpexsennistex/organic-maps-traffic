@@ -2,11 +2,12 @@
 
 #include "app/organicmaps/sdk/core/jni_helper.hpp"
 
-jobject GetRebuildAfterPointsLoading(JNIEnv * env)
+jobject GetRouteRecommendationTypeByOrdinal(JNIEnv * env, size_t ordinal)
 {
-  static jobject rebuildAfterPointsLoading = nullptr;
-  if (rebuildAfterPointsLoading)
-    return rebuildAfterPointsLoading;
+  static jobject recommendations[2] = {nullptr, nullptr};
+  ASSERT_LESS(ordinal, 2, (ordinal));
+  if (recommendations[ordinal])
+    return recommendations[ordinal];
 
   // Find the RouteRecommendationType class
   jclass routeRecommendationTypeClass = env->FindClass("app/organicmaps/sdk/routing/RouteRecommendationType");
@@ -21,18 +22,19 @@ jobject GetRebuildAfterPointsLoading(JNIEnv * env)
   jobjectArray enumConstants = (jobjectArray)env->CallStaticObjectMethod(routeRecommendationTypeClass, valuesMethod);
   ASSERT(enumConstants, ());
 
-  // Retrieve the first (and only) constant, RebuildAfterPointsLoading
-  rebuildAfterPointsLoading = env->NewGlobalRef(env->GetObjectArrayElement(enumConstants, 0));
-  ASSERT(rebuildAfterPointsLoading, ());
+  recommendations[ordinal] = env->NewGlobalRef(env->GetObjectArrayElement(enumConstants, ordinal));
+  ASSERT(recommendations[ordinal], ());
 
-  return rebuildAfterPointsLoading;
+  return recommendations[ordinal];
 }
 
 jobject GetRouteRecommendationType(JNIEnv * env, RoutingManager::Recommendation recommendation)
 {
   switch (recommendation)
   {
-  case RoutingManager::Recommendation::RebuildAfterPointsLoading: return GetRebuildAfterPointsLoading(env);
+  case RoutingManager::Recommendation::RebuildAfterPointsLoading:
+    return GetRouteRecommendationTypeByOrdinal(env, 0);
+  case RoutingManager::Recommendation::FasterRouteAvailable: return GetRouteRecommendationTypeByOrdinal(env, 1);
   default: ASSERT_FAIL("Unknown recommendation type");
   }
 }

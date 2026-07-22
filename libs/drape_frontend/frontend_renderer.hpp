@@ -192,6 +192,7 @@ private:
   };
   // Render part of scene
   void RenderTileBackgroundLayer(ScreenBase const & modelView);
+  void RenderTomTomTrafficTiles(ScreenBase const & modelView);
   void Render2dLayer(ScreenBase const & modelView);
   void PreRender3dLayer(ScreenBase const & modelView);
   void Render3dLayer(ScreenBase const & modelView);
@@ -331,6 +332,8 @@ private:
 
   drape_ptr<RouteRenderer> m_routeRenderer;
   drape_ptr<TileBackgroundRenderer> m_tileBackgroundRenderer;
+  drape_ptr<TileBackgroundRenderer> m_tomTomTrafficTileRenderer;
+  bool m_tomTomTrafficRouteColorsEnabled = false;
   drape_ptr<TrafficRenderer> m_trafficRenderer;
   drape_ptr<TransitSchemeRenderer> m_transitSchemeRenderer;
   drape_ptr<dp::Framebuffer> m_buildingsFramebuffer;
@@ -444,6 +447,8 @@ private:
   drape_ptr<ScreenQuadRenderer> m_transitBackground;
 
   drape_ptr<DrapeNotifier> m_notifier;
+
+  void ScheduleTomTomTrafficRefresh();
 
   dp::RenderInjectionHandler m_renderInjectionHandler;
 

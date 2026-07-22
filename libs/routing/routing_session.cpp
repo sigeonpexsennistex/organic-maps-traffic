@@ -77,13 +77,15 @@ void RoutingSession::BuildRoute(Checkpoints const & checkpoints, uint32_t timeou
 void RoutingSession::RebuildRoute(m2::PointD const & startPoint, ReadyCallback const & readyCallback,
                                   NeedMoreMapsCallback const & needMoreMapsCallback,
                                   RemoveRouteCallback const & removeRouteCallback, uint32_t timeoutSec,
-                                  SessionState routeRebuildingState, bool adjustToPrevRoute)
+                                  SessionState routeRebuildingState, bool adjustToPrevRoute, bool announce)
 {
   CHECK_THREAD_CHECKER(m_threadChecker, ());
   CHECK(m_router, ());
   SetState(routeRebuildingState);
 
   ++m_routingRebuildCount;
+  if (!announce)
+    m_routingRebuildAnnounceCount = m_routingRebuildCount;
   auto const & direction =
       m_routingSettings.m_useDirectionForRouteBuilding ? m_positionAccumulator.GetDirection() : m2::PointD::Zero();
 
@@ -93,6 +95,39 @@ void RoutingSession::RebuildRoute(m2::PointD const & startPoint, ReadyCallback c
   // (callback param isn't captured by value).
   m_router->CalculateRoute(checkpoints, direction, adjustToPrevRoute, DoReadyCallback(*this, readyCallback),
                            needMoreMapsCallback, removeRouteCallback, m_progressCallback, timeoutSec);
+}
+
+void RoutingSession::RefreshRoute(m2::PointD const & startPoint, ReadyCallbackOwnership const & readyCallback)
+{
+  CHECK_THREAD_CHECKER(m_threadChecker, ());
+  CHECK(m_router, ());
+  SetState(SessionState::RouteRebuilding);
+
+  ++m_routingRebuildCount;
+  m_routingRebuildAnnounceCount = m_routingRebuildCount;
+  auto const & direction =
+      m_routingSettings.m_useDirectionForRouteBuilding ? m_positionAccumulator.GetDirection() : m2::PointD::Zero();
+
+  Checkpoints checkpoints(m_checkpoints);
+  checkpoints.SetPointFrom(startPoint);
+  m_router->CalculateRoute(checkpoints, direction, false /* adjustToPrevRoute */, readyCallback,
+                           nullptr /* needMoreMapsCallback */, nullptr /* removeRouteCallback */, m_progressCallback,
+                           RouterDelegate::kNoTimeout);
+}
+
+void RoutingSession::ApplyRouteRefresh(std::shared_ptr<RoutesResult> const & result, RouterResultCode code)
+{
+  AssignRoute(result, code);
+  if (IsRouteValid() && m_isFollowing)
+    SetState(SessionState::OnRoute);
+}
+
+void RoutingSession::CancelRouteRefresh()
+{
+  CHECK_THREAD_CHECKER(m_threadChecker, ());
+  if (m_state != SessionState::RouteRebuilding)
+    return;
+  SetState(IsRouteValid() && m_isFollowing ? SessionState::OnRoute : SessionState::RouteNotStarted);
 }
 
 m2::PointD RoutingSession::GetStartPoint() const

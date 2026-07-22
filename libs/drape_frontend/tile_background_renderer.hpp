@@ -2,6 +2,7 @@
 
 #include "drape_frontend/frame_values.hpp"
 #include "drape_frontend/map_data_provider.hpp"
+#include "drape_frontend/render_state_extension.hpp"
 #include "drape_frontend/tile_utils.hpp"
 
 #include "shaders/program_manager.hpp"
@@ -28,9 +29,10 @@ namespace df
 class TileBackgroundRenderer final
 {
 public:
-  TileBackgroundRenderer(MapDataProvider::TTileBackgroundReadFn && tileBackgroundReadFn,
-                         MapDataProvider::TCancelTileBackgroundReadingFn && cancelTileBackgroundReadingFn,
-                         dp::BackgroundMode currentMode);
+  TileBackgroundRenderer(MapDataProvider::TTileBackgroundReadFn tileBackgroundReadFn,
+                         MapDataProvider::TCancelTileBackgroundReadingFn cancelTileBackgroundReadingFn,
+                         dp::BackgroundMode currentMode,
+                         DepthLayer depthLayer = DepthLayer::GeometryLayer);
 
   // NOT THREAD SAFE!
   void Render(ref_ptr<dp::GraphicsContext> context, ref_ptr<gpu::ProgramManager> mng, ScreenBase const & screen,
@@ -52,6 +54,12 @@ public:
 
   void SetBackgroundMode(ref_ptr<dp::GraphicsContext> context, dp::BackgroundMode mode);
   dp::BackgroundMode GetBackgroundMode() const;
+  void SetEnabled(ref_ptr<dp::GraphicsContext> context, bool enabled);
+  bool IsEnabled() const { return m_enabled; }
+  // Starts a background refresh. Existing traffic remains visible until an updated tile arrives.
+  void RefreshTrafficTiles(ref_ptr<dp::GraphicsContext> context);
+  // Retries queued traffic requests without clearing the currently displayed traffic.
+  void RetryTrafficTiles(ref_ptr<dp::GraphicsContext> context);
 
 private:
   struct ImageInfo
@@ -86,8 +94,13 @@ private:
   MapDataProvider::TCancelTileBackgroundReadingFn m_cancelTileBackgroundReadingFn;
 
   dp::BackgroundMode m_currentMode = dp::BackgroundMode::Default;
+  bool m_enabled = true;
 
   std::unordered_set<TileKey> m_awaitingTiles;
+  // Tiles which should be replaced on the next refresh. A tile remains drawn while its replacement
+  // downloads, eliminating the blank flash that raster overlays otherwise show during a refresh.
+  std::unordered_set<TileKey> m_refreshTiles;
+  std::unordered_set<TileKey> m_refreshingTiles;
   std::unordered_map<TileKey, TileBinding> m_tiles;
 
   std::unordered_map<std::string, ImageInfo> m_images;
@@ -95,7 +108,10 @@ private:
   std::list<std::string> m_unreferencedLRU;
 
   CoverageResult m_lastCoverage;
+  CoverageResult m_visibleTrafficCoverage;
   int m_lastCurrentZoomLevel = 0;
+  CoverageResult m_lastViewportCoverage;
+  int m_lastViewportZoomLevel = 0;
 
   dp::RenderState m_state;
   dp::RenderState m_stateArray;

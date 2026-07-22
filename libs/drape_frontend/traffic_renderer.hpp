@@ -35,10 +35,12 @@ public:
   void OnGeometryReady(int currentZoomLevel);
 
   static float GetTwoWayOffset(RoadClass const & roadClass, int zoomLevel);
+  // Shared with private traffic sources so their road-covering strokes precisely match OM's
+  // native traffic widths for the active road class and zoom.
+  static float GetPixelWidth(RoadClass const & roadClass, int zoomLevel);
   static bool CanBeRenderedAsLine(RoadClass const & roadClass, int zoomLevel, int & width);
 
 private:
-  static float GetPixelWidth(RoadClass const & roadClass, int zoomLevel);
   static float GetPixelWidthInternal(RoadClass const & roadClass, int zoomLevel);
 
   std::vector<TrafficRenderData> m_renderData;

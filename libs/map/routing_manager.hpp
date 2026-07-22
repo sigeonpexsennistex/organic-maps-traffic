@@ -64,6 +64,7 @@ public:
   {
   public:
     virtual void OnRouteFollow(routing::RouterType type) = 0;
+    virtual void OnRoutePreviewStateChanged(bool active) = 0;
     virtual ~Delegate() = default;
   };
 
@@ -107,11 +108,17 @@ public:
     // after restoring route points from file. In this case we can
     // rebuild route using "my position".
     RebuildAfterPointsLoading = 0,
+    FasterRouteAvailable,
   };
   using RouteRecommendCallback = std::function<void(Recommendation)>;
 
   RoutingManager(Callbacks && callbacks, Delegate & delegate);
   void Init(std::shared_ptr<routing::NumMwmIds> ptr);
+  void SetTomTomTrafficApiKeys(std::vector<std::string> keys);
+  void SetTomTomTrafficRoutingEnabled(bool enabled);
+  uint32_t GetFasterRouteTimeSavingsSec() const { return m_pendingTomTomRouteSavingsSec; }
+  bool AcceptFasterRoute();
+  void DeclineFasterRoute();
 
   void SetBookmarkManager(BookmarkManager * bmManager);
   void SetTransitManager(TransitReadManager * transitManager);
@@ -348,6 +355,8 @@ private:
   std::vector<RouteMarkData> GetRoutePointsToSave() const;
 
   void OnExtrapolatedLocationUpdate(location::GpsInfo const & info);
+  void OnTomTomTrafficRouteRefreshReady(std::shared_ptr<routing::RoutesResult> result,
+                                        routing::RouterResultCode code);
 
   RouteBuildingCallback m_routingBuildingCallback;
   RouteSpeedCamShowCallback m_routeSpeedCamShowCallback;
@@ -380,6 +389,12 @@ private:
 
   std::shared_ptr<routing::NumMwmIds> m_numMwmIDs;
   std::shared_ptr<m4::Tree<routing::NumMwmId>> m_numMwmTree;
+
+  std::vector<std::string> m_tomTomTrafficApiKeys;
+  bool m_tomTomTrafficRoutingEnabled = false;
+  std::chrono::steady_clock::time_point m_lastTomTomTrafficRouteRefresh;
+  std::shared_ptr<routing::RoutesResult> m_pendingTomTomRoute;
+  uint32_t m_pendingTomTomRouteSavingsSec = 0;
 
   TransitReadManager * m_transitReadManager = nullptr;
 

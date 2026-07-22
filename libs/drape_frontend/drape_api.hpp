@@ -59,7 +59,11 @@ public:
   void SetDrapeEngine(ref_ptr<DrapeEngine> engine);
 
   void AddLine(std::string const & id, DrapeApiLineData const & data);
+  // Posts one upload message for a related group of lines. This is used by the traffic overlay so
+  // a vector tile with many road segments does not enqueue one renderer task per segment.
+  void AddLines(TLines const & lines);
   void RemoveLine(std::string const & id);
+  void RemoveLines(std::vector<std::string> const & ids);
   void Clear();
   void Invalidate();
 

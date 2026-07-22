@@ -47,6 +47,7 @@ public class RoutingController
     default void onPoiPickCompleted() {}
     default void onResetToPlanningState() {}
     default void onBuiltRoute() {}
+    default void onFasterRouteAvailable(int timeSavingsSec) {}
     default void onDrivingOptionsWarning() {}
 
     default void onCommonBuildError(int lastResultCode, @NonNull String[] lastMissingMaps) {}
@@ -242,6 +243,13 @@ public class RoutingController
     Framework.nativeSetRoutingRecommendationListener(recommendation -> UiThread.run(() -> {
       if (recommendation == RouteRecommendationType.RebuildAfterPointsLoading)
         setStartPoint(locationHelper.getMyPosition());
+      else if (recommendation == RouteRecommendationType.FasterRouteAvailable)
+      {
+        if (mContainer != null && isNavigating())
+          mContainer.onFasterRouteAvailable(Framework.nativeGetFasterRouteTimeSavingsSec());
+        else
+          Framework.nativeDeclineFasterRoute();
+      }
     }));
     Framework.nativeSetRoutingLoadPointsListener(mRoutingLoadPointsListener);
   }
@@ -589,6 +597,16 @@ public class RoutingController
   public boolean isVehicleNavigation()
   {
     return isNavigating() && isVehicleRouterType();
+  }
+
+  public boolean acceptFasterRoute()
+  {
+    return Framework.nativeAcceptFasterRoute();
+  }
+
+  public void declineFasterRoute()
+  {
+    Framework.nativeDeclineFasterRoute();
   }
 
   public boolean isBuilding()

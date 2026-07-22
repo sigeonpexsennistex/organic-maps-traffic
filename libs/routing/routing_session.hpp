@@ -52,7 +52,11 @@ public:
   void BuildRoute(Checkpoints const & checkpoints, uint32_t timeoutSec);
   void RebuildRoute(m2::PointD const & startPoint, ReadyCallback const & readyCallback,
                     NeedMoreMapsCallback const & needMoreMapsCallback, RemoveRouteCallback const & removeRouteCallback,
-                    uint32_t timeoutSec, SessionState routeRebuildingState, bool adjustToPrevRoute);
+                    uint32_t timeoutSec, SessionState routeRebuildingState, bool adjustToPrevRoute,
+                    bool announce = true);
+  void RefreshRoute(m2::PointD const & startPoint, ReadyCallbackOwnership const & readyCallback);
+  void ApplyRouteRefresh(std::shared_ptr<RoutesResult> const & result, RouterResultCode code);
+  void CancelRouteRefresh();
 
   m2::PointD GetStartPoint() const;
   m2::PointD GetEndPoint() const;

@@ -11,6 +11,7 @@ import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceCategory;
 import androidx.preference.TwoStatePreference;
+import app.organicmaps.MwmActivity;
 import app.organicmaps.MwmApplication;
 import app.organicmaps.R;
 import app.organicmaps.downloader.OnmapDownloader;
@@ -22,6 +23,7 @@ import app.organicmaps.sdk.downloader.MapManager;
 import app.organicmaps.sdk.editor.OsmOAuth;
 import app.organicmaps.sdk.editor.data.Language;
 import app.organicmaps.sdk.location.LocationHelper;
+import app.organicmaps.sdk.maplayer.traffic.TrafficManager;
 import app.organicmaps.sdk.routing.RoutingOptions;
 import app.organicmaps.sdk.search.SearchRecents;
 import app.organicmaps.sdk.settings.MapLanguageCode;
@@ -72,6 +74,30 @@ public class SettingsPrefsFragment extends BaseXmlSettingsFragment implements La
     initScreenSleepEnabledPrefsCallbacks();
     initShowOnLockScreenPrefsCallbacks();
     initNightNavigationPrefsCallbacks();
+    initTrafficPrefsCallbacks();
+  }
+
+  private void initTrafficPrefsCallbacks()
+  {
+    final TwoStatePreference trafficPref = getPreference(getString(R.string.pref_live_traffic));
+    trafficPref.setChecked(TrafficManager.INSTANCE.isEnabled());
+    trafficPref.setOnPreferenceChangeListener((preference, newValue) -> {
+      TrafficManager.INSTANCE.setEnabled((Boolean) newValue);
+      return true;
+    });
+
+    final ListPreference routingPref = getPreference(getString(R.string.pref_traffic_routing));
+    final boolean onlineRouting = TrafficManager.INSTANCE.isTomTomTrafficRoutingEnabled();
+    routingPref.setValue(onlineRouting ? "online" : "offline");
+    routingPref.setSummary(onlineRouting ? R.string.pref_traffic_routing_online
+                                         : R.string.pref_traffic_routing_offline);
+    routingPref.setOnPreferenceChangeListener((preference, newValue) -> {
+      final boolean useOnlineRouting = "online".equals(newValue);
+      TrafficManager.INSTANCE.setTomTomTrafficRoutingEnabled(useOnlineRouting);
+      routingPref.setSummary(useOnlineRouting ? R.string.pref_traffic_routing_online
+                                              : R.string.pref_traffic_routing_offline);
+      return true;
+    });
   }
 
   private void updateVoiceInstructionsPrefsSummary()
@@ -145,6 +171,13 @@ public class SettingsPrefsFragment extends BaseXmlSettingsFragment implements La
         LanguagesFragment langFragment = (LanguagesFragment) getSettingsActivity().stackFragment(
             LanguagesFragment.class, getString(R.string.change_map_locale), null);
         langFragment.setListener(this);
+      }
+      else if (key.equals(getString(R.string.pref_faster_route_demo)))
+      {
+        Intent intent = new Intent(requireActivity(), MwmActivity.class)
+                            .putExtra(MwmActivity.EXTRA_FASTER_ROUTE_DEMO, true)
+                            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        startActivity(intent);
       }
     }
     return super.onPreferenceTreeClick(preference);

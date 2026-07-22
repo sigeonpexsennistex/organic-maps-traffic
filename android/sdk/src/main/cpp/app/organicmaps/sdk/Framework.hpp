@@ -162,8 +162,7 @@ public:
   void SetIsolinesListener(IsolinesManager::IsolinesStateChangedFn const & fn);
 
   bool IsTrafficEnabled();
-  void SetTomTomTrafficApiKey(std::string apiKey);
-  void SetTomTomTrafficFallbackApiKey(std::string apiKey);
+  void SetTomTomTrafficApiKeys(std::vector<std::string> keys);
   bool IsTomTomTrafficRoutingEnabled();
   void SetTomTomTrafficRoutingEnabled(bool enabled);
   void EnableTraffic();

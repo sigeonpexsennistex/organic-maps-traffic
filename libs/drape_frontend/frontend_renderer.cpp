@@ -147,9 +147,12 @@ private:
 
 FrontendRenderer::FrontendRenderer(Params && params)
   : BaseRenderer(ThreadsCommutator::RenderThread, params)
-  , m_tileBackgroundRenderer(new TileBackgroundRenderer(std::move(params.m_tileBackgroundReadFn),
-                                                        std::move(params.m_cancelTileBackgroundReadingFn),
+  , m_tileBackgroundRenderer(new TileBackgroundRenderer(params.m_tileBackgroundReadFn,
+                                                        params.m_cancelTileBackgroundReadingFn,
                                                         params.m_backgroundMode))
+  , m_tomTomTrafficTileRenderer(new TileBackgroundRenderer(std::move(params.m_tileBackgroundReadFn),
+                                                            std::move(params.m_cancelTileBackgroundReadingFn),
+                                                            dp::BackgroundMode::Traffic, DepthLayer::OverlayLayer))
   , m_trafficRenderer(new TrafficRenderer())
   , m_transitSchemeRenderer(new TransitSchemeRenderer())
   , m_drapeApiRenderer(new DrapeApiRenderer())
@@ -1016,8 +1019,10 @@ void FrontendRenderer::AcceptMessage(ref_ptr<Message> message)
                                                make_ref(data));
     }
 
-    m_tileBackgroundRenderer->AssignTileBackgroundImage(m_context, msg->GetUid(), msg->GetTexturePool(),
-                                                        msg->GetTextureId(), msg->GetMode());
+    auto & renderer = msg->GetMode() == dp::BackgroundMode::Traffic ? m_tomTomTrafficTileRenderer
+                                                                     : m_tileBackgroundRenderer;
+    renderer->AssignTileBackgroundImage(m_context, msg->GetUid(), msg->GetTexturePool(), msg->GetTextureId(),
+                                        msg->GetMode());
     msg->MarkProcessed();
     break;
   }
@@ -1025,7 +1030,18 @@ void FrontendRenderer::AcceptMessage(ref_ptr<Message> message)
   case Message::Type::SetTileBackgroundData:
   {
     ref_ptr<SetTileBackgroundDataMessage> msg = message;
-    m_tileBackgroundRenderer->SetTileBackgroundData(m_context, msg->GetTileKey(), msg->GetImageUid(), msg->GetRect());
+    auto & renderer = msg->GetMode() == dp::BackgroundMode::Traffic ? m_tomTomTrafficTileRenderer
+                                                                     : m_tileBackgroundRenderer;
+    renderer->SetTileBackgroundData(m_context, msg->GetTileKey(), msg->GetImageUid(), msg->GetRect());
+    break;
+  }
+
+  case Message::Type::EnableTomTomTraffic:
+  {
+    ref_ptr<EnableTomTomTrafficMessage> msg = message;
+    m_tomTomTrafficTileRenderer->SetEnabled(m_context, msg->IsEnabled());
+    m_tomTomTrafficRouteColorsEnabled = msg->IsRouteTrafficEnabled();
+    m_forceUpdateScene = true;
     break;
   }
 
@@ -1117,6 +1133,7 @@ void FrontendRenderer::UpdateContextDependentResources()
 
   m_trafficRenderer->ClearContextDependentResources();
   m_tileBackgroundRenderer->ClearContextDependentResources(m_context);
+  m_tomTomTrafficTileRenderer->ClearContextDependentResources(m_context);
 
   if (IsValidCurrentZoom())
   {
@@ -1467,6 +1484,7 @@ void FrontendRenderer::RenderScene(ScreenBase const & modelView, bool activeFram
     RenderTileBackgroundLayer(modelView);
 
     Render2dLayer(modelView);
+    RenderTomTomTrafficTiles(modelView);
     RenderUserMarksLayer(modelView, DepthLayer::UserLineLayer);
 
     bool const hasTransitRouteData = HasTransitRouteData();
@@ -1566,6 +1584,14 @@ void FrontendRenderer::RenderTileBackgroundLayer(ScreenBase const & modelView)
   DEBUG_LABEL(m_context, "Tile Background");
   m_tileBackgroundRenderer->Render(m_context, make_ref(m_gpuProgramManager), modelView, GetCurrentZoom(),
                                    m_frameValues);
+}
+
+void FrontendRenderer::RenderTomTomTrafficTiles(ScreenBase const & modelView)
+{
+  TRACE_SECTION("[drape] RenderTomTomTrafficTiles");
+  DEBUG_LABEL(m_context, "TomTom Traffic Tiles");
+  m_tomTomTrafficTileRenderer->Render(m_context, make_ref(m_gpuProgramManager), modelView, GetCurrentZoom(),
+                                      m_frameValues);
 }
 
 void FrontendRenderer::Render2dLayer(ScreenBase const & modelView)
@@ -1706,8 +1732,10 @@ void FrontendRenderer::RenderRouteLayer(ScreenBase const & modelView)
     CHECK(m_context != nullptr, ());
     DEBUG_LABEL(m_context, "Route Layer");
     m_context->Clear(dp::ClearBits::DepthBit, dp::kClearBitsStoreAll);
-    m_routeRenderer->RenderRoute(m_context, make_ref(m_gpuProgramManager), modelView,
-                                 m_trafficRenderer->HasRenderData(), m_frameValues);
+    // Route traffic colors belong to this private build's TomTom layer. The legacy renderer has
+    // no data here, so checking it made every TomTom route fall back to the plain white/blue line.
+    bool const trafficShown = m_trafficRenderer->HasRenderData() || m_tomTomTrafficRouteColorsEnabled;
+    m_routeRenderer->RenderRoute(m_context, make_ref(m_gpuProgramManager), modelView, trafficShown, m_frameValues);
   }
 }
 
@@ -2383,6 +2411,7 @@ TTilesCollection FrontendRenderer::ResolveTileKeys(ScreenBase const & screen)
 
   m_trafficRenderer->OnUpdateViewport(result, GetCurrentZoom(), tilesToDelete);
   m_tileBackgroundRenderer->OnUpdateViewport(m_context, result, GetCurrentZoom());
+  m_tomTomTrafficTileRenderer->OnUpdateViewport(m_context, result, GetCurrentZoom());
 
 #if defined(DRAPE_MEASURER_BENCHMARK) && defined(GENERATING_STATISTIC)
   DrapeMeasurer::Instance().StartScenePreparing();
@@ -2422,6 +2451,7 @@ void FrontendRenderer::OnContextDestroy()
   m_gpsTrackRenderer->ClearRenderData();
   m_trafficRenderer->ClearContextDependentResources();
   m_tileBackgroundRenderer->ClearContextDependentResources(m_context);
+  m_tomTomTrafficTileRenderer->ClearContextDependentResources(m_context);
   m_drapeApiRenderer->Clear();
   m_postprocessRenderer->ClearContextDependentResources();
   m_transitSchemeRenderer->ClearContextDependentResources(nullptr /* overlayTree */);
@@ -2539,6 +2569,7 @@ void FrontendRenderer::Routine::Do()
 #endif
 
   m_renderer.ScheduleOverlayCollecting();
+  m_renderer.ScheduleTomTomTrafficRefresh();
 
 #ifdef SHOW_FRAMES_STATS
   m_renderer.m_notifier->Notify(ThreadsCommutator::RenderThread, std::chrono::seconds(5), true /* repeating */,
@@ -2581,6 +2612,7 @@ void FrontendRenderer::ReleaseResources()
   m_buildingsFramebuffer.reset();
   m_screenQuadRenderer.reset();
   m_tileBackgroundRenderer.reset();
+  m_tomTomTrafficTileRenderer.reset();
   m_trafficRenderer.reset();
   m_transitSchemeRenderer.reset();
   m_postprocessRenderer.reset();
@@ -2765,6 +2797,29 @@ void FrontendRenderer::ScheduleOverlayCollecting()
   {
     if (m_overlaysTracker->IsValid())
       CollectShowOverlaysEvents();
+  });
+}
+
+void FrontendRenderer::ScheduleTomTomTrafficRefresh()
+{
+  // Retry one queued request every two seconds. The provider enforces the same cadence, which keeps
+  // map moves responsive without exceeding 30 tiles per minute.
+  m_notifier->Notify(ThreadsCommutator::RenderThread, std::chrono::seconds(2), true /* repeating */, [this](uint64_t)
+  {
+    if (!m_tomTomTrafficTileRenderer->IsEnabled())
+      return;
+    m_tomTomTrafficTileRenderer->RetryTrafficTiles(m_context);
+    m_forceUpdateScene = true;
+  });
+
+  // TomTom publishes a new traffic flow approximately once a minute. Existing tiles stay visible
+  // until their replacements arrive, so this refresh does not create a blank overlay.
+  m_notifier->Notify(ThreadsCommutator::RenderThread, std::chrono::minutes(1), true /* repeating */, [this](uint64_t)
+  {
+    if (!m_tomTomTrafficTileRenderer->IsEnabled())
+      return;
+    m_tomTomTrafficTileRenderer->RefreshTrafficTiles(m_context);
+    m_forceUpdateScene = true;
   });
 }
 

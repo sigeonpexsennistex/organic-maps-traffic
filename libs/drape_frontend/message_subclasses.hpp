@@ -1492,10 +1492,12 @@ private:
 class SetTileBackgroundDataMessage : public Message
 {
 public:
-  SetTileBackgroundDataMessage(df::TileKey const & tileKey, std::string const & imageUid, m2::RectF const & rect)
+  SetTileBackgroundDataMessage(df::TileKey const & tileKey, std::string const & imageUid, m2::RectF const & rect,
+                               dp::BackgroundMode mode)
     : m_tileKey(tileKey)
     , m_imageUid(imageUid)
     , m_rect(rect)
+    , m_mode(mode)
   {}
 
   Type GetType() const override { return Type::SetTileBackgroundData; }
@@ -1503,11 +1505,28 @@ public:
   df::TileKey const & GetTileKey() const { return m_tileKey; }
   std::string const & GetImageUid() const { return m_imageUid; }
   m2::RectF const & GetRect() const { return m_rect; }
+  dp::BackgroundMode GetMode() const { return m_mode; }
 
 private:
   df::TileKey m_tileKey;
   std::string m_imageUid;
   m2::RectF m_rect;
+  dp::BackgroundMode m_mode;
+};
+
+class EnableTomTomTrafficMessage : public Message
+{
+public:
+  EnableTomTomTrafficMessage(bool enabled, bool routeTrafficEnabled)
+    : m_enabled(enabled), m_routeTrafficEnabled(routeTrafficEnabled)
+  {}
+  Type GetType() const override { return Type::EnableTomTomTraffic; }
+  bool IsEnabled() const { return m_enabled; }
+  bool IsRouteTrafficEnabled() const { return m_routeTrafficEnabled; }
+
+private:
+  bool m_enabled;
+  bool m_routeTrafficEnabled;
 };
 
 class SetTileBackgroundModeMessage : public Message

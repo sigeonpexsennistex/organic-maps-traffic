@@ -176,8 +176,7 @@ protected:
   // POC source of raster background tiles (see tileBackgroundReadFn in CreateDrapeEngine).
   std::unique_ptr<RasterTileProvider> m_rasterTileProvider;
   std::unique_ptr<TomTomTrafficTileProvider> m_tomTomTrafficTileProvider;
-  std::string m_tomTomTrafficApiKey;
-  std::string m_tomTomTrafficFallbackApiKey;
+  std::vector<std::string> m_tomTomTrafficApiKeys;
   std::atomic<bool> m_tomTomTrafficEnabled = false;
   bool m_tomTomTrafficOverlaySuppressed = false;
   bool m_tomTomTrafficRoutingEnabled = false;
@@ -751,8 +750,7 @@ public:
 
   // Private-build traffic overlay. The key is supplied by the Android build configuration and is
   // never persisted by the native core. The provider itself owns the quota enforcement.
-  void SetTomTomTrafficApiKey(std::string apiKey);
-  void SetTomTomTrafficFallbackApiKey(std::string apiKey);
+  void SetTomTomTrafficApiKeys(std::vector<std::string> keys);
   void SetTomTomTrafficEnabled(bool enabled);
   bool IsTomTomTrafficEnabled() const { return m_tomTomTrafficEnabled; }
   void SetTomTomTrafficOverlaySuppressed(bool suppressed);

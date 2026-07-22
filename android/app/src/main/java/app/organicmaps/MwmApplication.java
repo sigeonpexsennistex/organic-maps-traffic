@@ -39,6 +39,7 @@ import app.organicmaps.util.ThemeSwitcher;
 import app.organicmaps.util.Utils;
 import java.io.IOException;
 import java.lang.ref.WeakReference;
+import java.util.Arrays;
 
 public class MwmApplication extends Application implements Application.ActivityLifecycleCallbacks
 {
@@ -141,8 +142,10 @@ public class MwmApplication extends Application implements Application.ActivityL
     return mOrganicMaps.init(() -> {
       ThemeSwitcher.INSTANCE.synchronizeApplicationTheme();
       ProcessLifecycleOwner.get().getLifecycle().addObserver(mProcessLifecycleObserver);
-      TrafficManager.INSTANCE.setTomTomTrafficApiKey(BuildConfig.TOMTOM_TRAFFIC_API_KEY_1);
-      TrafficManager.INSTANCE.setTomTomTrafficFallbackApiKey(BuildConfig.TOMTOM_TRAFFIC_API_KEY_2);
+      TrafficManager.INSTANCE.setTomTomTrafficApiKeys(Arrays.asList(
+          BuildConfig.TOMTOM_TRAFFIC_API_KEY_1,
+          BuildConfig.TOMTOM_TRAFFIC_API_KEY_2,
+          BuildConfig.TOMTOM_TRAFFIC_API_KEY_3));
       if (onComplete != null)
         onComplete.run();
     });

@@ -571,6 +571,26 @@
     <string name="traffic_update_app">Please update Organic Maps</string>
     <!-- "traffic" as in "road congestion" -->
     <string name="traffic_data_unavailable">Traffic data is not available</string>
+    <string name="pref_traffic">traffic</string>
+    <string name="pref_traffic_title">Traffic</string>
+    <string name="pref_live_traffic">live_traffic</string>
+    <string name="pref_live_traffic_title">Show live traffic</string>
+    <string name="pref_live_traffic_summary">Show current traffic flow on roads.</string>
+    <string name="pref_traffic_routing">traffic_routing</string>
+    <string name="pref_traffic_routing_title">Driving route source</string>
+    <string name="pref_traffic_routing_online">Online — TomTom traffic</string>
+    <string name="pref_traffic_routing_offline">Offline — downloaded maps</string>
+    <string name="pref_traffic_details">traffic_details</string>
+    <string name="pref_traffic_details_title">Traffic data</string>
+    <string name="pref_traffic_details_summary">Live traffic is supplied by TomTom and needs an internet connection. Green means traffic is moving normally; yellow, orange, and red mean progressively slower traffic. Map traffic refreshes about once a minute.</string>
+    <string name="faster_route_found">Faster route found</string>
+    <string name="faster_route_demo_found">Demo — faster route found</string>
+    <string name="faster_route_found_message">Save %1$d minutes by taking the new route.</string>
+    <string name="faster_route_demo_taken">Demo complete — your route was not changed</string>
+    <string name="take_faster_route">Take</string>
+    <string name="pref_faster_route_demo">faster_route_demo</string>
+    <string name="pref_faster_route_demo_title">Preview faster-route alert</string>
+    <string name="pref_faster_route_demo_summary">Show a simulated faster-route offer on the map. No TomTom request is sent.</string>
     <string name="enable_logging">Enable logging</string>
     <!-- Settings: "Send general feedback" button -->
     <string name="feedback_general">General Feedback</string>

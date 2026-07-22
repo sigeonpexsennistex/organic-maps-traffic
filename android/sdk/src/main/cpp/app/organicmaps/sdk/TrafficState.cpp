@@ -30,17 +30,19 @@ JNIEXPORT void Java_app_organicmaps_sdk_maplayer_traffic_TrafficState_nativeEnab
   g_framework->EnableTraffic();
 }
 
-JNIEXPORT void Java_app_organicmaps_sdk_maplayer_traffic_TrafficState_nativeSetTomTomTrafficApiKey(JNIEnv * env,
-                                                                                                      jclass clazz,
-                                                                                                      jstring apiKey)
+JNIEXPORT void Java_app_organicmaps_sdk_maplayer_traffic_TrafficState_nativeSetTomTomTrafficApiKeys(
+    JNIEnv * env, jclass clazz, jobjectArray apiKeys)
 {
-  g_framework->SetTomTomTrafficApiKey(jni::ToNativeString(env, apiKey));
-}
-
-JNIEXPORT void Java_app_organicmaps_sdk_maplayer_traffic_TrafficState_nativeSetTomTomTrafficFallbackApiKey(
-    JNIEnv * env, jclass clazz, jstring apiKey)
-{
-  g_framework->SetTomTomTrafficFallbackApiKey(jni::ToNativeString(env, apiKey));
+  std::vector<std::string> keys;
+  jsize const count = env->GetArrayLength(apiKeys);
+  keys.reserve(static_cast<size_t>(count));
+  for (jsize i = 0; i < count; ++i)
+  {
+    auto const jstr = static_cast<jstring>(env->GetObjectArrayElement(apiKeys, i));
+    if (jstr != nullptr)
+      keys.push_back(jni::ToNativeString(env, jstr));
+  }
+  g_framework->SetTomTomTrafficApiKeys(std::move(keys));
 }
 
 JNIEXPORT jboolean Java_app_organicmaps_sdk_maplayer_traffic_TrafficState_nativeIsTomTomTrafficRoutingEnabled(

@@ -52,6 +52,10 @@ set(SRC
   power_management/power_management_schemas.hpp
   raster_tile_provider.cpp
   raster_tile_provider.hpp
+  tomtom_router.cpp
+  tomtom_router.hpp
+  tomtom_traffic_tile_provider.cpp
+  tomtom_traffic_tile_provider.hpp
   routing_manager.cpp
   routing_manager.hpp
   routing_mark.cpp

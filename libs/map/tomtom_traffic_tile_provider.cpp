@@ -413,34 +413,32 @@ TomTomTrafficTileProvider::TomTomTrafficTileProvider(TReadyFn onReady, TVectorRe
   CHECK(m_onVectorReady != nullptr, ());
 }
 
-void TomTomTrafficTileProvider::SetApiKey(std::string apiKey)
+void TomTomTrafficTileProvider::SetApiKeys(std::vector<std::string> keys)
 {
   std::lock_guard lock(m_mutex);
-  m_apiKey = std::move(apiKey);
+  m_apiKeys.clear();
+  for (auto & k : keys)
+    if (!k.empty())
+      m_apiKeys.push_back(std::move(k));
+  m_activeKeyIndex = 0;
 }
 
-void TomTomTrafficTileProvider::SetFallbackApiKey(std::string apiKey)
+void TomTomTrafficTileProvider::RotateKey()
 {
   std::lock_guard lock(m_mutex);
-  m_fallbackApiKey = std::move(apiKey);
-}
-
-void TomTomTrafficTileProvider::TrySwitchToFallbackKey()
-{
-  std::lock_guard lock(m_mutex);
-  if (!m_fallbackApiKey.empty())
+  if (m_apiKeys.size() > 1)
   {
-    LOG(LINFO, ("TomTomTrafficTileProvider: primary key exhausted (429), switching to fallback key"));
-    m_apiKey = std::move(m_fallbackApiKey);
-    m_fallbackApiKey.clear();
+    m_activeKeyIndex = (m_activeKeyIndex + 1) % m_apiKeys.size();
+    LOG(LINFO, ("TomTomTrafficTileProvider: key exhausted (429), rotating to index", m_activeKeyIndex));
   }
 }
 
 bool TomTomTrafficTileProvider::HasApiKey() const
 {
   std::lock_guard lock(m_mutex);
-  return !m_apiKey.empty();
+  return !m_apiKeys.empty();
 }
+
 
 bool TomTomTrafficTileProvider::ReserveRequestLocked()
 {
@@ -488,14 +486,14 @@ bool TomTomTrafficTileProvider::RequestTile(df::TileKey const & tileKey, dp::Bac
   std::string apiKey;
   {
     std::lock_guard lock(m_mutex);
-    if (m_apiKey.empty() || !m_active.insert(tileKey).second)
-      return !m_apiKey.empty();
+    if (m_apiKeys.empty() || !m_active.insert(tileKey).second)
+      return !m_apiKeys.empty();
     if (!ReserveRequestLocked())
     {
       m_active.erase(tileKey);
       return false;
     }
-    apiKey = m_apiKey;
+    apiKey = m_apiKeys[m_activeKeyIndex];
   }
 
   int const x = ToWebX(tileKey);
@@ -514,7 +512,7 @@ bool TomTomTrafficTileProvider::RequestTile(df::TileKey const & tileKey, dp::Bac
     if (!result.m_success || result.m_errorCode != 200 || result.m_serverResponse.empty())
     {
       if (result.m_errorCode == 429)
-        TrySwitchToFallbackKey();
+        RotateKey();
       DropActive(tileKey);
       return;
     }

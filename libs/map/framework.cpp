@@ -2822,8 +2822,6 @@ void Framework::CreateTomTomTrafficTilesProvider()
     // safely from this transport callback without blocking the UI thread.
     SetTomTomTrafficLines(tileKey, std::move(lines));
   });
-  if (!m_tomTomTrafficFallbackApiKey.empty())
-    m_tomTomTrafficTileProvider->SetFallbackApiKey(m_tomTomTrafficFallbackApiKey);
 }
 
 void Framework::SetTomTomTrafficLines(df::TileKey const & tileKey, std::vector<TomTomTrafficLine> && lines)
@@ -2905,12 +2903,15 @@ void Framework::ClearTomTomTrafficLines()
   m_drapeApi.RemoveLines(ids);
 }
 
-void Framework::SetTomTomTrafficApiKey(std::string apiKey)
+void Framework::SetTomTomTrafficApiKeys(std::vector<std::string> keys)
 {
   CreateTomTomTrafficTilesProvider();
-  m_tomTomTrafficApiKey = std::move(apiKey);
-  m_tomTomTrafficTileProvider->SetApiKey(m_tomTomTrafficApiKey);
-  m_routingManager.SetTomTomTrafficApiKey(m_tomTomTrafficApiKey);
+  m_tomTomTrafficApiKeys.clear();
+  for (auto const & k : keys)
+    if (!k.empty())
+      m_tomTomTrafficApiKeys.push_back(k);
+  m_tomTomTrafficTileProvider->SetApiKeys(m_tomTomTrafficApiKeys);
+  m_routingManager.SetTomTomTrafficApiKeys(m_tomTomTrafficApiKeys);
 
   // This private traffic build should be useful on first launch too. Later launches preserve the
   // user's explicit Settings choices for map traffic and online routing independently.
@@ -2929,13 +2930,6 @@ void Framework::SetTomTomTrafficApiKey(std::string apiKey)
     SaveTomTomTrafficRoutingEnabled(true);
   }
   SetTomTomTrafficRoutingEnabled(onlineRoutingEnabled);
-}
-
-void Framework::SetTomTomTrafficFallbackApiKey(std::string apiKey)
-{
-  m_tomTomTrafficFallbackApiKey = std::move(apiKey);
-  if (m_tomTomTrafficTileProvider)
-    m_tomTomTrafficTileProvider->SetFallbackApiKey(m_tomTomTrafficFallbackApiKey);
 }
 
 void Framework::SetTomTomTrafficEnabled(bool enabled)
@@ -2963,7 +2957,7 @@ void Framework::SetTomTomTrafficOverlaySuppressed(bool suppressed)
 void Framework::SetTomTomTrafficRoutingEnabled(bool enabled)
 {
   m_tomTomTrafficRoutingEnabled = enabled;
-  m_routingManager.SetTomTomTrafficRoutingEnabled(enabled && !m_tomTomTrafficApiKey.empty());
+  m_routingManager.SetTomTomTrafficRoutingEnabled(enabled && !m_tomTomTrafficApiKeys.empty());
 }
 
 void Framework::SetBackgroundTiles(bool enabled, std::string url, uint32_t cacheSizeMB, uint32_t areaOpacityPct)

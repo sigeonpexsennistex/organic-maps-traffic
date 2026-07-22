@@ -1,6 +1,7 @@
 #include "routing_manager.hpp"
 
 #include "map/routing_mark.hpp"
+#include "map/tomtom_router.hpp"
 
 #include "routing/absent_regions_finder.hpp"
 #include "routing/checkpoint_predictor.hpp"
@@ -41,6 +42,7 @@
 
 #include <glaze/json.hpp>
 
+#include <cmath>
 #include <map>
 
 using namespace routing;
@@ -88,6 +90,10 @@ double constexpr kRouteScaleMultiplier = 1.5;
 std::string const kRoutePointsFile = "route_points.dat";
 
 uint32_t constexpr kInvalidTransactionId = 0;
+
+auto constexpr kTomTomTrafficRouteRefreshInterval = std::chrono::minutes(8);
+double constexpr kTomTomFasterRouteMinSavingsSec = 3.0 * 60.0;
+double constexpr kTomTomFasterRouteMinSavingsRatio = 0.08;
 
 void FillTurnsDistancesForRendering(std::vector<RouteSegment> const & segments, double baseDistance,
                                     std::vector<double> & turns)
@@ -420,6 +426,9 @@ void RoutingManager::OnBuildRouteReady(RoutesResult const & result, RouterResult
   HidePreviewSegments();
 
   auto const hasWarnings = InsertRoute(result);
+  if (m_tomTomTrafficRoutingEnabled && m_currentRouterType == RouterType::Vehicle)
+    m_lastTomTomTrafficRouteRefresh = std::chrono::steady_clock::now();
+  m_delegate.OnRoutePreviewStateChanged(true /* active */);
   m_drapeEngine.SafeCall(&df::DrapeEngine::StopLocationFollow);
 
   // Validate route (in case of bicycle routing it can be invalid).
@@ -445,6 +454,9 @@ void RoutingManager::OnRebuildRouteReady(RoutesResult const & result, RouterResu
     return;
 
   auto const hasWarnings = InsertRoute(result);
+  if (m_tomTomTrafficRoutingEnabled && m_currentRouterType == RouterType::Vehicle)
+    m_lastTomTomTrafficRouteRefresh = std::chrono::steady_clock::now();
+  m_delegate.OnRoutePreviewStateChanged(true /* active */);
   CallRouteBuilded(hasWarnings ? RouterResultCode::HasWarnings : code, storage::CountriesSet());
 }
 
@@ -463,6 +475,7 @@ void RoutingManager::OnRemoveRoute(routing::RouterResultCode code)
 {
   HidePreviewSegments();
   RemoveRoute(true /* deactivateFollowing */);
+  m_delegate.OnRoutePreviewStateChanged(false /* active */);
   CallRouteBuilded(code, storage::CountriesSet());
 }
 
@@ -474,7 +487,10 @@ void RoutingManager::OnRoutePointPassed(RouteMarkType type, size_t intermediateI
   routePoints.PassRoutePoint(type, intermediateIndex);
 
   if (type == RouteMarkType::Finish)
+  {
     RemoveRoute(false /* deactivateFollowing */);
+    m_delegate.OnRoutePreviewStateChanged(false /* active */);
+  }
 
   SaveRoutePoints();
 }
@@ -516,6 +532,22 @@ void RoutingManager::Init(std::shared_ptr<routing::NumMwmIds> ptr)
   SetRouterImpl(GetLastUsedRouter());
 }
 
+void RoutingManager::SetTomTomTrafficApiKeys(std::vector<std::string> keys)
+{
+  m_tomTomTrafficApiKeys = std::move(keys);
+  if (m_numMwmIDs && m_currentRouterType == RouterType::Vehicle)
+    SetRouterImpl(RouterType::Vehicle);
+}
+
+void RoutingManager::SetTomTomTrafficRoutingEnabled(bool enabled)
+{
+  if (m_tomTomTrafficRoutingEnabled == enabled)
+    return;
+  m_tomTomTrafficRoutingEnabled = enabled;
+  if (m_numMwmIDs && m_currentRouterType == RouterType::Vehicle)
+    SetRouterImpl(RouterType::Vehicle);
+}
+
 void RoutingManager::SetRouterImpl(RouterType type)
 {
   VehicleType const vehicleType = GetVehicleType(type);
@@ -527,6 +559,8 @@ void RoutingManager::SetRouterImpl(RouterType type)
 
   if (type == RouterType::Ruler)
     router = std::make_unique<RulerRouter>();
+  else if (type == RouterType::Vehicle && m_tomTomTrafficRoutingEnabled && !m_tomTomTrafficApiKeys.empty())
+    router = std::make_unique<TomTomRouter>(m_tomTomTrafficApiKeys);
   else
   {
     auto & dataSource = m_callbacks.m_dataSourceGetter();
@@ -1000,6 +1034,8 @@ bool RoutingManager::TryTapOnAlternativeRoute(m2::PointD const & mercator, doubl
 
 void RoutingManager::CloseRouting(bool removeRoutePoints)
 {
+  DeclineFasterRoute();
+  m_lastTomTomTrafficRouteRefresh = {};
   m_extrapolator.Enable(false);
   // Hide preview.
   HidePreviewSegments();
@@ -1008,6 +1044,7 @@ void RoutingManager::CloseRouting(bool removeRoutePoints)
     m_routingSession.EmitCloseRoutingEvent();
   m_routingSession.Reset();
   RemoveRoute(true /* deactivateFollowing */);
+  m_delegate.OnRoutePreviewStateChanged(false /* active */);
 
   if (removeRoutePoints)
   {
@@ -1389,12 +1426,82 @@ void RoutingManager::CheckLocationForRouting(location::GpsInfo const & info)
   SessionState const state = m_routingSession.OnLocationPositionChanged(info);
   if (state == SessionState::RouteNeedRebuild)
   {
+    DeclineFasterRoute();
+    if (m_tomTomTrafficRoutingEnabled && m_currentRouterType == RouterType::Vehicle)
+      m_lastTomTomTrafficRouteRefresh = std::chrono::steady_clock::now();
     m_routingSession.RebuildRoute(mercator::FromLatLon(info.m_latitude, info.m_longitude),
                                   [this](RoutesResult const & result, RouterResultCode code)
     { OnRebuildRouteReady(result, code); }, nullptr /* needMoreMapsCallback */, nullptr /* removeRouteCallback */,
                                   RouterDelegate::kNoTimeout, SessionState::RouteRebuilding,
                                   true /* adjustToPrevRoute */);
+    return;
   }
+
+  if (!m_tomTomTrafficRoutingEnabled || m_currentRouterType != RouterType::Vehicle ||
+      state != SessionState::OnRoute || m_pendingTomTomRoute)
+  {
+    return;
+  }
+
+  auto const now = std::chrono::steady_clock::now();
+  if (m_lastTomTomTrafficRouteRefresh == std::chrono::steady_clock::time_point{})
+  {
+    m_lastTomTomTrafficRouteRefresh = now;
+    return;
+  }
+  if (now - m_lastTomTomTrafficRouteRefresh < kTomTomTrafficRouteRefreshInterval)
+    return;
+
+  // Refresh from the driver's current position. TomTom recalculates the remaining fastest route,
+  // and ApplyLiveFlow moves its eight detailed speed samples forward along the new route. The result
+  // stays pending until the local time-savings check decides whether it is worth offering.
+  m_lastTomTomTrafficRouteRefresh = now;
+  m_routingSession.RefreshRoute(mercator::FromLatLon(info.m_latitude, info.m_longitude),
+                                [this](std::shared_ptr<RoutesResult> result, RouterResultCode code)
+  { OnTomTomTrafficRouteRefreshReady(std::move(result), code); });
+}
+
+void RoutingManager::OnTomTomTrafficRouteRefreshReady(std::shared_ptr<RoutesResult> result, RouterResultCode code)
+{
+  if (code != RouterResultCode::NoError || !result || !result->IsValid() || !m_routingSession.IsRouteValid())
+  {
+    m_routingSession.CancelRouteRefresh();
+    return;
+  }
+
+  double const currentTimeSec = m_routingSession.GetRoute()->GetCurrentTimeToEndSec();
+  double const proposedTimeSec = result->GetActive().GetTotalTimeSec();
+  double const savingsSec = currentTimeSec - proposedTimeSec;
+  bool const meaningfullyFaster =
+      savingsSec >= kTomTomFasterRouteMinSavingsSec && currentTimeSec > 0.0 &&
+      savingsSec / currentTimeSec >= kTomTomFasterRouteMinSavingsRatio;
+
+  m_routingSession.CancelRouteRefresh();
+  if (!meaningfullyFaster)
+    return;
+
+  m_pendingTomTomRoute = std::move(result);
+  m_pendingTomTomRouteSavingsSec = static_cast<uint32_t>(std::round(savingsSec));
+  if (m_routeRecommendCallback)
+    m_routeRecommendCallback(Recommendation::FasterRouteAvailable);
+}
+
+bool RoutingManager::AcceptFasterRoute()
+{
+  if (!m_pendingTomTomRoute)
+    return false;
+
+  auto result = std::move(m_pendingTomTomRoute);
+  m_pendingTomTomRouteSavingsSec = 0;
+  m_routingSession.ApplyRouteRefresh(result, RouterResultCode::NoError);
+  OnRebuildRouteReady(*result, RouterResultCode::NoError);
+  return true;
+}
+
+void RoutingManager::DeclineFasterRoute()
+{
+  m_pendingTomTomRoute.reset();
+  m_pendingTomTomRouteSavingsSec = 0;
 }
 
 void RoutingManager::CallRouteBuilded(RouterResultCode code, storage::CountriesSet const & absentCountries)

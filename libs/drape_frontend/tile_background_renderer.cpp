@@ -12,6 +12,10 @@ namespace
 {
 // Max number of refcount==0 images kept alive in the LRU before their texture slots are recycled.
 constexpr size_t kMaxUnreferencedImages = 16;
+// Keep one traffic tile beyond every edge of the visible map. The next short pan is already in
+// GPU memory instead of briefly showing an empty overlay while a network request is in flight.
+constexpr int kTrafficTilePadding = 1;
+constexpr size_t kMaxTrafficFallbackTiles = 30;
 
 // A tile is "wanted" iff it is in the current coverage rect at the current zoom. Background tiles
 // are keyed solely by (x, y, zoom) — there is no generation — so the viewport coverage is the single
@@ -21,20 +25,70 @@ bool IsInCoverage(TileKey const & tileKey, CoverageResult const & coverage, int 
   return static_cast<int>(tileKey.m_zoomLevel) == currentZoomLevel && tileKey.m_x >= coverage.m_minTileX &&
          tileKey.m_x < coverage.m_maxTileX && tileKey.m_y >= coverage.m_minTileY && tileKey.m_y < coverage.m_maxTileY;
 }
+
+int FloorDiv(int value, int divisor)
+{
+  ASSERT_GREATER(divisor, 0, ());
+  if (value >= 0)
+    return value / divisor;
+  return -(((-value) + divisor - 1) / divisor);
+}
+
+CoverageResult GetCoverageAtZoom(CoverageResult const & viewportCoverage, int viewportZoom, int sourceZoom,
+                                 int padding)
+{
+  // The traffic switch can be restored before the renderer receives its first viewport. There is
+  // no tile grid to calculate at that point; wait for the first real viewport instead of shifting
+  // by a negative zoom difference.
+  if (viewportZoom <= 0 || sourceZoom <= 0 || sourceZoom > viewportZoom)
+    return {};
+  int const divisor = 1 << (viewportZoom - sourceZoom);
+  CoverageResult result;
+  result.m_minTileX = FloorDiv(viewportCoverage.m_minTileX, divisor) - padding;
+  result.m_maxTileX = FloorDiv(viewportCoverage.m_maxTileX + divisor - 1, divisor) + padding;
+  result.m_minTileY = FloorDiv(viewportCoverage.m_minTileY, divisor) - padding;
+  result.m_maxTileY = FloorDiv(viewportCoverage.m_maxTileY + divisor - 1, divisor) + padding;
+  return result;
+}
+
+CoverageResult GetTrafficCoverage(CoverageResult const & viewportCoverage, int viewportZoom, int & sourceZoom)
+{
+  if (viewportZoom <= 0)
+  {
+    sourceZoom = 1;
+    return {};
+  }
+
+  // Organic Maps' zoom is one above standard XYZ zoom. Start at the user's detail level (up to
+  // TomTom's vector endpoint maximum), then lower it until the whole visible rectangle fits the
+  // hard 30-tile batch limit. The native renderer draws the decoded lines at their real positions.
+  sourceZoom = std::max(1, std::min(viewportZoom, 23));
+  for (;;)
+  {
+    CoverageResult const result = GetCoverageAtZoom(viewportCoverage, viewportZoom, sourceZoom, kTrafficTilePadding);
+    int64_t const count = static_cast<int64_t>(result.m_maxTileX - result.m_minTileX) *
+                          static_cast<int64_t>(result.m_maxTileY - result.m_minTileY);
+    if (count <= 30 || sourceZoom <= 1)
+      return result;
+    --sourceZoom;
+  }
+}
 }  // namespace
 
 TileBackgroundRenderer::TileBackgroundRenderer(
-    MapDataProvider::TTileBackgroundReadFn && tileBackgroundReadFn,
-    MapDataProvider::TCancelTileBackgroundReadingFn && cancelTileBackgroundReadingFn, dp::BackgroundMode currentMode)
+    MapDataProvider::TTileBackgroundReadFn tileBackgroundReadFn,
+    MapDataProvider::TCancelTileBackgroundReadingFn cancelTileBackgroundReadingFn, dp::BackgroundMode currentMode,
+    DepthLayer depthLayer)
   : m_tileBackgroundReadFn(std::move(tileBackgroundReadFn))
   , m_cancelTileBackgroundReadingFn(std::move(cancelTileBackgroundReadingFn))
   , m_currentMode(currentMode)
-  , m_state(CreateRenderState(gpu::Program::TileBackground, DepthLayer::GeometryLayer))
-  , m_stateArray(CreateRenderState(gpu::Program::TileBackgroundArray, DepthLayer::GeometryLayer))
+  , m_state(CreateRenderState(gpu::Program::TileBackground, depthLayer))
+  , m_stateArray(CreateRenderState(gpu::Program::TileBackgroundArray, depthLayer))
   , m_instancing(std::make_unique<dp::Instancing>())
 {
   CHECK(m_tileBackgroundReadFn != nullptr, ());
   CHECK(m_cancelTileBackgroundReadingFn != nullptr, ());
+  m_enabled = currentMode != dp::BackgroundMode::Traffic;
 
   // Blending is enabled so raster tiles with transparent areas (e.g. partial/overview tiles with
   // a tRNS palette) let the map below show through instead of compositing as opaque black.
@@ -48,9 +102,21 @@ TileBackgroundRenderer::TileBackgroundRenderer(
 void TileBackgroundRenderer::OnUpdateViewport(ref_ptr<dp::GraphicsContext> context, CoverageResult const & coverage,
                                               int currentZoomLevel)
 {
-  m_lastCoverage = coverage;
-  m_lastCurrentZoomLevel = currentZoomLevel;
-  if (m_currentMode == dp::BackgroundMode::Default)
+  m_lastViewportCoverage = coverage;
+  m_lastViewportZoomLevel = currentZoomLevel;
+  if (m_currentMode == dp::BackgroundMode::Traffic)
+  {
+    m_lastCoverage = GetTrafficCoverage(coverage, currentZoomLevel, m_lastCurrentZoomLevel);
+    m_visibleTrafficCoverage =
+        GetCoverageAtZoom(coverage, currentZoomLevel, m_lastCurrentZoomLevel, 0 /* no prefetch padding */);
+  }
+  else
+  {
+    m_lastCoverage = coverage;
+    m_lastCurrentZoomLevel = currentZoomLevel;
+  }
+
+  if (m_currentMode == dp::BackgroundMode::Default || !m_enabled)
     return;
 
   if (context == nullptr)
@@ -61,7 +127,7 @@ void TileBackgroundRenderer::OnUpdateViewport(ref_ptr<dp::GraphicsContext> conte
   // back into the unreferenced LRU), regardless of how the viewport changed.
   for (auto it = m_awaitingTiles.begin(); it != m_awaitingTiles.end();)
   {
-    if (IsInCoverage(*it, coverage, currentZoomLevel))
+    if (IsInCoverage(*it, m_lastCoverage, m_lastCurrentZoomLevel))
     {
       ++it;
       continue;
@@ -69,12 +135,19 @@ void TileBackgroundRenderer::OnUpdateViewport(ref_ptr<dp::GraphicsContext> conte
 
     TileKey const tileKey = *it;
     it = m_awaitingTiles.erase(it);
+    m_refreshTiles.erase(tileKey);
+    m_refreshingTiles.erase(tileKey);
     m_cancelTileBackgroundReadingFn(tileKey, m_currentMode);
   }
 
   for (auto it = m_tiles.begin(); it != m_tiles.end();)
   {
-    if (IsInCoverage(it->first, coverage, currentZoomLevel))
+    // When viewport geometry changes enough to choose a different source zoom, retain the prior
+    // traffic frame as a fallback. It is drawn beneath the current zoom until its replacement has
+    // arrived, instead of flashing transparent while the network catches up.
+    if (IsInCoverage(it->first, m_lastCoverage, m_lastCurrentZoomLevel) ||
+        (m_currentMode == dp::BackgroundMode::Traffic &&
+         static_cast<int>(it->first.m_zoomLevel) != m_lastCurrentZoomLevel))
     {
       ++it;
       continue;
@@ -82,10 +155,13 @@ void TileBackgroundRenderer::OnUpdateViewport(ref_ptr<dp::GraphicsContext> conte
 
     TileKey const tileKey = it->first;
     ++it;
+    m_refreshTiles.erase(tileKey);
+    m_refreshingTiles.erase(tileKey);
     ReleaseTileBinding(context, tileKey);
   }
 
-  // Request tile background reading for new tiles in the coverage area.
+  // Request visible traffic before the prefetch rim. With the rate-limited provider this makes the
+  // part of the map under the user's finger appear first, then fills the one-tile safety buffer.
   // The image cache (m_images / unreferenced LRU) is keyed by image uid, which the caller controls,
   // so we always defer the cache check to the read function side: if the image is still alive, the
   // backend's AssignTileBackgroundImage path will dedupe it.
@@ -94,13 +170,55 @@ void TileBackgroundRenderer::OnUpdateViewport(ref_ptr<dp::GraphicsContext> conte
   // synchronously (unsupported zoom, outside coverage, or failed task posting). If such tiles were
   // inserted into m_awaitingTiles, they would stay there forever because no result or cancellation
   // callback will arrive to erase them.
-  for (int x = coverage.m_minTileX; x < coverage.m_maxTileX; ++x)
+  auto const requestTile = [this](TileKey const & key)
   {
-    for (int y = coverage.m_minTileY; y < coverage.m_maxTileY; ++y)
+    bool const needsRefresh = m_refreshTiles.count(key) != 0;
+    if ((m_tiles.count(key) == 0 || needsRefresh) && m_awaitingTiles.count(key) == 0 &&
+        m_refreshingTiles.count(key) == 0 && m_tileBackgroundReadFn(key, m_currentMode))
     {
-      TileKey const key(x, y, static_cast<uint8_t>(currentZoomLevel));
-      if (m_tiles.count(key) == 0 && m_awaitingTiles.count(key) == 0 && m_tileBackgroundReadFn(key, m_currentMode))
-        m_awaitingTiles.insert(key);
+      m_awaitingTiles.insert(key);
+      if (needsRefresh)
+        m_refreshingTiles.insert(key);
+    }
+  };
+  auto const requestCoverage = [&requestTile, this](CoverageResult const & requestedCoverage, bool skipVisible)
+  {
+    for (int x = requestedCoverage.m_minTileX; x < requestedCoverage.m_maxTileX; ++x)
+    {
+      for (int y = requestedCoverage.m_minTileY; y < requestedCoverage.m_maxTileY; ++y)
+      {
+        TileKey const key(x, y, static_cast<uint8_t>(m_lastCurrentZoomLevel));
+        if (!skipVisible || !IsInCoverage(key, m_visibleTrafficCoverage, m_lastCurrentZoomLevel))
+          requestTile(key);
+      }
+    }
+  };
+  if (m_currentMode == dp::BackgroundMode::Traffic)
+  {
+    requestCoverage(m_visibleTrafficCoverage, false /* skipVisible */);
+    requestCoverage(m_lastCoverage, true /* skipVisible */);
+  }
+  else
+  {
+    requestCoverage(m_lastCoverage, false /* skipVisible */);
+  }
+
+  // Keep only one prior source-zoom frame. That is enough to bridge a zoom-level transition while
+  // putting a firm bound on retained traffic textures during long map browsing sessions.
+  if (m_currentMode == dp::BackgroundMode::Traffic)
+  {
+    size_t fallbackCount = 0;
+    for (auto const & [tileKey, binding] : m_tiles)
+      fallbackCount += static_cast<int>(tileKey.m_zoomLevel) != m_lastCurrentZoomLevel;
+    while (fallbackCount > kMaxTrafficFallbackTiles)
+    {
+      auto fallback = std::find_if(m_tiles.begin(), m_tiles.end(), [this](auto const & item)
+      { return static_cast<int>(item.first.m_zoomLevel) != m_lastCurrentZoomLevel; });
+      if (fallback == m_tiles.end())
+        break;
+      TileKey const tileKey = fallback->first;
+      ReleaseTileBinding(context, tileKey);
+      --fallbackCount;
     }
   }
 }
@@ -150,6 +268,8 @@ void TileBackgroundRenderer::SetTileBackgroundData(ref_ptr<dp::GraphicsContext> 
     return;
 
   m_awaitingTiles.erase(tileKey);
+  m_refreshTiles.erase(tileKey);
+  m_refreshingTiles.erase(tileKey);
 
   // The provider is asynchronous: a placeholder/final result may arrive after the tile was swept
   // from the viewport. Use the same visible-tile predicate as the viewport update (it also covers
@@ -183,18 +303,22 @@ void TileBackgroundRenderer::SetTileBackgroundData(ref_ptr<dp::GraphicsContext> 
   m_tiles[tileKey] = TileBinding{imageUid, rect};
   AcquireImageRef(imageUid);
 
-  // Drop any tile bindings for stale zoom levels (mirrors the prior behavior).
-  auto it = m_tiles.begin();
-  while (it != m_tiles.end())
+  // Default background tiles are replaced wholesale across a zoom change. Traffic retains one
+  // previous source-zoom frame so it can cover the map until fresh traffic tiles are ready.
+  if (m_currentMode != dp::BackgroundMode::Traffic)
   {
-    if (it->first.m_zoomLevel != tileKey.m_zoomLevel)
+    auto it = m_tiles.begin();
+    while (it != m_tiles.end())
     {
-      ReleaseImageRef(context, it->second.m_imageUid);
-      it = m_tiles.erase(it);
-    }
-    else
-    {
-      ++it;
+      if (it->first.m_zoomLevel != tileKey.m_zoomLevel)
+      {
+        ReleaseImageRef(context, it->second.m_imageUid);
+        it = m_tiles.erase(it);
+      }
+      else
+      {
+        ++it;
+      }
     }
   }
 }
@@ -248,7 +372,7 @@ void TileBackgroundRenderer::ReleaseTileBinding(ref_ptr<dp::GraphicsContext> con
 void TileBackgroundRenderer::Render(ref_ptr<dp::GraphicsContext> context, ref_ptr<gpu::ProgramManager> mng,
                                     ScreenBase const & screen, int zoomLevel, FrameValues const & frameValues)
 {
-  if (m_currentMode == dp::BackgroundMode::Default)
+  if (m_currentMode == dp::BackgroundMode::Default || !m_enabled)
     return;
 
   // Render tiles relative to the screen center.
@@ -272,8 +396,12 @@ void TileBackgroundRenderer::Render(ref_ptr<dp::GraphicsContext> context, ref_pt
   if (m_sortedTiles.empty())
     return;
 
-  std::sort(m_sortedTiles.begin(), m_sortedTiles.end(), [](DrawEntry const & lhs, DrawEntry const & rhs)
+  std::sort(m_sortedTiles.begin(), m_sortedTiles.end(), [this](DrawEntry const & lhs, DrawEntry const & rhs)
   {
+    bool const lhsCurrent = static_cast<int>(lhs.m_tileKey.m_zoomLevel) == m_lastCurrentZoomLevel;
+    bool const rhsCurrent = static_cast<int>(rhs.m_tileKey.m_zoomLevel) == m_lastCurrentZoomLevel;
+    if (lhsCurrent != rhsCurrent)
+      return !lhsCurrent;
     auto const lhsTex = lhs.m_image->m_texturePool->GetTexture(lhs.m_image->m_textureId);
     auto const rhsTex = rhs.m_image->m_texturePool->GetTexture(rhs.m_image->m_textureId);
     if (lhsTex == rhsTex)
@@ -350,6 +478,8 @@ void TileBackgroundRenderer::ClearContextDependentResources(ref_ptr<dp::Graphics
     info.m_texturePool->ReleaseTexture(context, info.m_textureId);
   m_images.clear();
   m_unreferencedLRU.clear();
+  m_refreshTiles.clear();
+  m_refreshingTiles.clear();
   m_tiles.clear();
 }
 
@@ -367,6 +497,40 @@ void TileBackgroundRenderer::SetBackgroundMode(ref_ptr<dp::GraphicsContext> cont
 
   if (m_currentMode != dp::BackgroundMode::Default)
     OnUpdateViewport(context, m_lastCoverage, m_lastCurrentZoomLevel);
+}
+
+void TileBackgroundRenderer::SetEnabled(ref_ptr<dp::GraphicsContext> context, bool enabled)
+{
+  if (m_enabled == enabled)
+    return;
+  m_enabled = enabled;
+  if (context == nullptr)
+    return;
+  ClearContextDependentResources(context);
+  if (m_enabled)
+    OnUpdateViewport(context, m_lastViewportCoverage, m_lastViewportZoomLevel);
+}
+
+void TileBackgroundRenderer::RefreshTrafficTiles(ref_ptr<dp::GraphicsContext> context)
+{
+  if (m_currentMode != dp::BackgroundMode::Traffic || !m_enabled || context == nullptr)
+    return;
+
+  // Do not clear the last frame. Mark visible and padded tiles for replacement; each old tile is
+  // swapped only after its updated image is ready, so panning and one-minute refreshes stay solid.
+  m_refreshTiles.clear();
+  m_refreshingTiles.clear();
+  for (int x = m_lastCoverage.m_minTileX; x < m_lastCoverage.m_maxTileX; ++x)
+    for (int y = m_lastCoverage.m_minTileY; y < m_lastCoverage.m_maxTileY; ++y)
+      m_refreshTiles.emplace(x, y, static_cast<uint8_t>(m_lastCurrentZoomLevel));
+  RetryTrafficTiles(context);
+}
+
+void TileBackgroundRenderer::RetryTrafficTiles(ref_ptr<dp::GraphicsContext> context)
+{
+  if (m_currentMode != dp::BackgroundMode::Traffic || !m_enabled || context == nullptr)
+    return;
+  OnUpdateViewport(context, m_lastViewportCoverage, m_lastViewportZoomLevel);
 }
 
 dp::BackgroundMode TileBackgroundRenderer::GetBackgroundMode() const

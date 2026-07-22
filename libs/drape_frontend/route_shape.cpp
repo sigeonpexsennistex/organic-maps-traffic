@@ -531,10 +531,9 @@ drape_ptr<df::SubrouteData> RouteShape::CacheRoute(ref_ptr<dp::GraphicsContext> 
       auto const speedGroup = TrafficGenerator::CheckColorsSimplification(subroute->m_traffic[i]);
       auto const colorConstant = TrafficGenerator::GetColorBySpeedGroup(speedGroup, true /* route */);
       dp::Color const color = df::GetColorConstant(colorConstant);
-      float const alpha = (speedGroup == traffic::SpeedGroup::G4 || speedGroup == traffic::SpeedGroup::G5 ||
-                           speedGroup == traffic::SpeedGroup::Unknown)
-                            ? 0.0f
-                            : 1.0f;
+      // The active route is a traffic legend too: show green, yellow, orange, and red instead of
+      // falling back to the usual blue route line for normal or moderately slow traffic.
+      float const alpha = speedGroup == traffic::SpeedGroup::Unknown ? 0.0f : 1.0f;
       segmentsColors.emplace_back(color.GetRedF(), color.GetGreenF(), color.GetBlueF(), alpha);
     }
   }

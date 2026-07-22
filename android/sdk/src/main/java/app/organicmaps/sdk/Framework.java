@@ -209,6 +209,12 @@ public class Framework
 
   public static native void nativeDisableFollowing();
 
+  public static native int nativeGetFasterRouteTimeSavingsSec();
+
+  public static native boolean nativeAcceptFasterRoute();
+
+  public static native void nativeDeclineFasterRoute();
+
   @FastNative
   @Nullable
   public static native RoutingInfo nativeGetRouteFollowingInfo();

@@ -172,6 +172,40 @@
     </PreferenceScreen>
   </androidx.preference.PreferenceCategory>
   <androidx.preference.PreferenceCategory
+    android:key="@string/pref_traffic"
+    android:title="@string/pref_traffic_title"
+    android:order="4">
+    <SwitchPreferenceCompat
+      android:key="@string/pref_live_traffic"
+      android:title="@string/pref_live_traffic_title"
+      android:summary="@string/pref_live_traffic_summary"
+      app:singleLineTitle="false"
+      android:persistent="false"
+      android:order="1" />
+    <ListPreference
+      android:key="@string/pref_traffic_routing"
+      android:title="@string/pref_traffic_routing_title"
+      android:entries="@array/traffic_routing_options"
+      android:entryValues="@array/traffic_routing_option_values"
+      app:singleLineTitle="false"
+      android:persistent="false"
+      android:order="2" />
+    <Preference
+      android:key="@string/pref_traffic_details"
+      android:title="@string/pref_traffic_details_title"
+      android:summary="@string/pref_traffic_details_summary"
+      app:singleLineTitle="false"
+      android:selectable="false"
+      android:order="3" />
+    <Preference
+      android:key="@string/pref_faster_route_demo"
+      android:title="@string/pref_faster_route_demo_title"
+      android:summary="@string/pref_faster_route_demo_summary"
+      app:singleLineTitle="false"
+      android:persistent="false"
+      android:order="4" />
+  </androidx.preference.PreferenceCategory>
+  <androidx.preference.PreferenceCategory
     android:key="@string/pref_privacy"
     android:title="@string/privacy"
     android:order="6">

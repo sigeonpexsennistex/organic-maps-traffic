@@ -105,6 +105,10 @@ public class NavigationController implements TrafficManager.TrafficCallback, Nav
                                             mNextTurnContainer.getPaddingEnd(), mNextTurnContainer.getPaddingBottom());
       return windowInsets;
     });
+    // Navigation may be attached after the activity's first insets dispatch. Request one now so
+    // the street name is placed below the status bar instead of being drawn underneath it.
+    ViewCompat.requestApplyInsets(mStreetFrame);
+    ViewCompat.requestApplyInsets(mTopFrame);
 
     ViewCompat.setOnApplyWindowInsetsListener(navigationBarBackground, (v, windowInsets) -> {
       final ViewGroup.LayoutParams lp = v.getLayoutParams();
