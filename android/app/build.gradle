@@ -38,7 +38,8 @@ def tomtomPropertiesFile = file('tomtom.properties')
 if (tomtomPropertiesFile.exists()) {
   tomtomPropertiesFile.withInputStream { tomtomProperties.load(it) }
 }
-def tomtomTrafficApiKey = tomtomProperties.getProperty('TOMTOM_TRAFFIC_API_KEY', '')
+def tomtomTrafficApiKey1 = tomtomProperties.getProperty('TOMTOM_TRAFFIC_API_KEY_1', '')
+def tomtomTrafficApiKey2 = tomtomProperties.getProperty('TOMTOM_TRAFFIC_API_KEY_2', '')
 
 def getCommitMessage() {
   return run(['git', '--no-pager', 'show', '-s', '--format=%s%n%n%b', 'HEAD']).trim()
@@ -73,8 +74,9 @@ android {
     println('VersionCode: ' + versionCode)
     applicationId rootProject.ext.appId
     buildConfigField 'String', 'SUPPORT_MAIL', '"android@organicmaps.app"'
-    // Development-only key. tomtom.properties is ignored and must never be committed.
-    buildConfigField 'String', 'TOMTOM_TRAFFIC_API_KEY', '"' + tomtomTrafficApiKey.replace('"', '\\"') + '"'
+    // Development-only keys. tomtom.properties is ignored and must never be committed.
+    buildConfigField 'String', 'TOMTOM_TRAFFIC_API_KEY_1', '"' + tomtomTrafficApiKey1.replace('"', '\\"') + '"'
+    buildConfigField 'String', 'TOMTOM_TRAFFIC_API_KEY_2', '"' + tomtomTrafficApiKey2.replace('"', '\\"') + '"'
     // Should be customized in flavors.
     buildConfigField 'String', 'REVIEW_URL', '""'
     resourceConfigurations += [project.ext.supportedLocalizations]
