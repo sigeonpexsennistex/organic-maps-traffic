@@ -9,13 +9,11 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
-import androidx.preference.PreferenceScreen;
 import app.organicmaps.R;
 import app.organicmaps.base.BaseToolbarActivity;
 
 public class SettingsActivity
-    extends BaseToolbarActivity implements PreferenceFragmentCompat.OnPreferenceStartFragmentCallback,
-                                           PreferenceFragmentCompat.OnPreferenceStartScreenCallback
+    extends BaseToolbarActivity implements PreferenceFragmentCompat.OnPreferenceStartFragmentCallback
 {
   private static final String EXTRA_OPEN_VOICE_INSTRUCTIONS = "open_voice_instructions";
 
@@ -60,16 +58,6 @@ public class SettingsActivity
     {
       e.printStackTrace();
     }
-    return true;
-  }
-
-  @Override
-  public boolean onPreferenceStartScreen(PreferenceFragmentCompat preferenceFragmentCompat,
-                                         PreferenceScreen preferenceScreen)
-  {
-    Bundle args = new Bundle();
-    args.putString(PreferenceFragmentCompat.ARG_PREFERENCE_ROOT, preferenceScreen.getKey());
-    stackFragment(SettingsPrefsFragment.class, preferenceScreen.getTitle().toString(), args);
     return true;
   }
 }

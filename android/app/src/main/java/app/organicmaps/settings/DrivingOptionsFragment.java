@@ -159,7 +159,7 @@ public class DrivingOptionsFragment extends BaseMwmToolbarFragment
   {
     final Router router = mRouter;
     SwitchCompat button = root.findViewById(buttonId);
-    UiUtils.showIf(RoutingOptions.supportsOption(router, roadType), (View) button.getParent());
+    UiUtils.showIf(RoutingOptions.supportsOption(router, roadType), button);
     button.setOnCheckedChangeListener(null);
     button.setChecked(RoutingOptions.hasOption(router, roadType));
     // Another mode's settings are shown as they are, without animating the switches.
