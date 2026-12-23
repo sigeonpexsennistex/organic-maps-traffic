@@ -22,7 +22,7 @@ public:
     : m_weight(weight)
     , m_numAccessChanges(numAccessChanges)
     , m_numAccessConditionalPenalties(numAccessConditionalPenalties)
-    , m_transitTime(transitTime)
+    , m_transitTime(static_cast<float>(transitTime))
   {}
 
   static RouteWeight FromCrossMwmWeight(double weight) { return RouteWeight(weight); }
@@ -64,7 +64,8 @@ public:
   {
     return m_numAccessChanges == rhs.m_numAccessChanges &&
            m_numAccessConditionalPenalties == rhs.m_numAccessConditionalPenalties &&
-           AlmostEqualAbs(m_weight, rhs.m_weight, epsilon) && AlmostEqualAbs(m_transitTime, rhs.m_transitTime, epsilon);
+           AlmostEqualAbs(m_weight, rhs.m_weight, epsilon) &&
+           AlmostEqualAbs(GetTransitTime(), rhs.GetTransitTime(), epsilon);
   }
 
   friend std::ostream & operator<<(std::ostream & os, RouteWeight const & routeWeight);
@@ -86,9 +87,11 @@ private:
   // Number of access:conditional dangerous zones (when RoadAccess::GetAccess() return
   // |Confidence::Maybe|).
   int8_t m_numAccessConditionalPenalties = 0;
-  // Transit time. It's already included in |m_weight| (m_transitTime <= m_weight).
-  double m_transitTime = 0.0;
+  // Transit time is included in m_weight. Rides use whole seconds and mean waits use half
+  // seconds, both exact in a float for trips shorter than 2^23 seconds.
+  float m_transitTime = 0.0f;
 };
+static_assert(sizeof(RouteWeight) == 16);
 
 template <>
 constexpr RouteWeight GetAStarWeightMax<RouteWeight>()
