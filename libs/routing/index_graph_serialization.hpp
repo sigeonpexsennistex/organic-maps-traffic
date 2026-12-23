@@ -15,6 +15,7 @@
 #include <limits>
 #include <type_traits>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 namespace routing
@@ -57,7 +58,7 @@ public:
     Header header;
     header.Deserialize(src);
 
-    JointsFilter jointsFilter(graph, header.GetNumJoints());
+    JointsFilter jointsFilter(header.GetNumJoints());
 
     for (uint32_t i = 0; i < header.GetNumSections(); ++i)
     {
@@ -116,7 +117,7 @@ public:
       }
     }
 
-    graph.Build(jointsFilter.GetCount());
+    jointsFilter.Build(graph);
   }
 
   template <class Source>
@@ -326,13 +327,15 @@ private:
   class JointsFilter final
   {
   public:
-    JointsFilter(IndexGraph & graph, Joint::Id numJoints) : m_graph(graph)
-    {
-      m_entries.assign(numJoints, {kEmptyEntry, {0}});
-    }
+    explicit JointsFilter(Joint::Id numJoints) { m_entries.assign(numJoints, {kEmptyEntry, {0}}); }
 
     void Push(Joint::Id jointIdInFile, RoadPoint const & rp);
-    Joint::Id GetCount() const { return m_count; }
+    void Build(IndexGraph & graph)
+    {
+      // The joint filter can be large. Release it before building the two indexes.
+      decltype(m_entries){}.swap(m_entries);
+      graph.Build(m_count, std::move(m_points));
+    }
 
   private:
     static auto constexpr kEmptyEntry = std::numeric_limits<uint32_t>::max();
@@ -348,7 +351,7 @@ private:
 
     static_assert(std::is_integral<Joint::Id>::value, "Joint::Id should be integral type");
 
-    IndexGraph & m_graph;
+    RoadIndex::Entries m_points;
     Joint::Id m_count = 0;
     std::vector<std::pair<uint32_t, Point>> m_entries;
   };
