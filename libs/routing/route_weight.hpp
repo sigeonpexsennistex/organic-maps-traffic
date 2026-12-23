@@ -20,9 +20,9 @@ public:
   constexpr RouteWeight(double weight, int8_t numAccessChanges, int8_t numAccessConditionalPenalties,
                         double transitTime)
     : m_weight(weight)
+    , m_transitTime(static_cast<float>(transitTime))
     , m_numAccessChanges(numAccessChanges)
     , m_numAccessConditionalPenalties(numAccessConditionalPenalties)
-    , m_transitTime(static_cast<float>(transitTime))
   {}
 
   static RouteWeight FromCrossMwmWeight(double weight) { return RouteWeight(weight); }
@@ -82,14 +82,15 @@ public:
 private:
   // Regular weight (seconds).
   double m_weight = 0.0;
+  // Included in m_weight. TransitGraph::Fill uses half the line interval as the mean wait
+  // (e.g. 45.5 s for a 91 s interval). A float preserves half seconds up to 2^23 seconds
+  // (about 97 days) and allows signed differences between weights.
+  float m_transitTime = 0.0f;
   // Number of access=yes/access={private,destination} zone changes.
   int8_t m_numAccessChanges = 0;
   // Number of access:conditional dangerous zones (when RoadAccess::GetAccess() return
   // |Confidence::Maybe|).
   int8_t m_numAccessConditionalPenalties = 0;
-  // Transit time is included in m_weight. Rides use whole seconds and mean waits use half
-  // seconds, both exact in a float for trips shorter than 2^23 seconds.
-  float m_transitTime = 0.0f;
 };
 static_assert(sizeof(RouteWeight) == 16);
 
