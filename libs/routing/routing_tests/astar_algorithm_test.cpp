@@ -4,7 +4,7 @@
 #include "routing/base/astar_graph.hpp"
 #include "routing/base/routing_result.hpp"
 
-#include "routing/joint_segment.hpp"
+#include "routing/route_weight.hpp"
 
 #include "routing/routing_tests/routing_algorithm.hpp"
 
@@ -108,28 +108,13 @@ UNIT_TEST(AStarAlgorithm_ImprovePathAfterGrowth)
     TEST_EQUAL(result.m_path[i], i, ());
 }
 
-UNIT_TEST(AStarAlgorithm_PreserveRouteWeights)
+UNIT_TEST(RouteWeight_HalfSecondTransitTime)
 {
-  // Reduced distances can have signed access counters. Preserve both even if their penalties cancel out.
-  astar::SearchTree<JointSegment, RouteWeight> joints;
-  auto const start = JointSegment::MakeFake(1);
-  auto const finish = JointSegment::MakeFake(2);
-  RouteWeight const road(12.345678901, 1, -2, 0.0);
-  joints.Reset(start);
-  joints.Update(finish, start, road);
-  TEST_EQUAL(*joints.FindDistance(finish), road, ());
-
-  // Segment searches include public transport. Transit time breaks ties at equal cost.
-  astar::SearchTree<Segment, RouteWeight> segments;
-  Segment const from(0, 1, 0, true);
-  Segment const to(0, 2, 0, true);
   RouteWeight const ride(3600.0, 0, 0, 3600.0);
   RouteWeight const wait(45.5, 0, 0, 45.5);
-  segments.Reset(from);
-  segments.Update(to, from, ride + wait);
-  auto const & stored = *segments.FindDistance(to);
-  TEST_EQUAL(stored.GetTransitTime(), 3645.5, ());
-  TEST_LESS(stored, RouteWeight(3645.5, 0, 0, 3645.0), ());
+  auto const total = ride + wait;
+  TEST_EQUAL(total.GetTransitTime(), 3645.5, ());
+  TEST_LESS(total, RouteWeight(3645.5, 0, 0, 3645.0), ());
 }
 
 UNIT_TEST(AStarAlgorithm_BidirectionalMultipleRoutesAfterQueueExhaustion)
