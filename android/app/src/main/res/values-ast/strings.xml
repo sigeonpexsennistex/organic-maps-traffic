@@ -425,6 +425,8 @@
     <string name="hide_area">Anubrir área</string>
     <!-- Button or menu item that shows a hidden imported polygon area (zone or region) of a bookmark list on the map -->
     <string name="show_area">Amosar área</string>
+    <!-- Title "Map" of the main screen in the navigation back button's menu and of the map section in settings. -->
+    <string name="map">Mapa</string>
 
     <!-- SECTION: Uncategorized -->
     <!-- Short label of the user's position marker on the elevation profile chart. Where a bare pronoun would be unnatural or gendered, a location noun ("My location") is preferred. -->
