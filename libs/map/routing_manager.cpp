@@ -741,43 +741,29 @@ void RoutingManager::RefineTrafficFromTomTomTiles(df::Subroute & subroute) const
     if (!intervals.empty())
       ++segsWithMatch;
 
-    std::vector<double> cuts = {0.0, 1.0};
+    // Assign the whole route segment from the flow interval that covers most of it. Splitting at
+    // every projected interval endpoint made short TomTom waypoints produce a checkerboard of
+    // sub-pixel color slivers, so the active line looked solid green even when a kilometre of it
+    // was yellow. A Routing API route segment is about 60 m here; the dominant interval wins.
+    TomTomTrafficInterval const * bestInterval = nullptr;
+    double bestOverlap = 0.0;
     for (auto const & interval : intervals)
     {
-      cuts.push_back(interval.m_start);
-      cuts.push_back(interval.m_end);
-    }
-    std::sort(cuts.begin(), cuts.end());
-    cuts.erase(std::unique(cuts.begin(), cuts.end(), [](double lhs, double rhs)
-                           { return AlmostEqualAbs(lhs, rhs, 1e-6); }),
-               cuts.end());
-
-    for (size_t cutIndex = 1; cutIndex < cuts.size(); ++cutIndex)
-    {
-      double const start = cuts[cutIndex - 1];
-      double const end = cuts[cutIndex];
-      if (end - start <= 1e-6)
-        continue;
-
-      double const middle = (start + end) * 0.5;
-      TomTomTrafficInterval const * bestInterval = nullptr;
-      for (auto const & interval : intervals)
+      double const overlap = interval.m_end - interval.m_start;
+      if (!bestInterval || overlap > bestOverlap + 1e-6 ||
+          (std::abs(overlap - bestOverlap) <= 1e-6 && interval.m_distanceM < bestInterval->m_distanceM))
       {
-        if (middle < interval.m_start - 1e-6 || middle > interval.m_end + 1e-6 ||
-            (bestInterval && interval.m_distanceM >= bestInterval->m_distanceM))
-        {
-          continue;
-        }
         bestInterval = &interval;
+        bestOverlap = overlap;
       }
-
-      points.push_back(routeStart + routeDirection * end);
-      traffic.push_back(bestInterval ? bestInterval->m_speedGroup : subroute.m_traffic[routeIndex - 1]);
-      confidence.push_back(bestInterval ? 1.0f
-                                        : routeIndex - 1 < subroute.m_trafficConfidence.size()
-                                              ? subroute.m_trafficConfidence[routeIndex - 1]
-                                              : 1.0f);
     }
+
+    points.push_back(routeEnd);
+    traffic.push_back(bestInterval ? bestInterval->m_speedGroup : subroute.m_traffic[routeIndex - 1]);
+    confidence.push_back(bestInterval ? 1.0f
+                                      : routeIndex - 1 < subroute.m_trafficConfidence.size()
+                                            ? subroute.m_trafficConfidence[routeIndex - 1]
+                                            : 1.0f);
   }
 
   if (points.size() < 2 || traffic.size() != points.size() - 1)
@@ -786,18 +772,22 @@ void RoutingManager::RefineTrafficFromTomTomTiles(df::Subroute & subroute) const
   // Log traffic color distribution after refinement.
   {
     int g0 = 0, g1 = 0, g3 = 0, g5 = 0, unk = 0;
+    double g0Len = 0.0, g1Len = 0.0, g3Len = 0.0, g5Len = 0.0, unkLen = 0.0;
     for (auto const & sg : traffic)
     {
-      if (sg == traffic::SpeedGroup::G0) ++g0;
-      else if (sg == traffic::SpeedGroup::G1) ++g1;
-      else if (sg == traffic::SpeedGroup::G3) ++g3;
-      else if (sg == traffic::SpeedGroup::G5) ++g5;
-      else ++unk;
+      size_t const i = &sg - traffic.data();
+      double const len = i + 1 < points.size() ? mercator::DistanceOnEarth(points[i], points[i + 1]) : 0.0;
+      if (sg == traffic::SpeedGroup::G0) { ++g0; g0Len += len; }
+      else if (sg == traffic::SpeedGroup::G1) { ++g1; g1Len += len; }
+      else if (sg == traffic::SpeedGroup::G3) { ++g3; g3Len += len; }
+      else if (sg == traffic::SpeedGroup::G5) { ++g5; g5Len += len; }
+      else { ++unk; unkLen += len; }
     }
     LOG(LINFO, ("TomTomRefine: segs:", traffic.size(), "matched:", segsWithMatch,
                 "intervals:", totalIntervals, "level_range:", minLevel, "-", maxLevel,
                 "tiles:", m_tomTomTrafficLinesByTile.size(),
-                "G0:", g0, "G1:", g1, "G3:", g3, "G5:", g5));
+                "G0:", g0, "G1:", g1, "G3:", g3, "G5:", g5,
+                "lengthM:", g0Len, g1Len, g3Len, g5Len, unkLen));
   }
 
   subroute.m_polyline = m2::PolylineD(std::move(points));
