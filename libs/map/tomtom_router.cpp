@@ -55,6 +55,14 @@ std::optional<size_t> ReserveRoutingRequest(std::vector<std::string> const & key
   return index;
 }
 
+void ExhaustRoutingKey(size_t const keyIndex)
+{
+  std::lock_guard lock(g_routingQuotaMutex);
+  settings::Set(tomtom_traffic::TomTomMonthlyQuotaKey(kMonthlyRoutingQuotaKeyPrefix,
+                                                      tomtom_traffic::CurrentTomTomUtcMonth(), keyIndex),
+                kMaxRoutingRequestsPerKeyPerMonth);
+}
+
 bool ReadNumber(std::string_view text, size_t & pos, std::string_view key, double & value)
 {
   size_t const keyPos = text.find(key, pos);
@@ -604,6 +612,7 @@ routing::RouterResultCode TomTomRouter::CalculateRoute(routing::Checkpoints cons
       return routing::RouterResultCode::Cancelled;
     if (request.ErrorCode() == 429)
     {
+      ExhaustRoutingKey(*index);
       m_routingKeyIndex = (*index + 1) % m_keys.size();
       LOG(LINFO, ("TomTomRouter: routing key returned 429, trying next index", m_routingKeyIndex));
       continue;

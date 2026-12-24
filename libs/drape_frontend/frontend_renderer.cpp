@@ -1045,6 +1045,13 @@ void FrontendRenderer::AcceptMessage(ref_ptr<Message> message)
     break;
   }
 
+  case Message::Type::TomTomTrafficTileReady:
+  {
+    ref_ptr<TomTomTrafficTileReadyMessage> msg = message;
+    m_tomTomTrafficTileRenderer->OnTrafficTileReady(msg->GetTileKey());
+    break;
+  }
+
 #if defined(OMIM_OS_DESKTOP)
   case Message::Type::NotifyGraphicsReady:
   {

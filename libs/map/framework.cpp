@@ -5,6 +5,7 @@
 #include "map/place_page_info.hpp"
 #include "map/raster_tile_provider.hpp"
 #include "map/tomtom_traffic_tile_provider.hpp"
+#include "map/tomtom_traffic_helpers.hpp"
 #include "map/relation_track.hpp"
 #include "map/track_mark.hpp"
 #include "map/user_mark.hpp"
@@ -95,12 +96,16 @@ enum class TomTomRoadClass
 
 TomTomRoadClass GetTomTomRoadClass(std::string const & roadType)
 {
-  if (roadType == "Motorway" || roadType == "International road" || roadType == "Major road")
+  if (roadType == "Motorway" || roadType == "International road" || roadType == "Major road" ||
+      roadType == "motorway" || roadType == "motorway_link" || roadType == "trunk" ||
+      roadType == "trunk_link" || roadType == "primary" || roadType == "primary_link")
     return TomTomRoadClass::Major;
-  if (roadType == "Secondary road" || roadType == "Connecting road" || roadType == "Major local road")
+  if (roadType == "Secondary road" || roadType == "Connecting road" || roadType == "Major local road" ||
+      roadType == "secondary" || roadType == "secondary_link" || roadType == "tertiary" ||
+      roadType == "tertiary_link")
     return TomTomRoadClass::Medium;
   if (roadType == "Local road" || roadType == "Minor local road" || roadType == "Non public road" ||
-      roadType == "Parking road")
+      roadType == "Parking road" || roadType == "street" || roadType == "service" || roadType == "track")
     return TomTomRoadClass::Local;
   return TomTomRoadClass::Unsupported;
 }
@@ -2832,6 +2837,10 @@ void Framework::SetTomTomTrafficLines(df::TileKey const & tileKey, std::vector<T
   {
     m_routingManager.UpdateTrafficFromTomTomTiles(tileKey, routeLines);
   });
+  // The vector-tile result has no raster image to bind. Tell the tile scheduler that the request
+  // finished so the one-minute refresh can request this tile again.
+  if (m_drapeEngine)
+    m_drapeEngine->OnTomTomTrafficTileReady(tileKey);
 
   // A tile request may complete after routing has hidden the map-wide overlay. Do not let that
   // late callback redraw traffic roads over the route preview or navigation screen.
@@ -2938,13 +2947,9 @@ void Framework::RequestTomTomTrafficTilesForRoute()
   df::TTilesCollection tiles;
   for (size_t i = 1; i < points.size(); ++i)
   {
-    auto const from = df::GetTileKeyByPoint(points[i - 1], kRouteTrafficTileZoom);
-    auto const to = df::GetTileKeyByPoint(points[i], kRouteTrafficTileZoom);
-    for (int y = std::min(from.m_y, to.m_y); y <= std::max(from.m_y, to.m_y); ++y)
-    {
-      for (int x = std::min(from.m_x, to.m_x); x <= std::max(from.m_x, to.m_x); ++x)
-        tiles.emplace(x, y, kRouteTrafficTileZoom);
-    }
+    auto const segmentTiles =
+        tomtom_traffic::TomTomRouteTilesForSegment(points[i - 1], points[i], kRouteTrafficTileZoom);
+    tiles.insert(segmentTiles.begin(), segmentTiles.end());
   }
 
   LOG(LINFO, ("TomTomRoute: queuing", tiles.size(), "tiles gen=", generation,
@@ -2971,9 +2976,9 @@ void Framework::RequestTomTomTrafficTileForRoute(df::TileKey const & tileKey, ui
   if (m_tomTomTrafficTileProvider->RequestTile(tileKey, dp::BackgroundMode::Traffic, true /* forRoute */))
     return;
 
-  // RequestTile returned false only when the per-minute batch cap is full. Retry after a second
-  // so all route tiles eventually fill in even if the first attempt lands in a full batch.
-  if (retryCount >= 3)
+  // RequestTile returned false when the per-minute batch cap or the per-second QPS guard is full.
+  // Retry for a few seconds so a 60-tile route fills within a minute at 10 requests/second.
+  if (retryCount >= 12)
     return;
   GetPlatform().RunDelayedTask(Platform::Thread::Background, std::chrono::seconds(1),
                                 [this, tileKey, generation, retryCount]
@@ -4161,6 +4166,7 @@ void Framework::OnRoutePreviewStateChanged(bool active)
     // Delayed work belongs to the route that created it; do not fetch tiles after its preview has
     // been dismissed.
     ++m_tomTomRouteTrafficRequestGeneration;
+    m_routingManager.ClearTrafficFromTomTomTiles();
   }
 }
 

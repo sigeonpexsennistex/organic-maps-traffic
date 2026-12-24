@@ -323,6 +323,13 @@ void TileBackgroundRenderer::SetTileBackgroundData(ref_ptr<dp::GraphicsContext> 
   }
 }
 
+void TileBackgroundRenderer::OnTrafficTileReady(TileKey const & tileKey)
+{
+  m_awaitingTiles.erase(tileKey);
+  m_refreshTiles.erase(tileKey);
+  m_refreshingTiles.erase(tileKey);
+}
+
 void TileBackgroundRenderer::AcquireImageRef(std::string const & uid)
 {
   auto it = m_images.find(uid);

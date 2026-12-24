@@ -345,6 +345,7 @@ bool ParseTrafficVectorTile(std::string_view data, df::TileKey const & tileKey, 
       std::string roadType;
       bool oneSide = false;
       bool leftHandTraffic = false;
+      bool roadClosure = false;
       for (size_t tag = 0; tag + 1 < feature.m_tags.size(); tag += 2)
       {
         uint32_t const keyIndex = feature.m_tags[tag];
@@ -354,11 +355,11 @@ bool ParseTrafficVectorTile(std::string_view data, df::TileKey const & tileKey, 
 
         std::string const & keyName = keys[keyIndex];
         VectorValue const & value = values[valueIndex];
-        if (keyName == "traffic_level" && value.m_number.has_value())
+        if ((keyName == "traffic_level" || keyName == "relative_speed") && value.m_number.has_value())
         {
           trafficLevel = *value.m_number;
         }
-        else if (keyName == "road_type" && value.m_string.has_value())
+        else if ((keyName == "road_type" || keyName == "road_category") && value.m_string.has_value())
         {
           roadType = *value.m_string;
         }
@@ -366,11 +367,21 @@ bool ParseTrafficVectorTile(std::string_view data, df::TileKey const & tileKey, 
         {
           oneSide = *value.m_string == "one_side";
         }
+        else if (keyName == "part_of_two_way_road")
+        {
+          oneSide = value.m_bool.value_or(false);
+        }
+        else if (keyName == "road_closure")
+        {
+          roadClosure = value.m_bool.value_or(false);
+        }
         else if (keyName == "left_hand_traffic" && value.m_bool.value_or(false))
         {
           leftHandTraffic = true;
         }
       }
+      if (roadClosure)
+        trafficLevel = 0.0;
       auto featureLines = DecodeGeometry(feature, trafficLevel, roadType, oneSide, leftHandTraffic, extent, tileKey);
       lines.insert(lines.end(), std::make_move_iterator(featureLines.begin()), std::make_move_iterator(featureLines.end()));
     }
@@ -394,6 +405,15 @@ int ToWebY(df::TileKey const & key)
 
 }  // namespace
 
+namespace tomtom_traffic
+{
+bool ParseTrafficVectorTileForTests(std::string_view const data, df::TileKey const & tileKey,
+                                    std::vector<TomTomTrafficLine> & lines)
+{
+  return ParseTrafficVectorTile(data, tileKey, lines);
+}
+}  // namespace tomtom_traffic
+
 TomTomTrafficTileProvider::TomTomTrafficTileProvider(TVectorReadyFn onVectorReady)
   : m_onVectorReady(std::move(onVectorReady))
 {
@@ -410,14 +430,20 @@ void TomTomTrafficTileProvider::SetApiKeys(std::vector<std::string> keys)
   m_activeKeyIndex = 0;
 }
 
-void TomTomTrafficTileProvider::RotateKey(size_t failedKeyIndex)
+void TomTomTrafficTileProvider::HandleRateLimit(size_t failedKeyIndex)
 {
   std::lock_guard lock(m_mutex);
+  if (failedKeyIndex >= m_apiKeys.size())
+    return;
+
+  // A 429 means this key has no usable allowance right now. Mark it used for this UTC month so a
+  // later request does not select it again after the other keys reach their local caps.
+  settings::Set(tomtom_traffic::TomTomMonthlyQuotaKey(kMonthlyQuotaKeyPrefix, tomtom_traffic::CurrentTomTomUtcMonth(),
+                                                     failedKeyIndex),
+                kMaxTilesPerKeyPerMonth);
   if (m_apiKeys.size() > 1)
-  {
     m_activeKeyIndex = (failedKeyIndex + 1) % m_apiKeys.size();
-    LOG(LINFO, ("TomTomTrafficTileProvider: key returned 429, trying index", m_activeKeyIndex));
-  }
+  LOG(LINFO, ("TomTomTrafficTileProvider: key returned 429, marked exhausted; trying index", m_activeKeyIndex));
 }
 
 bool TomTomTrafficTileProvider::HasApiKey() const
@@ -442,6 +468,13 @@ bool TomTomTrafficTileProvider::ReserveRequestLocked(bool forRoute, size_t & key
   }
   if (m_batchCount >= kMaxTilesPerBatch)
     return false;
+  if (now - m_secondStartSeconds >= 1)
+  {
+    m_secondStartSeconds = now;
+    m_secondCount = 0;
+  }
+  if (m_secondCount >= kMaxRequestsPerSecond)
+    return false;
 
   std::string const month = tomtom_traffic::CurrentTomTomUtcMonth();
   std::vector<uint32_t> used(m_apiKeys.size(), 0);
@@ -463,6 +496,7 @@ bool TomTomTrafficTileProvider::ReserveRequestLocked(bool forRoute, size_t & key
   m_activeKeyIndex = *available;
   m_lastRequestSeconds = now;
   ++m_batchCount;
+  ++m_secondCount;
   return true;
 }
 
@@ -478,38 +512,43 @@ bool TomTomTrafficTileProvider::RequestTile(df::TileKey const & tileKey, dp::Bac
 
   std::string apiKey;
   size_t keyIndex = 0;
+  uint64_t requestGeneration = 0;
   {
     std::lock_guard lock(m_mutex);
-    if (m_apiKeys.empty() || !m_active.insert(tileKey).second)
-      return !m_apiKeys.empty();
-    if (!ReserveRequestLocked(forRoute, keyIndex))
-    {
-      m_active.erase(tileKey);
+    if (m_apiKeys.empty())
       return false;
-    }
+    if (m_requestTracker.IsActive(tileKey))
+      return true;
+    if (!ReserveRequestLocked(forRoute, keyIndex))
+      return false;
+    requestGeneration = m_requestTracker.Start(tileKey);
     apiKey = m_apiKeys[keyIndex];
   }
 
   int const x = ToWebX(tileKey);
-  // A new identifier each minute lets the renderer upload an updated image beside the old one and
-  // atomically swap it in when ready instead of briefly clearing the traffic layer.
-  std::string const uid = "tomtom-flow-relative/" + std::to_string(NowSeconds() / 60) + "/" + std::to_string(z) + "/" +
+  // Stable log identifier for this tile/minute. Vector flow results go to DrapeApi, not the old
+  // raster tile-image upload path.
+  std::string const uid = "tomtom-orbis-flow/" + std::to_string(NowSeconds() / 60) + "/" + std::to_string(z) + "/" +
                           std::to_string(x) + "/" + std::to_string(y);
-  // Vector tile (PBF/MVT) for the relative flow style: all roads colored relative to their
-  // free-flow speed. Parsed by ParseTrafficVectorTile() and forwarded to the vector ready callback.
-  std::string const url = "https://api.tomtom.com/traffic/map/4/tile/flow/relative/" + std::to_string(z) + "/" +
-                          std::to_string(x) + "/" + std::to_string(y) + ".pbf?key=" + apiKey;
+  // Orbis v2 vector flow tile. The response carries relative_speed, road_category and
+  // part_of_two_way_road values; ParseTrafficVectorTile() also accepts the legacy tag names.
+  std::string const url = "https://api.tomtom.com/maps/orbis/traffic/flow/vector/tile/" + std::to_string(z) + "/" +
+                          std::to_string(x) + "/" + std::to_string(y) + "?apiVersion=2&key=" + apiKey +
+                          "&attributes=tags(relative_speed,road_category,left_hand_traffic,road_closure,"
+                          "part_of_two_way_road)";
 
   platform::HttpClient request(url);
   request.SetTimeout(kTomTomTrafficRequestTimeoutSec);
   request.SetFollowRedirects(true);
-  request.RunHttpRequestAsync([this, tileKey, uid, keyIndex](platform::HttpClient::Result result)
+  request.RunHttpRequestAsync([this, tileKey, uid, keyIndex, requestGeneration](platform::HttpClient::Result result)
   {
+    // A cancel or a newer request for the same tile invalidates this generation. Such a response
+    // must neither clear the newer request's marker nor deliver stale geometry.
+    bool const wasActive = DropActive(tileKey, requestGeneration);
     if (!result.m_success || result.m_errorCode != 200 || result.m_serverResponse.empty())
     {
-      if (result.m_errorCode == 429)
-        RotateKey(keyIndex);
-      DropActive(tileKey);
+      if (wasActive && result.m_errorCode == 429)
+        HandleRateLimit(keyIndex);
       return;
     }
 
@@ -517,11 +556,10 @@ bool TomTomTrafficTileProvider::RequestTile(df::TileKey const & tileKey, dp::Bac
     if (!ParseTrafficVectorTile(result.m_serverResponse, tileKey, lines))
     {
       LOG(LWARNING, ("TomTomTrafficTileProvider: cannot parse relative vector tile", uid));
-      DropActive(tileKey);
       return;
     }
 
-    if (DropActive(tileKey))
+    if (wasActive)
       m_onVectorReady(tileKey, std::move(lines));
   });
   return true;
@@ -529,17 +567,18 @@ bool TomTomTrafficTileProvider::RequestTile(df::TileKey const & tileKey, dp::Bac
 
 void TomTomTrafficTileProvider::CancelTile(df::TileKey const & tileKey, dp::BackgroundMode)
 {
-  DropActive(tileKey);
+  std::lock_guard lock(m_mutex);
+  m_requestTracker.Cancel(tileKey);
 }
 
 bool TomTomTrafficTileProvider::IsActive(df::TileKey const & tileKey) const
 {
   std::lock_guard lock(m_mutex);
-  return m_active.count(tileKey) != 0;
+  return m_requestTracker.IsActive(tileKey);
 }
 
-bool TomTomTrafficTileProvider::DropActive(df::TileKey const & tileKey)
+bool TomTomTrafficTileProvider::DropActive(df::TileKey const & tileKey, uint64_t requestGeneration)
 {
   std::lock_guard lock(m_mutex);
-  return m_active.erase(tileKey) != 0;
+  return m_requestTracker.Finish(tileKey, requestGeneration);
 }

@@ -1,15 +1,18 @@
 #pragma once
 
+#include "map/tomtom_traffic_helpers.hpp"
+
 #include "drape_frontend/tile_key.hpp"
 
 #include "drape/drape_global.hpp"
 
 #include "geometry/rect2d.hpp"
 
+#include <cstdint>
 #include <functional>
 #include <mutex>
 #include <string>
-#include <unordered_set>
+#include <string_view>
 #include <vector>
 #include <cstddef>
 
@@ -26,10 +29,18 @@ struct TomTomTrafficLine
   bool m_leftHandTraffic = false;
 };
 
+namespace tomtom_traffic
+{
+// Thin test seam for the MVT parser; the production path calls the internal parser directly.
+bool ParseTrafficVectorTileForTests(std::string_view data, df::TileKey const & tileKey,
+                                    std::vector<TomTomTrafficLine> & lines);
+}  // namespace tomtom_traffic
+
 class TomTomTrafficTileProvider
 {
 public:
   static constexpr uint32_t kMaxTilesPerBatch = 60;
+  static constexpr uint32_t kMaxRequestsPerSecond = 10;
   // TomTom's Traffic Flow & Incidents Vector Tiles free allowance is 200,000 requests per API key
   // per month (checked 2026-12-23). Stop 10,000 below it per key for unexpected retries.
   static constexpr uint32_t kMaxTilesPerKeyPerMonth = 190000;
@@ -51,15 +62,17 @@ public:
 private:
   bool ReserveRequestLocked(bool forRoute, size_t & keyIndex);
   bool IsActive(df::TileKey const & tileKey) const;
-  bool DropActive(df::TileKey const & tileKey);
-  void RotateKey(size_t failedKeyIndex);
+  bool DropActive(df::TileKey const & tileKey, uint64_t requestGeneration);
+  void HandleRateLimit(size_t failedKeyIndex);
 
   TVectorReadyFn const m_onVectorReady;
   mutable std::mutex m_mutex;
   std::vector<std::string> m_apiKeys;
   size_t m_activeKeyIndex = 0;
-  std::unordered_set<df::TileKey> m_active;
+  tomtom_traffic::TomTomRequestTracker m_requestTracker;
   int64_t m_batchStartSeconds = 0;
   int64_t m_lastRequestSeconds = 0;
   uint32_t m_batchCount = 0;
+  int64_t m_secondStartSeconds = 0;
+  uint32_t m_secondCount = 0;
 };

@@ -115,7 +115,8 @@ public:
     SetTileBackgroundData,
     SetTileBackgroundMode,
     AssignTileBackgroundImage,
-    EnableTomTomTraffic
+    EnableTomTomTraffic,
+    TomTomTrafficTileReady
   };
 
   virtual ~Message() = default;

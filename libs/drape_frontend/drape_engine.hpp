@@ -264,6 +264,7 @@ public:
   void SetTileBackgroundData(df::TileKey const & tileKey, std::string const & imageUid, m2::RectF const & rect,
                              dp::BackgroundMode mode);
   void SetTomTomTrafficEnabled(bool enabled, bool routeTrafficEnabled);
+  void OnTomTomTrafficTileReady(df::TileKey const & tileKey);
   void SetTileBackgroundMode(dp::BackgroundMode mode, float satelliteAreaOpacity = 0.5f);
 
   dp::ApiVersion GetApiVersion() const { return m_frontend->GetApiVersion(); }

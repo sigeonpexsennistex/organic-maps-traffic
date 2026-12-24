@@ -100,6 +100,7 @@ uint32_t constexpr kInvalidTransactionId = 0;
 auto constexpr kTomTomTrafficRouteRefreshInterval = std::chrono::minutes(2);
 double constexpr kTomTomFasterRouteMinSavingsSec = 3.0 * 60.0;
 double constexpr kTomTomFasterRouteMinSavingsRatio = 0.08;
+size_t constexpr kMaxTomTomTrafficLinesTiles = 512;
 // TomTom's vector-road centerline and the route geometry may originate from different map
 // revisions. A 40 m corridor still excludes crossing streets once the parallel-direction check
 // below is applied, while accepting ordinary map-source offsets and freeway carriageways.
@@ -579,16 +580,30 @@ void RoutingManager::UpdateTrafficFromTomTomTiles(df::TileKey const & tileKey,
   if (m_currentRouterType != RouterType::Vehicle)
     return;
 
+  auto const * route = m_routingSession.GetRoute();
+  if (!route || !route->IsValid())
+    return;
+
   LOG(LINFO, ("TomTomRoute: tile", tileKey.m_x, tileKey.m_y, tileKey.m_zoomLevel, "lines:", lines.size(),
               "total_tiles:", m_tomTomTrafficLinesByTile.size() + 1));
 
-  m_tomTomTrafficLinesByTile[tileKey] = lines;
-
-  auto const * route = m_routingSession.GetRoute();
-  if (!route || !route->IsValid())
+  auto const existing = m_tomTomTrafficLinesByTile.find(tileKey);
+  if (existing != m_tomTomTrafficLinesByTile.end())
   {
-    LOG(LINFO, ("TomTomRoute: skipping InsertRoute — route null or invalid"));
-    return;
+    existing->second = lines;
+    m_tomTomTrafficLinesLru.remove(tileKey);
+  }
+  else
+    m_tomTomTrafficLinesByTile.emplace(tileKey, lines);
+  m_tomTomTrafficLinesLru.push_back(tileKey);
+
+  // The map overlay has its own 90-tile budget. Route refinement only needs a bounded recent
+  // window of traffic geometry; this LRU cap stops a long session from accumulating every tile.
+  while (m_tomTomTrafficLinesByTile.size() > kMaxTomTomTrafficLinesTiles)
+  {
+    df::TileKey const expired = m_tomTomTrafficLinesLru.front();
+    m_tomTomTrafficLinesLru.pop_front();
+    m_tomTomTrafficLinesByTile.erase(expired);
   }
 
   // Concurrent route tiles all arrive within a short window. Coalesce them into a single
@@ -614,6 +629,7 @@ void RoutingManager::ClearTrafficFromTomTomTiles()
   CHECK_THREAD_CHECKER(m_threadChecker, ());
   m_tomTomTileRefreshPending = false;
   m_tomTomTrafficLinesByTile.clear();
+  m_tomTomTrafficLinesLru.clear();
 }
 
 void RoutingManager::RefineTrafficFromTomTomTiles(df::Subroute & subroute) const

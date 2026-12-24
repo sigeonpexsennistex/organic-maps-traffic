@@ -1,10 +1,19 @@
 #include "testing/testing.hpp"
 
 #include "map/tomtom_traffic_helpers.hpp"
+#include "map/tomtom_traffic_tile_provider.hpp"
+
+#include "platform/settings.hpp"
 
 #include "geometry/mercator.hpp"
 
 #include "traffic/speed_groups.hpp"
+
+#include <cstring>
+#include <set>
+#include <string>
+#include <utility>
+#include <vector>
 
 namespace tomtom_traffic_tests
 {
@@ -18,6 +27,113 @@ using traffic::SpeedGroup;
 // N-S route along La Brea longitude — routeStart is the northern end.
 m2::PointD RouteStart() { return mercator::FromLatLon({34.010, -118.361}); }
 m2::PointD RouteEnd()   { return mercator::FromLatLon({34.000, -118.361}); }
+
+namespace
+{
+void AppendVarint(std::string & out, uint64_t value)
+{
+  do
+  {
+    uint8_t byte = static_cast<uint8_t>(value & 0x7f);
+    value >>= 7;
+    if (value != 0)
+      byte |= 0x80;
+    out.push_back(static_cast<char>(byte));
+  } while (value != 0);
+}
+
+void AppendBytesField(std::string & out, uint32_t const field, std::string_view const bytes)
+{
+  AppendVarint(out, (static_cast<uint64_t>(field) << 3) | 2);
+  AppendVarint(out, bytes.size());
+  out.append(bytes);
+}
+
+void AppendVarintField(std::string & out, uint32_t const field, uint64_t const value)
+{
+  AppendVarint(out, static_cast<uint64_t>(field) << 3);
+  AppendVarint(out, value);
+}
+
+std::string PackVarints(std::vector<uint32_t> const & values)
+{
+  std::string out;
+  for (uint32_t const value : values)
+    AppendVarint(out, value);
+  return out;
+}
+
+std::string StringValue(std::string_view const value)
+{
+  std::string out;
+  AppendBytesField(out, 1, value);
+  return out;
+}
+
+std::string DoubleValue(double const value)
+{
+  uint64_t bits = 0;
+  std::memcpy(&bits, &value, sizeof(bits));
+  std::string out;
+  AppendVarint(out, (3u << 3) | 1);
+  for (uint32_t i = 0; i < 8; ++i)
+    out.push_back(static_cast<char>((bits >> (i * 8)) & 0xff));
+  return out;
+}
+
+std::string BoolValue(bool const value)
+{
+  std::string out;
+  AppendVarintField(out, 7, value ? 1 : 0);
+  return out;
+}
+
+// Builds one line feature for a "Traffic flow" layer. The feature runs from (0, 0) to (100, 100)
+// in extent coordinates, with a single tag pair per entry in |keys| and |values|.
+std::string TrafficFlowTile(std::vector<std::string> const & keys, std::vector<std::string> const & values)
+{
+  std::vector<uint32_t> tags;
+  for (uint32_t i = 0; i < keys.size(); ++i)
+  {
+    tags.push_back(i);
+    tags.push_back(i);
+  }
+
+  // MVT geometry: MoveTo(1) at (0, 0), LineTo(1) to (100, 100) zig-zag encoded.
+  std::vector<uint32_t> const geometry = {9, 0, 0, 10, 200, 200};
+  std::string feature;
+  AppendVarintField(feature, 3, 2 /* LINESTRING */);
+  AppendBytesField(feature, 2, PackVarints(tags));
+  AppendBytesField(feature, 4, PackVarints(geometry));
+
+  std::string layer;
+  AppendBytesField(layer, 1, "Traffic flow");
+  AppendBytesField(layer, 2, feature);
+  for (std::string const & key : keys)
+    AppendBytesField(layer, 3, key);
+  for (std::string const & value : values)
+    AppendBytesField(layer, 4, value);
+  AppendVarintField(layer, 5, 4096);
+
+  std::string tile;
+  AppendBytesField(tile, 3, layer);
+  return tile;
+}
+
+m2::PointD PointInTile(int const x, int const y, int const zoom)
+{
+  double const tileSize = mercator::Bounds::kRangeX / (1 << (zoom - 1));
+  return m2::PointD((x + 0.5) * tileSize, (y + 0.5) * tileSize);
+}
+
+std::set<std::pair<int, int>> TileXY(std::vector<df::TileKey> const & tiles)
+{
+  std::set<std::pair<int, int>> result;
+  for (df::TileKey const & tile : tiles)
+    result.emplace(tile.m_x, tile.m_y);
+  return result;
+}
+}  // namespace
 
 // ---------------------------------------------------------------------------
 // SpeedGroupForTrafficLevel — boundary and interior values
@@ -356,6 +472,127 @@ UNIT_TEST(TomTomQuota_EmptyKeyList)
 UNIT_TEST(TomTomQuota_MonthlySettingKey)
 {
   TEST_EQUAL(TomTomMonthlyQuotaKey("prefix", "2026-12", 2), "prefix:2026-12:2", ());
+}
+
+UNIT_TEST(TomTomQuota_SettingsRoundTrip)
+{
+  std::string const key = TomTomMonthlyQuotaKey("TomTomTrafficQuotaTest", "2000-01", 0);
+  settings::Set(key, 123u);
+  uint32_t stored = 0;
+  TEST(settings::Get(key, stored), ());
+  TEST_EQUAL(stored, 123u, ());
+  settings::Delete(key);
+}
+
+// ---------------------------------------------------------------------------
+// Traffic flow MVT parser — Orbis v2 and legacy tag names
+// ---------------------------------------------------------------------------
+
+UNIT_TEST(TomTomTraffic_ParseOrbisFlowTags)
+{
+  auto const data = TrafficFlowTile({"relative_speed", "road_category", "part_of_two_way_road"},
+                                    {DoubleValue(0.4), StringValue("motorway"), BoolValue(true)});
+  std::vector<TomTomTrafficLine> lines;
+  TEST(ParseTrafficVectorTileForTests(data, df::TileKey(0, 0, 12), lines), ());
+  TEST_EQUAL(lines.size(), 1u, ());
+  TEST_ALMOST_EQUAL_ABS(lines[0].m_trafficLevel, 0.4, 1e-9, ());
+  TEST_EQUAL(lines[0].m_roadType, "motorway", ());
+  TEST(lines[0].m_oneSide, ());
+  TEST_EQUAL(lines[0].m_points.size(), 2u, ());
+}
+
+UNIT_TEST(TomTomTraffic_ParseLegacyFlowTags)
+{
+  auto const data = TrafficFlowTile({"traffic_level", "road_type", "traffic_road_coverage"},
+                                    {DoubleValue(0.4), StringValue("Motorway"), StringValue("one_side")});
+  std::vector<TomTomTrafficLine> lines;
+  TEST(ParseTrafficVectorTileForTests(data, df::TileKey(0, 0, 12), lines), ());
+  TEST_EQUAL(lines.size(), 1u, ());
+  TEST_ALMOST_EQUAL_ABS(lines[0].m_trafficLevel, 0.4, 1e-9, ());
+  TEST_EQUAL(lines[0].m_roadType, "Motorway", ());
+  TEST(lines[0].m_oneSide, ());
+}
+
+UNIT_TEST(TomTomTraffic_ParseRoadClosure)
+{
+  auto const data =
+      TrafficFlowTile({"relative_speed", "road_closure"}, {DoubleValue(0.8), BoolValue(true)});
+  std::vector<TomTomTrafficLine> lines;
+  TEST(ParseTrafficVectorTileForTests(data, df::TileKey(0, 0, 12), lines), ());
+  TEST_EQUAL(lines.size(), 1u, ());
+  TEST_EQUAL(lines[0].m_trafficLevel, 0.0, ());
+}
+
+UNIT_TEST(TomTomTraffic_ParseRejectsTruncatedTile)
+{
+  std::vector<TomTomTrafficLine> lines;
+  std::string const truncated = std::string("\x1a\x05", 2);
+  TEST(!ParseTrafficVectorTileForTests(truncated, df::TileKey(0, 0, 12), lines), ());
+}
+
+// ---------------------------------------------------------------------------
+// Route tile traversal
+// ---------------------------------------------------------------------------
+
+UNIT_TEST(TomTomRouteTiles_HorizontalRun)
+{
+  auto const tiles = TomTomRouteTilesForSegment(PointInTile(0, 0, 17), PointInTile(3, 0, 17), 17);
+  TEST_EQUAL(tiles.size(), 4u, ());
+  TEST_EQUAL(tiles.front().m_x, 0, ());
+  TEST_EQUAL(tiles.back().m_x, 3, ());
+}
+
+UNIT_TEST(TomTomRouteTiles_DiagonalIsLinear)
+{
+  auto const tiles = TomTomRouteTilesForSegment(PointInTile(0, 0, 17), PointInTile(5, 5, 17), 17);
+  TEST_EQUAL(tiles.size(), 11u, ());
+}
+
+UNIT_TEST(TomTomRouteTiles_DoesNotUseBoundingBox)
+{
+  auto const tiles = TomTomRouteTilesForSegment(PointInTile(0, 0, 17), PointInTile(100, 100, 17), 17);
+  TEST(tiles.size() < 250u, (tiles.size()));
+  auto const set = TileXY(tiles);
+  TEST_EQUAL(set.count({0, 0}), 1u, ());
+  TEST_EQUAL(set.count({100, 100}), 1u, ());
+  TEST_EQUAL(set.count({100, 0}), 0u, ());
+}
+
+UNIT_TEST(TomTomRouteTiles_CrossesAntimeridian)
+{
+  auto const tiles = TomTomRouteTilesForSegment(PointInTile(32767, 0, 17), PointInTile(-32768, 0, 17), 17);
+  TEST_EQUAL(tiles.size(), 2u, ());
+  auto const set = TileXY(tiles);
+  TEST_EQUAL(set.count({32767, 0}), 1u, ());
+  TEST_EQUAL(set.count({-32768, 0}), 1u, ());
+}
+
+UNIT_TEST(TomTomRouteTiles_ZeroLength)
+{
+  auto const p = PointInTile(0, 0, 17);
+  auto const tiles = TomTomRouteTilesForSegment(p, p, 17);
+  TEST_EQUAL(tiles.size(), 1u, ());
+}
+
+// ---------------------------------------------------------------------------
+// Request generation tracker — the cancellation race
+// ---------------------------------------------------------------------------
+
+UNIT_TEST(TomTomRequestTracker_CancelledGenerationCannotFinishNewRequest)
+{
+  TomTomRequestTracker tracker;
+  df::TileKey const tile(0, 0, 17);
+  uint64_t const oldGeneration = tracker.Start(tile);
+  tracker.Cancel(tile);
+  uint64_t const newGeneration = tracker.Start(tile);
+
+  TEST_NOT_EQUAL(oldGeneration, newGeneration, ());
+  TEST(tracker.IsActive(tile), ());
+  TEST(!tracker.Finish(tile, oldGeneration), ());
+  TEST(tracker.IsActive(tile), ());
+  TEST(tracker.Finish(tile, newGeneration), ());
+  TEST(!tracker.IsActive(tile), ());
+  TEST(!tracker.Finish(tile, newGeneration), ());
 }
 
 }  // namespace tomtom_traffic_tests

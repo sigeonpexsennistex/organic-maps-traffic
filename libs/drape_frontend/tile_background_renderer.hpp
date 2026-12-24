@@ -51,6 +51,9 @@ public:
   // Binds a tile to an image with a sub-rect (full image is (0, 0, 1, 1)).
   void SetTileBackgroundData(ref_ptr<dp::GraphicsContext> context, TileKey const & tileKey,
                              std::string const & imageUid, m2::RectF const & rect);
+  // Vector traffic received geometry for this tile. It does not replace an image binding; it only
+  // ends the in-flight wait so the next minute refresh can request the tile again.
+  void OnTrafficTileReady(TileKey const & tileKey);
 
   void SetBackgroundMode(ref_ptr<dp::GraphicsContext> context, dp::BackgroundMode mode);
   dp::BackgroundMode GetBackgroundMode() const;

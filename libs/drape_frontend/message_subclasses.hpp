@@ -1529,6 +1529,20 @@ private:
   bool m_routeTrafficEnabled;
 };
 
+class TomTomTrafficTileReadyMessage : public Message
+{
+public:
+  explicit TomTomTrafficTileReadyMessage(df::TileKey const & tileKey)
+    : m_tileKey(tileKey)
+  {}
+
+  Type GetType() const override { return Type::TomTomTrafficTileReady; }
+  df::TileKey const & GetTileKey() const { return m_tileKey; }
+
+private:
+  df::TileKey m_tileKey;
+};
+
 class SetTileBackgroundModeMessage : public Message
 {
 public:

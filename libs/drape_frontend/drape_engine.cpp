@@ -1012,6 +1012,13 @@ void DrapeEngine::SetTomTomTrafficEnabled(bool enabled, bool routeTrafficEnabled
                                   MessagePriority::Normal);
 }
 
+void DrapeEngine::OnTomTomTrafficTileReady(df::TileKey const & tileKey)
+{
+  m_threadCommutator->PostMessage(ThreadsCommutator::RenderThread,
+                                  make_unique_dp<TomTomTrafficTileReadyMessage>(tileKey),
+                                  MessagePriority::Normal);
+}
+
 void DrapeEngine::SetTileBackgroundMode(dp::BackgroundMode mode, float satelliteAreaOpacity /* = 0.5f */)
 {
   m_threadCommutator->PostMessage(ThreadsCommutator::ResourceUploadThread,

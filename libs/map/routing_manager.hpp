@@ -25,6 +25,7 @@
 
 #include <chrono>
 #include <functional>
+#include <list>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -406,6 +407,7 @@ private:
   std::vector<std::string> m_tomTomTrafficApiKeys;
   bool m_tomTomTrafficRoutingEnabled = false;
   std::map<df::TileKey, std::vector<TomTomTrafficLine>> m_tomTomTrafficLinesByTile;
+  std::list<df::TileKey> m_tomTomTrafficLinesLru;
   bool m_tomTomTileRefreshPending = false;
   std::chrono::steady_clock::time_point m_lastTomTomTrafficRouteRefresh;
   std::shared_ptr<routing::RoutesResult> m_pendingTomTomRoute;
