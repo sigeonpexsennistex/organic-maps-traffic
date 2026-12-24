@@ -1,4 +1,5 @@
 #include "map/tomtom_traffic_tile_provider.hpp"
+#include "map/tomtom_traffic_helpers.hpp"
 
 #include "platform/http_client.hpp"
 #include "platform/settings.hpp"
@@ -9,37 +10,19 @@
 #include <algorithm>
 #include <chrono>
 #include <cstring>
-#include <ctime>
-#include <iomanip>
 #include <iterator>
 #include <limits>
 #include <optional>
-#include <sstream>
 #include <string_view>
 
 namespace
 {
 double constexpr kTomTomTrafficRequestTimeoutSec = 10.0;
-std::string_view constexpr kDailyDateKey = "TomTomTrafficTileDate";
-std::string_view constexpr kDailyCountKey = "TomTomTrafficTileCount";
+std::string_view constexpr kMonthlyQuotaKeyPrefix = "TomTomTrafficTileMonthly";
 
 int64_t NowSeconds()
 {
   return std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count();
-}
-
-std::string TodayUtc()
-{
-  std::time_t const now = std::time(nullptr);
-  std::tm utc{};
-#if defined(OMIM_OS_WINDOWS)
-  gmtime_s(&utc, &now);
-#else
-  gmtime_r(&now, &utc);
-#endif
-  std::ostringstream out;
-  out << std::put_time(&utc, "%Y-%m-%d");
-  return out.str();
 }
 
 bool ReadVarint(std::string_view data, size_t & pos, uint64_t & value)
@@ -427,13 +410,13 @@ void TomTomTrafficTileProvider::SetApiKeys(std::vector<std::string> keys)
   m_activeKeyIndex = 0;
 }
 
-void TomTomTrafficTileProvider::RotateKey()
+void TomTomTrafficTileProvider::RotateKey(size_t failedKeyIndex)
 {
   std::lock_guard lock(m_mutex);
   if (m_apiKeys.size() > 1)
   {
-    m_activeKeyIndex = (m_activeKeyIndex + 1) % m_apiKeys.size();
-    LOG(LINFO, ("TomTomTrafficTileProvider: key exhausted (429), rotating to index", m_activeKeyIndex));
+    m_activeKeyIndex = (failedKeyIndex + 1) % m_apiKeys.size();
+    LOG(LINFO, ("TomTomTrafficTileProvider: key returned 429, trying index", m_activeKeyIndex));
   }
 }
 
@@ -444,7 +427,7 @@ bool TomTomTrafficTileProvider::HasApiKey() const
 }
 
 
-bool TomTomTrafficTileProvider::ReserveRequestLocked(bool forRoute)
+bool TomTomTrafficTileProvider::ReserveRequestLocked(bool forRoute, size_t & keyIndex)
 {
   int64_t const now = NowSeconds();
   // Spread map-panning requests out to avoid a burst when the user starts scrolling. Route tiles
@@ -460,19 +443,24 @@ bool TomTomTrafficTileProvider::ReserveRequestLocked(bool forRoute)
   if (m_batchCount >= kMaxTilesPerBatch)
     return false;
 
-  std::string const today = TodayUtc();
-  std::string savedDate;
-  uint32_t savedCount = 0;
-  settings::TryGet(kDailyDateKey, savedDate);
-  settings::TryGet(kDailyCountKey, savedCount);
-  if (savedDate != today)
-    savedCount = 0;
-  if (savedCount >= kMaxTilesPerDay * m_apiKeys.size())
+  std::string const month = tomtom_traffic::CurrentTomTomUtcMonth();
+  std::vector<uint32_t> used(m_apiKeys.size(), 0);
+  for (size_t i = 0; i < m_apiKeys.size(); ++i)
+  {
+    settings::TryGet(tomtom_traffic::TomTomMonthlyQuotaKey(kMonthlyQuotaKeyPrefix, month, i),
+                     used[i]);
+  }
+
+  auto const available =
+      tomtom_traffic::TomTomFirstKeyWithQuota(used, m_activeKeyIndex, kMaxTilesPerKeyPerMonth);
+  if (!available)
     return false;
 
   // Reserve before the HTTP attempt: a timeout, 404, or process crash still cannot cause an overage.
-  settings::Set(kDailyDateKey, today);
-  settings::Set(kDailyCountKey, savedCount + 1);
+  settings::Set(tomtom_traffic::TomTomMonthlyQuotaKey(kMonthlyQuotaKeyPrefix, month, *available),
+                used[*available] + 1);
+  keyIndex = *available;
+  m_activeKeyIndex = *available;
   m_lastRequestSeconds = now;
   ++m_batchCount;
   return true;
@@ -489,16 +477,17 @@ bool TomTomTrafficTileProvider::RequestTile(df::TileKey const & tileKey, dp::Bac
     return false;
 
   std::string apiKey;
+  size_t keyIndex = 0;
   {
     std::lock_guard lock(m_mutex);
     if (m_apiKeys.empty() || !m_active.insert(tileKey).second)
       return !m_apiKeys.empty();
-    if (!ReserveRequestLocked(forRoute))
+    if (!ReserveRequestLocked(forRoute, keyIndex))
     {
       m_active.erase(tileKey);
       return false;
     }
-    apiKey = m_apiKeys[m_activeKeyIndex];
+    apiKey = m_apiKeys[keyIndex];
   }
 
   int const x = ToWebX(tileKey);
@@ -514,12 +503,12 @@ bool TomTomTrafficTileProvider::RequestTile(df::TileKey const & tileKey, dp::Bac
   platform::HttpClient request(url);
   request.SetTimeout(kTomTomTrafficRequestTimeoutSec);
   request.SetFollowRedirects(true);
-  request.RunHttpRequestAsync([this, tileKey, uid](platform::HttpClient::Result result)
+  request.RunHttpRequestAsync([this, tileKey, uid, keyIndex](platform::HttpClient::Result result)
   {
     if (!result.m_success || result.m_errorCode != 200 || result.m_serverResponse.empty())
     {
       if (result.m_errorCode == 429)
-        RotateKey();
+        RotateKey(keyIndex);
       DropActive(tileKey);
       return;
     }

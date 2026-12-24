@@ -6,15 +6,60 @@
 #include "geometry/parametrized_segment.hpp"
 #include "geometry/point2d.hpp"
 
+#include "std/target_os.hpp"
+
 #include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <ctime>
 #include <optional>
+#include <string>
 #include <string_view>
+#include <vector>
 
 namespace tomtom_traffic
 {
 
 double constexpr kRouteTileMatchDistanceM = 40.0;
 double constexpr kRouteTileMinParallelCosine = 0.8;
+
+// TomTom's free monthly allowances reset by UTC month. Keep the period in the setting key so a new
+// month starts from zero without any explicit cleanup or timer.
+inline std::string CurrentTomTomUtcMonth()
+{
+  std::time_t const now = std::time(nullptr);
+  std::tm utc{};
+#if defined(OMIM_OS_WINDOWS)
+  gmtime_s(&utc, &now);
+#else
+  gmtime_r(&now, &utc);
+#endif
+  char buffer[8] = {};
+  std::strftime(buffer, sizeof(buffer), "%Y-%m", &utc);
+  return buffer;
+}
+
+inline std::string TomTomMonthlyQuotaKey(std::string_view prefix, std::string const & utcMonth,
+                                         size_t const keyIndex)
+{
+  return std::string(prefix) + ":" + utcMonth + ":" + std::to_string(keyIndex);
+}
+
+// Returns the first key at or after |startIndex| that has used less than |limit| requests this
+// month, wrapping around the key list. Keys are filled in order: all of key 1, then key 2, etc.
+inline std::optional<size_t> TomTomFirstKeyWithQuota(std::vector<uint32_t> const & used,
+                                                     size_t const startIndex, uint32_t const limit)
+{
+  if (used.empty() || limit == 0)
+    return {};
+  for (size_t offset = 0; offset < used.size(); ++offset)
+  {
+    size_t const index = (startIndex + offset) % used.size();
+    if (used[index] < limit)
+      return index;
+  }
+  return {};
+}
 
 struct TrafficInterval
 {

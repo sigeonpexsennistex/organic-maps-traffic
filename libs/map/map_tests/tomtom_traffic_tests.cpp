@@ -296,4 +296,66 @@ UNIT_TEST(TomTomTraffic_Interval_SpeedGroupPropagatedForAllColors)
   TEST_EQUAL(r5->m_speedGroup, SpeedGroup::G5, ());  // green
 }
 
+// ---------------------------------------------------------------------------
+// Monthly TomTom key quota
+// ---------------------------------------------------------------------------
+
+UNIT_TEST(TomTomQuota_FirstKeyWithQuota)
+{
+  std::vector<uint32_t> const used{0, 0, 0};
+  auto const index = TomTomFirstKeyWithQuota(used, 0, 190000);
+  TEST(index.has_value(), ());
+  TEST_EQUAL(*index, 0u, ());
+}
+
+UNIT_TEST(TomTomQuota_LastAllowedRequestStillAvailable)
+{
+  std::vector<uint32_t> const used{189999, 190000, 190000};
+  auto const index = TomTomFirstKeyWithQuota(used, 0, 190000);
+  TEST(index.has_value(), ());
+  TEST_EQUAL(*index, 0u, ());
+}
+
+UNIT_TEST(TomTomQuota_SkipsKeyAtLimit)
+{
+  std::vector<uint32_t> const used{190000, 0, 0};
+  auto const index = TomTomFirstKeyWithQuota(used, 0, 190000);
+  TEST(index.has_value(), ());
+  TEST_EQUAL(*index, 1u, ());
+}
+
+UNIT_TEST(TomTomQuota_WrapsToEarlierKey)
+{
+  std::vector<uint32_t> const used{5, 190000, 190000};
+  auto const index = TomTomFirstKeyWithQuota(used, 1, 190000);
+  TEST(index.has_value(), ());
+  TEST_EQUAL(*index, 0u, ());
+}
+
+UNIT_TEST(TomTomQuota_StartsAtRequestedKey)
+{
+  std::vector<uint32_t> const used{0, 0, 0};
+  auto const index = TomTomFirstKeyWithQuota(used, 2, 190000);
+  TEST(index.has_value(), ());
+  TEST_EQUAL(*index, 2u, ());
+}
+
+UNIT_TEST(TomTomQuota_AllKeysExhausted)
+{
+  std::vector<uint32_t> const used{190000, 190000, 190000};
+  TEST(!TomTomFirstKeyWithQuota(used, 0, 190000).has_value(), ());
+}
+
+UNIT_TEST(TomTomQuota_EmptyKeyList)
+{
+  std::vector<uint32_t> const used;
+  TEST(!TomTomFirstKeyWithQuota(used, 0, 190000).has_value(), ());
+  TEST(!TomTomFirstKeyWithQuota(used, 0, 0).has_value(), ());
+}
+
+UNIT_TEST(TomTomQuota_MonthlySettingKey)
+{
+  TEST_EQUAL(TomTomMonthlyQuotaKey("prefix", "2026-12", 2), "prefix:2026-12:2", ());
+}
+
 }  // namespace tomtom_traffic_tests

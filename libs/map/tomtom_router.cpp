@@ -15,9 +15,8 @@
 #include <cctype>
 #include <cmath>
 #include <cstdlib>
-#include <ctime>
-#include <iomanip>
 #include <mutex>
+#include <optional>
 #include <sstream>
 #include <string_view>
 #include <vector>
@@ -25,40 +24,35 @@
 namespace
 {
 double constexpr kRouteRequestTimeoutSec = 15.0;
-uint32_t constexpr kMaxNonTileRequestsPerDay = 2400;
-std::string_view constexpr kNonTileDateKey = "TomTomNonTileDate";
-std::string_view constexpr kNonTileCountKey = "TomTomNonTileCount";
-std::mutex g_nonTileQuotaMutex;
+// TomTom's Routing API free allowance is 20,000 requests per API key per month (checked
+// 2026-12-23). Stop 1,000 below it per key for unexpected retries.
+uint32_t constexpr kMaxRoutingRequestsPerKeyPerMonth = 19000;
+std::string_view constexpr kMonthlyRoutingQuotaKeyPrefix = "TomTomRoutingMonthly";
+std::mutex g_routingQuotaMutex;
 
-std::string RouteQuotaTodayUtc()
+std::optional<size_t> ReserveRoutingRequest(std::vector<std::string> const & keys, size_t const startIndex,
+                                            std::vector<bool> const & tried)
 {
-  std::time_t const now = std::time(nullptr);
-  std::tm utc{};
-#if defined(OMIM_OS_WINDOWS)
-  gmtime_s(&utc, &now);
-#else
-  gmtime_r(&now, &utc);
-#endif
-  std::ostringstream out;
-  out << std::put_time(&utc, "%Y-%m-%d");
-  return out.str();
-}
+  std::lock_guard lock(g_routingQuotaMutex);
+  std::string const month = tomtom_traffic::CurrentTomTomUtcMonth();
+  std::vector<uint32_t> used(keys.size(), 0);
+  for (size_t i = 0; i < keys.size(); ++i)
+  {
+    settings::TryGet(tomtom_traffic::TomTomMonthlyQuotaKey(kMonthlyRoutingQuotaKeyPrefix, month, i),
+                     used[i]);
+    if (tried[i])
+      used[i] = kMaxRoutingRequestsPerKeyPerMonth;
+  }
 
-bool ReserveNonTileRequest()
-{
-  std::lock_guard lock(g_nonTileQuotaMutex);
-  std::string const today = RouteQuotaTodayUtc();
-  std::string date;
-  uint32_t count = 0;
-  settings::TryGet(kNonTileDateKey, date);
-  settings::TryGet(kNonTileCountKey, count);
-  if (date != today)
-    count = 0;
-  if (count >= kMaxNonTileRequestsPerDay)
-    return false;
-  settings::Set(kNonTileDateKey, today);
-  settings::Set(kNonTileCountKey, count + 1);
-  return true;
+  auto const index =
+      tomtom_traffic::TomTomFirstKeyWithQuota(used, startIndex, kMaxRoutingRequestsPerKeyPerMonth);
+  if (!index)
+    return {};
+
+  // Charge before the HTTP attempt, including attempts that fail or are later rate-limited.
+  settings::Set(tomtom_traffic::TomTomMonthlyQuotaKey(kMonthlyRoutingQuotaKeyPrefix, month, *index),
+                used[*index] + 1);
+  return index;
 }
 
 bool ReadNumber(std::string_view text, size_t & pos, std::string_view key, double & value)
@@ -589,34 +583,42 @@ routing::RouterResultCode TomTomRouter::CalculateRoute(routing::Checkpoints cons
   if (delegate.IsCancelled() || m_keys.empty() || checkpoints.GetPoints().size() != 2)
     return routing::RouterResultCode::Cancelled;
 
-  if (!ReserveNonTileRequest())
-  {
-    LOG(LWARNING, ("TomTomRouter: daily non-tile safety budget exhausted"));
-    return routing::RouterResultCode::RouteNotFound;
-  }
-
   delegate.OnProgress(5.0f);
   std::string response;
-  size_t const startRoutingIndex = m_routingKeyIndex;
+  bool haveResponse = false;
+  std::vector<bool> tried(m_keys.size(), false);
   for (;;)
   {
-    platform::HttpClient request(MakeRouteUrl(checkpoints, m_keys[m_routingKeyIndex]));
+    if (delegate.IsCancelled())
+      return routing::RouterResultCode::Cancelled;
+
+    auto const index = ReserveRoutingRequest(m_keys, m_routingKeyIndex, tried);
+    if (!index)
+      break;
+    tried[*index] = true;
+
+    platform::HttpClient request(MakeRouteUrl(checkpoints, m_keys[*index]));
     request.SetTimeout(kRouteRequestTimeoutSec);
     request.RunHttpRequest();
     if (delegate.IsCancelled())
       return routing::RouterResultCode::Cancelled;
-    if (request.ErrorCode() == 429 && m_keys.size() > 1)
+    if (request.ErrorCode() == 429)
     {
-      m_routingKeyIndex = (m_routingKeyIndex + 1) % m_keys.size();
-      LOG(LINFO, ("TomTomRouter: routing key exhausted (429), rotating to index", m_routingKeyIndex));
-      if (m_routingKeyIndex == startRoutingIndex)
-        return routing::RouterResultCode::RouteNotFound;
+      m_routingKeyIndex = (*index + 1) % m_keys.size();
+      LOG(LINFO, ("TomTomRouter: routing key returned 429, trying next index", m_routingKeyIndex));
       continue;
     }
     if (request.ErrorCode() != 200)
       return routing::RouterResultCode::RouteNotFound;
     response = request.ServerResponse();
+    haveResponse = true;
+    m_routingKeyIndex = *index;
     break;
+  }
+  if (!haveResponse)
+  {
+    LOG(LWARNING, ("TomTomRouter: monthly routing quota exhausted for all keys"));
+    return routing::RouterResultCode::RouteNotFound;
   }
 
   std::vector<TomTomRouteData> routes;
