@@ -6,13 +6,18 @@
 
 #include "traffic/speed_groups.hpp"
 
+#include "geometry/mercator.hpp"
+#include "geometry/parametrized_segment.hpp"
+#include "geometry/point2d.hpp"
 
 #include "std/target_os.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <ctime>
+#include <limits>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -21,6 +26,9 @@
 
 namespace tomtom_traffic
 {
+
+double constexpr kRouteTileMatchDistanceM = 40.0;
+double constexpr kRouteTileMinParallelCosine = 0.8;
 
 // Traffic strokes follow the visible style zoom. The source tile zoom may be lower to keep a
 // large viewport inside the request budget and must not determine the stroke width.
@@ -99,6 +107,91 @@ private:
   uint64_t m_nextGeneration = 0;
 };
 
+// Returns the grid tiles crossed by one route segment. This is a line traversal, not the whole
+// min/max bounding rectangle: a diagonal segment costs O(dx + dy) tiles instead of O(dx * dy).
+// Longitudes are unwrapped first so a route crossing the antimeridian does not walk the world.
+inline std::vector<df::TileKey> TomTomRouteTilesForSegment(m2::PointD const & from, m2::PointD const & to,
+                                                           int const zoom)
+{
+  std::vector<df::TileKey> tiles;
+  if (zoom <= 0)
+    return tiles;
+
+  int const tileCount = 1 << (zoom - 1);
+  double const tileSize = mercator::Bounds::kRangeX / tileCount;
+  double x0 = from.x / tileSize;
+  double y0 = from.y / tileSize;
+  double x1 = to.x / tileSize;
+  double y1 = to.y / tileSize;
+
+  // Take the short way around the world when the endpoints are on opposite sides of the
+  // antimeridian.
+  if (x1 - x0 > tileCount / 2.0)
+    x1 -= tileCount;
+  else if (x1 - x0 < -tileCount / 2.0)
+    x1 += tileCount;
+
+  int x = static_cast<int>(std::floor(x0));
+  int y = static_cast<int>(std::floor(y0));
+  int const endX = static_cast<int>(std::floor(x1));
+  int const endY = static_cast<int>(std::floor(y1));
+
+  auto const wrapX = [tileCount](int const tx)
+  {
+    int wrapped = tx % tileCount;
+    if (wrapped < -tileCount / 2)
+      wrapped += tileCount;
+    else if (wrapped >= tileCount / 2)
+      wrapped -= tileCount;
+    return wrapped;
+  };
+  auto const append = [&tiles, &x, &y, zoom, &wrapX] { tiles.emplace_back(wrapX(x), y, zoom); };
+
+  append();
+  if (x == endX && y == endY)
+    return tiles;
+
+  double const dx = x1 - x0;
+  double const dy = y1 - y0;
+  int const stepX = dx > 0.0 ? 1 : dx < 0.0 ? -1 : 0;
+  int const stepY = dy > 0.0 ? 1 : dy < 0.0 ? -1 : 0;
+  // Use a large finite sentinel rather than infinity: the Android build enables -ffast-math,
+  // where using infinity is undefined.
+  double const kNever = std::numeric_limits<double>::max();
+  double const tDeltaX = stepX != 0 ? std::abs(1.0 / dx) : kNever;
+  double const tDeltaY = stepY != 0 ? std::abs(1.0 / dy) : kNever;
+  double tMaxX = stepX > 0   ? (std::floor(x0) + 1.0 - x0) * tDeltaX
+                 : stepX < 0 ? (x0 - std::floor(x0)) * tDeltaX
+                             : kNever;
+  double tMaxY = stepY > 0   ? (std::floor(y0) + 1.0 - y0) * tDeltaY
+                 : stepY < 0 ? (y0 - std::floor(y0)) * tDeltaY
+                             : kNever;
+
+  while (x != endX || y != endY)
+  {
+    if (tMaxX < tMaxY)
+    {
+      x += stepX;
+      tMaxX += tDeltaX;
+    }
+    else
+    {
+      y += stepY;
+      tMaxY += tDeltaY;
+    }
+    append();
+  }
+  return tiles;
+}
+
+struct TrafficInterval
+{
+  double m_start = 0.0;
+  double m_end = 0.0;
+  traffic::SpeedGroup m_speedGroup = traffic::SpeedGroup::Unknown;
+  double m_distanceM = 0.0;
+};
+
 inline traffic::SpeedGroup SpeedGroupForTrafficLevel(double trafficLevel)
 {
   if (trafficLevel < 0.25)
@@ -135,6 +228,42 @@ inline traffic::SpeedGroup SpeedGroupForRoutingSection(std::string_view simpleCa
   if (simpleCategory == "SLOW_TRAFFIC")
     return traffic::SpeedGroup::G3;
   return traffic::SpeedGroup::G5;
+}
+
+inline std::optional<TrafficInterval> GetTrafficInterval(m2::PointD const & routeStart,
+                                                          m2::PointD const & routeEnd,
+                                                          m2::PointD const & trafficStart,
+                                                          m2::PointD const & trafficEnd,
+                                                          double trafficLevel, bool oneSide)
+{
+  m2::PointD const routeDirection = routeEnd - routeStart;
+  m2::PointD const trafficDirection = trafficEnd - trafficStart;
+  double const routeLengthSq = routeDirection.SquaredLength();
+  double const trafficLengthSq = trafficDirection.SquaredLength();
+  if (routeLengthSq == 0.0 || trafficLengthSq == 0.0)
+    return {};
+
+  double const direction =
+      m2::DotProduct(routeDirection, trafficDirection) / std::sqrt(routeLengthSq * trafficLengthSq);
+  bool const aligned = oneSide ? direction >= kRouteTileMinParallelCosine
+                                : std::abs(direction) >= kRouteTileMinParallelCosine;
+  if (!aligned)
+    return {};
+
+  auto const projectToRoute = [&](m2::PointD const & point)
+  { return m2::DotProduct(point - routeStart, routeDirection) / routeLengthSq; };
+  double const start = std::max(0.0, std::min(projectToRoute(trafficStart), projectToRoute(trafficEnd)));
+  double const end = std::min(1.0, std::max(projectToRoute(trafficStart), projectToRoute(trafficEnd)));
+  if (end - start <= 1e-6)
+    return {};
+
+  m2::ParametrizedSegment<m2::PointD> const trafficSegment(trafficStart, trafficEnd);
+  m2::PointD const routeMid = routeStart + routeDirection * ((start + end) * 0.5);
+  double const distanceM = mercator::DistanceOnEarth(routeMid, trafficSegment.ClosestPointTo(routeMid));
+  if (distanceM > kRouteTileMatchDistanceM)
+    return {};
+
+  return TrafficInterval{start, end, SpeedGroupForTrafficLevel(trafficLevel), distanceM};
 }
 
 }  // namespace tomtom_traffic

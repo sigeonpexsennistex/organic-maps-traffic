@@ -3,6 +3,7 @@
 #include "map/road_warning_spans.hpp"
 #include "map/routing_mark.hpp"
 #include "map/tomtom_router.hpp"
+#include "map/tomtom_traffic_tile_provider.hpp"
 #include "map/track.hpp"
 
 #include "routing/absent_regions_finder.hpp"
@@ -34,6 +35,7 @@
 #include "platform/duration.hpp"
 #include "platform/platform.hpp"
 
+#include "map/tomtom_traffic_helpers.hpp"
 
 #include "geometry/algorithm.hpp"
 #include "geometry/mercator.hpp"
@@ -104,6 +106,15 @@ uint32_t constexpr kInvalidTransactionId = 0;
 auto constexpr kTomTomTrafficRouteRefreshInterval = std::chrono::minutes(2);
 double constexpr kTomTomFasterRouteMinSavingsSec = 3.0 * 60.0;
 double constexpr kTomTomFasterRouteMinSavingsRatio = 0.08;
+size_t constexpr kMaxTomTomTrafficLinesTiles = 512;
+// TomTom's vector-road centerline and the route geometry may originate from different map
+// revisions. A 40 m corridor still excludes crossing streets once the parallel-direction check
+// below is applied, while accepting ordinary map-source offsets and freeway carriageways.
+using tomtom_traffic::kRouteTileMatchDistanceM;
+using tomtom_traffic::kRouteTileMinParallelCosine;
+using TomTomTrafficInterval = tomtom_traffic::TrafficInterval;
+using tomtom_traffic::SpeedGroupForTrafficLevel;
+using tomtom_traffic::GetTrafficInterval;
 
 void FillTurnsDistancesForRendering(std::vector<RouteSegment> const & segments, double baseDistance,
                                     std::vector<double> & turns)
@@ -463,6 +474,7 @@ void RoutingManager::OnBuildRouteReady(RoutesResult const & result, RouterResult
   CHECK_EQUAL(code, RouterResultCode::NoError, ());
   HidePreviewSegments();
 
+  ClearTrafficFromTomTomTiles();
   auto const hasWarnings = InsertRoute(result);
   if (m_tomTomTrafficRoutingEnabled && m_currentRouterType == RouterType::Vehicle)
     m_lastTomTomTrafficRouteRefresh = std::chrono::steady_clock::now();
@@ -507,6 +519,7 @@ void RoutingManager::OnRebuildRouteReady(RoutesResult const & result, RouterResu
   if (code != RouterResultCode::NoError)
     return;
 
+  ClearTrafficFromTomTomTiles();
   auto const hasWarnings = InsertRoute(result);
   if (m_tomTomTrafficRoutingEnabled && m_currentRouterType == RouterType::Vehicle)
     m_lastTomTomTrafficRouteRefresh = std::chrono::steady_clock::now();
@@ -602,8 +615,194 @@ void RoutingManager::SetTomTomTrafficRoutingEnabled(bool enabled)
   if (m_tomTomTrafficRoutingEnabled == enabled)
     return;
   m_tomTomTrafficRoutingEnabled = enabled;
+  if (!enabled)
+    ClearTrafficFromTomTomTiles();
   if (m_numMwmIDs && m_currentRouterType == RouterType::Vehicle)
     SetRouterImpl(RouterType::Vehicle);
+}
+
+void RoutingManager::UpdateTrafficFromTomTomTiles(df::TileKey const & tileKey,
+                                                  std::vector<TomTomTrafficLine> const & lines)
+{
+  CHECK_THREAD_CHECKER(m_threadChecker, ());
+  if (m_currentRouterType != RouterType::Vehicle)
+    return;
+
+  auto const * route = m_routingSession.GetRoute();
+  if (!route || !route->IsValid())
+    return;
+
+  LOG(LINFO, ("TomTomRoute: tile", tileKey.m_x, tileKey.m_y, tileKey.m_zoomLevel, "lines:", lines.size(),
+              "total_tiles:", m_tomTomTrafficLinesByTile.size() + 1));
+
+  auto const existing = m_tomTomTrafficLinesByTile.find(tileKey);
+  if (existing != m_tomTomTrafficLinesByTile.end())
+  {
+    existing->second = lines;
+    m_tomTomTrafficLinesLru.remove(tileKey);
+  }
+  else
+    m_tomTomTrafficLinesByTile.emplace(tileKey, lines);
+  m_tomTomTrafficLinesLru.push_back(tileKey);
+
+  // The map overlay has its own 90-tile budget. Route refinement only needs a bounded recent
+  // window of traffic geometry; this LRU cap stops a long session from accumulating every tile.
+  while (m_tomTomTrafficLinesByTile.size() > kMaxTomTomTrafficLinesTiles)
+  {
+    df::TileKey const expired = m_tomTomTrafficLinesLru.front();
+    m_tomTomTrafficLinesLru.pop_front();
+    m_tomTomTrafficLinesByTile.erase(expired);
+  }
+
+  // Concurrent route tiles all arrive within a short window. Coalesce them into a single
+  // InsertRoute call so the route doesn't flicker (remove + redraw) on every individual tile.
+  // RunDelayedTask(Gui) is unsupported; delay on Background then hop back to Gui.
+  if (m_tomTomTileRefreshPending)
+    return;
+  m_tomTomTileRefreshPending = true;
+  GetPlatform().RunDelayedTask(Platform::Thread::Background, std::chrono::milliseconds(150), [this]()
+  {
+    GetPlatform().RunTask(Platform::Thread::Gui, [this]()
+    {
+      if (!m_tomTomTileRefreshPending)
+        return;
+      m_tomTomTileRefreshPending = false;
+      m_routingSession.RouteCall([this](RoutesResult const & result) { InsertRoute(result); });
+    });
+  });
+}
+
+void RoutingManager::ClearTrafficFromTomTomTiles()
+{
+  CHECK_THREAD_CHECKER(m_threadChecker, ());
+  m_tomTomTileRefreshPending = false;
+  m_tomTomTrafficLinesByTile.clear();
+  m_tomTomTrafficLinesLru.clear();
+}
+
+void RoutingManager::RefineTrafficFromTomTomTiles(df::Subroute & subroute) const
+{
+  if (m_tomTomTrafficLinesByTile.empty() || subroute.m_traffic.empty())
+  {
+    LOG(LINFO, ("TomTomRefine: skipping — tiles:", m_tomTomTrafficLinesByTile.size(),
+                "traffic_segs:", subroute.m_traffic.size()));
+    return;
+  }
+
+  auto const & originalPoints = subroute.m_polyline.GetPoints();
+  if (originalPoints.size() < 2 || subroute.m_traffic.size() != originalPoints.size() - 1)
+    return;
+
+  std::vector<m2::PointD> points;
+  std::vector<traffic::SpeedGroup> traffic;
+  std::vector<float> confidence;
+  points.reserve(originalPoints.size() * 2);
+  traffic.reserve(originalPoints.size() * 2);
+  confidence.reserve(originalPoints.size() * 2);
+  points.push_back(originalPoints.front());
+
+  int constexpr kTrafficTileZoom = 17;
+  size_t totalIntervals = 0;
+  size_t segsWithMatch = 0;
+  double minLevel = 2.0, maxLevel = -1.0;
+  for (size_t routeIndex = 1; routeIndex < originalPoints.size(); ++routeIndex)
+  {
+    m2::PointD const & routeStart = originalPoints[routeIndex - 1];
+    m2::PointD const & routeEnd = originalPoints[routeIndex];
+    m2::PointD const routeDirection = routeEnd - routeStart;
+    std::vector<TomTomTrafficInterval> intervals;
+
+    auto const centerTile = df::GetTileKeyByPoint((routeStart + routeEnd) * 0.5, kTrafficTileZoom);
+    for (int y = centerTile.m_y - 1; y <= centerTile.m_y + 1; ++y)
+    {
+      for (int x = centerTile.m_x - 1; x <= centerTile.m_x + 1; ++x)
+      {
+        auto const tileIt = m_tomTomTrafficLinesByTile.find(df::TileKey(x, y, kTrafficTileZoom));
+        if (tileIt == m_tomTomTrafficLinesByTile.end())
+          continue;
+
+        for (auto const & line : tileIt->second)
+        {
+          for (size_t lineIndex = 1; lineIndex < line.m_points.size(); ++lineIndex)
+          {
+            auto interval = GetTrafficInterval(routeStart, routeEnd, line.m_points[lineIndex - 1],
+                                               line.m_points[lineIndex], line.m_trafficLevel, line.m_oneSide);
+            if (interval)
+            {
+              minLevel = std::min(minLevel, line.m_trafficLevel);
+              maxLevel = std::max(maxLevel, line.m_trafficLevel);
+              intervals.push_back(*interval);
+            }
+          }
+        }
+      }
+    }
+    totalIntervals += intervals.size();
+    if (!intervals.empty())
+      ++segsWithMatch;
+
+    std::vector<double> cuts = {0.0, 1.0};
+    for (auto const & interval : intervals)
+    {
+      cuts.push_back(interval.m_start);
+      cuts.push_back(interval.m_end);
+    }
+    std::sort(cuts.begin(), cuts.end());
+    cuts.erase(std::unique(cuts.begin(), cuts.end(), [](double lhs, double rhs)
+                           { return AlmostEqualAbs(lhs, rhs, 1e-6); }),
+               cuts.end());
+
+    for (size_t cutIndex = 1; cutIndex < cuts.size(); ++cutIndex)
+    {
+      double const start = cuts[cutIndex - 1];
+      double const end = cuts[cutIndex];
+      if (end - start <= 1e-6)
+        continue;
+
+      double const middle = (start + end) * 0.5;
+      TomTomTrafficInterval const * bestInterval = nullptr;
+      for (auto const & interval : intervals)
+      {
+        if (middle < interval.m_start - 1e-6 || middle > interval.m_end + 1e-6 ||
+            (bestInterval && interval.m_distanceM >= bestInterval->m_distanceM))
+        {
+          continue;
+        }
+        bestInterval = &interval;
+      }
+
+      points.push_back(routeStart + routeDirection * end);
+      traffic.push_back(bestInterval ? bestInterval->m_speedGroup : subroute.m_traffic[routeIndex - 1]);
+      confidence.push_back(bestInterval ? 1.0f
+                                        : routeIndex - 1 < subroute.m_trafficConfidence.size()
+                                              ? subroute.m_trafficConfidence[routeIndex - 1]
+                                              : 1.0f);
+    }
+  }
+
+  if (points.size() < 2 || traffic.size() != points.size() - 1)
+    return;
+
+  // Log traffic color distribution after refinement.
+  {
+    int g0 = 0, g1 = 0, g3 = 0, g5 = 0, unk = 0;
+    for (auto const & sg : traffic)
+    {
+      if (sg == traffic::SpeedGroup::G0) ++g0;
+      else if (sg == traffic::SpeedGroup::G1) ++g1;
+      else if (sg == traffic::SpeedGroup::G3) ++g3;
+      else if (sg == traffic::SpeedGroup::G5) ++g5;
+      else ++unk;
+    }
+    LOG(LINFO, ("TomTomRefine: segs:", traffic.size(), "matched:", segsWithMatch,
+                "intervals:", totalIntervals, "level_range:", minLevel, "-", maxLevel,
+                "tiles:", m_tomTomTrafficLinesByTile.size(),
+                "G0:", g0, "G1:", g1, "G3:", g3, "G5:", g5));
+  }
+
+  subroute.m_polyline = m2::PolylineD(std::move(points));
+  subroute.m_traffic = std::move(traffic);
+  subroute.m_trafficConfidence = std::move(confidence);
 }
 
 void RoutingManager::SetRouterImpl(RouterType type)
@@ -939,6 +1138,10 @@ void RoutingManager::InsertSingleRoute(RouteBase const & route, bool isActive, d
       if (isActive)
       {
         FillTrafficForRendering(segments, subroute->m_traffic, subroute->m_trafficConfidence);
+        // Refine with downloaded vector tile data.  The tile matcher falls back to the
+        // calculateRoute section SpeedGroup for any segment with no tile line within 40 m,
+        // so heavy-incident data (G0/G1) is preserved where tiles don't cover.
+        RefineTrafficFromTomTomTiles(*subroute);
         FillTurnsDistancesForRendering(segments, subroute->m_baseDistance, subroute->m_turns);
       }
       break;
