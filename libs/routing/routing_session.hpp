@@ -84,6 +84,12 @@ public:
 
   Route const * GetRoute() const;
 
+  // Updates the active route and its renderable counterpart with traffic derived from a common
+  // external source (for example, a live vector flow tile). Returns true when visible traffic
+  // state changed.
+  bool UpdateRouteTraffic(std::vector<traffic::SpeedGroup> const & traffic,
+                          std::vector<float> const & confidence);
+
   /// \brief returns points of route junctions.
   /// \returns true if there is valid route information. If the route is not valid returns false.
   bool GetRouteJunctionPoints(RouteJunctions & routeJunctionPoints) const;

@@ -1,4 +1,5 @@
 #include "map/tomtom_router.hpp"
+#include "map/tomtom_traffic_helpers.hpp"
 
 #include "platform/http_client.hpp"
 #include "platform/settings.hpp"
@@ -12,7 +13,6 @@
 
 #include <algorithm>
 #include <cctype>
-#include <chrono>
 #include <cmath>
 #include <cstdlib>
 #include <ctime>
@@ -20,24 +20,17 @@
 #include <mutex>
 #include <sstream>
 #include <string_view>
-#include <unordered_map>
 #include <vector>
 
 namespace
 {
 double constexpr kRouteRequestTimeoutSec = 15.0;
-double constexpr kFlowSegmentRequestTimeoutSec = 2.0;
-double constexpr kFlowSampleSpacingM = 1500.0;
-size_t constexpr kMaxFlowSamplesPerRoute = 8;
-uint32_t constexpr kMaxFlowSegmentRequestsPerDay = 2000;
 uint32_t constexpr kMaxNonTileRequestsPerDay = 2400;
-std::string_view constexpr kFlowSegmentDateKey = "TomTomRouteFlowDate";
-std::string_view constexpr kFlowSegmentCountKey = "TomTomRouteFlowCount";
 std::string_view constexpr kNonTileDateKey = "TomTomNonTileDate";
 std::string_view constexpr kNonTileCountKey = "TomTomNonTileCount";
 std::mutex g_nonTileQuotaMutex;
 
-std::string RouteFlowTodayUtc()
+std::string RouteQuotaTodayUtc()
 {
   std::time_t const now = std::time(nullptr);
   std::tm utc{};
@@ -51,43 +44,20 @@ std::string RouteFlowTodayUtc()
   return out.str();
 }
 
-bool ReserveNonTileRequest(bool flowSegment)
+bool ReserveNonTileRequest()
 {
   std::lock_guard lock(g_nonTileQuotaMutex);
-  std::string const today = RouteFlowTodayUtc();
-
-  std::string nonTileDate;
-  uint32_t nonTileCount = 0;
-  settings::TryGet(kNonTileDateKey, nonTileDate);
-  settings::TryGet(kNonTileCountKey, nonTileCount);
-  if (nonTileDate != today)
-    nonTileCount = 0;
-
-  std::string flowDate;
-  uint32_t flowCount = 0;
-  settings::TryGet(kFlowSegmentDateKey, flowDate);
-  settings::TryGet(kFlowSegmentCountKey, flowCount);
-  if (flowDate != today)
-    flowCount = 0;
-
-  // The shared counter was added after the Flow-only counter. On the upgrade day, never forget
-  // Flow requests already made by the older build.
-  nonTileCount = std::max(nonTileCount, flowCount);
-  if (nonTileCount >= kMaxNonTileRequestsPerDay ||
-      (flowSegment && flowCount >= kMaxFlowSegmentRequestsPerDay))
-  {
+  std::string const today = RouteQuotaTodayUtc();
+  std::string date;
+  uint32_t count = 0;
+  settings::TryGet(kNonTileDateKey, date);
+  settings::TryGet(kNonTileCountKey, count);
+  if (date != today)
+    count = 0;
+  if (count >= kMaxNonTileRequestsPerDay)
     return false;
-  }
-
-  // Reserve before starting HTTP. Failed requests and process restarts therefore cannot bypass
-  // either the combined 2,400/day safety cap or the Flow-specific 2,000/day cap.
   settings::Set(kNonTileDateKey, today);
-  settings::Set(kNonTileCountKey, nonTileCount + 1);
-  if (flowSegment)
-  {
-    settings::Set(kFlowSegmentDateKey, today);
-    settings::Set(kFlowSegmentCountKey, flowCount + 1);
-  }
+  settings::Set(kNonTileCountKey, count + 1);
   return true;
 }
 
@@ -152,53 +122,6 @@ bool ReadFirstStringInArray(std::string_view text, std::string_view key, std::st
     return false;
   value = text.substr(begin + 1, end - begin - 1);
   return true;
-}
-
-bool ReadBool(std::string_view text, size_t & pos, std::string_view key, bool & value)
-{
-  size_t const keyPos = text.find(key, pos);
-  if (keyPos == std::string_view::npos)
-    return false;
-  pos = text.find(':', keyPos + key.size());
-  if (pos == std::string_view::npos)
-    return false;
-  ++pos;
-  while (pos < text.size() && (text[pos] == ' ' || text[pos] == '\t'))
-    ++pos;
-  if (text.substr(pos, 4) == "true")
-  {
-    value = true;
-    pos += 4;
-    return true;
-  }
-  if (text.substr(pos, 5) == "false")
-  {
-    value = false;
-    pos += 5;
-    return true;
-  }
-  return false;
-}
-
-traffic::SpeedGroup ToSpeedGroup(std::string_view simpleCategory, double magnitudeOfDelay)
-{
-  // TomTom's Calculate Route endpoint reports traffic *incidents*, not its full flow layer.
-  // The category says what happened (for example, road work), while magnitudeOfDelay says how
-  // much it is affecting the route. Prefer that severity so an "OTHER" incident does not
-  // silently become green just because it is not literally named a JAM.
-  if (simpleCategory == "JAM" || simpleCategory == "ROAD_CLOSURE")
-    return traffic::SpeedGroup::G0;
-  if (magnitudeOfDelay == 3.0)
-    return traffic::SpeedGroup::G0;
-  if (magnitudeOfDelay == 2.0)
-    return traffic::SpeedGroup::G1;
-  if (magnitudeOfDelay == 1.0)
-    return traffic::SpeedGroup::G3;
-  if (simpleCategory == "HEAVY_TRAFFIC" || simpleCategory == "QUEUE")
-    return traffic::SpeedGroup::G1;
-  if (simpleCategory == "SLOW_TRAFFIC")
-    return traffic::SpeedGroup::G3;
-  return traffic::SpeedGroup::G5;
 }
 
 bool ExtractJsonObject(std::string_view text, size_t & pos, std::string_view & object)
@@ -266,10 +189,18 @@ void ParseTrafficSections(std::string_view response, std::vector<traffic::SpeedG
     {
       // A missing magnitude means "unknown". It should not invent congestion on the route.
       ReadNumber(section, sectionPos, "\"magnitudeOfDelay\"", magnitudeOfDelay);
+      // Search from the start of the section so field order does not matter.
+      double travelTimeSec = 0.0;
+      double noTrafficTravelTimeSec = 0.0;
+      size_t travelPos = 0;
+      ReadNumber(section, travelPos, "\"travelTimeInSeconds\"", travelTimeSec);
+      size_t noTrafficPos = 0;
+      ReadNumber(section, noTrafficPos, "\"noTrafficTravelTimeInSeconds\"", noTrafficTravelTimeSec);
       size_t const first = static_cast<size_t>(std::max(0.0, startPoint));
       size_t const last = std::min(static_cast<size_t>(std::max(0.0, endPoint)), traffic.size());
       for (size_t i = first; i < last; ++i)
-        traffic[i] = ToSpeedGroup(category, magnitudeOfDelay);
+        traffic[i] = tomtom_traffic::SpeedGroupForRoutingSection(category, magnitudeOfDelay,
+                                                                  travelTimeSec, noTrafficTravelTimeSec);
     }
     if (nextPos == std::string_view::npos)
       return;
@@ -515,207 +446,6 @@ void ParseGuidanceInstructions(std::string_view response, std::vector<TomTomRout
   }
 }
 
-struct FlowSegmentData
-{
-  std::vector<m2::PointD> m_geometry;
-  traffic::SpeedGroup m_speedGroup = traffic::SpeedGroup::G5;
-};
-
-struct CachedFlowSegment
-{
-  FlowSegmentData m_flow;
-  int64_t m_expiresAtSeconds = 0;
-};
-
-std::mutex g_flowSegmentCacheMutex;
-std::unordered_map<std::string, CachedFlowSegment> g_flowSegmentCache;
-
-int64_t RouteFlowNowSeconds()
-{
-  return std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count();
-}
-
-std::string FlowCacheKey(m2::PointD const & point)
-{
-  // About eleven metres of precision is enough to reuse the same road answer without accidentally
-  // treating roads on opposite sides of a wide junction as the same segment.
-  auto const latLon = mercator::ToLatLon(point);
-  return std::to_string(std::llround(latLon.m_lat * 10000.0)) + ":" +
-         std::to_string(std::llround(latLon.m_lon * 10000.0));
-}
-
-bool GetCachedFlowSegment(m2::PointD const & point, FlowSegmentData & flow)
-{
-  std::lock_guard lock(g_flowSegmentCacheMutex);
-  int64_t const now = RouteFlowNowSeconds();
-  for (auto it = g_flowSegmentCache.begin(); it != g_flowSegmentCache.end();)
-  {
-    if (it->second.m_expiresAtSeconds <= now)
-      it = g_flowSegmentCache.erase(it);
-    else
-      ++it;
-  }
-  auto const it = g_flowSegmentCache.find(FlowCacheKey(point));
-  if (it == g_flowSegmentCache.end())
-    return false;
-  flow = it->second.m_flow;
-  return true;
-}
-
-void CacheFlowSegment(m2::PointD const & point, FlowSegmentData const & flow)
-{
-  std::lock_guard lock(g_flowSegmentCacheMutex);
-  // TomTom's public Flow service updates once per minute, so retaining a result for 60 seconds
-  // cannot make repeat route searches less fresh while it can eliminate repeated API calls.
-  g_flowSegmentCache[FlowCacheKey(point)] = {flow, RouteFlowNowSeconds() + 60};
-}
-
-traffic::SpeedGroup SpeedGroupForFlow(double currentSpeed, double freeFlowSpeed, bool roadClosure)
-{
-  if (roadClosure || freeFlowSpeed <= 0.0)
-    return roadClosure ? traffic::SpeedGroup::G0 : traffic::SpeedGroup::G5;
-  double const relativeSpeed = std::clamp(currentSpeed / freeFlowSpeed, 0.0, 1.0);
-  // TomTom's relative0 Flow style uses these same live-speed boundaries.
-  if (relativeSpeed < 0.15)
-    return traffic::SpeedGroup::G0;
-  if (relativeSpeed < 0.35)
-    return traffic::SpeedGroup::G1;
-  if (relativeSpeed < 0.75)
-    return traffic::SpeedGroup::G3;
-  return traffic::SpeedGroup::G5;
-}
-
-bool ParseFlowSegment(std::string_view response, FlowSegmentData & flow)
-{
-  size_t pos = response.find("\"flowSegmentData\"");
-  if (pos == std::string_view::npos)
-    return false;
-
-  double currentSpeed = 0.0;
-  double freeFlowSpeed = 0.0;
-  bool roadClosure = false;
-  if (!ReadNumber(response, pos, "\"currentSpeed\"", currentSpeed) ||
-      !ReadNumber(response, pos, "\"freeFlowSpeed\"", freeFlowSpeed))
-  {
-    return false;
-  }
-  ReadBool(response, pos, "\"roadClosure\"", roadClosure);
-
-  size_t coordinatesPos = response.find("\"coordinates\"", pos);
-  if (coordinatesPos == std::string_view::npos)
-    return false;
-  size_t pointsPos = coordinatesPos;
-  while (response.find("\"latitude\"", pointsPos) != std::string_view::npos)
-  {
-    double latitude = 0.0;
-    double longitude = 0.0;
-    if (!ReadNumber(response, pointsPos, "\"latitude\"", latitude) ||
-        !ReadNumber(response, pointsPos, "\"longitude\"", longitude))
-    {
-      return false;
-    }
-    flow.m_geometry.push_back(mercator::FromLatLon(latitude, longitude));
-  }
-  if (flow.m_geometry.size() < 2)
-    return false;
-  flow.m_speedGroup = SpeedGroupForFlow(currentSpeed, freeFlowSpeed, roadClosure);
-  return true;
-}
-
-std::string MakeFlowSegmentUrl(m2::PointD const & point, std::string const & apiKey)
-{
-  auto const latLon = mercator::ToLatLon(point);
-  std::ostringstream url;
-  url.precision(8);
-  url << "https://api.tomtom.com/traffic/services/4/flowSegmentData/relative0/10/json?point=" << latLon.m_lat << ','
-      << latLon.m_lon << "&key=" << apiKey;
-  return url.str();
-}
-
-std::vector<size_t> SelectFlowSamples(std::vector<m2::PointD> const & points)
-{
-  std::vector<size_t> samples;
-  if (points.size() < 2)
-    return samples;
-  samples.push_back(0);
-  double distanceSinceLastSampleM = 0.0;
-  for (size_t i = 1; i < points.size() && samples.size() < kMaxFlowSamplesPerRoute; ++i)
-  {
-    distanceSinceLastSampleM += mercator::DistanceOnEarth(points[i - 1], points[i]);
-    if (distanceSinceLastSampleM >= kFlowSampleSpacingM)
-    {
-      samples.push_back(i);
-      distanceSinceLastSampleM = 0.0;
-    }
-  }
-  return samples;
-}
-
-void ApplyFlowSegment(FlowSegmentData const & flow, size_t sampleIndex, std::vector<m2::PointD> const & routePoints,
-                      std::vector<traffic::SpeedGroup> & speedGroups)
-{
-  double segmentLengthM = 0.0;
-  for (size_t i = 1; i < flow.m_geometry.size(); ++i)
-    segmentLengthM += mercator::DistanceOnEarth(flow.m_geometry[i - 1], flow.m_geometry[i]);
-
-  // The service returns the matched road's shape. Apply its live speed over the comparable route
-  // length centered at the sampled route point; a later sample supersedes an earlier overlap.
-  double const halfCoverageM = std::max(100.0, segmentLengthM * 0.5);
-  size_t first = sampleIndex;
-  double coveredM = 0.0;
-  while (first > 0 && coveredM < halfCoverageM)
-  {
-    coveredM += mercator::DistanceOnEarth(routePoints[first - 1], routePoints[first]);
-    --first;
-  }
-  size_t last = sampleIndex;
-  coveredM = 0.0;
-  while (last + 1 < routePoints.size() && coveredM < halfCoverageM)
-  {
-    coveredM += mercator::DistanceOnEarth(routePoints[last], routePoints[last + 1]);
-    ++last;
-  }
-  for (size_t i = first; i < last && i < speedGroups.size(); ++i)
-    speedGroups[i] = flow.m_speedGroup;
-}
-
-void ApplyLiveFlow(std::vector<m2::PointD> const & points, std::vector<traffic::SpeedGroup> & speedGroups,
-                   std::vector<std::string> const & keys, size_t & flowKeyIndex,
-                   routing::RouterDelegate const & delegate)
-{
-  for (size_t const sampleIndex : SelectFlowSamples(points))
-  {
-    if (delegate.IsCancelled())
-      return;
-    FlowSegmentData flow;
-    if (GetCachedFlowSegment(points[sampleIndex], flow))
-    {
-      ApplyFlowSegment(flow, sampleIndex, points, speedGroups);
-      continue;
-    }
-    if (!ReserveNonTileRequest(true /* flowSegment */))
-      return;
-    platform::HttpClient request(MakeFlowSegmentUrl(points[sampleIndex], keys[flowKeyIndex]));
-    request.SetTimeout(kFlowSegmentRequestTimeoutSec);
-    request.RunHttpRequest();
-    if (delegate.IsCancelled())
-      return;
-    if (request.ErrorCode() == 429 && keys.size() > 1)
-    {
-      flowKeyIndex = (flowKeyIndex + 1) % keys.size();
-      LOG(LINFO, ("TomTomRouter: flow key exhausted (429), rotating to index", flowKeyIndex));
-      continue;
-    }
-    if (request.ErrorCode() != 200)
-      continue;
-    if (ParseFlowSegment(request.ServerResponse(), flow))
-    {
-      CacheFlowSegment(points[sampleIndex], flow);
-      ApplyFlowSegment(flow, sampleIndex, points, speedGroups);
-    }
-  }
-}
-
 bool ParseTomTomRoutes(std::string_view response, std::vector<TomTomRouteData> & routes)
 {
   size_t pos = response.find("\"routes\"");
@@ -821,12 +551,14 @@ routing::Route MakeRoute(std::vector<m2::PointD> const & points,
     if (routePointIndex == 1)
     {
       segments.back().SetTraffic(speedGroups.front());
+      segments.back().SetTrafficConfidence(1.0f);
       times.push_back(0.0);
     }
     else
     {
       size_t const tomTomSegmentIndex = routePointIndex - 2;
       segments.back().SetTraffic(speedGroups[tomTomSegmentIndex]);
+      segments.back().SetTrafficConfidence(1.0f);
       // Progress contains cumulative travel times at route geometry points. If the API did not
       // provide it, retain the old even split as a safe compatibility fallback.
       if (pointTimesSec.size() == points.size())
@@ -857,7 +589,7 @@ routing::RouterResultCode TomTomRouter::CalculateRoute(routing::Checkpoints cons
   if (delegate.IsCancelled() || m_keys.empty() || checkpoints.GetPoints().size() != 2)
     return routing::RouterResultCode::Cancelled;
 
-  if (!ReserveNonTileRequest(false /* flowSegment */))
+  if (!ReserveNonTileRequest())
   {
     LOG(LWARNING, ("TomTomRouter: daily non-tile safety budget exhausted"));
     return routing::RouterResultCode::RouteNotFound;
@@ -898,11 +630,8 @@ routing::RouterResultCode TomTomRouter::CalculateRoute(routing::Checkpoints cons
   {
     auto const & routeData = routes[routeIndex];
     auto speedGroups = routeData.m_speedGroups;
-    // The first route is selected when the preview opens. Do not spend Flow calls on alternatives
-    // the driver may never choose; their incident data remains available without extra requests.
-    if (routeIndex == 0)
-      ApplyLiveFlow(routeData.m_points, speedGroups, m_keys, m_flowKeyIndex, delegate);
-    auto route = MakeRoute(routeData.m_points, speedGroups, routeData.m_maneuvers, routeData.m_pointTimesSec,
+    auto route = MakeRoute(routeData.m_points, speedGroups, routeData.m_maneuvers,
+                           routeData.m_pointTimesSec,
                            routeData.m_travelTimeSec);
     if (result.m_routes.empty())
       result.MakeFrom("TomTomTraffic", std::move(route));

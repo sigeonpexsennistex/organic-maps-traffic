@@ -50,10 +50,21 @@ void DrapeApiBuilder::BuildLines(ref_ptr<dp::GraphicsContext> context, DrapeApi:
     DrapeApiLineData & data = line.second;
     base::Unique(data.m_points,
                  [](m2::PointD const & p1, m2::PointD const & p2) { return p1.EqualDxDy(p2, kMwmPointAccuracy); });
+    for (auto & segment : data.m_segments)
+    {
+      base::Unique(segment,
+                   [](m2::PointD const & p1, m2::PointD const & p2) { return p1.EqualDxDy(p2, kMwmPointAccuracy); });
+    }
 
     m2::RectD rect;
-    for (auto const & p : data.m_points)
-      rect.Add(p);
+    auto addToRect = [&rect](std::vector<m2::PointD> const & points)
+    {
+      for (auto const & p : points)
+        rect.Add(p);
+    };
+    addToRect(data.m_points);
+    for (auto const & segment : data.m_segments)
+      addToRect(segment);
 
     dp::Batcher batcher(kMaxSize, kMaxSize);
     batcher.SetBatcherHash(static_cast<uint64_t>(BatcherBucket::Default));
@@ -70,6 +81,25 @@ void DrapeApiBuilder::BuildLines(ref_ptr<dp::GraphicsContext> context, DrapeApi:
       if (data.m_points.size() > 1)
       {
         m2::SharedSpline spline(data.m_points);
+        LineViewParams lvp;
+        lvp.m_tileCenter = property->m_center;
+        lvp.m_depthTestEnabled = false;
+        lvp.m_minVisibleScale = 1;
+        lvp.m_cap = dp::RoundCap;
+        lvp.m_color = data.m_color;
+        lvp.m_width = data.m_width;
+        lvp.m_join = dp::RoundJoin;
+        LineShape(spline, lvp).Draw(context, make_ref(&batcher), textures);
+      }
+
+      // Do not join these polylines together: traffic data contains disconnected road segments.
+      // They intentionally share this batch only because their color and width are the same.
+      for (auto const & segment : data.m_segments)
+      {
+        if (segment.size() < 2)
+          continue;
+
+        m2::SharedSpline spline(segment);
         LineViewParams lvp;
         lvp.m_tileCenter = property->m_center;
         lvp.m_depthTestEnabled = false;

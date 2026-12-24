@@ -870,6 +870,31 @@ Route const * RoutingSession::GetRoute() const
   return m_route.get();
 }
 
+bool RoutingSession::UpdateRouteTraffic(std::vector<traffic::SpeedGroup> const & traffic,
+                                        std::vector<float> const & confidence)
+{
+  CHECK_THREAD_CHECKER(m_threadChecker, ());
+  if (!m_route || !m_lastResult || traffic.size() != confidence.size())
+    return false;
+
+  auto & activeSegments = m_lastResult->GetActive().GetRouteSegments();
+  auto & followedSegments = m_route->GetRouteSegments();
+  if (traffic.size() != activeSegments.size() || traffic.size() != followedSegments.size())
+    return false;
+
+  bool changed = false;
+  for (size_t i = 0; i < traffic.size(); ++i)
+  {
+    changed = changed || activeSegments[i].GetTraffic() != traffic[i] ||
+              activeSegments[i].GetTrafficConfidence() != confidence[i];
+    activeSegments[i].SetTraffic(traffic[i]);
+    activeSegments[i].SetTrafficConfidence(confidence[i]);
+    followedSegments[i].SetTraffic(traffic[i]);
+    followedSegments[i].SetTrafficConfidence(confidence[i]);
+  }
+  return changed;
+}
+
 bool RoutingSession::HasRouteAltitude() const
 {
   CHECK_THREAD_CHECKER(m_threadChecker, ());

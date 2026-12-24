@@ -178,11 +178,16 @@ protected:
   std::unique_ptr<TomTomTrafficTileProvider> m_tomTomTrafficTileProvider;
   std::vector<std::string> m_tomTomTrafficApiKeys;
   std::atomic<bool> m_tomTomTrafficEnabled = false;
-  bool m_tomTomTrafficOverlaySuppressed = false;
+  std::atomic<bool> m_tomTomTrafficOverlaySuppressed = false;
   bool m_tomTomTrafficRoutingEnabled = false;
   std::mutex m_tomTomTrafficLinesMutex;
   std::map<df::TileKey, std::vector<std::string>> m_tomTomTrafficLineIds;
   std::list<df::TileKey> m_tomTomTrafficLineLru;
+  m2::RectD m_tomTomTrafficKeepRect;
+  bool m_hasTomTomTrafficKeepRect = false;
+  int64_t m_lastTomTomRouteTrafficTileMinute = -1;
+  // Invalidates delayed tile requests when the previewed route changes or disappears.
+  uint64_t m_tomTomRouteTrafficRequestGeneration = 0;
 
   StorageDownloadingPolicy m_storageDownloadingPolicy;
   storage::Storage m_storage;
@@ -230,6 +235,9 @@ protected:
   void CreateBackgroundTilesProvider(std::string const & url, uint32_t cacheSizeMB);
   void CreateTomTomTrafficTilesProvider();
   void SetTomTomTrafficLines(df::TileKey const & tileKey, std::vector<TomTomTrafficLine> && lines);
+  void RequestTomTomTrafficTilesForRoute();
+  void RequestTomTomTrafficTileForRoute(df::TileKey const & tileKey, uint64_t generation, uint32_t retryCount);
+  void PruneTomTomTrafficLines();
   void ClearTomTomTrafficLines();
 
 public:

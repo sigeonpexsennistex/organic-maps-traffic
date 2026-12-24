@@ -59,6 +59,9 @@ public class VoiceInstructionsSettingsFragment extends BaseXmlSettingsFragment
   @NonNull
   @SuppressWarnings("NotNullFieldNotInitialized")
   private Preference mTtsVoiceTest;
+  @NonNull
+  @SuppressWarnings("NotNullFieldNotInitialized")
+  private Preference mTtsSimulateRoute;
 
   private List<String> mTtsTestStringArray;
   private int mTestStringIndex;
@@ -87,6 +90,7 @@ public class VoiceInstructionsSettingsFragment extends BaseXmlSettingsFragment
       mTtsVolume.setVisible(false);
       updateGoogleTtsInfoSummary(R.string.prefs_languages_information_off);
       mTtsVoiceTest.setVisible(false);
+      mTtsSimulateRoute.setVisible(false);
       return true;
     }
 
@@ -95,6 +99,7 @@ public class VoiceInstructionsSettingsFragment extends BaseXmlSettingsFragment
     mTtsPrefStreetNames.setVisible(true);
     mTtsVolume.setVisible(true);
     mTtsVoiceTest.setVisible(true);
+    mTtsSimulateRoute.setVisible(true);
 
     if (mCurrentLanguage != null && mCurrentLanguage.downloaded)
     {
@@ -178,6 +183,16 @@ public class VoiceInstructionsSettingsFragment extends BaseXmlSettingsFragment
       return true;
     });
 
+    mTtsSimulateRoute = getPreference(getString(R.string.pref_tts_simulate_route));
+    NavSimulator.INSTANCE.setOnStateChanged(() -> updateSimulatePref());
+    mTtsSimulateRoute.setOnPreferenceClickListener(pref -> {
+      if (NavSimulator.INSTANCE.isRunning())
+        NavSimulator.INSTANCE.stop();
+      else
+        NavSimulator.INSTANCE.start();
+      return true;
+    });
+
     TtsPlayer.sOnReloadCallback = () ->
     {
       Toast.makeText(requireContext(), "TTS engine reloaded", Toast.LENGTH_SHORT).show();
@@ -202,6 +217,7 @@ public class VoiceInstructionsSettingsFragment extends BaseXmlSettingsFragment
   public void onDestroyView()
   {
     TtsPlayer.sOnReloadCallback = null;
+    NavSimulator.INSTANCE.setOnStateChanged(null);
     super.onDestroyView();
   }
 
@@ -219,6 +235,20 @@ public class VoiceInstructionsSettingsFragment extends BaseXmlSettingsFragment
     mTtsPrefEnabled.setOnPreferenceChangeListener(enable ? mEnabledListener : null);
     mTtsPrefLanguages.setOnPreferenceChangeListener(enable ? mLangListener : null);
     mTtsPrefStreetNames.setOnPreferenceChangeListener(enable ? mStreetNameListener : null);
+  }
+
+  private void updateSimulatePref()
+  {
+    if (NavSimulator.INSTANCE.isRunning())
+    {
+      mTtsSimulateRoute.setTitle(R.string.pref_tts_simulate_route_title);
+      mTtsSimulateRoute.setSummary(R.string.pref_tts_simulate_route_running);
+    }
+    else
+    {
+      mTtsSimulateRoute.setTitle(R.string.pref_tts_simulate_route_title);
+      mTtsSimulateRoute.setSummary(R.string.pref_tts_simulate_route_summary);
+    }
   }
 
   private void setLanguage(@NonNull LanguageData lang)
@@ -249,6 +279,7 @@ public class VoiceInstructionsSettingsFragment extends BaseXmlSettingsFragment
       mTtsPrefLanguages.setSummary(null);
       mTtsVolume.setVisible(false);
       mTtsVoiceTest.setVisible(false);
+      mTtsSimulateRoute.setVisible(false);
       updateGoogleTtsInfoSummary(R.string.prefs_languages_information_off);
 
       enableListeners(true);
@@ -285,6 +316,8 @@ public class VoiceInstructionsSettingsFragment extends BaseXmlSettingsFragment
     mTtsPrefStreetNames.setVisible(enabled && available && TtsPlayer.isEnabled());
     mTtsVolume.setVisible(enabled && available && TtsPlayer.isEnabled());
     mTtsVoiceTest.setVisible(enabled && available && TtsPlayer.isEnabled());
+    mTtsSimulateRoute.setVisible(enabled && available && TtsPlayer.isEnabled());
+    updateSimulatePref();
 
     if (available)
     {

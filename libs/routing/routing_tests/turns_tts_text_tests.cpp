@@ -467,13 +467,13 @@ UNIT_TEST(GetAllSoundedDistFeet)
                  [](PairDist const & p1, PairDist const & p2) { return p1.first < p2.first; }),
        ());
 
-  TEST_EQUAL(allSoundedDistFeet.size(), 22, ());
+  TEST_EQUAL(allSoundedDistFeet.size(), 23, ());
   PairDist const expected1 = {50, "in_50_feet"};
   TEST(PairDistEquals(allSoundedDistFeet[0], expected1), (allSoundedDistFeet[0], expected1));
   PairDist const expected2 = {700, "in_700_feet"};
   TEST(PairDistEquals(allSoundedDistFeet[7], expected2), (allSoundedDistFeet[7], expected2));
   PairDist const expected3 = {10560, "in_2_miles"};
-  TEST(PairDistEquals(allSoundedDistFeet[21], expected3), (allSoundedDistFeet[21], expected3));
+  TEST(PairDistEquals(allSoundedDistFeet[22], expected3), (allSoundedDistFeet[22], expected3));
 }
 
 UNIT_TEST(GetSoundedDistMeters)
@@ -506,9 +506,9 @@ UNIT_TEST(GetSoundedDistFeet)
                      [](uint32_t p1, PairDist const & p2) { return p1 == p2.first; }) != soundedDistFeet.cend(),
        ());
 
-  TEST_EQUAL(soundedDistFeet.size(), 11, ());
+  TEST_EQUAL(soundedDistFeet.size(), 5, ());
   TEST_EQUAL(soundedDistFeet[0], 500, ());
-  TEST_EQUAL(soundedDistFeet[7], 2000, ());
-  TEST_EQUAL(soundedDistFeet[10], 5000, ());
+  TEST_EQUAL(soundedDistFeet[3], 5280, ());
+  TEST_EQUAL(soundedDistFeet[4], 10560, ());
 }
 }  // namespace turns_tts_text_tests

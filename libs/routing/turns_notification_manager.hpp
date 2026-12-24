@@ -153,6 +153,11 @@ private:
 
   uint32_t m_nextTurnIndex;
 
+  /// Tracks the last announced sounded distance (in units) for the current turn.
+  /// Resets to UINT32_MAX on turn change or Reset(). Enables multiple milestones
+  /// (2 mi → 1 mi → half mi) per turn without re-announcing the same distance.
+  uint32_t m_lastAnnouncedDistanceUnits;
+
   /// getTtsText is a convector form turn notification information and locale to
   /// notification string.
   GetTtsText m_getTtsText;

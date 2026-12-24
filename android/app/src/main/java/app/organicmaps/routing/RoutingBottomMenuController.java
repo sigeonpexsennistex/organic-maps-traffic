@@ -142,7 +142,8 @@ final class RoutingBottomMenuController
                                       @NonNull RoutingProgressButton start, @NonNull View altitudeChart,
                                       @NonNull TextView time, @NonNull TextView altitudeDifference,
                                       @NonNull TextView timeVehicle, @Nullable TextView arrival,
-                                      @NonNull View saveButton, @Nullable RecyclerView.Adapter<?> headerAdapter,
+                                      @NonNull View saveButton,
+                                      @Nullable RecyclerView.Adapter<?> headerAdapter,
                                       @NonNull RoutingBottomMenuListener listener)
   {
     mContext = context;

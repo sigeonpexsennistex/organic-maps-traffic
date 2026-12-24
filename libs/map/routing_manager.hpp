@@ -3,6 +3,7 @@
 #include "map/bookmark_manager.hpp"
 #include "map/extrapolation/extrapolator.hpp"
 #include "map/routing_mark.hpp"
+#include "map/tomtom_traffic_tile_provider.hpp"
 #include "map/transit/transit_display.hpp"
 #include "map/transit/transit_reader.hpp"
 
@@ -16,6 +17,7 @@
 #include "storage/storage_defines.hpp"
 
 #include "drape_frontend/drape_engine_safe_ptr.hpp"
+#include "drape_frontend/tile_key.hpp"
 
 #include "drape/pointers.hpp"
 
@@ -41,6 +43,11 @@ class NumMwmIds;
 }
 
 class DataSource;
+
+namespace df
+{
+struct Subroute;
+}
 
 namespace power_management
 {
@@ -116,6 +123,9 @@ public:
   void Init(std::shared_ptr<routing::NumMwmIds> ptr);
   void SetTomTomTrafficApiKeys(std::vector<std::string> keys);
   void SetTomTomTrafficRoutingEnabled(bool enabled);
+  // Uses the same vector flow lines rendered by the map overlay to color the active route.
+  void UpdateTrafficFromTomTomTiles(df::TileKey const & tileKey, std::vector<TomTomTrafficLine> const & lines);
+  void ClearTrafficFromTomTomTiles();
   uint32_t GetFasterRouteTimeSavingsSec() const { return m_pendingTomTomRouteSavingsSec; }
   bool AcceptFasterRoute();
   void DeclineFasterRoute();
@@ -310,6 +320,9 @@ private:
   /// \returns true if the active route has an avoidable warning (toll/ferry/dirty) on a car route,
   /// i.e. one that should surface the "driving options" affordance (RouterResultCode::HasWarnings).
   bool InsertRoute(routing::RoutesResult const & result);
+  // Splits route edges at every matching TomTom vector-flow boundary. RouteShape then receives
+  // one exact traffic color per rendered edge instead of averaging a whole route edge.
+  void RefineTrafficFromTomTomTiles(df::Subroute & subroute) const;
 
   // Helper: build drape subroutes for a single route. |isActive| controls styling
   // (alternatives are dimmed). |roadWarnings| is appended for every route (active and alternatives)
@@ -392,6 +405,8 @@ private:
 
   std::vector<std::string> m_tomTomTrafficApiKeys;
   bool m_tomTomTrafficRoutingEnabled = false;
+  std::map<df::TileKey, std::vector<TomTomTrafficLine>> m_tomTomTrafficLinesByTile;
+  bool m_tomTomTileRefreshPending = false;
   std::chrono::steady_clock::time_point m_lastTomTomTrafficRouteRefresh;
   std::shared_ptr<routing::RoutesResult> m_pendingTomTomRoute;
   uint32_t m_pendingTomTomRouteSavingsSec = 0;

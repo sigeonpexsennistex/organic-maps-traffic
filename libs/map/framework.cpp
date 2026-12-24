@@ -27,6 +27,7 @@
 #include "drape_frontend/gps_track_point.hpp"
 #include "drape_frontend/relations_draw_info.hpp"
 #include "drape_frontend/tile_key.hpp"
+#include "drape_frontend/tile_utils.hpp"
 #include "drape_frontend/traffic_renderer.hpp"
 #include "drape_frontend/visual_params.hpp"
 
@@ -73,6 +74,7 @@
 #include "std/target_os.hpp"
 
 #include <algorithm>
+#include <chrono>
 
 using namespace location;
 using namespace routing;
@@ -269,6 +271,7 @@ void Framework::OnLocationUpdate(GpsInfo const & info)
 #endif
 
   m_routingManager.OnLocationUpdate(rInfo);
+  RequestTomTomTrafficTilesForRoute();
 }
 
 void Framework::OnCompassUpdate(CompassInfo const & info)
@@ -342,6 +345,11 @@ void Framework::OnViewportChanged(ScreenBase const & screen)
     return;
 
   m_currentModelView = screen;
+
+  // The traffic geometry is maintained separately from the normal map tiles. Prune it on every
+  // real viewport change so a long fling cannot leave thousands of off-screen traffic segments
+  // in DrapeApi's per-frame draw list. Two viewports of padding preserves smooth short pans.
+  PruneTomTomTrafficLines();
 
   GetSearchAPI().OnViewportChanged(GetCurrentViewport());
 
@@ -2806,17 +2814,7 @@ void Framework::CreateTomTomTrafficTilesProvider()
     return;
 
   m_tomTomTrafficTileProvider = std::make_unique<TomTomTrafficTileProvider>(
-      [this](df::TileKey const & tileKey, dp::BackgroundMode mode, std::string const & imageUid, uint32_t width,
-             uint32_t height, m2::RectF const & rect, std::vector<uint8_t> && rgba)
-  {
-    // The provider runs on the HTTP transport thread. DrapeEngine only posts messages here, so the
-    // handoff is safe and does not cache TomTom's no-store responses.
-    if (m_drapeEngine)
-    {
-      m_drapeEngine->AddTileBackgroundImage(imageUid, width, height, dp::TextureFormat::RGBA8, mode, std::move(rgba));
-      m_drapeEngine->SetTileBackgroundData(tileKey, imageUid, rect, mode);
-    }
-  }, [this](df::TileKey const & tileKey, std::vector<TomTomTrafficLine> && lines)
+      [this](df::TileKey const & tileKey, std::vector<TomTomTrafficLine> && lines)
   {
     // The decoded TomTom road geometry is rendered directly; DrapeApi posts its draw messages
     // safely from this transport callback without blocking the UI thread.
@@ -2826,36 +2824,66 @@ void Framework::CreateTomTomTrafficTilesProvider()
 
 void Framework::SetTomTomTrafficLines(df::TileKey const & tileKey, std::vector<TomTomTrafficLine> && lines)
 {
+  // This callback is on the HTTP transport thread. Route state belongs to the GUI thread, but the
+  // decoded lines are the exact source used by the map overlay, so carry a copy there before any
+  // visibility decision discards the overlay result.
+  auto routeLines = lines;
+  GetPlatform().RunTask(Platform::Thread::Gui, [this, tileKey, routeLines = std::move(routeLines)]() mutable
+  {
+    m_routingManager.UpdateTrafficFromTomTomTiles(tileKey, routeLines);
+  });
+
   // A tile request may complete after routing has hidden the map-wide overlay. Do not let that
   // late callback redraw traffic roads over the route preview or navigation screen.
   if (!m_tomTomTrafficEnabled.load() || m_tomTomTrafficOverlaySuppressed)
     return;
 
-  df::DrapeApi::TLines drapeLines;
-  std::vector<std::string> newIds;
-  size_t index = 0;
-  for (auto const & line : lines)
+  // A traffic tile may contain hundreds of disconnected road segments. Group equal visual styles
+  // into one DrapeApi object per color/road class so the renderer builds a handful of GPU batches
+  // per tile instead of one batch and draw call for every road segment.
+  using TStyleKey = std::pair<uint8_t, uint8_t>;
+  std::map<TStyleKey, std::vector<std::vector<m2::PointD>>> groups;
+  for (auto & line : lines)
   {
     if (line.m_points.size() < 2)
       continue;
 
-    // TomTom's relative flow is in [0, 1]: lower means slower. These match the familiar
-    // green / yellow / orange / red traffic language while remaining readable on OM's base map.
-    dp::Color const color = line.m_trafficLevel < 0.15 ? dp::Color(218, 42, 42) :
-                            line.m_trafficLevel < 0.35 ? dp::Color(235, 112, 42) :
-                            line.m_trafficLevel < 0.70 ? dp::Color(239, 183, 44) :
-                                                         dp::Color(45, 164, 75);
-    int const widthZoom = std::min<int>(tileKey.m_zoomLevel, scales::GetUpperStyleScale());
-    float const trafficWidth =
-        df::TrafficRenderer::GetPixelWidth(ToDrapeRoadClass(GetTomTomRoadClass(line.m_roadType)), widthZoom);
-    std::string const id = "tomtom-traffic/" + tileKey.Coord2String() + "/" + std::to_string(index++);
-    drapeLines.emplace(id, df::DrapeApiLineData(line.m_points, color).Width(trafficWidth));
+    // Match SpeedGroupForTomTomTrafficLevel thresholds so the overlay and route
+    // line use identical color breakpoints: red < 0.25, orange < 0.55, yellow < 0.75, green.
+    uint8_t const colorGroup = line.m_trafficLevel < 0.25 ? 0 : line.m_trafficLevel < 0.55 ? 1 :
+                               line.m_trafficLevel < 0.75 ? 2 : 3;
+    auto const roadClass = ToDrapeRoadClass(GetTomTomRoadClass(line.m_roadType));
+    groups[{colorGroup, static_cast<uint8_t>(roadClass)}].push_back(std::move(line.m_points));
+  }
+
+  df::DrapeApi::TLines drapeLines;
+  std::vector<std::string> newIds;
+  int const widthZoom = std::min<int>(tileKey.m_zoomLevel, scales::GetUpperStyleScale());
+  for (auto & [style, segments] : groups)
+  {
+    dp::Color const color = style.first == 0 ? dp::Color(218, 42, 42) :
+                            style.first == 1 ? dp::Color(235, 112, 42) :
+                            style.first == 2 ? dp::Color(239, 183, 44) :
+                                               dp::Color(45, 164, 75);
+    auto const roadClass = static_cast<df::RoadClass>(style.second);
+    float const trafficWidth = df::TrafficRenderer::GetPixelWidth(roadClass, widthZoom);
+    std::string const id = "tomtom-traffic/" + tileKey.Coord2String() + "/" + std::to_string(style.first) + "/" +
+                           std::to_string(style.second);
+    df::DrapeApiLineData data;
+    data.m_segments = std::move(segments);
+    data.m_color = color;
+    data.Width(trafficWidth);
+    drapeLines.emplace(id, std::move(data));
     newIds.push_back(id);
   }
 
   std::vector<std::string> oldIds;
   {
     std::lock_guard lock(m_tomTomTrafficLinesMutex);
+    // The HTTP request may have completed after the user moved to another city. Discard that
+    // result instead of uploading stale geometry that the map can no longer display.
+    if (m_hasTomTomTrafficKeepRect && !m_tomTomTrafficKeepRect.IsIntersect(tileKey.GetGlobalRect()))
+      return;
     auto it = m_tomTomTrafficLineIds.find(tileKey);
     if (it != m_tomTomTrafficLineIds.end())
     {
@@ -2885,6 +2913,100 @@ void Framework::SetTomTomTrafficLines(df::TileKey const & tileKey, std::vector<T
 
   m_drapeApi.RemoveLines(oldIds);
   m_drapeApi.AddLines(drapeLines);
+}
+
+void Framework::RequestTomTomTrafficTilesForRoute()
+{
+  if (!m_tomTomTrafficTileProvider || !m_tomTomTrafficRoutingEnabled || !m_routingManager.IsRouteValid() ||
+      m_routingManager.GetCurrentRouterType() != routing::RouterType::Vehicle)
+    return;
+
+  int64_t const minute = std::chrono::duration_cast<std::chrono::minutes>(
+                             std::chrono::system_clock::now().time_since_epoch())
+                             .count();
+  if (minute == m_lastTomTomRouteTrafficTileMinute)
+    return;
+  m_lastTomTomRouteTrafficTileMinute = minute;
+  uint64_t const generation = m_tomTomRouteTrafficRequestGeneration;
+
+  // Request TomTom zoom 16 (the provider maps a Drape tile zoom to TomTom zoom - 1). This keeps
+  // individual carriageways distinguishable while covering a normal driving route in a practical
+  // number of vector tiles. Every route tile is decoded and used for route coloring, even while
+  // the map-wide overlay is hidden during navigation.
+  int constexpr kRouteTrafficTileZoom = 17;
+  auto const & points = m_routingManager.GetRoutePolyline().GetPoints();
+  df::TTilesCollection tiles;
+  for (size_t i = 1; i < points.size(); ++i)
+  {
+    auto const from = df::GetTileKeyByPoint(points[i - 1], kRouteTrafficTileZoom);
+    auto const to = df::GetTileKeyByPoint(points[i], kRouteTrafficTileZoom);
+    for (int y = std::min(from.m_y, to.m_y); y <= std::max(from.m_y, to.m_y); ++y)
+    {
+      for (int x = std::min(from.m_x, to.m_x); x <= std::max(from.m_x, to.m_x); ++x)
+        tiles.emplace(x, y, kRouteTrafficTileZoom);
+    }
+  }
+
+  LOG(LINFO, ("TomTomRoute: queuing", tiles.size(), "tiles gen=", generation,
+              "route_pts:", points.size()));
+
+  // Route tiles bypass the one-per-second map-panning gate so the full corridor loads
+  // concurrently. The per-minute batch cap in the provider still limits total throughput.
+  for (auto const & tile : tiles)
+  {
+    GetPlatform().RunTask(Platform::Thread::Gui, [this, tile, generation]
+    { RequestTomTomTrafficTileForRoute(tile, generation, 0 /* retryCount */); });
+  }
+}
+
+void Framework::RequestTomTomTrafficTileForRoute(df::TileKey const & tileKey, uint64_t generation,
+                                                 uint32_t retryCount)
+{
+  if (generation != m_tomTomRouteTrafficRequestGeneration || !m_tomTomTrafficTileProvider ||
+      !m_tomTomTrafficRoutingEnabled || !m_routingManager.IsRouteValid())
+  {
+    return;
+  }
+
+  if (m_tomTomTrafficTileProvider->RequestTile(tileKey, dp::BackgroundMode::Traffic, true /* forRoute */))
+    return;
+
+  // RequestTile returned false only when the per-minute batch cap is full. Retry after a second
+  // so all route tiles eventually fill in even if the first attempt lands in a full batch.
+  if (retryCount >= 3)
+    return;
+  GetPlatform().RunDelayedTask(Platform::Thread::Background, std::chrono::seconds(1),
+                                [this, tileKey, generation, retryCount]
+  {
+    GetPlatform().RunTask(Platform::Thread::Gui, [this, tileKey, generation, retryCount]
+    { RequestTomTomTrafficTileForRoute(tileKey, generation, retryCount + 1); });
+  });
+}
+
+void Framework::PruneTomTomTrafficLines()
+{
+  m2::RectD keepRect = GetCurrentViewport();
+  keepRect.Scale(2.0);
+
+  std::vector<std::string> ids;
+  {
+    std::lock_guard lock(m_tomTomTrafficLinesMutex);
+    m_tomTomTrafficKeepRect = keepRect;
+    m_hasTomTomTrafficKeepRect = true;
+    for (auto it = m_tomTomTrafficLineIds.begin(); it != m_tomTomTrafficLineIds.end();)
+    {
+      if (keepRect.IsIntersect(it->first.GetGlobalRect()))
+      {
+        ++it;
+        continue;
+      }
+
+      ids.insert(ids.end(), std::make_move_iterator(it->second.begin()), std::make_move_iterator(it->second.end()));
+      m_tomTomTrafficLineLru.remove(it->first);
+      it = m_tomTomTrafficLineIds.erase(it);
+    }
+  }
+  m_drapeApi.RemoveLines(ids);
 }
 
 void Framework::ClearTomTomTrafficLines()
@@ -4023,9 +4145,23 @@ void Framework::OnRouteFollow(routing::RouterType type)
 
 void Framework::OnRoutePreviewStateChanged(bool active)
 {
-  // The selected route carries its own traffic colors. Hiding the map-wide flow overlay while
-  // previewing or following it keeps the route readable without changing the user's Traffic setting.
+  // Preview and navigation use the thick, route-specific TomTom traffic sections. Hide the
+  // normal vector-tile flow layer here so nearby roads and the map-wide traffic strokes cannot
+  // obscure or be mistaken for the selected route's colors.
   SetTomTomTrafficOverlaySuppressed(active);
+  if (active)
+  {
+    // A new route must request its own tiles immediately, even if the preceding route already
+    // used this minute's request window.
+    m_lastTomTomRouteTrafficTileMinute = -1;
+    RequestTomTomTrafficTilesForRoute();
+  }
+  else
+  {
+    // Delayed work belongs to the route that created it; do not fetch tiles after its preview has
+    // been dismissed.
+    ++m_tomTomRouteTrafficRequestGeneration;
+  }
 }
 
 // RoutingManager::Delegate

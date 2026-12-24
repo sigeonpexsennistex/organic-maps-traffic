@@ -41,6 +41,8 @@ struct DrapeApiLineData
   }
 
   std::vector<m2::PointD> m_points;
+  // Disconnected polylines which share this object's width and color.
+  std::vector<std::vector<m2::PointD>> m_segments;
   float m_width = 1.0f;
   dp::Color m_color;
 

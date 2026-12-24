@@ -19,6 +19,8 @@
 #include "base/logging.hpp"
 #include "base/math.hpp"
 
+#include <algorithm>
+
 namespace df
 {
 std::array<float, 20> const kRouteHalfWidthInPixelCar = {
@@ -530,10 +532,20 @@ drape_ptr<df::SubrouteData> RouteShape::CacheRoute(ref_ptr<dp::GraphicsContext> 
     {
       auto const speedGroup = TrafficGenerator::CheckColorsSimplification(subroute->m_traffic[i]);
       auto const colorConstant = TrafficGenerator::GetColorBySpeedGroup(speedGroup, true /* route */);
-      dp::Color const color = df::GetColorConstant(colorConstant);
+      // Unknown is the neutral route color. It is used for low-confidence TomTom samples rather
+      // than displaying a potentially misleading green, yellow, orange, or red segment.
+      dp::Color const color = speedGroup == traffic::SpeedGroup::Unknown ? dp::Color(255, 255, 255, 255)
+                                                                           : df::GetColorConstant(colorConstant);
+      float const confidence = i < subroute->m_trafficConfidence.size()
+                                   ? std::clamp(subroute->m_trafficConfidence[i], 0.0f, 1.0f)
+                                   : 1.0f;
       // The active route is a traffic legend too: show green, yellow, orange, and red instead of
       // falling back to the usual blue route line for normal or moderately slow traffic.
-      float const alpha = speedGroup == traffic::SpeedGroup::Unknown ? 0.0f : 1.0f;
+      // TomTom confidence below 0.7 is visible but dimmed. Low-confidence samples are converted
+      // to an opaque white neutral color before reaching the renderer.
+      float const alpha = speedGroup == traffic::SpeedGroup::Unknown
+                              ? 1.0f
+                              : confidence < 0.7f ? 0.5f + 0.5f * confidence : 1.0f;
       segmentsColors.emplace_back(color.GetRedF(), color.GetGreenF(), color.GetBlueF(), alpha);
     }
   }

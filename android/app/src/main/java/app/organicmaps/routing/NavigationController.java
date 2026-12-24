@@ -20,8 +20,11 @@ import app.organicmaps.R;
 import app.organicmaps.maplayer.MapButtonsViewModel;
 import app.organicmaps.sdk.Router;
 import app.organicmaps.sdk.maplayer.traffic.TrafficManager;
+import app.organicmaps.sdk.routing.CarDirection;
 import app.organicmaps.sdk.routing.RoutingController;
 import app.organicmaps.sdk.routing.RoutingInfo;
+import app.organicmaps.sdk.sound.TtsPlayer;
+import app.organicmaps.sdk.util.Distance;
 import app.organicmaps.sdk.util.StringUtils;
 import app.organicmaps.sdk.widget.roadshield.RoadShieldUtils;
 import app.organicmaps.sdk.widgets.lanes.LanesView;
@@ -58,6 +61,19 @@ public class NavigationController implements TrafficManager.TrafficCallback, Nav
   private final NavMenu mNavMenu;
   View.OnClickListener mOnSettingsClickListener;
   View.OnClickListener mOnVoiceSettingsClickListener;
+
+  private static final double DIST_2_MILES_M   = 3600.0;  // fires before C++ Pronounced1 at 3218 m
+  private static final double DIST_1_MILE_M    = 1700.0;
+  private static final double DIST_HALF_MILE_M = 875.0;   // fires before C++ Pronounced2 at ~804 m
+  private static final double DIST_QTR_MILE_M  = 550.0;
+
+  private static final int ANNOUNCED_2MI  = 0x1;
+  private static final int ANNOUNCED_1MI  = 0x2;
+  private static final int ANNOUNCED_HALF = 0x4;
+  private static final int ANNOUNCED_QTR  = 0x8;
+
+  private static String sAnnouncedTurnKey = "";
+  private static int sAnnouncedMask = 0;
 
   public NavigationController(AppCompatActivity activity, View.OnClickListener onSettingsClickListener,
                               View.OnClickListener onVoiceSettingsClickListener,
@@ -181,6 +197,90 @@ public class NavigationController implements TrafficManager.TrafficCallback, Nav
 
     updateStreetView(info);
     mNavMenu.update(info);
+    maybeAnnounceEarlyTurn(info);
+  }
+
+  private void maybeAnnounceEarlyTurn(@NonNull RoutingInfo info)
+  {
+    if (Router.get() != Router.Vehicle)
+      return;
+
+    final CarDirection dir = info.carDirection;
+    final String verb = earlyAnnouncementVerb(dir);
+    if (verb == null)
+      return;
+
+    final String street = info.nextStreet != null ? info.nextStreet.trim() : "";
+    final String key = dir.name() + "|" + street;
+    final double distM = toMeters(info.distToTurn);
+
+    if (!key.equals(sAnnouncedTurnKey))
+    {
+      sAnnouncedTurnKey = key;
+      // Pre-mark milestones already passed so we don't announce stale distances.
+      sAnnouncedMask = 0;
+      if (distM <= DIST_2_MILES_M)   sAnnouncedMask |= ANNOUNCED_2MI;
+      if (distM <= DIST_1_MILE_M)    sAnnouncedMask |= ANNOUNCED_1MI;
+      if (distM <= DIST_HALF_MILE_M) sAnnouncedMask |= ANNOUNCED_HALF;
+      if (distM <= DIST_QTR_MILE_M)  sAnnouncedMask |= ANNOUNCED_QTR;
+    }
+
+    final String streetPart = street.isEmpty() ? "" : " " + street;
+    final String announce;
+
+    if (distM <= DIST_2_MILES_M && (sAnnouncedMask & ANNOUNCED_2MI) == 0)
+    {
+      sAnnouncedMask |= ANNOUNCED_2MI;
+      announce = "In 2 miles, " + verb + streetPart;
+    }
+    else if (distM <= DIST_1_MILE_M && (sAnnouncedMask & ANNOUNCED_1MI) == 0)
+    {
+      sAnnouncedMask |= ANNOUNCED_1MI;
+      announce = "In 1 mile, " + verb + streetPart;
+    }
+    else if (distM <= DIST_HALF_MILE_M && (sAnnouncedMask & ANNOUNCED_HALF) == 0)
+    {
+      sAnnouncedMask |= ANNOUNCED_HALF;
+      announce = "In half a mile, " + verb + streetPart;
+    }
+    else if (distM <= DIST_QTR_MILE_M && (sAnnouncedMask & ANNOUNCED_QTR) == 0)
+    {
+      sAnnouncedMask |= ANNOUNCED_QTR;
+      announce = "In a quarter mile, " + verb + streetPart;
+    }
+    else
+      return;
+
+    TtsPlayer.INSTANCE.speak(announce);
+  }
+
+  @Nullable
+  private static String earlyAnnouncementVerb(@NonNull CarDirection dir)
+  {
+    return switch (dir)
+    {
+      case TurnRight -> "turn right onto";
+      case TurnSharpRight -> "turn sharp right onto";
+      case TurnSlightRight -> "keep right onto";
+      case TurnLeft -> "turn left onto";
+      case TurnSharpLeft -> "turn sharp left onto";
+      case TurnSlightLeft -> "keep left onto";
+      case UTurnLeft, UTurnRight -> "make a U-turn";
+      case ExitHighwayToRight, ExitHighwayToLeft -> "take the exit toward";
+      case EnterRoundAbout, LeaveRoundAbout -> "enter the roundabout";
+      default -> null;
+    };
+  }
+
+  private static double toMeters(@NonNull Distance d)
+  {
+    return switch (d.mUnits)
+    {
+      case Meters -> d.mDistance;
+      case Kilometers -> d.mDistance * 1000.0;
+      case Feet -> d.mDistance * 0.3048;
+      case Miles -> d.mDistance * 1609.344;
+    };
   }
 
   private void updateStreetView(@NonNull RoutingInfo info)
@@ -208,7 +308,11 @@ public class NavigationController implements TrafficManager.TrafficCallback, Nav
     }
     UiUtils.showIf(show, mFrame);
     if (!show)
+    {
       mMapButtonsViewModel.setTopHeaderHeight(0);
+      sAnnouncedTurnKey = "";
+      sAnnouncedMask = 0;
+    }
   }
 
   public boolean isNavMenuCollapsed()

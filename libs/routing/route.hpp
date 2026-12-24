@@ -189,6 +189,8 @@ public:
 
   traffic::SpeedGroup GetTraffic() const { return m_traffic; }
   void SetTraffic(traffic::SpeedGroup group) { m_traffic = group; }
+  float GetTrafficConfidence() const { return m_trafficConfidence; }
+  void SetTrafficConfidence(float confidence) { m_trafficConfidence = confidence; }
 
   SpeedInUnits GetSpeedLimit(time_t time) const
   {
@@ -230,6 +232,7 @@ private:
   double m_timeFromBeginningS = 0.0;
 
   traffic::SpeedGroup m_traffic = traffic::SpeedGroup::Unknown;
+  float m_trafficConfidence = 1.0f;
 
   /// Information needed to display transit segments properly.
   TransitInfoWrapper m_transitInfo;

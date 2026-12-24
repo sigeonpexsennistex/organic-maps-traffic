@@ -350,7 +350,12 @@ bool ParseTrafficVectorTile(std::string_view data, df::TileKey const & tileKey, 
     }
 
     if (name != "Traffic flow")
+    {
+      LOG(LDEBUG, ("TomTomTile: skipping layer", name));
       continue;
+    }
+    LOG(LINFO, ("TomTomTile: layer 'Traffic flow' found, features:", features.size(),
+                "tile:", tileKey.m_x, tileKey.m_y, tileKey.m_zoomLevel));
     for (auto const & feature : features)
     {
       double trafficLevel = 1.0;
@@ -406,10 +411,9 @@ int ToWebY(df::TileKey const & key)
 
 }  // namespace
 
-TomTomTrafficTileProvider::TomTomTrafficTileProvider(TReadyFn onReady, TVectorReadyFn onVectorReady)
-  : m_onReady(std::move(onReady)), m_onVectorReady(std::move(onVectorReady))
+TomTomTrafficTileProvider::TomTomTrafficTileProvider(TVectorReadyFn onVectorReady)
+  : m_onVectorReady(std::move(onVectorReady))
 {
-  CHECK(m_onReady != nullptr, ());
   CHECK(m_onVectorReady != nullptr, ());
 }
 
@@ -440,12 +444,13 @@ bool TomTomTrafficTileProvider::HasApiKey() const
 }
 
 
-bool TomTomTrafficTileProvider::ReserveRequestLocked()
+bool TomTomTrafficTileProvider::ReserveRequestLocked(bool forRoute)
 {
   int64_t const now = NowSeconds();
-  // Spread requests out. One tile every two seconds reaches, but never exceeds, the 30 tiles per
-  // minute budget and avoids a burst when the user starts panning.
-  if (m_lastRequestSeconds != 0 && now - m_lastRequestSeconds < 1)
+  // Spread map-panning requests out to avoid a burst when the user starts scrolling. Route tiles
+  // bypass this gate so the full route corridor loads concurrently; the per-minute cap below still
+  // applies to both paths.
+  if (!forRoute && m_lastRequestSeconds != 0 && now - m_lastRequestSeconds < 1)
     return false;
   if (now - m_batchStartSeconds >= 60)
   {
@@ -462,7 +467,7 @@ bool TomTomTrafficTileProvider::ReserveRequestLocked()
   settings::TryGet(kDailyCountKey, savedCount);
   if (savedDate != today)
     savedCount = 0;
-  if (savedCount >= kMaxTilesPerDay)
+  if (savedCount >= kMaxTilesPerDay * m_apiKeys.size())
     return false;
 
   // Reserve before the HTTP attempt: a timeout, 404, or process crash still cannot cause an overage.
@@ -473,7 +478,7 @@ bool TomTomTrafficTileProvider::ReserveRequestLocked()
   return true;
 }
 
-bool TomTomTrafficTileProvider::RequestTile(df::TileKey const & tileKey, dp::BackgroundMode mode)
+bool TomTomTrafficTileProvider::RequestTile(df::TileKey const & tileKey, dp::BackgroundMode mode, bool forRoute)
 {
   int const z = static_cast<int>(tileKey.m_zoomLevel) - 1;
   if (z < 0 || z > 22)
@@ -488,7 +493,7 @@ bool TomTomTrafficTileProvider::RequestTile(df::TileKey const & tileKey, dp::Bac
     std::lock_guard lock(m_mutex);
     if (m_apiKeys.empty() || !m_active.insert(tileKey).second)
       return !m_apiKeys.empty();
-    if (!ReserveRequestLocked())
+    if (!ReserveRequestLocked(forRoute))
     {
       m_active.erase(tileKey);
       return false;
@@ -499,15 +504,17 @@ bool TomTomTrafficTileProvider::RequestTile(df::TileKey const & tileKey, dp::Bac
   int const x = ToWebX(tileKey);
   // A new identifier each minute lets the renderer upload an updated image beside the old one and
   // atomically swap it in when ready instead of briefly clearing the traffic layer.
-  std::string const uid = "tomtom-flow-vector/" + std::to_string(NowSeconds() / 60) + "/" + std::to_string(z) + "/" +
+  std::string const uid = "tomtom-flow-relative/" + std::to_string(NowSeconds() / 60) + "/" + std::to_string(z) + "/" +
                           std::to_string(x) + "/" + std::to_string(y);
+  // Vector tile (PBF/MVT) for the relative flow style: all roads colored relative to their
+  // free-flow speed. Parsed by ParseTrafficVectorTile() and forwarded to the vector ready callback.
   std::string const url = "https://api.tomtom.com/traffic/map/4/tile/flow/relative/" + std::to_string(z) + "/" +
                           std::to_string(x) + "/" + std::to_string(y) + ".pbf?key=" + apiKey;
 
   platform::HttpClient request(url);
   request.SetTimeout(kTomTomTrafficRequestTimeoutSec);
   request.SetFollowRedirects(true);
-  request.RunHttpRequestAsync([this, tileKey, mode, uid](platform::HttpClient::Result result)
+  request.RunHttpRequestAsync([this, tileKey, uid](platform::HttpClient::Result result)
   {
     if (!result.m_success || result.m_errorCode != 200 || result.m_serverResponse.empty())
     {
@@ -520,18 +527,13 @@ bool TomTomTrafficTileProvider::RequestTile(df::TileKey const & tileKey, dp::Bac
     std::vector<TomTomTrafficLine> lines;
     if (!ParseTrafficVectorTile(result.m_serverResponse, tileKey, lines))
     {
-      LOG(LWARNING, ("TomTomTrafficTileProvider: cannot decode vector tile", uid));
+      LOG(LWARNING, ("TomTomTrafficTileProvider: cannot parse relative vector tile", uid));
       DropActive(tileKey);
       return;
     }
 
     if (DropActive(tileKey))
-    {
       m_onVectorReady(tileKey, std::move(lines));
-      // The raster tile renderer is retained as the request scheduler and cache. A transparent
-      // one-pixel image marks this vector tile as loaded; visible traffic is drawn by DrapeApi.
-      m_onReady(tileKey, mode, uid, 1, 1, m2::RectF(0.0f, 0.0f, 1.0f, 1.0f), {0, 0, 0, 0});
-    }
   });
   return true;
 }

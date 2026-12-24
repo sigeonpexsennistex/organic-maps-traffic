@@ -13,10 +13,10 @@
 #include <vector>
 #include <cstddef>
 
-// Fetches TomTom Traffic Flow vector tiles directly on the device. TomTom marks these responses
-// no-store, so this provider deliberately has no disk or HTTP cache. The request counter is
-// persisted by day and is charged before every HTTP attempt, which makes the local 43,200/day
-// safety cap hold across process restarts as well as network failures.
+// Fetches TomTom Traffic Flow relative vector tiles (PBF/MVT) directly on the device. TomTom marks
+// these responses no-store, so this provider deliberately has no disk or HTTP cache. The request
+// counter is persisted by day and is charged before every HTTP attempt, which makes the local
+// 43,200/day safety cap hold across process restarts as well as network failures.
 struct TomTomTrafficLine
 {
   std::vector<m2::PointD> m_points;
@@ -30,31 +30,28 @@ class TomTomTrafficTileProvider
 {
 public:
   static constexpr uint32_t kMaxTilesPerBatch = 60;
-  static constexpr uint32_t kMaxTilesPerDay = 86400;
+  static constexpr uint32_t kMaxTilesPerDay = 43200;
 
-  using TReadyFn =
-      std::function<void(df::TileKey const & tileKey, dp::BackgroundMode mode, std::string const & imageUid,
-                         uint32_t width, uint32_t height, m2::RectF const & rect, std::vector<uint8_t> && rgba)>;
   using TVectorReadyFn = std::function<void(df::TileKey const & tileKey, std::vector<TomTomTrafficLine> && lines)>;
 
-  TomTomTrafficTileProvider(TReadyFn onReady, TVectorReadyFn onVectorReady);
+  explicit TomTomTrafficTileProvider(TVectorReadyFn onVectorReady);
 
   void SetApiKeys(std::vector<std::string> keys);
   bool HasApiKey() const;
 
   // Starts a request only when the currently-open minute batch still has capacity and the persisted
   // daily cap has not been reached.  A rejected request returns false so the renderer may retry it
-  // on the next minute tick.
-  bool RequestTile(df::TileKey const & tileKey, dp::BackgroundMode mode);
+  // on the next minute tick.  forRoute bypasses the one-per-second map-panning gate so that all
+  // tiles for a newly calculated route fire concurrently; the per-minute batch cap still applies.
+  bool RequestTile(df::TileKey const & tileKey, dp::BackgroundMode mode, bool forRoute = false);
   void CancelTile(df::TileKey const & tileKey, dp::BackgroundMode mode);
 
 private:
-  bool ReserveRequestLocked();
+  bool ReserveRequestLocked(bool forRoute);
   bool IsActive(df::TileKey const & tileKey) const;
   bool DropActive(df::TileKey const & tileKey);
   void RotateKey();
 
-  TReadyFn const m_onReady;
   TVectorReadyFn const m_onVectorReady;
   mutable std::mutex m_mutex;
   std::vector<std::string> m_apiKeys;

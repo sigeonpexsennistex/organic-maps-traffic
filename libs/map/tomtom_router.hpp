@@ -28,5 +28,4 @@ public:
 private:
   std::vector<std::string> m_keys;
   size_t m_routingKeyIndex = 0;
-  size_t m_flowKeyIndex = 0;
 };

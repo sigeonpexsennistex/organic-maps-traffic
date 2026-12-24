@@ -45,6 +45,7 @@ NotificationManager::NotificationManager()
   , m_nextTurnNotificationProgress(PronouncedNotification::Nothing)
   , m_turnNotificationWithThen(false)
   , m_nextTurnIndex(0)
+  , m_lastAnnouncedDistanceUnits(UINT32_MAX)
   , m_secondTurnNotification(CarDirection::None)
   , m_secondTurnNotificationIndex(0)
 {}
@@ -115,11 +116,19 @@ void NotificationManager::GenerateTurnNotifications(std::vector<TurnItemDist> co
   TurnItemDist const & firstTurn = turns.front();
 
   std::string firstNotification = GenerateFirstTurnSound(firstTurn.m_turnItem, firstTurn.m_distMeters, nextStreetInfo);
-  if (m_nextTurnNotificationProgress == PronouncedNotification::Nothing)
-    return;
   if (firstNotification.empty())
-    return;
-  turnNotifications.emplace_back(std::move(firstNotification));
+  {
+    if (m_nextTurnNotificationProgress == PronouncedNotification::Nothing)
+      return;
+  }
+  else
+  {
+    turnNotifications.emplace_back(std::move(firstNotification));
+    // Intermediate milestone (e.g. "In 2 miles", "In 1 mile"): state stays Nothing
+    // so subsequent closer milestones can also fire — skip the "Then" suffix.
+    if (m_nextTurnNotificationProgress == PronouncedNotification::Nothing)
+      return;
+  }
 
   // Generating notifications like "Then turn left" if necessary.
   if (turns.size() < 2)
@@ -160,6 +169,7 @@ std::string NotificationManager::GenerateFirstTurnSound(TurnItem const & turn, d
   {
     m_nextTurnNotificationProgress = PronouncedNotification::Nothing;
     m_nextTurnIndex = turn.m_index;
+    m_lastAnnouncedDistanceUnits = UINT32_MAX;
   }
 
   bool const pedestrian = turn.m_pedestrianTurn != PedestrianDirection::None;
@@ -192,7 +202,25 @@ std::string NotificationManager::GenerateFirstTurnSound(TurnItem const & turn, d
           double const distToPronounceUnits = m_settings.ConvertMetersToUnits(distToPronounceMeters);
           uint32_t const roundedDistToPronounceUnits =
               m_settings.RoundByPresetSoundedDistancesUnits(distToPronounceUnits);
-          m_nextTurnNotificationProgress = PronouncedNotification::First;
+          // Guard: only announce "in X" if actual distance is within a tight window of X.
+          // +20 ft slop on the lower bound compensates for float→uint32 truncation at exact milestones.
+          static uint32_t constexpr kFeetConversionSlop = 20u;
+          static uint32_t constexpr kMaxEarlyAnnounceFeet = 600u;
+          uint32_t const actualDistUnits =
+              static_cast<uint32_t>(m_settings.ConvertMetersToUnits(distanceToTurnMeters));
+          if (roundedDistToPronounceUnits > actualDistUnits + kFeetConversionSlop ||
+              actualDistUnits > roundedDistToPronounceUnits + kMaxEarlyAnnounceFeet)
+            return {};
+          // Skip if we already announced this distance (or a farther one) for this turn.
+          if (roundedDistToPronounceUnits >= m_lastAnnouncedDistanceUnits)
+            return {};
+          m_lastAnnouncedDistanceUnits = roundedDistToPronounceUnits;
+          // Only advance to First (enabling the imminent-turn notification) when announcing
+          // the closest sounded distance (half mile = 2640 ft). For farther milestones
+          // (1 mile, 2 miles), keep state at Nothing so subsequent closer ones also fire.
+          static uint32_t constexpr kHalfMileFeet = 2640u;
+          if (roundedDistToPronounceUnits <= kHalfMileFeet)
+            m_nextTurnNotificationProgress = PronouncedNotification::First;
 
           LOG(LDEBUG,
               ("TTS meters to pronounce", distanceToPronounceNotificationM, "meters to turn", distanceToTurnMeters,
@@ -244,8 +272,9 @@ void NotificationManager::SetLengthUnits(measurement_utils::Units units)
                         measurement_utils::Units::Metric /* lengthUnits */);
     return;
   case measurement_utils::Units::Imperial:
-    m_settings.SetState(30 /* notificationTimeSeconds */, 500 /* minNotificationDistanceUnits */,
-                        5000 /* maxNotificationDistanceUnits */, GetSoundedDistFeet() /* soundedDistancesUnits */,
+    m_settings.SetState(120 /* notificationTimeSeconds: 2-mile look-ahead at highway speeds */,
+                        500 /* minNotificationDistanceUnits */,
+                        10560 /* maxNotificationDistanceUnits */, GetSoundedDistFeet() /* soundedDistancesUnits */,
                         measurement_utils::Units::Imperial /* lengthUnits */);
     return;
   }
@@ -266,6 +295,7 @@ void NotificationManager::Reset()
   m_turnNotificationWithThen = false;
   m_secondTurnNotification = CarDirection::None;
   m_secondTurnNotificationIndex = 0;
+  m_lastAnnouncedDistanceUnits = UINT32_MAX;
 }
 
 void NotificationManager::FastForwardFirstTurnNotification()

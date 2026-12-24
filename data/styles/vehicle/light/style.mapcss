@@ -19,10 +19,9 @@ colors
   Route-color: #0087FF;
   RouteOutline-color: #055FCD;
   RouteTrafficG0-color: #9B2300;
-  RouteTrafficG1-color: #E82705;
-  RouteTrafficG2-color: #E82705;
+  RouteTrafficG1-color: #F18237;
+  RouteTrafficG2-color: #F18237;
   RouteTrafficG3-color: #FFE500;
-  RouteTrafficG3-opacity: 0.0;
   RoutePedestrian-color: #1D339E;
   RoutePedestrian-opacity: 0.8;
   RouteBicycle-color: #9C27B0;
@@ -61,7 +60,6 @@ colors
   TrafficG1-color: #E42300;
   TrafficG2-color: #E42300;
   TrafficG3-color: #FCDE00;
-  TrafficG3-opacity: 0.0;
   TrafficG4-color: #39962E;
   TrafficG5-color: #39962E;
   TrafficTempBlock-color: #464646;
