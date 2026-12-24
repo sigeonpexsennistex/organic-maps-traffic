@@ -4,7 +4,6 @@
 #include "map/elevation_info.hpp"
 #include "map/extrapolation/extrapolator.hpp"
 #include "map/routing_mark.hpp"
-#include "map/tomtom_traffic_tile_provider.hpp"
 #include "map/track_follow_data.hpp"
 #include "map/track_statistics.hpp"
 #include "map/transit/transit_display.hpp"
@@ -173,8 +172,6 @@ public:
   void SetTomTomTrafficApiKeys(std::vector<std::string> keys);
   void SetTomTomTrafficRoutingEnabled(bool enabled);
   // Uses the same vector flow lines rendered by the map overlay to color the active route.
-  void UpdateTrafficFromTomTomTiles(df::TileKey const & tileKey, std::vector<TomTomTrafficLine> const & lines);
-  void ClearTrafficFromTomTomTiles();
   uint32_t GetFasterRouteTimeSavingsSec() const { return m_pendingTomTomRouteSavingsSec; }
   bool AcceptFasterRoute();
   void DeclineFasterRoute();
@@ -431,9 +428,6 @@ private:
   /// \returns true if any displayed car route has an avoidable warning (toll/ferry/dirty),
   /// which triggers RouterResultCode::HasWarnings.
   bool InsertRoute(routing::RoutesResult const & result);
-  // Splits route edges at every matching TomTom vector-flow boundary. RouteShape then receives
-  // one exact traffic color per rendered edge instead of averaging a whole route edge.
-  void RefineTrafficFromTomTomTiles(df::Subroute & subroute) const;
 
   // Helper: build drape subroutes for a single route. |isActive| controls styling
   // (alternatives are dimmed). |roadWarnings| is appended for every route (active and alternatives)
@@ -534,9 +528,6 @@ private:
 
   std::vector<std::string> m_tomTomTrafficApiKeys;
   bool m_tomTomTrafficRoutingEnabled = false;
-  std::map<df::TileKey, std::vector<TomTomTrafficLine>> m_tomTomTrafficLinesByTile;
-  std::list<df::TileKey> m_tomTomTrafficLinesLru;
-  bool m_tomTomTileRefreshPending = false;
   std::chrono::steady_clock::time_point m_lastTomTomTrafficRouteRefresh;
   std::shared_ptr<routing::RoutesResult> m_pendingTomTomRoute;
   uint32_t m_pendingTomTomRouteSavingsSec = 0;

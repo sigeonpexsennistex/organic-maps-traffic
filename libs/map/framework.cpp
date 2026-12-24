@@ -281,7 +281,6 @@ void Framework::OnLocationUpdate(GpsInfo const & info)
 #endif
 
   m_routingManager.OnLocationUpdate(rInfo);
-  RequestTomTomTrafficTilesForRoute();
 }
 
 void Framework::OnCompassUpdate(CompassInfo const & info)
@@ -3152,14 +3151,6 @@ void Framework::CreateTomTomTrafficTilesProvider()
 
 void Framework::SetTomTomTrafficLines(df::TileKey const & tileKey, std::vector<TomTomTrafficLine> && lines)
 {
-  // This callback is on the HTTP transport thread. Route state belongs to the GUI thread, but the
-  // decoded lines are the exact source used by the map overlay, so carry a copy there before any
-  // visibility decision discards the overlay result.
-  auto routeLines = lines;
-  GetPlatform().RunTask(Platform::Thread::Gui, [this, tileKey, routeLines = std::move(routeLines)]() mutable
-  {
-    m_routingManager.UpdateTrafficFromTomTomTiles(tileKey, routeLines);
-  });
   // The vector-tile result has no raster image to bind. Tell the tile scheduler that the request
   // finished so the one-minute refresh can request this tile again.
   if (m_drapeEngine)
@@ -3253,70 +3244,6 @@ void Framework::SetTomTomTrafficLines(df::TileKey const & tileKey, std::vector<T
 
   m_drapeApi.RemoveLines(oldIds);
   m_drapeApi.AddLines(drapeLines);
-}
-
-void Framework::RequestTomTomTrafficTilesForRoute()
-{
-  if (!m_tomTomTrafficTileProvider || !m_tomTomTrafficRoutingEnabled || !m_routingManager.IsRouteValid() ||
-      m_routingManager.GetRouter() != routing::RouterType::Vehicle)
-    return;
-
-  int64_t const minute = std::chrono::duration_cast<std::chrono::minutes>(
-                             std::chrono::system_clock::now().time_since_epoch())
-                             .count();
-  if (minute == m_lastTomTomRouteTrafficTileMinute)
-    return;
-  m_lastTomTomRouteTrafficTileMinute = minute;
-  uint64_t const generation = m_tomTomRouteTrafficRequestGeneration;
-
-  // Request TomTom zoom 16 (the provider maps a Drape tile zoom to TomTom zoom - 1). This keeps
-  // individual carriageways distinguishable while covering a normal driving route in a practical
-  // number of vector tiles. Every route tile is decoded and used for route coloring, even while
-  // the map-wide overlay is hidden during navigation.
-  int constexpr kRouteTrafficTileZoom = 17;
-  auto const & points = m_routingManager.GetRoutePolyline().GetPoints();
-  df::TTilesCollection tiles;
-  for (size_t i = 1; i < points.size(); ++i)
-  {
-    auto const segmentTiles =
-        tomtom_traffic::TomTomRouteTilesForSegment(points[i - 1], points[i], kRouteTrafficTileZoom);
-    tiles.insert(segmentTiles.begin(), segmentTiles.end());
-  }
-
-  LOG(LINFO, ("TomTomRoute: queuing", tiles.size(), "tiles gen=", generation,
-              "route_pts:", points.size()));
-
-  // Route tiles bypass the one-per-second map-panning gate so the full corridor loads
-  // concurrently. The per-minute batch cap in the provider still limits total throughput.
-  for (auto const & tile : tiles)
-  {
-    GetPlatform().RunTask(Platform::Thread::Gui, [this, tile, generation]
-    { RequestTomTomTrafficTileForRoute(tile, generation, 0 /* retryCount */); });
-  }
-}
-
-void Framework::RequestTomTomTrafficTileForRoute(df::TileKey const & tileKey, uint64_t generation,
-                                                 uint32_t retryCount)
-{
-  if (generation != m_tomTomRouteTrafficRequestGeneration || !m_tomTomTrafficTileProvider ||
-      !m_tomTomTrafficRoutingEnabled || !m_routingManager.IsRouteValid())
-  {
-    return;
-  }
-
-  if (m_tomTomTrafficTileProvider->RequestTile(tileKey, dp::BackgroundMode::Traffic, true /* forRoute */))
-    return;
-
-  // RequestTile returned false when the per-minute batch cap or the per-second QPS guard is full.
-  // Retry for a few seconds so a 60-tile route fills within a minute at 10 requests/second.
-  if (retryCount >= 12)
-    return;
-  GetPlatform().RunDelayedTask(Platform::Thread::Background, std::chrono::seconds(1),
-                                [this, tileKey, generation, retryCount]
-  {
-    GetPlatform().RunTask(Platform::Thread::Gui, [this, tileKey, generation, retryCount]
-    { RequestTomTomTrafficTileForRoute(tileKey, generation, retryCount + 1); });
-  });
 }
 
 void Framework::PruneTomTomTrafficLines()
@@ -4522,24 +4449,9 @@ void Framework::OnRouteFollow(routing::RouterType type)
 
 void Framework::OnRoutePreviewStateChanged(bool active)
 {
-  // Preview and navigation use the thick, route-specific TomTom traffic sections. Hide the
-  // normal vector-tile flow layer here so nearby roads and the map-wide traffic strokes cannot
-  // obscure or be mistaken for the selected route's colors.
+  // The route line has its own colors from the TomTom Routing API sections. Hide the map-wide
+  // flow overlay during preview/navigation so nearby roads cannot be confused with the route.
   SetTomTomTrafficOverlaySuppressed(active);
-  if (active)
-  {
-    // A new route must request its own tiles immediately, even if the preceding route already
-    // used this minute's request window.
-    m_lastTomTomRouteTrafficTileMinute = -1;
-    RequestTomTomTrafficTilesForRoute();
-  }
-  else
-  {
-    // Delayed work belongs to the route that created it; do not fetch tiles after its preview has
-    // been dismissed.
-    ++m_tomTomRouteTrafficRequestGeneration;
-    m_routingManager.ClearTrafficFromTomTomTiles();
-  }
 }
 
 // RoutingManager::Delegate

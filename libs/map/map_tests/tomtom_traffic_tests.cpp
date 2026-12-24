@@ -5,12 +5,10 @@
 
 #include "platform/settings.hpp"
 
-#include "geometry/mercator.hpp"
 
 #include "traffic/speed_groups.hpp"
 
 #include <cstring>
-#include <set>
 #include <string>
 #include <utility>
 #include <vector>
@@ -31,10 +29,6 @@ UNIT_TEST(TomTomTrafficLineWidthZoom_UsesDisplayZoom)
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
-
-// N-S route along La Brea longitude — routeStart is the northern end.
-m2::PointD RouteStart() { return mercator::FromLatLon({34.010, -118.361}); }
-m2::PointD RouteEnd()   { return mercator::FromLatLon({34.000, -118.361}); }
 
 namespace
 {
@@ -128,19 +122,6 @@ std::string TrafficFlowTile(std::vector<std::string> const & keys, std::vector<s
   return tile;
 }
 
-m2::PointD PointInTile(int const x, int const y, int const zoom)
-{
-  double const tileSize = mercator::Bounds::kRangeX / (1 << (zoom - 1));
-  return m2::PointD((x + 0.5) * tileSize, (y + 0.5) * tileSize);
-}
-
-std::set<std::pair<int, int>> TileXY(std::vector<df::TileKey> const & tiles)
-{
-  std::set<std::pair<int, int>> result;
-  for (df::TileKey const & tile : tiles)
-    result.emplace(tile.m_x, tile.m_y);
-  return result;
-}
 }  // namespace
 
 // ---------------------------------------------------------------------------
@@ -300,127 +281,6 @@ UNIT_TEST(TomTomRouting_TimeRatio_BeatsBoundaryThresholds)
 }
 
 // ---------------------------------------------------------------------------
-// GetTrafficInterval — direction matching
-// ---------------------------------------------------------------------------
-
-UNIT_TEST(TomTomTraffic_Interval_SameDirection_Matches)
-{
-  auto r = GetTrafficInterval(RouteStart(), RouteEnd(), RouteStart(), RouteEnd(), 0.40, false);
-  TEST(r.has_value(), ());
-  TEST_EQUAL(r->m_speedGroup, SpeedGroup::G1, ());
-}
-
-UNIT_TEST(TomTomTraffic_Interval_OppositeDirection_NonOneSide_Matches)
-{
-  // For a two-way road the encoding order is unreliable — both directions must be accepted.
-  auto r = GetTrafficInterval(RouteStart(), RouteEnd(), RouteEnd(), RouteStart(), 0.60, false);
-  TEST(r.has_value(), ());
-  TEST_EQUAL(r->m_speedGroup, SpeedGroup::G3, ());
-}
-
-UNIT_TEST(TomTomTraffic_Interval_OppositeDirection_OneSide_Rejected)
-{
-  // A one_side feature running anti-parallel is the opposing carriageway — reject it.
-  auto r = GetTrafficInterval(RouteStart(), RouteEnd(), RouteEnd(), RouteStart(), 0.60, true);
-  TEST(!r.has_value(), ());
-}
-
-UNIT_TEST(TomTomTraffic_Interval_SameDirection_OneSide_Matches)
-{
-  auto r = GetTrafficInterval(RouteStart(), RouteEnd(), RouteStart(), RouteEnd(), 0.80, true);
-  TEST(r.has_value(), ());
-  TEST_EQUAL(r->m_speedGroup, SpeedGroup::G5, ());
-}
-
-UNIT_TEST(TomTomTraffic_Interval_Perpendicular_Rejected)
-{
-  // E-W segment crossing at the midpoint — cosine = 0, well below the 0.8 threshold.
-  m2::PointD const west = mercator::FromLatLon({34.005, -118.362});
-  m2::PointD const east = mercator::FromLatLon({34.005, -118.360});
-  auto r = GetTrafficInterval(RouteStart(), RouteEnd(), west, east, 0.30, false);
-  TEST(!r.has_value(), ());
-}
-
-// ---------------------------------------------------------------------------
-// GetTrafficInterval — distance gate
-// ---------------------------------------------------------------------------
-
-UNIT_TEST(TomTomTraffic_Interval_Close10m_Matches)
-{
-  // 10 m west: 0.0001° longitude × 92 000 m/° ≈ 9 m — well within 40 m.
-  m2::PointD const s = mercator::FromLatLon({34.010, -118.3611});
-  m2::PointD const e = mercator::FromLatLon({34.000, -118.3611});
-  auto r = GetTrafficInterval(RouteStart(), RouteEnd(), s, e, 0.10, false);
-  TEST(r.has_value(), ());
-  TEST_EQUAL(r->m_speedGroup, SpeedGroup::G0, ());
-  TEST_LESS(r->m_distanceM, kRouteTileMatchDistanceM, ());
-}
-
-UNIT_TEST(TomTomTraffic_Interval_Far100m_Rejected)
-{
-  // 100 m west: 0.001° longitude × 92 000 m/° ≈ 92 m — beyond the 40 m threshold.
-  m2::PointD const s = mercator::FromLatLon({34.010, -118.362});
-  m2::PointD const e = mercator::FromLatLon({34.000, -118.362});
-  auto r = GetTrafficInterval(RouteStart(), RouteEnd(), s, e, 0.10, false);
-  TEST(!r.has_value(), ());
-}
-
-// ---------------------------------------------------------------------------
-// GetTrafficInterval — degenerate inputs
-// ---------------------------------------------------------------------------
-
-UNIT_TEST(TomTomTraffic_Interval_ZeroLengthRoute_Rejected)
-{
-  auto r = GetTrafficInterval(RouteStart(), RouteStart(), RouteStart(), RouteEnd(), 0.40, false);
-  TEST(!r.has_value(), ());
-}
-
-UNIT_TEST(TomTomTraffic_Interval_ZeroLengthTraffic_Rejected)
-{
-  auto r = GetTrafficInterval(RouteStart(), RouteEnd(), RouteStart(), RouteStart(), 0.40, false);
-  TEST(!r.has_value(), ());
-}
-
-// ---------------------------------------------------------------------------
-// GetTrafficInterval — projection / overlap
-// ---------------------------------------------------------------------------
-
-UNIT_TEST(TomTomTraffic_Interval_NoOverlap_Rejected)
-{
-  // Traffic segment entirely north of the route — projection lands outside [0, 1].
-  m2::PointD const n1 = mercator::FromLatLon({34.020, -118.361});
-  m2::PointD const n2 = mercator::FromLatLon({34.015, -118.361});
-  auto r = GetTrafficInterval(RouteStart(), RouteEnd(), n1, n2, 0.40, false);
-  TEST(!r.has_value(), ());
-}
-
-UNIT_TEST(TomTomTraffic_Interval_PartialOverlap_CorrectParams)
-{
-  // Traffic covers only the southern half of the route (mid-point to 0.5° beyond south end).
-  m2::PointD const mid   = mercator::FromLatLon({34.005, -118.361});
-  m2::PointD const south = mercator::FromLatLon({33.995, -118.361});
-  auto r = GetTrafficInterval(RouteStart(), RouteEnd(), mid, south, 0.40, false);
-  TEST(r.has_value(), ());
-  // start ≈ 0.5 (mid-route), end clamped to 1.0
-  TEST_GREATER(r->m_start, 0.45, ());
-  TEST_LESS(r->m_start, 0.55, ());
-  TEST_ALMOST_EQUAL_ABS(r->m_end, 1.0, 1e-5, ());
-}
-
-UNIT_TEST(TomTomTraffic_Interval_SpeedGroupPropagatedForAllColors)
-{
-  auto r0 = GetTrafficInterval(RouteStart(), RouteEnd(), RouteStart(), RouteEnd(), 0.10, false);
-  auto r1 = GetTrafficInterval(RouteStart(), RouteEnd(), RouteStart(), RouteEnd(), 0.30, false);
-  auto r3 = GetTrafficInterval(RouteStart(), RouteEnd(), RouteStart(), RouteEnd(), 0.60, false);
-  auto r5 = GetTrafficInterval(RouteStart(), RouteEnd(), RouteStart(), RouteEnd(), 0.90, false);
-  TEST(r0 && r1 && r3 && r5, ());
-  TEST_EQUAL(r0->m_speedGroup, SpeedGroup::G0, ());  // red
-  TEST_EQUAL(r1->m_speedGroup, SpeedGroup::G1, ());  // orange
-  TEST_EQUAL(r3->m_speedGroup, SpeedGroup::G3, ());  // yellow
-  TEST_EQUAL(r5->m_speedGroup, SpeedGroup::G5, ());  // green
-}
-
-// ---------------------------------------------------------------------------
 // Monthly TomTom key quota
 // ---------------------------------------------------------------------------
 
@@ -536,50 +396,6 @@ UNIT_TEST(TomTomTraffic_ParseRejectsTruncatedTile)
   std::vector<TomTomTrafficLine> lines;
   std::string const truncated = std::string("\x1a\x05", 2);
   TEST(!ParseTrafficVectorTileForTests(truncated, df::TileKey(0, 0, 12), lines), ());
-}
-
-// ---------------------------------------------------------------------------
-// Route tile traversal
-// ---------------------------------------------------------------------------
-
-UNIT_TEST(TomTomRouteTiles_HorizontalRun)
-{
-  auto const tiles = TomTomRouteTilesForSegment(PointInTile(0, 0, 17), PointInTile(3, 0, 17), 17);
-  TEST_EQUAL(tiles.size(), 4u, ());
-  TEST_EQUAL(tiles.front().m_x, 0, ());
-  TEST_EQUAL(tiles.back().m_x, 3, ());
-}
-
-UNIT_TEST(TomTomRouteTiles_DiagonalIsLinear)
-{
-  auto const tiles = TomTomRouteTilesForSegment(PointInTile(0, 0, 17), PointInTile(5, 5, 17), 17);
-  TEST_EQUAL(tiles.size(), 11u, ());
-}
-
-UNIT_TEST(TomTomRouteTiles_DoesNotUseBoundingBox)
-{
-  auto const tiles = TomTomRouteTilesForSegment(PointInTile(0, 0, 17), PointInTile(100, 100, 17), 17);
-  TEST(tiles.size() < 250u, (tiles.size()));
-  auto const set = TileXY(tiles);
-  TEST_EQUAL(set.count({0, 0}), 1u, ());
-  TEST_EQUAL(set.count({100, 100}), 1u, ());
-  TEST_EQUAL(set.count({100, 0}), 0u, ());
-}
-
-UNIT_TEST(TomTomRouteTiles_CrossesAntimeridian)
-{
-  auto const tiles = TomTomRouteTilesForSegment(PointInTile(32767, 0, 17), PointInTile(-32768, 0, 17), 17);
-  TEST_EQUAL(tiles.size(), 2u, ());
-  auto const set = TileXY(tiles);
-  TEST_EQUAL(set.count({32767, 0}), 1u, ());
-  TEST_EQUAL(set.count({-32768, 0}), 1u, ());
-}
-
-UNIT_TEST(TomTomRouteTiles_ZeroLength)
-{
-  auto const p = PointInTile(0, 0, 17);
-  auto const tiles = TomTomRouteTilesForSegment(p, p, 17);
-  TEST_EQUAL(tiles.size(), 1u, ());
 }
 
 // ---------------------------------------------------------------------------
