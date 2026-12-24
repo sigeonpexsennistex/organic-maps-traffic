@@ -3269,11 +3269,12 @@ void Framework::RequestTomTomTrafficTilesForRoute()
   m_lastTomTomRouteTrafficTileMinute = minute;
   uint64_t const generation = m_tomTomRouteTrafficRequestGeneration;
 
-  // Request TomTom zoom 16 (the provider maps a Drape tile zoom to TomTom zoom - 1). This keeps
-  // individual carriageways distinguishable while covering a normal driving route in a practical
-  // number of vector tiles. Every route tile is decoded and used for route coloring, even while
-  // the map-wide overlay is hidden during navigation.
-  int constexpr kRouteTrafficTileZoom = 17;
+  // Request TomTom zoom 14 (the provider maps a Drape tile zoom to TomTom zoom - 1). At zoom 16
+  // the 3x3 neighborhood the matcher reads around every route segment was 525 tiles, three times
+  // the per-minute request budget. Zoom 14 keeps the same neighborhood within 139 tiles and
+  // still carries the congestion levels needed for the route line. Every route tile is decoded and
+  // used for route coloring, even while the map-wide overlay is hidden during navigation.
+  int constexpr kRouteTrafficTileZoom = 15;
   auto const & points = m_routingManager.GetRoutePolyline().GetPoints();
   df::TTilesCollection tiles;
   for (size_t i = 1; i < points.size(); ++i)
@@ -3282,6 +3283,18 @@ void Framework::RequestTomTomTrafficTilesForRoute()
         tomtom_traffic::TomTomRouteTilesForSegment(points[i - 1], points[i], kRouteTrafficTileZoom);
     tiles.insert(segmentTiles.begin(), segmentTiles.end());
   }
+
+  // The matcher reads a 3x3 tile neighborhood around every route segment because a flow line can
+  // sit in a tile the route line does not enter. Request that whole neighborhood up front;
+  // requesting only the tiles the route crosses left most of the colored road links undownloaded.
+  df::TTilesCollection withNeighbours;
+  for (auto const & tile : tiles)
+  {
+    for (int dx = -1; dx <= 1; ++dx)
+      for (int dy = -1; dy <= 1; ++dy)
+        withNeighbours.emplace(tile.m_x + dx, tile.m_y + dy, tile.m_zoomLevel);
+  }
+  tiles = std::move(withNeighbours);
 
   LOG(LINFO, ("TomTomRoute: queuing", tiles.size(), "tiles gen=", generation,
               "route_pts:", points.size()));
@@ -3308,8 +3321,9 @@ void Framework::RequestTomTomTrafficTileForRoute(df::TileKey const & tileKey, ui
     return;
 
   // RequestTile returned false when the per-minute batch cap or the per-second QPS guard is full.
-  // Retry for a few seconds so a 60-tile route fills within a minute at 10 requests/second.
-  if (retryCount >= 12)
+  // A 139-tile zoom-14 route halo needs about 14 seconds at 10 requests/second, so a 12-second
+  // retry window stopped only ~20 tiles short. Keep retrying through the 60-second reset.
+  if (retryCount >= 60)
     return;
   GetPlatform().RunDelayedTask(Platform::Thread::Background, std::chrono::seconds(1),
                                 [this, tileKey, generation, retryCount]

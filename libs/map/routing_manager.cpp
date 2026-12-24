@@ -701,7 +701,7 @@ void RoutingManager::RefineTrafficFromTomTomTiles(df::Subroute & subroute) const
   confidence.reserve(originalPoints.size() * 2);
   points.push_back(originalPoints.front());
 
-  int constexpr kTrafficTileZoom = 17;
+  int constexpr kTrafficTileZoom = 15;
   size_t totalIntervals = 0;
   size_t segsWithMatch = 0;
   double minLevel = 2.0, maxLevel = -1.0;
