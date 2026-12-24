@@ -2,6 +2,8 @@
 
 #include "drape_frontend/tile_key.hpp"
 
+#include "indexer/scales.hpp"
+
 #include "traffic/speed_groups.hpp"
 
 #include "geometry/mercator.hpp"
@@ -10,6 +12,7 @@
 
 #include "std/target_os.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -26,6 +29,14 @@ namespace tomtom_traffic
 
 double constexpr kRouteTileMatchDistanceM = 40.0;
 double constexpr kRouteTileMinParallelCosine = 0.8;
+
+// Traffic strokes follow the visible style zoom. The source tile zoom may be lower to keep a
+// large viewport inside the request budget and must not determine the stroke width.
+inline int TrafficLineWidthZoom(int displayZoom, int sourceZoom)
+{
+  int const zoom = displayZoom > 0 ? displayZoom : sourceZoom;
+  return std::clamp(zoom, 1, scales::GetUpperStyleScale());
+}
 
 // TomTom's free monthly allowances reset by UTC month. Keep the period in the setting key so a new
 // month starts from zero without any explicit cleanup or timer.

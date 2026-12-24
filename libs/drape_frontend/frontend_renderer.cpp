@@ -2910,9 +2910,9 @@ void FrontendRenderer::ScheduleOverlayCollecting()
 
 void FrontendRenderer::ScheduleTomTomTrafficRefresh()
 {
-  // Retry one queued request every two seconds. The provider enforces the same cadence, which keeps
-  // map moves responsive without exceeding 30 tiles per minute.
-  m_notifier->Notify(ThreadsCommutator::RenderThread, std::chrono::seconds(2), true /* repeating */, [this](uint64_t)
+  // Retry queued requests every second. The provider enforces TomTom's 10 QPS cap, allowing a
+  // viewport-sized batch to fill in seconds instead of being paced one tile at a time.
+  m_notifier->Notify(ThreadsCommutator::RenderThread, std::chrono::seconds(1), true /* repeating */, [this](uint64_t)
   {
     if (!m_tomTomTrafficTileScheduler->IsEnabled())
       return;

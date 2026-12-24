@@ -356,6 +356,10 @@ void Framework::OnViewportChanged(ScreenBase const & screen)
 
   m_currentModelView = screen;
 
+  int const displayZoom = GetDrawScale();
+  if (m_tomTomTrafficDisplayZoom.exchange(displayZoom) != displayZoom)
+    UpdateTomTomTrafficLineWidths(displayZoom);
+
   // The traffic geometry is maintained separately from the normal map tiles. Prune it on every
   // real viewport change so a long fling cannot leave thousands of off-screen traffic segments
   // in DrapeApi's per-frame draw list. Two viewports of padding preserves smooth short pans.
@@ -3186,7 +3190,11 @@ void Framework::SetTomTomTrafficLines(df::TileKey const & tileKey, std::vector<T
 
   df::DrapeApi::TLines drapeLines;
   std::vector<std::string> newIds;
-  int const widthZoom = std::min<int>(tileKey.m_zoomLevel, scales::GetUpperStyleScale());
+  // Match the currently displayed map zoom, not the (possibly lower) source tile zoom selected to
+  // keep a viewport within the traffic tile budget. Otherwise zooming across that budget boundary
+  // makes the overlay thinner at the more detailed zoom and then too thick on the way back.
+  int const displayZoom = m_tomTomTrafficDisplayZoom.load(std::memory_order_relaxed);
+  int const widthZoom = tomtom_traffic::TrafficLineWidthZoom(displayZoom, tileKey.m_zoomLevel);
   for (auto & [style, segments] : groups)
   {
     dp::Color const color = style.first == 0 ? dp::Color(218, 42, 42) :
@@ -3222,8 +3230,11 @@ void Framework::SetTomTomTrafficLines(df::TileKey const & tileKey, std::vector<T
     if (!newIds.empty())
     {
       m_tomTomTrafficLineIds.emplace(tileKey, std::move(newIds));
+      m_tomTomTrafficLineData[tileKey] = drapeLines;
       m_tomTomTrafficLineLru.push_back(tileKey);
     }
+    else
+      m_tomTomTrafficLineData.erase(tileKey);
 
     // Keep enough nearby tiles for smooth panning without retaining an unbounded number of
     // line buffers after a long trip around the map.
@@ -3236,6 +3247,7 @@ void Framework::SetTomTomTrafficLines(df::TileKey const & tileKey, std::vector<T
       oldIds.insert(oldIds.end(), std::make_move_iterator(expired->second.begin()),
                     std::make_move_iterator(expired->second.end()));
       m_tomTomTrafficLineIds.erase(expired);
+      m_tomTomTrafficLineData.erase(expiredKey);
     }
   }
 
@@ -3327,10 +3339,36 @@ void Framework::PruneTomTomTrafficLines()
 
       ids.insert(ids.end(), std::make_move_iterator(it->second.begin()), std::make_move_iterator(it->second.end()));
       m_tomTomTrafficLineLru.remove(it->first);
+      m_tomTomTrafficLineData.erase(it->first);
       it = m_tomTomTrafficLineIds.erase(it);
     }
   }
   m_drapeApi.RemoveLines(ids);
+}
+
+void Framework::UpdateTomTomTrafficLineWidths(int displayZoom)
+{
+  df::DrapeApi::TLines changedLines;
+  {
+    std::lock_guard lock(m_tomTomTrafficLinesMutex);
+    for (auto & [tileKey, lines] : m_tomTomTrafficLineData)
+    {
+      UNUSED_VALUE(tileKey);
+      for (auto & [id, data] : lines)
+      {
+        size_t const classPos = id.rfind('/');
+        ASSERT(classPos != std::string::npos, (id));
+        int const roadClass = std::stoi(id.substr(classPos + 1));
+        float const width =
+            df::TrafficRenderer::GetPixelWidth(static_cast<df::RoadClass>(roadClass), displayZoom);
+        if (data.m_width == width)
+          continue;
+        data.m_width = width;
+        changedLines[id] = data;
+      }
+    }
+  }
+  m_drapeApi.AddLines(changedLines);
 }
 
 void Framework::ClearTomTomTrafficLines()
@@ -3345,6 +3383,7 @@ void Framework::ClearTomTomTrafficLines()
     }
     m_tomTomTrafficLineIds.clear();
     m_tomTomTrafficLineLru.clear();
+    m_tomTomTrafficLineData.clear();
   }
   m_drapeApi.RemoveLines(ids);
 }

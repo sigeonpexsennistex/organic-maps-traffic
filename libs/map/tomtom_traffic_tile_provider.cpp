@@ -453,14 +453,9 @@ bool TomTomTrafficTileProvider::HasApiKey() const
 }
 
 
-bool TomTomTrafficTileProvider::ReserveRequestLocked(bool forRoute, size_t & keyIndex)
+bool TomTomTrafficTileProvider::ReserveRequestLocked(size_t & keyIndex)
 {
   int64_t const now = NowSeconds();
-  // Spread map-panning requests out to avoid a burst when the user starts scrolling. Route tiles
-  // bypass this gate so the full route corridor loads concurrently; the per-minute cap below still
-  // applies to both paths.
-  if (!forRoute && m_lastRequestSeconds != 0 && now - m_lastRequestSeconds < 1)
-    return false;
   if (now - m_batchStartSeconds >= 60)
   {
     m_batchStartSeconds = now;
@@ -494,13 +489,13 @@ bool TomTomTrafficTileProvider::ReserveRequestLocked(bool forRoute, size_t & key
                 used[*available] + 1);
   keyIndex = *available;
   m_activeKeyIndex = *available;
-  m_lastRequestSeconds = now;
   ++m_batchCount;
   ++m_secondCount;
   return true;
 }
 
-bool TomTomTrafficTileProvider::RequestTile(df::TileKey const & tileKey, dp::BackgroundMode mode, bool forRoute)
+bool TomTomTrafficTileProvider::RequestTile(df::TileKey const & tileKey, dp::BackgroundMode mode,
+                                            bool /*forRoute*/)
 {
   int const z = static_cast<int>(tileKey.m_zoomLevel) - 1;
   if (z < 0 || z > 22)
@@ -519,7 +514,7 @@ bool TomTomTrafficTileProvider::RequestTile(df::TileKey const & tileKey, dp::Bac
       return false;
     if (m_requestTracker.IsActive(tileKey))
       return true;
-    if (!ReserveRequestLocked(forRoute, keyIndex))
+    if (!ReserveRequestLocked(keyIndex))
       return false;
     requestGeneration = m_requestTracker.Start(tileKey);
     apiKey = m_apiKeys[keyIndex];

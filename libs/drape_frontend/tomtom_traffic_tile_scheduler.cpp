@@ -8,7 +8,7 @@
 namespace
 {
 constexpr int kTrafficTilePadding = 1;
-constexpr size_t kMaxTrafficTilesPerViewport = 30;
+constexpr size_t kMaxTrafficTilesPerViewport = 90;
 
 bool IsInCoverage(df::TileKey const & tileKey, df::CoverageResult const & coverage, int zoomLevel)
 {

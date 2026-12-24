@@ -20,6 +20,14 @@ namespace tomtom_traffic_tests
 using namespace tomtom_traffic;
 using traffic::SpeedGroup;
 
+UNIT_TEST(TomTomTrafficLineWidthZoom_UsesDisplayZoom)
+{
+  TEST_EQUAL(TrafficLineWidthZoom(19, 15), 19, ());
+  TEST_EQUAL(TrafficLineWidthZoom(0, 15), 15, ());
+  TEST_EQUAL(TrafficLineWidthZoom(99, 15), scales::GetUpperStyleScale(), ());
+  TEST_EQUAL(TrafficLineWidthZoom(-1, 0), 1, ());
+}
+
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------

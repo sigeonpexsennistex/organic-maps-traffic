@@ -181,9 +181,11 @@ protected:
   std::vector<std::string> m_tomTomTrafficApiKeys;
   std::atomic<bool> m_tomTomTrafficEnabled = false;
   std::atomic<bool> m_tomTomTrafficOverlaySuppressed = false;
+  std::atomic<int> m_tomTomTrafficDisplayZoom{0};
   bool m_tomTomTrafficRoutingEnabled = false;
   std::mutex m_tomTomTrafficLinesMutex;
   std::map<df::TileKey, std::vector<std::string>> m_tomTomTrafficLineIds;
+  std::map<df::TileKey, df::DrapeApi::TLines> m_tomTomTrafficLineData;
   std::list<df::TileKey> m_tomTomTrafficLineLru;
   m2::RectD m_tomTomTrafficKeepRect;
   bool m_hasTomTomTrafficKeepRect = false;
@@ -266,6 +268,7 @@ protected:
   void RequestTomTomTrafficTilesForRoute();
   void RequestTomTomTrafficTileForRoute(df::TileKey const & tileKey, uint64_t generation, uint32_t retryCount);
   void PruneTomTomTrafficLines();
+  void UpdateTomTomTrafficLineWidths(int displayZoom);
   void ClearTomTomTrafficLines();
 
 public:

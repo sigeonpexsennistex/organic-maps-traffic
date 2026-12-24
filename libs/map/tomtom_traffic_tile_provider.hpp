@@ -39,7 +39,9 @@ bool ParseTrafficVectorTileForTests(std::string_view data, df::TileKey const & t
 class TomTomTrafficTileProvider
 {
 public:
-  static constexpr uint32_t kMaxTilesPerBatch = 60;
+  // Three API keys give three times the monthly allowance, so accept three times as many tile
+  // requests per minute as the original single-key budget.
+  static constexpr uint32_t kMaxTilesPerBatch = 180;
   static constexpr uint32_t kMaxRequestsPerSecond = 10;
   // TomTom's Traffic Flow & Incidents Vector Tiles free allowance is 200,000 requests per API key
   // per month (checked 2026-12-23). Stop 10,000 below it per key for unexpected retries.
@@ -54,13 +56,12 @@ public:
 
   // Starts a request only when the currently-open minute batch still has capacity and at least one
   // API key has monthly quota remaining. A rejected request returns false so the renderer may retry
-  // it on the next minute tick. forRoute bypasses the one-per-second map-panning gate so that all
-  // tiles for a newly calculated route fire concurrently; the per-minute batch cap still applies.
+  // it later. The per-second cap and the per-minute batch cap both apply to map and route tiles.
   bool RequestTile(df::TileKey const & tileKey, dp::BackgroundMode mode, bool forRoute = false);
   void CancelTile(df::TileKey const & tileKey, dp::BackgroundMode mode);
 
 private:
-  bool ReserveRequestLocked(bool forRoute, size_t & keyIndex);
+  bool ReserveRequestLocked(size_t & keyIndex);
   bool IsActive(df::TileKey const & tileKey) const;
   bool DropActive(df::TileKey const & tileKey, uint64_t requestGeneration);
   void HandleRateLimit(size_t failedKeyIndex);
@@ -71,7 +72,6 @@ private:
   size_t m_activeKeyIndex = 0;
   tomtom_traffic::TomTomRequestTracker m_requestTracker;
   int64_t m_batchStartSeconds = 0;
-  int64_t m_lastRequestSeconds = 0;
   uint32_t m_batchCount = 0;
   int64_t m_secondStartSeconds = 0;
   uint32_t m_secondCount = 0;
