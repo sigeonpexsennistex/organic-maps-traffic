@@ -164,7 +164,8 @@ bool ExtractJsonObject(std::string_view text, size_t & pos, std::string_view & o
   return false;
 }
 
-void ParseTrafficSections(std::string_view response, std::vector<traffic::SpeedGroup> & traffic)
+void ParseTrafficSections(std::string_view response, std::vector<double> const & pointTimesSec,
+                          std::vector<traffic::SpeedGroup> & traffic)
 {
   size_t pos = response.find("\"sections\"");
   if (pos == std::string_view::npos)
@@ -200,6 +201,17 @@ void ParseTrafficSections(std::string_view response, std::vector<traffic::SpeedG
       ReadNumber(section, noTrafficPos, "\"noTrafficTravelTimeInSeconds\"", noTrafficTravelTimeSec);
       size_t const first = static_cast<size_t>(std::max(0.0, startPoint));
       size_t const last = std::min(static_cast<size_t>(std::max(0.0, endPoint)), traffic.size());
+      // The Routing API's traffic sections supply a delay, not the two travel-time fields.
+      // Progress contains cumulative travel times along the route, so the section's actual time
+      // is their difference. Subtract its delay to get a free-flow time for the same color scale
+      // as the map overlay. Missing progress keeps the magnitude/category fallback.
+      double delaySec = -1.0;
+      size_t delayPos = 0;
+      if (ReadNumber(section, delayPos, "\"delayInSeconds\"", delaySec) && delaySec >= 0.0 &&
+          travelTimeSec <= 0.0 && pointTimesSec.size() > last)
+        travelTimeSec = pointTimesSec[last] - pointTimesSec[first];
+      if (travelTimeSec > 0.0 && delaySec >= 0.0)
+        noTrafficTravelTimeSec = std::max(0.0, travelTimeSec - delaySec);
       for (size_t i = first; i < last; ++i)
         traffic[i] = tomtom_traffic::SpeedGroupForRoutingSection(category, magnitudeOfDelay,
                                                                   travelTimeSec, noTrafficTravelTimeSec);
@@ -335,10 +347,10 @@ bool ParseTomTomRoute(std::string_view response, std::vector<m2::PointD> & point
   if (points.size() < 2)
     return false;
   speedGroups.assign(points.size() - 1, traffic::SpeedGroup::G5);
-  ParseTrafficSections(response, speedGroups);
   // Older or partially successful API responses can omit progress. Keep routing usable with the
   // previous fallback below rather than rejecting an otherwise valid route.
   ParseProgressTimes(response, points, pointTimesSec);
+  ParseTrafficSections(response, pointTimesSec, speedGroups);
   return true;
 }
 

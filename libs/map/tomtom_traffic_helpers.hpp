@@ -110,10 +110,9 @@ inline traffic::SpeedGroup SpeedGroupForTrafficLevel(double trafficLevel)
   return traffic::SpeedGroup::G5;
 }
 
-// Maps TomTom routing API section fields to a SpeedGroup for the route line. When the routing
-// response supplies both travelTimeSec and noTrafficTravelTimeSec, their ratio is the section's
-// relative speed and uses the same thresholds as the map overlay. The magnitude+category path is
-// a fallback for older or partial responses where times are absent.
+// Maps TomTom routing API section fields to a SpeedGroup for the route line. TomTom's published
+// 1/2/3 magnitude values mean minor/moderate/major delay and take priority. Magnitude 0 (unknown)
+// and 4 (undefined) use the section's relative speed when available, then the category fallback.
 inline traffic::SpeedGroup SpeedGroupForRoutingSection(std::string_view simpleCategory,
                                                         double magnitudeOfDelay,
                                                         double travelTimeSec = 0.0,
@@ -121,14 +120,14 @@ inline traffic::SpeedGroup SpeedGroupForRoutingSection(std::string_view simpleCa
 {
   if (simpleCategory == "ROAD_CLOSURE")
     return traffic::SpeedGroup::G0;
-  if (travelTimeSec > 0.0 && noTrafficTravelTimeSec > 0.0)
-    return SpeedGroupForTrafficLevel(noTrafficTravelTimeSec / travelTimeSec);
-  if (magnitudeOfDelay >= 3.0)
-    return traffic::SpeedGroup::G0;
-  if (magnitudeOfDelay == 2.0)
-    return traffic::SpeedGroup::G1;
   if (magnitudeOfDelay == 1.0)
     return traffic::SpeedGroup::G3;
+  if (magnitudeOfDelay == 2.0)
+    return traffic::SpeedGroup::G1;
+  if (magnitudeOfDelay == 3.0)
+    return traffic::SpeedGroup::G0;
+  if (travelTimeSec > 0.0 && noTrafficTravelTimeSec > 0.0)
+    return SpeedGroupForTrafficLevel(noTrafficTravelTimeSec / travelTimeSec);
   if (simpleCategory == "JAM")
     return traffic::SpeedGroup::G0;
   if (simpleCategory == "HEAVY_TRAFFIC" || simpleCategory == "QUEUE")

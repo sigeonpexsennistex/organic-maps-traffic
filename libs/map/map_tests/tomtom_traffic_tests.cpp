@@ -193,6 +193,23 @@ UNIT_TEST(TomTomRouting_JAM_Magnitude1_Yellow)
   TEST_EQUAL(SpeedGroupForRoutingSection("JAM", 1.0), SpeedGroup::G3, ());
 }
 
+UNIT_TEST(TomTomRouting_KnownMagnitude_BeatsTimeRatio)
+{
+  // TomTom's 1/2/3 magnitude labels describe the delay severity. The response's cumulative-time
+  // ratio must not turn a minor delay green or a moderate delay red.
+  TEST_EQUAL(SpeedGroupForRoutingSection("JAM", 1.0, 400.0, 300.0), SpeedGroup::G3, ());
+  TEST_EQUAL(SpeedGroupForRoutingSection("JAM", 2.0, 100.0, 20.0), SpeedGroup::G1, ());
+  TEST_EQUAL(SpeedGroupForRoutingSection("JAM", 3.0, 400.0, 300.0), SpeedGroup::G0, ());
+}
+
+UNIT_TEST(TomTomRouting_UndefinedMagnitude_UsesDelayRatio)
+{
+  // magnitude=4 means undefined/indefinite, not automatically major. A zero-delay road-work
+  // section must not be painted red; a genuinely slow one still is.
+  TEST_EQUAL(SpeedGroupForRoutingSection("ROAD_WORK", 4.0, 100.0, 100.0), SpeedGroup::G5, ());
+  TEST_EQUAL(SpeedGroupForRoutingSection("ROAD_WORK", 4.0, 100.0, 10.0), SpeedGroup::G0, ());
+}
+
 UNIT_TEST(TomTomRouting_JAM_Magnitude0_Red)
 {
   // magnitude=0 (unknown) falls back to category: JAM → red.

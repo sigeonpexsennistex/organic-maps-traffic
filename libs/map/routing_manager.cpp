@@ -602,8 +602,7 @@ void RoutingManager::SetTomTomTrafficRoutingEnabled(bool enabled)
   if (m_tomTomTrafficRoutingEnabled == enabled)
     return;
   m_tomTomTrafficRoutingEnabled = enabled;
-  if (!enabled)
-    if (m_numMwmIDs && m_currentRouterType == RouterType::Vehicle)
+  if (m_numMwmIDs && m_currentRouterType == RouterType::Vehicle)
     SetRouterImpl(RouterType::Vehicle);
 }
 
