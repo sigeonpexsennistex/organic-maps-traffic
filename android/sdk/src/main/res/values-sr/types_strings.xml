@@ -9,6 +9,8 @@
     <string name="type.aerialway.cable_car">Ваздушни трамвај</string>
     <string name="type.aerialway.chair_lift">Ски-лифт</string>
     <string name="type.aerialway.drag_lift">Ски-лифт једносед</string>
+    <!-- A cable car for conveying goods, passengers are usually not allowed -->
+    <string name="type.aerialway.goods">Теретна жичара</string>
     <string name="type.aerialway.gondola">Гондола</string>
     <string name="type.aerialway.mixed_lift">Комбинована жичара</string>
     <string name="type.aerialway.station">Станица жичаре</string>
@@ -156,6 +158,8 @@
     <string name="type.amenity.shelter">Склониште</string>
     <!-- A weather shelter by the public transport stop. -->
     <string name="type.amenity.shelter.public_transport">Склониште</string>
+    <!-- A civil defence shelter that protects people during air raids, missile or drone strikes. -->
+    <string name="type.amenity.shelter.bomb_shelter">Противваздушно склониште</string>
     <!-- Compared to wilderness_hut its smaller and simpler, without a fireplace. -->
     <string name="type.amenity.shelter.basic_hut">Колиба за ноћење</string>
     <!-- A traditional 3-walled shelter (one side open), suitable for overnight camping. -->
@@ -197,7 +201,8 @@
     <string name="type.barrier.chain">Ланац</string>
     <string name="type.barrier.city_wall">Градски зид</string>
     <string name="type.barrier.cycle_barrier">Бедем</string>
-    <string name="type.waterway.ditch">Канал</string>
+    <string name="type.waterway.ditch">Одводни јарак</string>
+    <string name="type.waterway.ditch.intermittent">Повремени одводни јарак</string>
     <string name="type.natural.water.moat">Шанац</string>
     <string name="type.natural.water.wastewater">Отпадна вода</string>
     <string name="type.barrier.entrance">Пролаз</string>
@@ -382,49 +387,49 @@
     <!-- SECTION: Types: Roads -->
     <string name="type.highway">Ауто-пут</string>
     <string name="type.highway.bridleway">Коњска стаза</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.bridleway.bridge">Мост</string>
     <string name="type.highway.bridleway.permissive">Коњска стаза</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.bridleway.tunnel">Тунел</string>
     <string name="type.highway.busway">Наменски аутобуски пут</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.busway.bridge">Мост</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.busway.tunnel">Тунел</string>
     <string name="type.highway.bus_stop">Аутобуско стајалиште</string>
     <string name="type.highway.construction">Пут у изградњи</string>
     <string name="type.highway.cycleway">Бициклистичка стаза</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.cycleway.bridge">Мост</string>
     <string name="type.highway.cycleway.permissive">Бициклистичка стаза</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.cycleway.tunnel">Тунел</string>
     <string name="type.highway.elevator">Лифт</string>
     <string name="type.highway.footway">Пешачка стаза</string>
     <string name="type.highway.footway.sidewalk">Тротоар</string>
     <string name="type.highway.footway.crossing">Пешачки прелаз</string>
     <string name="type.highway.footway.area">Пешачка зона</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.footway.bridge">Пасарела</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.footway.tunnel">Пешачки тунел</string>
     <string name="type.highway.ford">Брод</string>
     <string name="type.highway.living_street">Улица у стамбеној зони</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.living_street.bridge">Мост</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.living_street.tunnel">Тунел</string>
     <string name="type.highway.motorway">Мото-пут</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.motorway.bridge">Мост на мото-путу</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.motorway.tunnel">Тунел на мото-путу</string>
     <string name="type.highway.motorway_junction">Излаз са ауто-пута</string>
     <string name="type.highway.motorway_link">Излаз са мото-пута</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.motorway_link.bridge">Мост</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.motorway_link.tunnel">Тунел</string>
     <string name="type.highway.path">Стаза</string>
     <!-- Hiking trail tagged as sac_scale=demanding_mountain_hiking (3 of 6) or trail_visibility=bad. -->
@@ -433,102 +438,103 @@
     <string name="type.highway.path.expert">Веома тешка или нејасна стаза</string>
     <string name="type.highway.path.bicycle">Пут за бициклисте и пешаке</string>
     <string name="type.highway.footway.bicycle">Пут за бициклисте и пешаке</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.path.bridge">Мост</string>
     <string name="type.highway.path.horse">Коњска стаза</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.path.tunnel">Тунел</string>
     <string name="type.highway.pedestrian">Пешачка улица</string>
     <string name="type.highway.pedestrian.area">Пешачка зона</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.pedestrian.bridge">Пешачки мост</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.pedestrian.tunnel">Пешачки тунел</string>
-    <string name="type.highway.platform">Стајалиште јавног превоза</string>
+    <!-- Short label for a place where passengers wait for, board or leave public transport (bus, tram, train, metro, ferry, taxi, aerialway). Also used for highway=platform; keep the label generic. A raised platform may be absent. Do not translate as a software platform or a theatre stage. -->
+    <string name="type.highway.platform">Перон</string>
     <string name="type.highway.primary">Пут прве класе</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.primary.bridge">Мост</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.primary.tunnel">Тунел</string>
     <string name="type.highway.primary_link">Приступни пут</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.primary_link.bridge">Мост</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.primary_link.tunnel">Тунел</string>
     <string name="type.highway.raceway">Тркачка стаза</string>
     <string name="type.highway.residential">Стамбена улица</string>
     <string name="type.highway.residential.area">Стамбена улица</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.residential.bridge">Мост</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.residential.tunnel">Тунел</string>
     <string name="type.highway.rest_area">Одмориште</string>
     <string name="type.highway.road">Пут</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.road.bridge">Мост</string>
     <!-- A bridge structure outline. -->
     <string name="type.man_made.bridge">Мост</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.road.tunnel">Тунел</string>
     <string name="type.highway.secondary">Пут друге класе</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.secondary.bridge">Мост</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.secondary.tunnel">Тунел</string>
     <string name="type.highway.secondary_link">Излаз са пута</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.secondary_link.bridge">Мост</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.secondary_link.tunnel">Тунел</string>
     <string name="type.highway.service">Сервисни пут</string>
     <string name="type.highway.service.area">Сервисни пут</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.service.bridge">Мост</string>
     <string name="type.highway.service.driveway">Прилаз</string>
     <string name="type.highway.service.parking_aisle">Пут на паркингу</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.service.tunnel">Тунел</string>
     <string name="type.highway.services">Сервисна зона</string>
     <string name="type.highway.speed_camera">Прекршајна камера</string>
     <string name="type.highway.steps">Мердевине</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.steps.bridge">Мост</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.steps.tunnel">Тунел</string>
     <string name="type.highway.tertiary">Пут треће класе</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.tertiary.bridge">Мост</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.tertiary.tunnel">Тунел</string>
     <string name="type.highway.tertiary_link">Пут треће класе</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.tertiary_link.bridge">Мост</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.tertiary_link.tunnel">Тунел</string>
     <string name="type.highway.track">Макадам</string>
     <string name="type.highway.track.area">Макадам</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.track.bridge">Мост</string>
     <string name="type.highway.track.grade1">Макадам</string>
     <string name="type.highway.track.no.access">Макадам</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.track.tunnel">Тунел</string>
     <string name="type.highway.traffic_signals">Семафор</string>
     <string name="type.highway.trunk">Улица</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.trunk.bridge">Мост</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.trunk.tunnel">Тунел</string>
     <string name="type.highway.trunk_link">Улица</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.trunk_link.bridge">Мост</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.trunk_link.tunnel">Тунел</string>
     <string name="type.highway.unclassified">Некласификовани пут</string>
     <string name="type.highway.unclassified.area">Некласификовани пут</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.unclassified.bridge">Мост</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.unclassified.tunnel">Тунел</string>
     <string name="type.area_highway.cycleway">Бициклистичка стаза</string>
     <string name="type.area_highway.footway">Пешачка стаза</string>
@@ -600,6 +606,7 @@
     <string name="type.landuse">Пољопривредно земљиште</string>
     <string name="type.landuse.allotments">Парцела</string>
     <string name="type.landuse.basin">Резервоар</string>
+    <string name="type.landuse.basin.intermittent">Повремени резервоар</string>
     <string name="type.landuse.brownfield">Грађевинско земљиште</string>
     <!-- In most (European) countries, сemeteries are usually independent of places of worship (e.g. military cemeteries), while grave yards are usually the yard of a place of worship. -->
     <string name="type.landuse.cemetery">Гробље</string>
@@ -630,7 +637,6 @@
     <string name="type.landuse.quarry">Каменолом</string>
     <string name="type.landuse.railway">Железничке просторије</string>
     <string name="type.landuse.recreation_ground">Простор за рекреацију</string>
-    <string name="type.landuse.reservoir">Вештачко језеро</string>
     <string name="type.landuse.residential">Стамбена зона</string>
     <string name="type.landuse.retail">Пословна зона</string>
     <string name="type.landuse.salt_pond">Слано језеро</string>
@@ -650,6 +656,7 @@
     <string name="type.leisure.ice_rink">Клизалиште</string>
     <string name="type.leisure.marina">Марина</string>
     <string name="type.leisure.nature_reserve">Природни резерват</string>
+    <string name="type.leisure.bird_hide">Осматрачница за птице</string>
     <string name="type.leisure.outdoor_seating">Седење на отвореном</string>
     <string name="type.leisure.park">Парк</string>
     <string name="type.leisure.park.no.access">Парк</string>
@@ -683,6 +690,8 @@
     <string name="type.man_made.pier">Док</string>
     <string name="type.man_made.pipeline">Цевовод</string>
     <string name="type.man_made.pipeline.overground">Подземни цевовод</string>
+    <!-- A covered water storage reservoir, usually for drinking water -->
+    <string name="type.man_made.reservoir_covered">Покривени резервоар</string>
     <string name="type.man_made.silo">Силос</string>
     <string name="type.man_made.storage_tank">Резервоар</string>
     <string name="type.man_made.surveillance">Сигурносна камера</string>
@@ -701,6 +710,8 @@
     <string name="type.man_made.water_tower">Водоторањ</string>
     <string name="type.man_made.water_well">Бунар</string>
     <string name="type.man_made.water_well.drinking_water_no">Бунар</string>
+    <!-- A facility that treats and supplies drinking water -->
+    <string name="type.man_made.water_works">Постројење за прераду воде</string>
     <string name="type.man_made.windmill">Ветрењача</string>
     <string name="type.man_made.works">Фабрика</string>
     <string name="type.military">Војска</string>
@@ -732,13 +743,16 @@
     <string name="type.natural.water.lake">Језеро</string>
     <string name="type.natural.water.lock">Преводница</string>
     <string name="type.natural.water.pond">Језерце</string>
-    <string name="type.natural.water.reservoir">Резервоар</string>
+    <string name="type.natural.water.reservoir">Акумулационо језеро</string>
     <string name="type.natural.water.basin">Природни базен</string>
     <string name="type.natural.water.river">Река</string>
+    <string name="type.natural.water.intermittent">Повремена водена површина</string>
     <string name="type.natural.land">Земљиште</string>
     <string name="type.natural.meadow">Ливада</string>
     <string name="type.natural.orchard">Воћњак</string>
     <string name="type.natural.peak">Врх</string>
+    <string name="type.natural.hill">Брдо</string>
+    <string name="type.natural.arch">Стенови лук</string>
     <string name="type.natural.saddle">Планинско седло</string>
     <string name="type.natural.rock">Камен</string>
     <string name="type.natural.scrub">Шикара</string>
@@ -830,7 +844,8 @@
     <string name="type.psurface.unpaved_bad">Лош макадам</string>
     <string name="type.psurface.unpaved_good">Добар макадам</string>
     <string name="type.public_transport">Јавни превоз</string>
-    <string name="type.public_transport.platform">Стајалиште јавног превоза</string>
+    <!-- Short label for a place where passengers wait for, board or leave public transport (bus, tram, train, metro, ferry, taxi, aerialway). Also used for highway=platform; keep the label generic. A raised platform may be absent. Do not translate as a software platform or a theatre stage. -->
+    <string name="type.public_transport.platform">Перон</string>
     <string name="type.railway">Железница</string>
     <string name="type.railway.abandoned">Напуштена пруга</string>
     <string name="type.railway.abandoned.bridge">Напуштен железнички мост</string>
@@ -1185,6 +1200,8 @@
     <string name="type.shop.greengrocer">Поврће и воће</string>
     <string name="type.shop.grocery">Бакалница</string>
     <string name="type.shop.hairdresser">Фризер</string>
+    <!-- Traditional men's haircuts and beard trimming -->
+    <string name="type.shop.hairdresser.barber">Берберница</string>
     <string name="type.shop.hardware">Гвожђара</string>
     <string name="type.shop.health_food">Здрава храна</string>
     <string name="type.shop.hearing_aids">Продавница слушног апарата</string>
@@ -1308,6 +1325,7 @@
     <string name="type.sport.rugby_union">Рагби</string>
     <string name="type.sport.running">Трчање</string>
     <string name="type.sport.softball">Софтбол</string>
+    <string name="type.sport.pilates">Пилатес</string>
     <string name="type.tourism">Туризам</string>
     <string name="type.tourism.aquarium">Акваријум</string>
     <!-- Typically serviced, staff is present and food is available (compared to wilderness_hut). -->
@@ -1360,21 +1378,24 @@
     <string name="type.waterway">Водени ток</string>
     <string name="type.waterway.access_point">Приступна тачка на водотоку</string>
     <string name="type.waterway.canal">Канал</string>
+    <string name="type.waterway.canal.intermittent">Повремени канал</string>
     <string name="type.waterway.canal.tunnel">Тунел у каналу</string>
     <string name="type.waterway.fish_pass">Рибљи пут</string>
+    <string name="type.waterway.fish_pass.intermittent">Повремени рибљи пут</string>
     <string name="type.waterway.dam">Брана</string>
     <string name="type.barrier.ditch">Јарак</string>
-    <string name="type.natural.water.ditch">Канал</string>
+    <string name="type.natural.water.ditch">Одводни јарак</string>
     <string name="type.waterway.ditch.tunnel">Канал</string>
     <string name="type.waterway.dock">Преводница</string>
-    <string name="type.waterway.drain">Канал</string>
-    <string name="type.natural.water.drain">Канал</string>
+    <string name="type.waterway.drain">Одводни канал</string>
+    <string name="type.waterway.drain.intermittent">Повремени одводни канал</string>
+    <string name="type.natural.water.drain">Одводни канал</string>
     <string name="type.waterway.drain.tunnel">Канал</string>
     <string name="type.waterway.lock_gate">Бродска преводница</string>
     <string name="type.waterway.river">Река</string>
+    <string name="type.waterway.river.intermittent">Повремена река</string>
     <string name="type.waterway.river.tunnel">Река</string>
     <string name="type.waterway.stream">Поток</string>
-    <string name="type.waterway.stream.ephemeral">Повремени поток</string>
     <string name="type.waterway.stream.intermittent">Повремени поток</string>
     <string name="type.waterway.stream.tunnel">Поток</string>
     <string name="type.waterway.waterfall">Водопад</string>
@@ -1417,11 +1438,14 @@
     <string name="type.self_service.no">Нема самопослуживања</string>
     <!-- https://wiki.openstreetmap.org/wiki/Key:social_facility -->
     <string name="type.amenity.social_facility">Социјална установа</string>
+    <string name="type.amenity.stage">Сцена</string>
     <!-- https://wiki.openstreetmap.org/wiki/Tag:emergency=emergency_ward_entrance -->
     <string name="type.emergency.emergency_ward_entrance">Улаз у хитну помоћ</string>
     <!-- https://wiki.openstreetmap.org/wiki/Tag:amenity=dojo -->
     <string name="type.amenity.dojo">Дојо</string>
     <!-- https://wiki.openstreetmap.org/wiki/Tag:leisure=sports_hall -->
     <string name="type.leisure.sports_hall">Спортска хала</string>
+    <!-- A workshop that makes and installs windows -->
+    <string name="type.craft.window_construction">Израда прозора</string>
     <string name="type.amenity.hookah_lounge">Наргила бар</string>
 </resources>

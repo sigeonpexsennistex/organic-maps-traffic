@@ -17,6 +17,7 @@
 #include "geometry/latlon.hpp"
 #include "geometry/point2d.hpp"
 
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -126,7 +127,7 @@ struct BuildInfo
   kml::MarkId m_userMarkId = kml::kInvalidMarkId;
   kml::TrackId m_trackId = kml::kInvalidTrackId;
   bool m_isGeometrySelectionAllowed = false;
-  bool m_needAnimationOnSelection = true;
+  bool m_animateSelection = true;
 };
 
 class Info : public osm::MapObject
@@ -156,9 +157,8 @@ public:
   bool HasApiUrl() const { return !m_apiUrl.empty(); }
   /// TODO: Support all possible Internet types in UI. @See MapObject::GetInternet().
   bool HasWifi() const { return GetInternet() == feature::Internet::Wlan; }
-  /// Should be used by UI code to generate cool name for new bookmarks.
-  // TODO: Tune new bookmark name. May be add address or some other data.
-  kml::LocalizableString FormatNewBookmarkName() const;
+  /// Captures names and feature types for a new bookmark; callers set its point and color.
+  kml::BookmarkData MakeBookmarkData() const;
 
   /// For showing in UI
   std::string const & GetTitle() const { return m_uiTitle; }
@@ -178,6 +178,14 @@ public:
   /// @returns the display string for the format (see FormatCoordinateDisplay), or empty if it is
   /// unavailable at this location. Used by the iOS place page (which keeps the array id-indexed).
   std::string GetFormattedCoordinate(CoordinatesFormat format) const;
+
+  // Interpolated TWM elevation in meters; absent when no surface covers the selected point.
+  std::optional<double> GetTerrainElevation() const { return m_terrainElevation; }
+  std::string GetFormattedTerrainElevation() const;
+  void SetTerrainElevation(std::optional<double> elevation) { m_terrainElevation = elevation; }
+  // The subtitle to display only: adds the terrain elevation when there is no OSM one. GetSubtitle()
+  // stays free of it for the route points, the saved routes and the shared text.
+  std::string GetPreviewSubtitle() const;
 
   /// UI setters
   void SetCustomName(std::string const & name);
@@ -267,8 +275,6 @@ public:
   void SetSelectedObject(df::SelectionShape::ESelectedObject selectedObject) { m_selectedObject = selectedObject; }
   df::SelectionShape::ESelectedObject GetSelectedObject() const { return m_selectedObject; }
 
-  std::string FormatRouteRefs() const;
-
   struct RouteRef
   {
     std::string m_ref, m_from, m_to;
@@ -294,6 +300,7 @@ private:
   std::string m_uiSecondaryTitle;
   std::string m_uiAddress;
   std::string m_uiTrackStatistics;
+  std::optional<double> m_terrainElevation;
   std::string m_wikiDescription;
   std::string m_osmDescription;
   /// Booking rating string

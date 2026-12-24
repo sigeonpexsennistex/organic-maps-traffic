@@ -4,6 +4,10 @@
 
 #include "base/logging.hpp"
 #include "base/macros.hpp"
+#include "base/math.hpp"
+
+#include <cmath>
+#include <vector>
 
 UNIT_TEST(Mercator_Grid)
 {
@@ -90,6 +94,22 @@ UNIT_TEST(Mercator_WrapX)
   TEST_ALMOST_EQUAL_ABS(mercator::WrapX(-540.0), -180.0, 1e-10, ());
 }
 
+UNIT_TEST(Mercator_WrapRectX)
+{
+  auto const test = [](m2::RectD const & rect, m2::RectD const & expected)
+  { TEST(m2::IsEqual(mercator::WrapRectX(rect), expected, 1e-10, 1e-10), (rect, expected)); };
+
+  test({-1, -1, 1, 1}, {-1, -1, 1, 1});
+  test({359, -1, 361, 1}, {-1, -1, 1, 1});
+  test({-361, -1, -359, 1}, {-1, -1, 1, 1});
+  test({185, 10, 195, 20}, {-175, 10, -165, 20});
+  test({-195, 10, -185, 20}, {165, 10, 175, 20});
+  // Crossing rects are kept as is (or shifted to the equivalent copy).
+  test({170, -1, 190, 1}, {-190, -1, -170, 1});
+  test({-190, -1, -170, 1}, {-190, -1, -170, 1});
+  test({500, -1, 560, 1}, {140, -1, 200, 1});
+}
+
 UNIT_TEST(Mercator_NearestWrapX)
 {
   // No adjustment needed (within 180 of reference).
@@ -102,9 +122,12 @@ UNIT_TEST(Mercator_NearestWrapX)
   // Wrap eastward: point is > 180 west of reference.
   TEST_ALMOST_EQUAL_ABS(mercator::NearestWrapX(-170.0, 20.0), 190.0, 1e-10, ());
 
-  // Exactly at 180 boundary — no adjustment (strict inequality).
+  // Exact 180-degree ties: x is kept when it is within one world width, farther ties resolve to
+  // either of the two equidistant copies.
   TEST_ALMOST_EQUAL_ABS(mercator::NearestWrapX(180.0, 0.0), 180.0, 1e-10, ());
   TEST_ALMOST_EQUAL_ABS(mercator::NearestWrapX(-180.0, 0.0), -180.0, 1e-10, ());
+  TEST_ALMOST_EQUAL_ABS(std::abs(mercator::NearestWrapX(180.0, -360.0) + 360.0), 180.0, 1e-10, ());
+  TEST_ALMOST_EQUAL_ABS(std::abs(mercator::NearestWrapX(-180.0, 360.0) - 360.0), 180.0, 1e-10, ());
 
   // Extended screen origin (past antimeridian, single wrap).
   TEST_ALMOST_EQUAL_ABS(mercator::NearestWrapX(-175.0, 350.0), 185.0, 1e-10, ());
@@ -116,6 +139,94 @@ UNIT_TEST(Mercator_NearestWrapX)
   // Edge case: max normalization range boundary.
   TEST_ALMOST_EQUAL_ABS(mercator::NearestWrapX(-180.0, 540.0), 540.0, 1e-10, ());
   TEST_ALMOST_EQUAL_ABS(mercator::NearestWrapX(180.0, -540.0), -540.0, 1e-10, ());
+}
+
+UNIT_TEST(Mercator_ForEachRectWrapped)
+{
+  auto const parts = [](m2::RectD const & r)
+  {
+    std::vector<m2::RectD> out;
+    mercator::ForEachRectWrapped(r, [&out](m2::RectD const & p) { out.push_back(p); });
+    return out;
+  };
+  double constexpr kEps = 1e-10;
+
+  {  // Canonical: emitted as is.
+    auto const p = parts({10, 0, 20, 5});
+    TEST_EQUAL(p.size(), 1, ());
+    TEST(AlmostEqualAbs(p[0], m2::RectD{10, 0, 20, 5}, kEps), ());
+  }
+  {  // Crossing the east antimeridian: two canonical halves.
+    auto const p = parts({170, 0, 190, 5});
+    TEST_EQUAL(p.size(), 2, ());
+    TEST(AlmostEqualAbs(p[0], m2::RectD{170, 0, 180, 5}, kEps), ());
+    TEST(AlmostEqualAbs(p[1], m2::RectD{-180, 0, -170, 5}, kEps), ());
+  }
+  {  // Crossing the west antimeridian.
+    auto const p = parts({-190, 0, -170, 5});
+    TEST_EQUAL(p.size(), 2, ());
+    TEST(AlmostEqualAbs(p[0], m2::RectD{-180, 0, -170, 5}, kEps), ());
+    TEST(AlmostEqualAbs(p[1], m2::RectD{170, 0, 180, 5}, kEps), ());
+  }
+  {  // Entirely beyond the west antimeridian: shifted back wholesale.
+    auto const p = parts({-210, 11, -204, 25});
+    TEST_EQUAL(p.size(), 1, ());
+    TEST(AlmostEqualAbs(p[0], m2::RectD{150, 11, 156, 25}, kEps), ());
+  }
+  {  // Entirely beyond the east antimeridian.
+    auto const p = parts({185, 0, 195, 5});
+    TEST_EQUAL(p.size(), 1, ());
+    TEST(AlmostEqualAbs(p[0], m2::RectD{-175, 0, -165, 5}, kEps), ());
+  }
+  {  // Crossing after two eastward world wraps.
+    auto const p = parts({890, 0, 910, 5});
+    TEST_EQUAL(p.size(), 2, ());
+    TEST(AlmostEqualAbs(p[0], m2::RectD{-180, 0, -170, 5}, kEps), ());
+    TEST(AlmostEqualAbs(p[1], m2::RectD{170, 0, 180, 5}, kEps), ());
+  }
+  {  // Entirely beyond several westward world wraps.
+    auto const p = parts({-895, 0, -885, 5});
+    TEST_EQUAL(p.size(), 1, ());
+    TEST(AlmostEqualAbs(p[0], m2::RectD{-175, 0, -165, 5}, kEps), ());
+  }
+  {  // Wider than the world: covers every longitude once.
+    auto const p = parts({-540, 0, 540, 5});
+    TEST_EQUAL(p.size(), 1, ());
+    TEST(AlmostEqualAbs(p[0], m2::RectD{-180, 0, 180, 5}, kEps), ());
+  }
+}
+
+UNIT_TEST(Mercator_ForEachRectWrapped_CanonicalCoverage)
+{
+  for (auto const & rect :
+       {m2::RectD(-10, 0, 10, 2), m2::RectD(170, 0, 190, 2), m2::RectD(-190, 0, -170, 2), m2::RectD(184, 0, 193, 2),
+        m2::RectD(-225, 0, -204, 2), m2::RectD(530, 0, 550, 2), m2::RectD(-180, 0, 180, 2),
+        m2::RectD(-180.000001, 0, 180.000001, 2), m2::RectD(-720, 0, 720, 2), m2::RectD(180, 0, 180, 2),
+        m2::RectD(-180, 0, -180, 2), m2::RectD(170, 0, 180, 2), m2::RectD(-180, 0, -170, 2), m2::RectD(540, 0, 540, 2),
+        m2::RectD(-540, 0, -540, 2)})
+  {
+    std::vector<m2::RectD> parts;
+    mercator::ForEachRectWrapped(rect, [&](m2::RectD const & part)
+    {
+      TEST(part.IsValid(), (rect, part));
+      TEST_GREATER_OR_EQUAL(part.minX(), -180.0, (rect, part));
+      TEST_LESS_OR_EQUAL(part.maxX(), 180.0, (rect, part));
+      parts.push_back(part);
+    });
+    TEST(!parts.empty() && parts.size() <= 2, (rect));
+    for (double x : {-180.0, -179.5, -175.0, -170.0, -165.0, -10.0, 0.0, 10.0, 170.0, 175.0, 179.5, 180.0})
+    {
+      for (double y : {-1.0, 0.0, 1.0, 2.0, 3.0})
+      {
+        bool expected = false, actual = false;
+        for (int copy = -3; copy <= 3; ++copy)
+          expected |= rect.IsPointInside({x + copy * 360.0, y});
+        for (auto const & part : parts)
+          actual |= part.IsPointInside({x, y});
+        TEST_EQUAL(actual, expected, (rect, x, y));
+      }
+    }
+  }
 }
 
 UNIT_TEST(Mercator_RectFromToLatLon)
@@ -140,4 +251,25 @@ UNIT_TEST(Mercator_RectFromToLatLon)
   TEST_ALMOST_EQUAL_ABS(backToMerc.minY(), mercRect.minY(), eps, ());
   TEST_ALMOST_EQUAL_ABS(backToMerc.maxX(), mercRect.maxX(), eps, ());
   TEST_ALMOST_EQUAL_ABS(backToMerc.maxY(), mercRect.maxY(), eps, ());
+}
+
+UNIT_TEST(Mercator_NearestWrapX_NeverHangs)
+{
+  using mercator::NearestWrapX;
+
+  // Huge magnitudes stay next to refX while doubles can still resolve 360-degree steps.
+  for (double const v : {1e12, -1e12})
+  {
+    TEST_LESS_OR_EQUAL(std::abs(NearestWrapX(v, 0.0)), 180.0, (v));
+    TEST_LESS_OR_EQUAL(std::abs(NearestWrapX(0.0, v) - v), 180.0, (v));
+  }
+  for (double const v : {1e18, -1e18})
+  {
+    TEST(math::is_finite(NearestWrapX(v, 0.0)), (v));
+    TEST(math::is_finite(NearestWrapX(0.0, v)), (v));
+  }
+
+  // Many world widths away.
+  TEST_ALMOST_EQUAL_ABS(NearestWrapX(170.0, 35830.0), 35810.0, 1e-9, ());
+  TEST_ALMOST_EQUAL_ABS(NearestWrapX(-170.0, -35830.0), -35810.0, 1e-9, ());
 }

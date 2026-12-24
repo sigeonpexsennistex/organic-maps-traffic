@@ -1,41 +1,39 @@
-- NYT! Ruteplanlægning med offentlig transport via metro, letbane, bus og sporvogn
-- NYT! Alternative ruter: Ud over den hurtigste rute viser appen nu også den korteste rute
-- NYT! Advarsler på gå- og cykelruter om trin, porte og løfteporte undervejs
-- NYT! Tryk for at vælge mellem overlappende ruter og spor
-- NYT! Vælg en vilkårlig farve til bogmærker
-- NYT! Understøttelse af British National Grid (OS Grid), Irish Grid og Irish Transverse Mercator (ITM) koordinater
-- NYT! Tilgængelighedsstøtte til Dynamic Type og store skrifttyper
-- EKSPERIMENTELT: Aktivér satellitbilleder i Organic Maps-indstillingerne med en brugerdefineret URL til en rasterfliseserver
-- Renere tabelformatering i brugergrænsefladen
-- Indtast `?map-download-server:https://your-server.com/` i søgevinduet for at tilsidesætte Organic Maps-kortdownloadserverne. Indtast `?no-map-download-server` for at fjerne tilsidesættelsen.
-- Forskellige fejlrettelser og ydeevneforbedringer
+## Spor og bogmærker
+• NYT! Følg en gemt spor. Tryk på »Naviger« og vælg dit startpunkt på kortet eller højdeprofilen
+• Vend retningen i planlæggeren og se stigningen og faldet for det kommende afsnit
+• Tryk på en vandre- eller cykelrute på kortet for at følge den uden først at gemme den
+• Retningspile vises kun på det valgte spor eller den valgte sti
+• Træk langs højdeprofilen for at holde det valgte punkt synligt på kortet, selv på lange spor og ruter
+• Løste problemer med optagede spor
+• Importerede spor bevarer brugbare afsnit, selv når tidsstemplerne er ufuldstændige
+• Når du bogmærker et sted, der er åbnet via et geolink, bevarer bogmærket det brugerdefinerede navn fra linket
 
-## Kortdata
+## Ruteplanlægning og navigation
+• NYT! Vandruter markerer vanskelige stier og veje, der er svære at se. Tryk på en advarsel for at se, hvor lang strækningen er, eller aktiver »Undgå krævende stier«
+• Aktivér »Undgå trapper«, når du går eller cykler. Cyklister kan også undgå uasfalterede veje
+• Højdekurven forbliver synlig, mens appen genberegner en vandre- eller cykelrute
+• Ruter, der er gemt som KML eller delt som KMZ, bevarer de ruteindstillinger, der blev brugt til at beregne dem
+• Rettet et nedbrud, når der skiftes til CarPlay, mens kortet er zoomet helt ind
+• Navigationen slutter, hvis du sletter det spor, du følger, eller den bogmærkeliste, det ligger i
+• Ruteberegninger er rettet, når en rute starter eller slutter midt på en vej med en betinget hastighedsbegrænsning
+• Fjernet en unødvendig opfordring til at opdatere højdekurver under kørsel
 
-- OpenStreetMap-data opdateret pr. 24. juni
-- Wikipedia-data opdateret pr. 20. juni, herunder artikler på italiensk
+## Kort, søgning og downloads
+• OpenStreetMap-data pr. 2. december
+• Forbedret adressesøgning i USA og Canada. Søgningen er hurtigere overalt
+• Hurtigere kortanimationer
+• Rettelse af kortrulning nær polerne og ved at stryge umiddelbart efter en knibebevægelse
+• Når du vælger en spor i et område, du ikke har downloadet, kan du via en knap downloade kortet
+• Hvis en download ikke kan genstartes, forklarer appen hvorfor og tilbyder at aktivere mobildata, når det er nødvendigt
+• Rettet et nedbrud, der kunne opstå ved opdatering eller sletning af et kort
+• Hvis en server holder op med at svare under en kortdownload, prøver appen den næste server hurtigere
+• Forbedrede navne på gondoler, stolelifte og andre lifte på persisk, arabisk, russisk og ukrainsk
 
-## Kortvisning og stilarter
+## Steder og redigering
+• De ugentlige åbningstider starter nu med i dag og viser separate tidsintervaller for steder, der lukker til frokost
+• Kortet viser nu navne på garageanlæg
+• Stedsdetaljer: Titlen forbliver synlig, efter du har redigeret et bogmærke
+• Feltet »Etage« forklarer nu, at stueetagen er 0
+• Nedbrud ved tilføjelse af et sted, der kræver kortdownload, og ved åbning af menuen efter lukning af Lag er nu rettet
 
-- Flottere mønstre for områder med strand, sand, grus, bar klippe, frugtplantager og vinmarker samt skravering af beskyttede områder og vådområder
-- Mere jævnt buede tekstetiketter til veje og floder
-- Floder, vandløb og vådområder har højere kontrast og er mere synlige i mørk tilstand
-- Nye og forbedrede ikoner til kategorisøgning og søgeresultater på kortet
-- Forbedret formatering og gengivelse af flersproget tekst
-
-## Ruter, bogmærker og ruter
-
-- Forbedret HTML-gengivelse af beskrivelser af bogmærker og ruter
-- GeoJSON-ruter gemmer nu højdeoplysninger og tidsstempler ved import og eksport
-- Rettet et nedbrud efter flytning af en rute til en anden liste
-- Der vises nu hjemmesider for kulturarvssteder
-- Operatørnavne vises nu for unavngivne søgeresultater. For eksempel viser en unavngiven ATM nu sin bank
-- Redaktør: rettet beskrivelsesteksten for lejlighedsbygning OpenStreetMap redigeringer/ændringssæt
-- Forbedret HTML-detektering i beskrivelser af bogmærker og ruter
-- Duplikerede ruter filtreres nu fra
-
-## Oversættelser
-
-- Kantonesisk stemmevejledning med trin-for-trin-instruktioner
-- Opdaterede tyske og franske oversættelser
-- Rettet forkerte oversættelser af "onto street"-stemmevejledningen til kinesisk, serbisk og catalansk
+Se de detaljerede udgivelsesnoter på organicmaps.app/news

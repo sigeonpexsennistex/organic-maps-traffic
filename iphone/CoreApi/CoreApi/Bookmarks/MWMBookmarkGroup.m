@@ -56,6 +56,11 @@
   return [self.manager getCategoryTracksCount:self.categoryId];
 }
 
+- (NSInteger)areaCount
+{
+  return [self.manager getCategoryAreasCount:self.categoryId];
+}
+
 - (BOOL)isVisible
 {
   return [self.manager isCategoryVisible:self.categoryId];
@@ -86,19 +91,9 @@
   return [self.manager tracksForGroup:self.categoryId];
 }
 
-- (NSArray<MWMBookmarkGroup *> *)collections
+- (NSArray<MWMArea *> *)areas
 {
-  return [self.manager collectionsForGroup:self.categoryId];
-}
-
-- (NSArray<MWMBookmarkGroup *> *)categories
-{
-  return [self.manager categoriesForGroup:self.categoryId];
-}
-
-- (MWMBookmarkGroupType)type
-{
-  return [self.manager getCategoryGroupType:self.categoryId];
+  return [self.manager areasForGroup:self.categoryId];
 }
 
 - (BOOL)isHtmlDescription

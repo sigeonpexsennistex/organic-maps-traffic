@@ -68,9 +68,12 @@
     <string name="editor_time_open">Отворено</string>
     <string name="twentyfour_seven">24/7</string>
     <string name="day_off_today">Данас не ради</string>
+    <string name="midnight">Поноћ</string>
+    <string name="noon">Подне</string>
     <string name="opens_in">Отвара се за %s</string>
     <string name="closes_in">Затвара се за %s</string>
     <string name="closed">Затворено</string>
+    <!-- Short label for minutes (time unit), placed after a number -->
     <string name="minute">мин</string>
     <string name="big_font">Увећана слова на мапи</string>
     <string name="transliteration_title">Транслитерација у латиницу</string>
@@ -98,6 +101,8 @@
     <string name="by_date">По датуму</string>
     <!-- Android -->
     <string name="by_name">По називу</string>
+    <!-- Shown when Android refuses to start navigation; the route remains available for retry -->
+    <string name="navigation_start_error">Немогуће је покренути навигацију. Молимо покушајте поново.</string>
 
     <!-- SECTION: Bookmark types used for sorting -->
     <string name="downloader_loading_ios">Преузимање</string>
@@ -106,4 +111,14 @@
     <string name="aa_request_permission_activity_text">Organic Maps у Android Auto-у је потребна дозвола за локацију да ефикасно раде</string>
     <!-- Grant Permissions button. -->
     <string name="aa_grant_permissions">Одобри дозволе</string>
+
+    <!-- SECTION: gps strings -->
+    <!-- Destination when following a track backwards to the start of a section after a gap. -->
+    <string name="navigate_track_section_start">Почетак деонице</string>
+    <!-- Destination when following a track forwards to the end of a section before a gap. -->
+    <string name="navigate_track_section_finish">Крај деонице</string>
+    <!-- Track start point label. -->
+    <string name="navigate_track_start">Почетак путање</string>
+    <!-- Track finish point label. -->
+    <string name="navigate_track_finish">Крај путање</string>
 </resources>

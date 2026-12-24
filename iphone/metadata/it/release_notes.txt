@@ -1,41 +1,39 @@
-- NOVITÀ! Calcolo dei percorsi con i mezzi pubblici: metropolitana, metropolitana leggera, autobus e tram
-- NOVITÀ! Percorsi alternativi: oltre al percorso più veloce, l’app ora mostra anche il percorso più breve
-- NOVITÀ! Avvisi relativi ai percorsi a piedi e in bicicletta riguardanti gradini, cancelli e cancelli a sollevamento presenti lungo il tragitto
-- NOVITÀ! Toccare per scegliere tra tracciati e percorsi sovrapposti
-- NOVITÀ! È possibile selezionare qualsiasi colore per i segnalibri
-- NOVITÀ! Supporto per le coordinate British National Grid (OS Grid), Irish Grid e Irish Transverse Mercator (ITM)
-- NOVITÀ! Supporto all’accessibilità per Dynamic Type e caratteri di grandi dimensioni
-- SPERIMENTALE: Abilitare le immagini satellitari nelle impostazioni di Organic Maps utilizzando un URL personalizzato per il server delle tessere raster
-- Stile delle tabelle più pulito nell’interfaccia utente
-- Digiti `?map-download-server:https://your-server.com/` nella finestra di ricerca per sovrascrivere i server di download delle mappe Organic Maps. Digiti `?no-map-download-server` per rimuovere la sovrascrittura.
-- Varie correzioni di bug e miglioramenti delle prestazioni
+## Tracce e preferiti
+• NOVITÀ! Segui una traccia salvata. Tocca “Naviga” e scegli il tuo punto di partenza sulla mappa o sul grafico di altitudine
+• Inverti la direzione nel pianificatore e visualizza il dislivello in salita e in discesa per il tratto successivo
+• Tocca un percorso escursionistico o ciclabile visualizzato sulla mappa per seguirlo senza salvarlo prima
+• Le frecce di direzione compaiono solo sulla traccia o sul sentiero selezionato
+• Trascinare lungo il grafico altimetrico per mantenere visibile sulla mappa il punto selezionato, anche su tracciati e percorsi lunghi
+• Risolti i problemi relativi alle tracce registrate
+• Le tracce importate mantengono le sezioni utilizzabili anche quando i timestamp sono incompleti
+• Quando si aggiunge ai preferiti un luogo aperto da un link geografico, il segnalibro mantiene il nome personalizzato del link
 
-## Dati cartografici
+## Percorsi e navigazione
+• NOVITÀ! Gli itinerari a piedi segnalano sentieri difficili e percorsi poco visibili. Tocca un avviso per vedere quanto è lunga la sezione, oppure attiva “Evita i sentieri difficili”
+• Attiva “Evita le scale” quando cammini o vai in bicicletta. I ciclisti possono anche evitare le strade non asfaltate
+• Il grafico altimetrico rimane visibile mentre l’app ricalcola un percorso a piedi o in bicicletta
+• I percorsi salvati in formato KML o condivisi come KMZ mantengono le preferenze di percorso utilizzate per calcolarli
+• Risolto un crash che si verificava passando a CarPlay con la mappa ingrandita al massimo
+• La guida termina se si elimina la traccia che si sta seguendo o l’elenco dei segnalibri che la contiene
+• Corretto il calcolo degli itinerari quando un itinerario inizia o termina a metà di una strada con un limite di velocità condizionale
+• Rimosso un messaggio superfluo che invitava ad aggiornare le curve di livello durante la guida
 
-- Dati OpenStreetMap aggiornati al 24 giugno
-- Dati Wikipedia aggiornati al 20 giugno, inclusi gli articoli in italiano
+## Mappa, ricerca e download
+• Dati OpenStreetMap aggiornati al 2 dicembre
+• Ricerca degli indirizzi migliorata negli Stati Uniti e in Canada. La ricerca è più veloce ovunque
+• Animazioni delle mappe più veloci
+• Corretto lo scorrimento della mappa in prossimità dei poli e quando si scorre immediatamente dopo un gesto di pizzicamento
+• Quando selezioni una traccia in una regione che non hai scaricato, un pulsante ti permette di scaricare la mappa
+• Se un download non può essere riavviato, l’app ne spiega il motivo e propone di attivare i dati mobili quando necessario
+• Risolto un crash che poteva verificarsi durante l’aggiornamento o l’eliminazione di una mappa
+• Se un server smette di rispondere durante il download di una mappa, l’app prova il server successivo prima
+• Nomi migliorati per funivie, seggiovie e altri impianti di risalita in persiano, arabo, russo e ucraino
 
-## Rendering e stili delle mappe
+## Luoghi e modifica
+• Gli orari di apertura settimanali ora partono da oggi e mostrano intervalli di tempo separati per i luoghi che chiudono a pranzo
+• La mappa ora mostra i nomi dei complessi di garage
+• Il nome del luogo resta visibile nella sua scheda dopo la modifica di un preferito
+• Il campo “Piano” ora specifica che il piano terra corrisponde a 0
+• Risolti i crash che si verificavano durante l’aggiunta di un luogo che richiedeva il download della mappa e all’apertura del menu dopo la chiusura di “Livelli”
 
-- Motivi grafici più accattivanti per le aree di spiaggia, sabbia, ghiaione, roccia nuda, frutteto e vigneto, oltre a tratteggi per le aree protette e le zone umide
-- Etichette di testo con curve più morbide per strade e fiumi
-- Fiumi, torrenti e zone umide presentano un contrasto maggiore e risultano più visibili in modalità scura
-- Icone nuove e migliorate per la ricerca per categoria e per i risultati di ricerca sulla mappa
-- Miglioramento della formattazione e del rendering del testo multilingue
-
-## Percorsi, segnalibri e itinerari
-
-- Miglioramento del rendering HTML delle descrizioni dei segnalibri e delle tracce
-- I tracciati GeoJSON ora conservano l’altitudine e i timestamp durante l’importazione e l’esportazione
-- Risolto un arresto anomalo che si verificava dopo lo spostamento di una traccia in un altro elenco
-- Ora vengono visualizzati i siti web relativi ai siti storici
-- I nomi degli operatori vengono ora visualizzati per i risultati di ricerca senza nome. Ad esempio, un operatore senza nome ATM ora mostra la propria banca
-- Redattore: è stato corretto il testo descrittivo relativo al condominio OpenStreetMap (modifiche/set di modifiche)
-- Miglioramento del rilevamento di HTML nelle descrizioni dei segnalibri e delle tracce
-- I percorsi duplicati vengono ora filtrati
-
-## Traduzioni
-
-- Guida vocale passo-passo in cantonese
-- Aggiornate le traduzioni in tedesco e francese
-- Risolto un errore nelle traduzioni della guida vocale "onto street" per il cinese, il serbo e il catalano
+Note di rilascio complete su organicmaps.app/it/news

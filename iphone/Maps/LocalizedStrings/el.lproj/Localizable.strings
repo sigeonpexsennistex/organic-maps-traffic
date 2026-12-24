@@ -16,7 +16,7 @@
 /* Choose measurement on first launch alert - choose metric system button */
 "kilometres" = "Χιλιόμετρα";
 
-/* Choose measurement on first launch alert - choose imperial system button */
+/* Imperial measurement option: 1 mile = 1609.344 m; Swedish/Norwegian "mil" = 10 km */
 "miles" = "Μίλια";
 
 /* Update maps later button text */
@@ -45,9 +45,6 @@
 "close" = "Κλείσιμο";
 "download" = "Λήψη";
 
-/* REMOVE THIS STRING AFTER REFACTORING */
-"continue_button" = "Συνέχεια";
-
 /* "Add new bookmark list" dialog title */
 "add_new_set" = "Δημιουργία νέας λίστας";
 
@@ -59,6 +56,9 @@
 
 /* "Bookmarks and Tracks" dialog title. Also used in iPhone home screen quick actions. */
 "bookmarks_and_tracks" = "Αγαπημένα και διαδρομές";
+
+/* Add bookmark dialog - bookmark name */
+"name" = "Όνομα";
 
 /* Editor title above street and house number, duplicates [type.building.address] in types_strings.txt */
 "address" = "Διεύθυνση";
@@ -115,7 +115,7 @@
 /* Search category sight seeings and touristic attractions; any changes should be duplicated in categories.txt @category_tourism! */
 "category_tourism" = "Αξιοθέατα";
 
-/* Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! */
+/* Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! Also a bookmarks list group header when sorting by type. */
 "category_entertainment" = "Ψυχαγωγία";
 
 /* Search category for ATMs; any changes should be duplicated in categories.txt @category_atm! */
@@ -148,7 +148,7 @@
 /* Search category for recycling; any changes should be duplicated in categories.txt @category_recycling! */
 "category_recycling" = "Ανακύκλωση";
 
-/* Search category for water; any changes should be duplicated in categories.txt @category_water! also used to sort bookmarks by type */
+/* Search category for water; any changes should be duplicated in categories.txt @category_water! Also a bookmarks list group header when sorting by type. */
 "category_water" = "Νερό";
 
 /* Search category for RV facilities; any changes should be duplicated in categories.txt @category_rv! */
@@ -174,11 +174,23 @@
 /* Warning message when doing search around current position */
 "unknown_current_position" = "Η τοποθεσία σας δεν έχει προσδιοριστεί ακόμη";
 
-/* Subject for emailed bookmark */
-"bookmark_share_email_subject" = "Γεια, δες τις τοποθεσίες που έχω καρφιτσώσει στο Organic Maps!";
+/* Text shown before a shared "my position" link, and the email subject when sharing the current location. */
+"share_my_position" = "Είμαι εδώ στο Organic Maps";
 
-/* Subject for emailed position */
-"my_position_share_email_subject" = "Γεια, δες την τρέχουσα τοποθεσία μου στο χάρτη του Organic Maps!";
+/* Email subject when sharing a place. %1$@ is the place name or address. */
+"share_place_subject" = "%1$@ στο Organic Maps";
+
+/* Email subject when sharing a place that has no name or address. */
+"share_place_subject_default" = "Ένα μέρος στο Organic Maps";
+
+/* Shared email link text; opens the shared place in Organic Maps or in a web browser. */
+"share_open_in_om_or_browser" = "Άνοιγμα στο Organic Maps ή σε πρόγραμμα περιήγησης";
+
+/* Shared email link text; leads to the Organic Maps download page. */
+"share_get_om" = "Λήψη του Organic Maps";
+
+/* Title for the "Open in Another App" button on the PlacePage; also shared email link text: opens the shared place in another (geo:) maps app. */
+"open_in_app" = "Άνοιγμα σε άλλη εφαρμογή";
 
 /* Share by email button text, also used in editor and About. */
 "email" = "Ηλεκτρονικό ταχυδρομείο";
@@ -192,9 +204,16 @@
 /* Title for tracks category in bookmarks manager */
 "tracks_title" = "Διαδρομές";
 
+/* Title for the section of imported polygon areas (zones or regions) in a bookmark list */
+"areas_title" = "Περιοχές";
+
+/* Placeholder for an imported polygon area without a name. */
+"unnamed_area" = "Χωρίς όνομα";
+
 /* Length of track in cell that describes route */
 "length" = "Μήκος";
 "share_my_location" = "Κοινοποίηση της τοποθεσίας μου";
+"prefs_group_network" = "Δίκτυο";
 "prefs_group_route" = "Πλοήγηση";
 
 /* Setting name which enables or disables zoom buttons on the map screen. */
@@ -251,8 +270,14 @@
 /* Settings «Navigation» category: «Voice language» footer */
 "pref_tts_download_voices_description" = "Για να κατεβάσετε μια φωνή υψηλότερης ποιότητας, ανοίξτε την εφαρμογή Ρυθμίσεις και μεταβείτε στην Προσβασιμότητα → VoiceOver → Ομιλία → Φωνή.";
 
-/* Settings «Route» category: «Test Voice Directions» title */
-"pref_tts_test_voice_title" = "Δοκιμή φωνητικών οδηγιών (TTS, Text-To-Speech)";
+/* Header above Apple's group of novelty text-to-speech voices (Bells, Bubbles, Zarvox...), shown after the regional voice sections and Eloquence group. Use Apple's term for this group from Settings > Accessibility > VoiceOver > Speech. */
+"pref_tts_voice_group_novelty" = "Novelty";
+
+/* Accessibility label of the button that plays a sample of a text-to-speech voice. */
+"pref_tts_voice_preview_play" = "Play sample";
+
+/* Accessibility label of the button that stops the sample of a text-to-speech voice being played. */
+"pref_tts_voice_preview_stop" = "Stop sample";
 "pref_map_auto_zoom" = "Αυτόματη μεγέθυνση";
 "placepage_distance" = "Απόσταση";
 "search_show_on_map" = "Προβολή στο χάρτη";
@@ -373,9 +398,6 @@
 /* blue gray color */
 "blue_gray" = "Γκρίζο μπλε";
 
-/* place preview title */
-"info" = "Πληροφορίες";
-
 /* Prints version number in About dialog */
 "version" = "Έκδοση Organic Maps: %@";
 
@@ -387,9 +409,6 @@
 
 /* Settings "Appearance" category: "Dark" title, should be consistent with the pref_appearance_title translation. */
 "pref_appearance_dark" = "Σκουρόχρωμη";
-
-/* Title for "Other" section in TTS settings. */
-"pref_tts_other_section_title" = "Άλλo";
 
 /* Tex label above the Donate button */
 "donate_description" = "Χαρίστε δωρεάν χάρτες χωρίς διαφημίσεις σε εκατομμύρια χρήστες!";
@@ -408,9 +427,6 @@
 
 /* Alert title */
 "email_error_title" = "Σφάλμα κατά την αποστολή του e-mail";
-
-/* Settings item title */
-"pref_calibration_title" = "Καλιμπράρισμα πυξίδας";
 
 /* Downloaded maps category */
 "downloader_available_maps" = "Διαθέσιμα";
@@ -509,6 +525,8 @@
 "twentyfour_seven" = "24/7";
 "day_off_today" = "Κλειστό σήμερα";
 "day_off" = "Κλειστό";
+"midnight" = "Μεσάνυχτα";
+"noon" = "Μεσημέρι";
 "today" = "Σήμερα";
 "opens_in" = "Ανοίγει σε %@";
 "closes_in" = "Κλείνει σε %@";
@@ -535,7 +553,6 @@
 
 /* login text field */
 "email_or_username" = "Email ή όνομα χρήστη";
-"level" = "Όροφος";
 "downloader_delete_map_dialog" = "Όλες οι αλλαγές που έχετε κάνει στο χάρτη θα διαγραφούν μαζί με το χάρτη.";
 "downloader_update_maps" = "Ενημέρωση χαρτών";
 "downloader_search_field_hint" = "Εύρεση χάρτη";
@@ -586,15 +603,22 @@
 
 /* abbreviation for kilometers per hour */
 "kilometers_per_hour" = "χμ/ω";
+
+/* Short label for miles per hour (1 mile = 1609.344 m), placed after a number; e.g. mph or mi/h */
 "miles_per_hour" = "mph";
-"hour" = "Ωρα";
-"minute" = "λπτ";
-"day" = "Μέρα";
+
+/* Short label for hours (time unit), placed after a number */
+"hour" = "ώ.";
+
+/* Short label for minutes (time unit), placed after a number */
+"minute" = "λεπ.";
+
+/* Short label for days (time unit), placed after a number */
+"day" = "ημ.";
+
+/* Short label for seconds (time unit), placed after a number */
 "second" = "δ";
 "placepage_more_button" = "Περισσότερα";
-
-/* A disable button text in the explanation dialog that opens hotel details page on Kayak website. */
-"placepage_edit_bookmark_button" = "Επεξεργασία αγαπημένου";
 "placepage_personal_notes_hint" = "Προσωπικές σημειώσεις (κείμενο ή html)";
 "editor_comment_hint" = "Σχόλιο…";
 "editor_reset_edits_message" = "Απόρριψη όλων των τοπικών αλλαγών;";
@@ -639,11 +663,13 @@
 "traffic_data_unavailable" = "Οι πληροφορίες για την κίνηση δεν είναι διαθέσιμες";
 "enable_logging" = "Ενεργοποίηση δυνατότητας καταγραφής";
 "transliteration_title" = "Μεταγραφή στο λατινικό αλφάβητο";
-"planning_route_manage_route" = "Διαχείριση διαδρομής";
-"button_plan" = "Σχεδιασμός";
 "placepage_remove_stop" = "Αφαίρεση στάσης";
+
+/* Keep it short: route planner button below the destination, PlacePage button, search field hint and full-screen map point picker title shown while choosing another destination. The picked place becomes the new destination, the previous one becomes a stop. */
+"route_add_destination" = "Προσθήκη προορισμού";
+
+/* Keep it short: PlacePage button, search field hint and full-screen map point picker title shown while choosing a new intermediate stop of a route. */
 "placepage_add_stop" = "Προσθήκη στάσης";
-"saved" = "Αποθηκεύτηκε";
 "error_enter_correct_name" = "Εισάγετε ένα σωστό όνομα";
 "bookmark_lists" = "Λίστες";
 
@@ -661,6 +687,9 @@
 "bookmarks_error_title_list_name_already_taken" = "Αυτό το όνομα χρησιμοποιείται ήδη";
 "profile" = "Προφίλ OpenStreetMap";
 "restore" = "Επαναφορά";
+
+/* Settings privacy group in settings screen */
+"privacy" = "Απόρρητο";
 "privacy_policy" = "Πολιτική απορρήτου";
 "terms_of_use" = "Όροι χρήσης";
 
@@ -672,6 +701,8 @@
 
 /* Map layers menu: toggle button for the satellite imagery layer */
 "button_layer_satellite" = "Δορυφόρος";
+
+/* Subway map layer button; also the spoken name of the subway (metro, underground) transport type, read by screen readers before a line number on transit line badges. */
 "button_layer_subway" = "Μετρό";
 "layers_title" = "Στυλ χάρτη και επίπεδα";
 
@@ -713,7 +744,25 @@
 "show_to_the_right" = "Εμφάνισε στα δεξιά";
 "show_at_the_bottom" = "Εμφάνισε στο κάτω μέρος";
 "enable_logging_warning_message" = "Αυτή η λειτουργία είναι ενεργοποιημένη για την καταγραφή ενεργειών για διαγνωστικούς σκοπούς. Αυτό βοηθά την ομάδα να εντοπίζει προβλήματα με την εφαρμογή. Να ενεργοποιείτε τη λειτουργία μόνο κατόπιν αιτήματος της υποστήριξης του Organic Maps.";
+
+/* Driving profile in routing options settings. */
+"routing_options_driving" = "Οδήγηση";
+
+/* Cycling profile in routing options settings. */
+"routing_options_cycling" = "Ποδήλατο";
+
+/* Walking profile in routing options settings; also the label of a walking leg in transit route details. */
+"routing_options_walking" = "Περπάτημα";
+
+/* Section heading for routing settings shared by every routing mode. */
+"routing_options_all_modes" = "Όλοι οι τρόποι μετακίνησης";
 "driving_options_title" = "Ρυθμίσεις δρομολόγησης";
+
+/* Routing setting that automatically reorders intermediate stops */
+"route_optimization" = "Βελτιστοποίηση διαδρομής";
+
+/* Explains that route optimization automatically reorders intermediate stops */
+"route_optimization_description" = "Αναδιατάσσει αυτόματα τις ενδιάμεσες στάσεις για τη δημιουργία μιας πιο αποδοτικής διαδρομής.";
 
 /* Recommended length for CarPlay and Android Auto is around 25-27 characters */
 "avoid_tolls" = "Αποφυγή διοδίων";
@@ -723,11 +772,15 @@
 
 /* Recommended length for CarPlay and Android Auto is around 25-27 characters */
 "avoid_ferry" = "Αποφυγή πορθμείων";
+
+/* Walking routing option to avoid paths mapped as difficult, expert, or hard to see. */
+"avoid_difficult_trails" = "Αποφυγή δύσκολων μονοπατιών";
+
+/* Routing option to avoid stairs on walking and cycling routes */
+"avoid_steps" = "Αποφυγή σκαλιών";
 "avoid_motorways" = "Αποφυγή αυτοκινητόδρομων";
 "unable_to_calc_alert_title" = "Δεν ήταν δυνατός ο υπολογισμός διαδρομής";
 "unable_to_calc_alert_subtitle" = "Δυστυχώς, δεν μπορούσαμε να δημιουργήσουμε μια διαδρομή με τις καθορισμένες επιλογές. Αλλάξτε τις ρυθμίσεις και δοκιμάστε πάλι.";
-"define_to_avoid_btn" = "Ορισμός δρόμων προς αποφυγή";
-"change_driving_options_btn" = "Ρυθμίσεις δρομολόγησης ενεργοποιημένες";
 "toll_road" = "Δρόμος με διόδια";
 "unpaved_road" = "Χωματόδρομος";
 "ferry_crossing" = "Πέρασμα πορθμείου";
@@ -773,9 +826,6 @@
 /* Failed planning route message in navigation view */
 "routing_planning_error" = "Ο σχεδιασμός διαδρομής απέτυχε";
 
-/* Arrive routing message in navigation view */
-"routing_arrive" = "Άφιξη στις %@";
-
 /* Text for routing::RouterResultCode::FileTooOld dialog. */
 "dialog_routing_download_and_update_maps" = "Κάντε λήψη και ενημέρωση όλων των χαρτών κατά μήκος της προβαλλόμενης διαδρομής για τον υπολογισμό της.";
 "editor_done_dialog_1" = "Έχετε αλλάξει τον παγκόσμιο χάρτη. Μην το κρατάτε για τον εαυτό σας! Πείτε το στους φίλους σας και κάντε αλλαγές μαζί.";
@@ -800,7 +850,6 @@
 "please_note" = "Λάβετε υπόψη";
 "migration_download_error_dialog" = "Σφάλμα λήψης";
 "editor_add_select_category" = "Επιλέξτε κατηγορία";
-"editor_add_select_category_popular_subtitle" = "Δημοφιλή";
 "editor_add_select_category_all_subtitle" = "Όλες οι κατηγορίες";
 "whatsnew_editor_message_1" = "Προσθέστε νέες τοποθεσίες στο χάρτη, και επεξεργαστείτε τις υπάρχουσες απευθείας από την εφαρμογή.";
 "dialog_incorrect_feature_position" = "Αλλαγή τοποθεσίας";
@@ -822,29 +871,18 @@
 "location_services_disabled_on_device_3" = "3. Επιλέξτε Υπηρεσίες τοποθεσίας";
 "location_services_disabled_on_device_4" = "4. Ενεργοποιήστε τις Υπηρεσίες τοποθεσίας";
 "location_services_disabled_on_device_additional_message" = "Ή συνεχίστε να χρησιμοποιείτε το Organic Maps χωρίς Τοποθεσία";
-"book_button" = "Κράτηση";
 "placepage_call_button" = "Κλήση";
 "placepage_bookmark_name_hint" = "Όνομα αγαπημένου";
 "placepage_delete_bookmark_button" = "Διαγραφή αγαπημένου";
 "editor_edits_sent_message" = "Η σημείωσή σας θα σταλεί στο OpenStreetMap";
 "text_more_button" = "…περισσότερα";
 "refresh" = "Ενημέρωση";
-
-/* iOS dialog for the case when recent track recording is on and the app comes back from background */
-"recent_track_background_dialog_title" = "Θέλετε να απενεργοποιήσετε την καταγραφή της πρόσφατης διαδρομής σας;";
-"off_recent_track_background_button" = "Απενεργοποίηση";
-
-/* For sharing via SMS and so on */
-"sharing_call_action_look" = "Τσέκαρε";
-"recent_track_background_dialog_message" = "Το Organic Maps χρησιμοποιεί την τοποθεσία σας στο παρασκήνιο για την καταγραφή των πρόσφατων διαδρομών σας.";
 "general_settings" = "Γενικές ρυθμίσεις";
 
 /* "traffic" as in road congestion */
 "traffic_update_app_message" = "Για να εμφανιστούν πληροφορίες για την κίνηση, πρέπει να γίνει ενημέρωση της εφαρμογής.";
 "log_file_size" = "Μέγεθος αρχείου καταγραφής: %@";
-"planning_route_remove_title" = "Σύρετε εδώ για αφαίρεση";
 "placepage_replace_stop" = "Αντικατάσταση Stop";
-"start_from_my_position" = "Έναρξη από";
 
 /* For iOS message 'alert_reauth_message' should be splitted in two parts: message + link. Here's first part */
 "alert_reauth_message_ios" = "Παρακαλούμε συνδεθείτε στο OpenStreetMap για να ανεβάσετε αυτόματα όλες τις επεξεργασίες του χάρτη σας. Μάθετε περισσότερα";
@@ -864,15 +902,8 @@
 "popular_place" = "Δημοφιλή";
 "hide_from_map" = "Απόκρυψη από τον χάρτη";
 "tags_loading_error_subtitle" = "Ένα σφάλμα συνέβη κατά το φόρτωμα των ετικετών, παρακαλώ ξαναπροσπαθήστε";
-
-/* Position of the name label on the map relative to the bookmark pin (on the right) */
-"right" = "Δεξιά";
-
-/* Position of the name label on the map relative to the bookmark pin (at the bottom) */
-"bottom" = "Κάτω μέρος";
 "trip_start" = "Φύγαμε";
 "pick_destination" = "Προορισμός";
-"follow_my_position" = "Κεντράρισμα";
 "search_results" = "Αποτελέσματα αναζήτησης";
 "then_turn" = "Μετά";
 "redirect_route_alert" = "Θα θέλατε να επανυπολογιστεί η διαδρομή;";
@@ -918,19 +949,26 @@
 "medicine" = "Φαρμακεία";
 "search_in_the_list" = "Αναζήτηση στη λίστα";
 "religious_places" = "Χώροι Λατρείας";
+
+/* Button that starts multi-selection in a bookmark list. */
+"select" = "Επιλογή";
+
+/* Action that selects every bookmark and track in a bookmark list. */
+"select_all" = "Επιλογή όλων";
+
+/* Action that clears the multi-selection in a bookmark list. */
+"deselect_all" = "Κατάργηση επιλογής";
 "transit_not_found" = "Η πλοήγηση με μετρό γι' αυτή την περιοχή δεν είναι ακόμα διαθέσιμη";
 "dialog_pedestrian_route_is_long_header" = "Δεν βρέθηκε διαδρομή του μετρό";
 "dialog_pedestrian_route_is_long_message" = "Επιλέξτε το σημείο εκκίνησης ή τέλους διαδρομής πιο κοντά στο σταθμό του μετρό";
-"button_layer_isolines" = "Υψομετρικά";
-"isolines_activation_error_dialog" = "Για να χρησιμοποιήσετε υψομετρικές γραμμές, ενημερώστε ή κατεβάστε τον χάρτη της επιθυμητής περιοχής";
-"isolines_location_error_dialog" = "Οι υψομετρικές γραμμές δεν είναι ακόμα διαθέσιμες σε αυτή την περιοχή";
+
+/* Layers menu: label of the 3D terrain layer button */
+"button_layer_terrain" = "3D ανάγλυφο";
+"isolines_location_error_dialog" = "Ενημερώστε αυτήν την περιοχή για να δείτε τις υψομετρικές γραμμές";
 "elevation_profile_ascent" = "Ανάβαση";
 "elevation_profile_descent" = "Κατάβαση";
 "elevation_profile_min_elevation" = "Ελάχ. υψόμετρο";
 "elevation_profile_max_elevation" = "Μέγ. υψόμετρο";
-
-/* Displayed in the elevation profile chart while track recording has fewer than two points. */
-"elevation_profile_placeholder" = "Ξεκινήστε να κινείστε για να δείτε το υψομετρικό προφίλ";
 "isolines_toast_zooms_1_10" = "Μεγεθύνετε για να δείτε περιγράμματα";
 "downloader_loading_ios" = "Κατέβασμα";
 
@@ -995,11 +1033,14 @@
 "bookmarks_export" = "Εξαγωγή όλων των σελιδοδεικτών και των διαδρομών";
 "drive_through" = "Οδηγώ μέσα από";
 
+/* Accessibility text for the zoom-in button on the map and visible title for the CarPlay dashboard button. Keep it short. */
+"zoom_in" = "Μεγέθυνση";
+
+/* Accessibility text for the zoom-out button on the map and visible title for the CarPlay dashboard button. Keep it short. */
+"zoom_out" = "Σμίκρυνση";
+
 /* Restaurant or other food place's menu URL field in the Editor */
 "website_menu" = "Σύνδεσμος μενού";
-
-/* Title for the "Open in Another App" button on the PlacePage. */
-"open_in_app" = "Άνοιγμα σε άλλη εφαρμογή";
 
 /* To indicate if the place proposed self service… */
 "self_service" = "Αυτοεξυπηρέτηση";
@@ -1015,11 +1056,9 @@
 
 /* Message for the toast when saving the track recording is finished but nothing to save. */
 "track_recording_toast_nothing_to_save" = "Η διαδρομή είναι άδεια - δεν υπάρχει τίποτα να αποθηκεύσετε";
-"edit_track" = "Επεξεργασία διαδρομής";
-"elevation_profile_diff_level" = "Επίπεδο δυσκολίας";
-"elevation_profile_diff_level_easy" = "Εύκολο";
-"elevation_profile_diff_level_moderate" = "Μέτριο";
-"elevation_profile_diff_level_hard" = "Δύσκολο";
+
+/* Title of the screen editing an imported polygon area (zone or region) of a bookmark list */
+"edit_area" = "Επεξεργασία περιοχής";
 "downloader_updating_ios" = "Γίνεται ενημέρωση";
 
 /* Autoupdate dialog on start */
@@ -1040,6 +1079,12 @@
 /* The track deletion confirmaion alert message. */
 "placepage_delete_track_confirmation_alert_message" = "Είστε σίγουροι ότι θέλετε να διαγράψετε αυτό το κομμάτι;";
 
+/* Confirmation alert title when deleting an ongoing track recording. */
+"placepage_delete_track_recording_confirmation_alert_title" = "Να διαγραφεί αυτή η καταγραφή διαδρομής;";
+
+/* Button that dismisses the deletion alert and keeps the track recording running. */
+"continue_track_recording" = "Συνέχιση καταγραφής";
+
 /* Placeholder for track name input on track edit screen */
 "placepage_track_name_hint" = "Όνομα διαδρομής";
 
@@ -1051,6 +1096,18 @@
 
 /* Text for the editing the Track's color button. */
 "change_color" = "Αλλαγή χρώματος";
+
+/* Text for the hiding track. */
+"hide_track" = "Απόκρυψη διαδρομής";
+
+/* Text for the showing track. */
+"show_track" = "Εμφάνιση διαδρομής";
+
+/* Button or menu item that hides an imported polygon area (zone or region) of a bookmark list on the map */
+"hide_area" = "Απόκρυψη περιοχής";
+
+/* Button or menu item that shows a hidden imported polygon area (zone or region) of a bookmark list on the map */
+"show_area" = "Εμφάνιση περιοχής";
 
 /* Main screen title "Map" displayed in the navigation back button's menu. */
 "map" = "Χάρτης";
@@ -1070,7 +1127,7 @@
 /* Message for the "iCloud is Disabled" alert. */
 "icloud_disabled_message" = "Ενεργοποιήστε το iCloud στις ρυθμίσεις της συσκευής σας για να χρησιμοποιήσετε αυτή τη λειτουργία.";
 
-/* Title for the "Enable iCloud Syncronization" alert's "Enable" action button. */
+/* Action button that enables a disabled feature, such as iCloud synchronization or location services. */
 "enable" = "Ενεργοποίηση";
 
 /* Title for the "Enable iCloud Syncronization" alert's "Backup" action button. */
@@ -1132,11 +1189,11 @@
 /* abbreviation for kilometers */
 "km" = "χμ";
 
-/* abbreviation for mile(s) */
+/* Short label for miles (length unit, 1 mi = 1609.344 m), placed after a number */
 "mi" = "μι";
 
-/* A unit of measure */
-"ft" = "πόδια";
+/* Short label for feet (1 ft = 0.3048 m), after numbers; local abbreviations and uninflected unit names are allowed */
+"ft" = "πδ";
 
 /* Toast text when the maps version should be updated to display the OSM hiking and cycling routes */
 "routes_update_maps_text" = "Για την προβολή των διαδρομών, οι χάρτες πρέπει να είναι ενημερωμένοι.";
@@ -1167,3 +1224,60 @@
 
 /* Toast message shown when track colors are changed in category settings */
 "toast_tracks_color_changed" = "Το χρώμα των διαδρομών άλλαξε";
+
+/* Accessibility label of the icon-only button beside the search field, shown while choosing or replacing a route point; it opens a full-screen map picker with a crosshair */
+"choose_on_map" = "Επιλέξτε στο χάρτη";
+
+/* Search field hint and full-screen map point picker title shown while choosing the starting point of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"choose_start_location" = "Αφετηρία";
+
+/* Search field hint and full-screen map point picker title shown while choosing the destination of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"choose_destination" = "Προορισμός";
+
+/* Search field hint and full-screen map point picker title shown while replacing the already set starting point of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"change_start_location" = "Αλλαγή αφετηρίας";
+
+/* Search field hint and full-screen map point picker title shown while replacing the already set destination of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"change_destination" = "Αλλαγή προορισμού";
+
+/* Search field hint and full-screen map point picker title shown while replacing an already added intermediate stop of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"change_stop_along_route" = "Αλλαγή στάσης";
+
+/* Toast shown when the user tries to add one more intermediate stop to a route that already holds the maximum allowed number */
+"routing_max_stops_reached" = "Επιτεύχθηκε ο μέγιστος αριθμός στάσεων";
+
+/* Toast shown when saving a planned route as a bookmark track fails */
+"routing_save_route_error" = "Η διαδρομή δεν μπόρεσε να αποθηκευτεί ως ίχνος";
+
+/* Hint under the title of the full-screen route point picker: a crosshair stays fixed in the centre of the screen while the user moves the map under it */
+"choose_point_on_map_hint" = "Μετακινήστε και μεγεθύνετε τον χάρτη για να τοποθετήσετε τον σταυρό";
+
+/* Accessibility label for the button that reverses the complete planned route, including intermediate stops. */
+"reverse_route" = "Αντιστροφή διαδρομής";
+
+/* Error message in Editor when a user enters an invalid floor (level) of a place */
+"error_enter_correct_level" = "Εισάγετε έναν έγκυρο αριθμό ορόφου";
+
+/* Hint for the floor (level) field in the place editor. In OpenStreetMap the ground floor is level 0, basements are negative */
+"editor_level" = "Όροφος (το ισόγειο είναι 0)";
+
+/* Start navigation along the selected track. */
+"navigate_track" = "Πλοήγηση";
+
+/* Route planner label for the selected entry point on an unnamed track. */
+"navigate_track_entry" = "Επιλεγμένο σημείο";
+
+/* Destination when following a track backwards to the start of a section after a gap. */
+"navigate_track_section_start" = "Αρχή τμήματος";
+
+/* Destination when following a track forwards to the end of a section before a gap. */
+"navigate_track_section_finish" = "Τέλος τμήματος";
+
+/* Track start point label. */
+"navigate_track_start" = "Αρχή ίχνους";
+
+/* Track finish point label. */
+"navigate_track_finish" = "Τέλος ίχνους";
+
+/* Error when the selected connected track section has no geometry left in the requested direction. */
+"track_no_remaining_geometry" = "Δεν απομένει ίχνος προς αυτή την κατεύθυνση. Επιλέξτε άλλο σημείο.";

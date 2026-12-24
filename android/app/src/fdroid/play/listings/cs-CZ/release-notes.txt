@@ -1,8 +1,9 @@
-NOVÉ FUNKCE:
-• Aktualizované uživatelské rozhraní pro vyhledávání a plánování tras
-• Plánování tras veřejnou dopravou (autobus, tramvaj, metro, lehká kolejová doprava)
-• Alternativní nejrychlejší a nejkratší trasy
-• Upozornění na trase týkající se schodů, bran a zvedacích bran
-• Vyberte libovolnou barvu pro záložky
-• Podpora souřadnic UK OS Grid, Irish Grid a ITM
-…více na omaps.org/cs/news
+• Vyberte si na mapě nebo výškovém grafu místo, kde se připojíte k uložené stopě. Sledujte ji v libovolném směru
+• Vylepšené vyhledávání adres v USA a Kanadě. Rychlejší vyhledávání kdekoli
+• Data OpenStreetMap k 2. prosinci
+• Vyhýbejte se schodům při chůzi i na kole a nezpevněným cestám na kole
+• Pěší trasy označují náročné stezky, abyste se jim mohli vyhnout
+• Vylepšené zaznamenávání tras a obnovení GPS
+• Opravy pro Android Auto
+• Rychlejší a plynulejší animace mapy
+Více na omaps.org/cs/news

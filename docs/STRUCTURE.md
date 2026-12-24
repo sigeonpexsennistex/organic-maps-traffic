@@ -72,6 +72,7 @@ Automatically [generated](TRANSLATIONS.md#technical-details):
 - `tools/` - various scripts for building packages and maps, testing, managing translations etc.
 
 - `generator/` - map building tool.
+- `geo_index_benchmark/` - compares the geometry index of a map with the rebuilt one of the latest version.
 - `poly_borders/` - borders post-processing tool.
 - `skin_generator/` - a console app for building skin files with icons and symbols.
 - `topography_generator/` - generates isolines from SRTM data.
@@ -104,11 +105,12 @@ Automatically [generated](TRANSLATIONS.md#technical-details):
 - `shaders/` - shaders for rendering.
 - `std/` - standard headers wrappers, for Boost, STL, C-rt.
 - `storage/` - map reading function.
+- `terrain/` - terrain (`.twm`) files: TIN and raster reading, decoding, contour tracing.
 - `testing/` - common interfaces for tests.
 - `track_analyzing/` -
 - `tracking/` -
 - `traffic/` - real-time traffic information.
-- `transit/` - experimental GTFS-based public transport support.
+- `transit/` - OSM public transport data structures.
 
 ## Documentation
 

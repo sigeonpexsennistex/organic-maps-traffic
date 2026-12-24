@@ -68,9 +68,12 @@
     <string name="editor_time_open">Avatud</string>
     <string name="twentyfour_seven">24/7</string>
     <string name="day_off_today">Täna suletud</string>
+    <string name="midnight">Kesköö</string>
+    <string name="noon">Keskpäev</string>
     <string name="opens_in">Avatakse %s jooksul</string>
     <string name="closes_in">Suletakse %s jooksul</string>
     <string name="closed">Suletud</string>
+    <!-- Short label for minutes (time unit), placed after a number -->
     <string name="minute">min</string>
     <string name="big_font">Suurenda teksti suurust kaardil</string>
     <string name="transliteration_title">Transliteratsioon ladina tähestikku</string>
@@ -98,6 +101,8 @@
     <string name="by_date">Kuupäeva järgi</string>
     <!-- Android -->
     <string name="by_name">Nime järgi</string>
+    <!-- Shown when Android refuses to start navigation; the route remains available for retry -->
+    <string name="navigation_start_error">Navigeerimist ei õnnestunud käivitada. Palun proovi uuesti.</string>
 
     <!-- SECTION: Bookmark types used for sorting -->
     <string name="downloader_loading_ios">Allalaadimisel</string>
@@ -106,4 +111,14 @@
     <string name="aa_request_permission_activity_text">Android Auto liidestusega Organic Maps vajavab tõhusaks tööks luba asukoha tuvastamiseks</string>
     <!-- Grant Permissions button. -->
     <string name="aa_grant_permissions">Anna luba</string>
+
+    <!-- SECTION: gps strings -->
+    <!-- Destination when following a track backwards to the start of a section after a gap. -->
+    <string name="navigate_track_section_start">Lõigu algus</string>
+    <!-- Destination when following a track forwards to the end of a section before a gap. -->
+    <string name="navigate_track_section_finish">Lõigu lõpp</string>
+    <!-- Track start point label. -->
+    <string name="navigate_track_start">Raja algus</string>
+    <!-- Track finish point label. -->
+    <string name="navigate_track_finish">Raja lõpp</string>
 </resources>

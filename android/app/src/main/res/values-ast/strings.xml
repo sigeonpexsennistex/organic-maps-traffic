@@ -11,7 +11,7 @@
     <string name="downloading">Baxando…</string>
     <!-- Choose measurement on first launch alert - choose metric system button -->
     <string name="kilometres">Quilómetros</string>
-    <!-- Choose measurement on first launch alert - choose imperial system button -->
+    <!-- Imperial measurement option: 1 mile = 1609.344 m; Swedish/Norwegian "mil" = 10 km -->
     <string name="miles">Milles</string>
     <!-- Update maps later button text -->
     <string name="later">Más sero</string>
@@ -61,7 +61,7 @@
     <string name="category_parking">Aparcaderu</string>
     <!-- Search category for places to stay; any changes should be duplicated in categories.txt @category_hotel! -->
     <string name="category_hotel">Hotel</string>
-    <!-- Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! -->
+    <!-- Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! Also a bookmarks list group header when sorting by type. -->
     <string name="category_entertainment">Arruelu</string>
     <!-- Search category for ATMs; any changes should be duplicated in categories.txt @category_atm! -->
     <string name="category_atm">Caxeru automáticu</string>
@@ -82,12 +82,20 @@
     <string name="share_bookmarks_email_body">¡Hola!\n\nLos mios marcadores tán axuntos; ábrilos n’Organic Maps. Si nun lu tienes instaláu, te lu puedes baxar equí: https://omaps.app/get?kmz\n\n¡Gocia viaxar con Organic Maps!</string>
     <!-- resource for context menu -->
     <string name="edit">Editar</string>
+    <!-- Email subject when sharing a place. %1$@ is the place name or address. -->
+    <string name="share_place_subject">%1$s n’Organic Maps</string>
+    <!-- Email subject when sharing a place that has no name or address. -->
+    <string name="share_place_subject_default">Un llugar n’Organic Maps</string>
     <!-- Text for message when used successfully copied something -->
     <string name="copied_to_clipboard">Copióse nel cartafueyu: %s</string>
     <!-- Used for bookmark editing -->
     <string name="done">Fecho</string>
     <!-- Title for tracks category in bookmarks manager -->
     <string name="tracks_title">Trayeutos</string>
+    <!-- Title for the section of imported polygon areas (zones or regions) in a bookmark list -->
+    <string name="areas_title">Árees</string>
+    <!-- Placeholder for an imported polygon area without a name. -->
+    <string name="unnamed_area">Ensin nome</string>
     <!-- Length of track in cell that describes route -->
     <string name="length">Llonxitú</string>
     <string name="share_my_location">Compartir el mio allugamientu</string>
@@ -132,10 +140,6 @@
     <string name="routing_not_enough_space">Nun hai espaciu bastante</string>
     <string name="save">Guardar</string>
     <string name="create">crear</string>
-    <!-- blue color -->
-    <string name="blue">Azul</string>
-    <!-- green color -->
-    <string name="green">Verde</string>
     <!-- Settings «Map» category: «Appearance» title -->
     <string name="pref_appearance_title">Aspeutu</string>
     <!-- Settings "Appearance" category: "Light" title, should be consistent with the pref_appearance_title translation. -->
@@ -159,6 +163,10 @@
     <string name="hide">Anubrir</string>
     <string name="categories">Categoríes</string>
     <string name="search_history_title">Historial de guetes</string>
+    <!-- Tracks are recorded or imported GPS paths. -->
+    <string name="bookmarks_backup_title">Copia de seguranza de marcadores y trayeutos</string>
+    <!-- Tracks are recorded or imported GPS paths. -->
+    <string name="bookmarks_backup_description">Los marcadores y trayeutos puen incluyise nes copies de seguranza del sistema Android cuando la copia de seguranza ta activada nesti preséu y nun superen la so llende de tamañu.</string>
     <!-- Place Page link to Wikipedia article (if map object has it). -->
     <string name="read_in_wikipedia">Wikipedia</string>
     <string name="p2p_start">Entamar</string>
@@ -170,11 +178,10 @@
     <string name="editor_time_simple">Mou simplificáu</string>
     <string name="editor_example_values">Valores d’exemplu</string>
     <string name="editor_report_problem_send_button">Unviar</string>
-    <string name="editor_report_problem_no_place_title">Esti llugar nun esiste</string>
-    <string name="editor_report_problem_duplicate_place_title">Llugar duplicáu</string>
     <string name="autodownload">Baxar mapes n’automático</string>
     <string name="twentyfour_seven">24/7</string>
-    <string name="today">Güei</string>
+    <string name="midnight">Medianueche</string>
+    <string name="noon">Mediudía</string>
     <string name="password">Contraseña</string>
     <string name="forgot_password">¿Escaeciesti la contraseña?</string>
     <string name="edit_place">Editar llugar</string>
@@ -192,7 +199,6 @@
     <string name="cuisine">Cocina</string>
     <!-- login text field -->
     <string name="email_or_username">Señes o nome d’usuariu</string>
-    <string name="editor_add_phone">Amestar teléfonu</string>
     <!-- Building level -->
     <string name="level_value_generic">Nivel: %s</string>
     <string name="downloader_update_maps">Anovar mapes</string>
@@ -209,13 +215,18 @@
     <string name="current_location_unknown_error_title">Desconózse l’allugamientu actual.</string>
     <!-- abbreviation for kilometers per hour -->
     <string name="kilometers_per_hour">km/h</string>
+    <!-- Short label for miles per hour (1 mile = 1609.344 m), placed after a number; e.g. mph or mi/h -->
     <string name="miles_per_hour">mph</string>
+    <!-- Short label for hours (time unit), placed after a number -->
     <string name="hour">h</string>
+    <!-- Short label for minutes (time unit), placed after a number -->
     <string name="minute">min</string>
+    <!-- Short label for days (time unit), placed after a number -->
     <string name="day">d</string>
+    <!-- Short label for seconds (time unit), placed after a number -->
     <string name="second">s</string>
     <string name="placepage_more_button">Más</string>
-    <!-- A disable button text in the explanation dialog that opens hotel details page on Kayak website. -->
+    <!-- Toolbar title of the Edit Bookmark screen. -->
     <string name="placepage_edit_bookmark_button">Editar marcador</string>
     <string name="placepage_personal_notes_hint">Notes personales (testu o HTML)</string>
     <string name="editor_comment_hint">Comentariu…</string>
@@ -226,7 +237,7 @@
     <string name="osm_note_toast">La nota va unviase a OpenStreetMap</string>
     <!-- Displayed when saving some edits to the map to warn against publishing personal data -->
     <string name="editor_share_to_all_dialog_title">¿Quies unvialu a tolos usuarios?</string>
-    <!-- Shown as toast when starting the recent track recording -->
+    <!-- Shown while a track is being recorded: the start toast, the notification title and the home screen widget status. -->
     <string name="track_recording">Grabando’l trayeutu</string>
     <!-- For the first routing -->
     <string name="accept">Aceutar</string>
@@ -235,12 +246,12 @@
     <string name="mobile_data_option_always">Usar siempres</string>
     <string name="mobile_data_option_today">Namás güei</string>
     <string name="mobile_data_option_ask">Entrugar siempres</string>
-    <string name="traffic_update_maps_text">P’amosar datos de tráficu, tienen d’anovase los mapes.</string>
-    <string name="traffic_update_app">Anueva Organic Maps</string>
     <string name="learn_more">Deprende más</string>
     <string name="placepage_remove_stop">Desaniciar parada</string>
+    <!-- Keep it short: route planner button below the destination, PlacePage button, search field hint and full-screen map point picker title shown while choosing another destination. The picked place becomes the new destination, the previous one becomes a stop. -->
+    <string name="route_add_destination">Amestar destín</string>
+    <!-- Keep it short: PlacePage button, search field hint and full-screen map point picker title shown while choosing a new intermediate stop of a route. -->
     <string name="placepage_add_stop">Amestar parada</string>
-    <string name="saved">Guardáu</string>
     <string name="bookmark_lists">Llistes</string>
     <plurals name="bookmarks_places">
         <item quantity="one">%d marcador</item>
@@ -251,11 +262,17 @@
     <string name="bookmarks_new_list_hint">Llista nueva</string>
     <string name="bookmarks_error_message_list_name_already_taken">Escueyi otru nome</string>
     <string name="please_wait">Aguarda…</string>
+    <!-- Placeholder for phone input in editor UI -->
     <string name="phone_number">Númberu telefónicu</string>
     <string name="profile">Perfil d’OpenStreetMap</string>
     <plurals name="bookmarks_detect_message">
         <item quantity="one">Atopóse %d ficheru. Pues velu dempués de la conversión.</item>
         <item quantity="other">Atopáronse %d ficheros. Pues velos dempués de la conversión.</item>
+    </plurals>
+    <!-- Number of imported polygon areas (zones or regions) saved in a bookmark list, not their surface size. -->
+    <plurals name="areas">
+        <item quantity="one">%d área</item>
+        <item quantity="other">%d árees</item>
     </plurals>
     <plurals name="tracks">
         <item quantity="one">%d trayeutu</item>
@@ -268,6 +285,7 @@
     <string name="button_layer_hiking">Senderismu</string>
     <!-- Cycling routes layer name in the Styles and Layers dialog -->
     <string name="button_layer_cycling">Ciclismu</string>
+    <!-- Subway map layer button; also the spoken name of the subway (metro, underground) transport type, read by screen readers before a line number on transit line badges. -->
     <string name="button_layer_subway">Metro</string>
     <string name="layers_title">Estilos y capes del mapa</string>
     <string name="bookmarks_empty_list_title">Esta llista ta balera</string>
@@ -286,7 +304,21 @@
     <string name="power_managment_title">Mou d’aforru d’enerxía</string>
     <string name="power_managment_setting_never">Enxamás</string>
     <string name="power_managment_setting_manual_max">Siempres</string>
+    <!-- Driving profile in routing options settings. -->
+    <string name="routing_options_driving">En coche</string>
+    <!-- Cycling profile in routing options settings. -->
+    <string name="routing_options_cycling">En bicicleta</string>
+    <!-- Walking profile in routing options settings; also the label of a walking leg in transit route details. -->
+    <string name="routing_options_walking">A pie</string>
+    <!-- Section heading for routing settings shared by every routing mode. -->
+    <string name="routing_options_all_modes">Tolos moos de desplazamientu</string>
     <string name="driving_options_title">Opciones d’encaminamientu</string>
+    <!-- Routing setting that automatically reorders intermediate stops -->
+    <string name="route_optimization">Optimización de la ruta</string>
+    <!-- Explains that route optimization automatically reorders intermediate stops -->
+    <string name="route_optimization_description">Reordena automáticamente les paraes intermedies pa crear una ruta más eficiente.</string>
+    <!-- Walking routing option to avoid paths mapped as difficult, expert, or hard to see. -->
+    <string name="avoid_difficult_trails">Evitar les siendes difíciles</string>
     <string name="unable_to_calc_alert_subtitle">Nun pudo alcontrase una ruta. Quiciabes se deba a les opciones d’encaminamientu o a datos faltantes n’OpenStreetMap. Revisa les tos opciones d’encaminamientu y vuelvi intentalo.</string>
     <!-- A generic "Yes" button in dialogs -->
     <string name="yes">Sí</string>
@@ -303,6 +335,10 @@
     <string name="trip_finished">Aportesti.</string>
     <!-- max. 10 symbols, both iOS and Android -->
     <string name="sort">Ordenar…</string>
+    <!-- Shown when Android refuses to start navigation; the route remains available for retry -->
+    <string name="navigation_start_error">Nun pudo aniciase la navegación. Por favor, vuelvi intentalo.</string>
+    <!-- Failed planning route message in navigation view -->
+    <string name="routing_planning_error">Nun pudo planificase la ruta</string>
     <string name="editor_add_select_category_all_subtitle">Toles categoríes</string>
 
     <!-- SECTION: Bookmark types used for sorting -->
@@ -319,14 +355,20 @@
     <string name="fuel_places">Gasolineres</string>
     <string name="search_in_the_list">Guetar na llista</string>
     <string name="religious_places">Llugares relixosos</string>
-    <string name="button_layer_isolines">Curves de nivel</string>
-    <string name="isolines_location_error_dialog">Les curves de nivel entá nun tán disponibles nesta rexón</string>
+    <!-- Button that starts multi-selection in a bookmark list. -->
+    <string name="select">Esbillar</string>
+    <!-- Action that selects every bookmark and track in a bookmark list. -->
+    <string name="select_all">Esbillar too</string>
+    <!-- Action that clears the multi-selection in a bookmark list. -->
+    <string name="deselect_all">Desesbillar too</string>
+    <!-- Layers menu: label of the 3D terrain layer button -->
+    <string name="button_layer_terrain">Relieve 3D</string>
+    <string name="isolines_location_error_dialog">Anueva esta rexón pa ver les curves de nivel</string>
     <string name="elevation_profile_ascent">Ascensu</string>
     <string name="elevation_profile_descent">Descensu</string>
     <string name="elevation_profile_min_elevation">Elevación mín.</string>
     <string name="elevation_profile_max_elevation">Elevación máx.</string>
     <string name="elevation_profile_difficulty">Dificultá</string>
-    <string name="elevation_profile_time">Tiempu:</string>
     <string name="downloader_loading_ios">Baxando</string>
     <!-- Used in DownloadResources startup screen -->
     <string name="disk_error_title">Error nel discu</string>
@@ -350,25 +392,84 @@
     <!-- Bookmark categories screen, button that opens share dialog to export all bookmarks and tracks -->
     <string name="bookmarks_export">Esportar tolos marcadores y trayeutos</string>
     <string name="drive_through">Serviciu dende’l coche</string>
-    <!-- Title for the "Open in Another App" button on the PlacePage. -->
-    <string name="open_in_app">Abrir n’otra aplicación</string>
     <!-- To indicate if the place proposed self service… -->
     <string name="self_service">Autoserviciu</string>
     <string name="select_option">Esbilla una opción</string>
+    <!-- Title of the one-time Android dialog shown when starting track recording, warning that battery restrictions may interrupt it. -->
+    <string name="background_recording_warning_title">La grabación del trayeutu pue parase</string>
+    <!-- One-time warning when starting track recording on Android. "Never sleeping apps" is a Samsung setting. The Settings button opens Samsung's list when available, with fallbacks to Android battery optimization settings or general settings. -->
+    <string name="background_recording_warning_message">Pa evitar que la grabación del trayeutu se pare cuando la pantalla tea apagada, desactiva la optimización de la batería pa Organic Maps. Nos preseos Samsung, amiesta Organic Maps a la llista «Aplicaciones que nunca entren en suspensión».</string>
     <!-- Prompt to start recording a track. -->
     <string name="start_track_recording">Grabar trayeutu</string>
     <!-- Prompt for stopping a track recording. -->
     <string name="stop_track_recording">Parar grabación del trayeutu</string>
-    <!-- Title for the "Stop Without Saving" action for the alert when saving a track recording. -->
-    <string name="stop_without_saving">Parar ensin guardar</string>
-    <!-- Title for the "Stop Without Saving" action for the alert when saving a track recording. -->
-    <string name="continue_recording">Siguir grabando</string>
-    <!-- Title for the alert when saving a track recording. -->
-    <string name="track_recording_alert_title">¿Quies guardalu en Marcadores y trayeutos?</string>
     <!-- Message for the toast when saving the track recording is finished but nothing to save. -->
     <string name="track_recording_toast_nothing_to_save">El trayeutu ta baleru; nun hai nada pa guardar</string>
     <string name="choose_color">Escueyi un color</string>
     <string name="edit_track">Editar trayeutu</string>
+    <!-- Title of the screen editing an imported polygon area (zone or region) of a bookmark list -->
+    <string name="edit_area">Editar área</string>
     <!-- Setting option to sync the app's theme with the operating system's dark/light mode -->
     <string name="follow_system">Siguir el sistema</string>
+    <!-- Bookmark list title in multi-selection mode. %d is the number of selected bookmarks, tracks and areas. -->
+    <plurals name="n_items_selected">
+        <item quantity="one">%d esbilláu</item>
+        <item quantity="other">%d esbillaos</item>
+    </plurals>
+    <!-- Title for the dialog when deleting several bookmarks, tracks and areas at once. %d is their number. -->
+    <plurals name="delete_n_items_dialog_title">
+        <item quantity="one">¿Desaniciar %d elementu?</item>
+        <item quantity="other">¿Desaniciar %d elementos?</item>
+    </plurals>
+    <!-- Button or menu item that hides an imported polygon area (zone or region) of a bookmark list on the map -->
+    <string name="hide_area">Anubrir área</string>
+    <!-- Button or menu item that shows a hidden imported polygon area (zone or region) of a bookmark list on the map -->
+    <string name="show_area">Amosar área</string>
+
+    <!-- SECTION: Uncategorized -->
+    <!-- Short label of the user's position marker on the elevation profile chart. Where a bare pronoun would be unnatural or gendered, a location noun ("My location") is preferred. -->
+    <string name="you">Tu</string>
+
+    <!-- SECTION: gps strings -->
+    <!-- Toast shown when saving a planned route as a bookmark track fails -->
+    <string name="routing_save_route_error">Nun se pudo guardar la ruta como trayeutu</string>
+    <!-- Track recording notification button: stops the recording and saves the recorded track. -->
+    <string name="track_recording_stop_and_save">Parar y guardar</string>
+    <!-- Track recording home screen widget button: opens the app to save or delete the recorded track. -->
+    <string name="track_recording_finish">Acabar</string>
+    <!-- Accessibility label for the button that reverses the complete planned route, including intermediate stops. -->
+    <string name="reverse_route">Invertir la ruta</string>
+    <!-- Title of the transit route details screen, shown when the user taps the public transport summary tile. -->
+    <string name="transit_details_title">Detalles del trayectu</string>
+    <!-- Heading for a user-added intermediate point (Add Stop) in the transit details breakdown (%1$d = its order in the route, starting at 1). -->
+    <string name="transit_waypoint_label">Parada %1$d</string>
+    <!-- Number of stops ridden on a single transit line. -->
+    <plurals name="transit_stops_count">
+        <item quantity="one">%d parada</item>
+        <item quantity="other">%d parades</item>
+    </plurals>
+    <!-- Spoken name of the bus transport type, read by screen readers before a line number on transit line badges (route summary and details). -->
+    <string name="transit_type_bus">Autobús</string>
+    <!-- Spoken name of the train transport type, read by screen readers before a line number on transit line badges (route summary and details). -->
+    <string name="transit_type_train">Tren</string>
+    <!-- Spoken name of the tram (streetcar) transport type, read by screen readers before a line number on transit line badges (route summary and details). -->
+    <string name="transit_type_tram">Tranvía</string>
+    <!-- Error message in Editor when a user enters an invalid floor (level) of a place -->
+    <string name="error_enter_correct_level">Introduz un númberu de planta válidu</string>
+    <!-- Hint for the floor (level) field in the place editor. In OpenStreetMap the ground floor is level 0, basements are negative -->
+    <string name="editor_level">Planta (la planta baxa ye 0)</string>
+    <!-- Start navigation along the selected track. -->
+    <string name="navigate_track">Navegar</string>
+    <!-- Route planner label for the selected entry point on an unnamed track. -->
+    <string name="navigate_track_entry">Puntu esbilláu</string>
+    <!-- Destination when following a track backwards to the start of a section after a gap. -->
+    <string name="navigate_track_section_start">Entamu del tramu</string>
+    <!-- Destination when following a track forwards to the end of a section before a gap. -->
+    <string name="navigate_track_section_finish">Final del tramu</string>
+    <!-- Track start point label. -->
+    <string name="navigate_track_start">Entamu del trayeutu</string>
+    <!-- Track finish point label. -->
+    <string name="navigate_track_finish">Final del trayeutu</string>
+    <!-- Error when the selected connected track section has no geometry left in the requested direction. -->
+    <string name="track_no_remaining_geometry">Nun queda trayeutu nesta direición. Esbilla otru puntu.</string>
 </resources>

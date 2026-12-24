@@ -1,6 +1,5 @@
 #import "MWMStorage.h"
 #import "MWMMapNodeAttributes+Core.h"
-#import "MWMMapUpdateInfo+Core.h"
 
 #include <CoreApi/Framework.h>
 
@@ -49,19 +48,15 @@ using namespace storage;
       NSHashTable * observersCopy = [observers copy];
       for (id<MWMStorageObserver> observer in observersCopy)
         [observer processCountryEvent:@(countryId.c_str())];
-    }, [observers](CountryId const & countryId, downloader::Progress const & progress)
+    }, [observers](CountryId const & countryId, storage::Progress const & progress)
     {
-      for (id<MWMStorageObserver> observer in observers)
-      {
-        // processCountry function in observer's implementation may not exist.
-        /// @todo We can face with an invisible bug, if function's signature will be changed.
-        if ([observer respondsToSelector:@selector(processCountry:downloadedBytes:totalBytes:)])
-        {
-          [observer processCountry:@(countryId.c_str())
-                   downloadedBytes:progress.m_bytesDownloaded
-                        totalBytes:progress.m_bytesTotal];
-        }
-      }
+      MWMStorageProgress const snapshot{
+          static_cast<uint64_t>(progress.m_mwmDownloaded), static_cast<uint64_t>(progress.m_mwmTotal),
+          static_cast<uint64_t>(progress.m_twmDownloaded), static_cast<uint64_t>(progress.m_twmTotal)};
+      NSHashTable * observersCopy = [observers copy];
+      for (id<MWMStorageObserver> observer in observersCopy)
+        if ([observer respondsToSelector:@selector(processCountry:progress:)])
+          [observer processCountry:@(countryId.c_str()) progress:snapshot];
     });
   }
   return self;
@@ -100,10 +95,31 @@ using namespace storage;
   return NO;
 }
 
-- (void)retryDownloadNode:(NSString *)countryId
+- (uint64_t)downloadSizeForCountry:(NSString *)countryId
 {
-  if ([self checkConnection:nil])
-    GetFramework().GetStorage().RetryDownloadNode(countryId.UTF8String);
+  return GetFramework().GetStorage().GetDownloadSize({countryId.UTF8String});
+}
+
+- (BOOL)retryDownloadNode:(NSString *)countryId error:(NSError * __autoreleasing _Nullable *)error
+{
+  auto & storage = GetFramework().GetStorage();
+  CountryId const id = countryId.UTF8String;
+  auto const retry = storage.GetRetryInfo(id);
+  if (retry.m_numberOfMwmFilesToUpdate == 0)
+    return YES;
+
+  if (!IsEnoughSpaceForDownload(retry.m_totalSpaceInBytes))
+  {
+    if (error)
+      *error = [NSError errorWithDomain:kStorageErrorDomain code:kStorageNotEnoughSpace userInfo:nil];
+    return NO;
+  }
+
+  if (![self checkConnection:error])
+    return NO;
+
+  storage.RetryDownloadNode(id);
+  return YES;
 }
 
 - (BOOL)updateNode:(NSString *)countryId error:(NSError * __autoreleasing _Nullable *)error
@@ -165,25 +181,22 @@ using namespace storage;
   GetFramework().ShowNode(countryId.UTF8String);
 }
 
-- (BOOL)downloadNodes:(NSArray<NSString *> *)countryIds error:(NSError * __autoreleasing _Nullable *)error
+- (BOOL)downloadMaps:(NSArray<NSString *> *)countryIds error:(NSError * __autoreleasing _Nullable *)error
 {
   auto & s = GetFramework().GetStorage();
 
-  MwmSize requiredSize = 0;
+  CountriesVec countries;
+  countries.reserve(countryIds.count);
   for (NSString * countryId in countryIds)
-  {
-    NodeAttrs nodeAttrs;
-    GetFramework().GetStorage().GetNodeAttrs(countryId.UTF8String, nodeAttrs);
-    requiredSize += nodeAttrs.m_mwmSize;
-  }
+    countries.emplace_back(countryId.UTF8String);
 
-  if (storage::IsEnoughSpaceForDownload(requiredSize))
+  if (storage::IsEnoughSpaceForDownload(s.GetDownloadSize(countries, false /* withTerrain */)))
   {
     NSError * connectionError;
     if ([self checkConnection:&connectionError])
     {
       for (NSString * countryId in countryIds)
-        s.DownloadNode(countryId.UTF8String);
+        s.DownloadNode(countryId.UTF8String, false /* isUpdate */, false /* withTerrain */);
       return YES;
     }
     else if (error)
@@ -322,13 +335,10 @@ using namespace storage;
   f.GetCountryInfoGetter().GetRegionsCountryId(mercator::FromLatLon(location.latitude, location.longitude),
                                                closestCoutryIds);
   NSMutableArray * nearmeCountries = [NSMutableArray array];
+  // An up-to-date map without terrain is not offered again.
   for (auto const & countryId : closestCoutryIds)
-  {
-    storage::NodeStatuses nodeStatuses;
-    f.GetStorage().GetNodeStatuses(countryId, nodeStatuses);
-    if (nodeStatuses.m_status != storage::NodeStatus::OnDisk)
+    if (!f.GetStorage().HasLatestVersion(countryId))
       [nearmeCountries addObject:@(countryId.c_str())];
-  }
 
   return nearmeCountries.count > 0 ? [nearmeCountries copy] : nil;
 }
@@ -340,17 +350,6 @@ using namespace storage;
   if (!IsCountryIdValid(country))
     return nil;
   return [NSString stringWithCString:country.c_str() encoding:NSUTF8StringEncoding];
-}
-
-- (MWMMapUpdateInfo *)updateInfoWithParent:(nullable NSString *)countryId
-{
-  auto const & s = GetFramework().GetStorage();
-  Storage::UpdateInfo updateInfo;
-  if (countryId.length > 0)
-    s.GetUpdateInfo(countryId.UTF8String, updateInfo);
-  else
-    s.GetUpdateInfo(s.GetRootId(), updateInfo);
-  return [[MWMMapUpdateInfo alloc] initWithUpdateInfo:updateInfo];
 }
 
 @end

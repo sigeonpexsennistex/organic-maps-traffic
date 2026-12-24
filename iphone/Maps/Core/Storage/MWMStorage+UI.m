@@ -46,6 +46,27 @@
     success();
 }
 
+- (void)retryDownloadNodeWithAlerts:(NSString *)countryId
+{
+  NSError * error;
+  if ([self retryDownloadNode:countryId error:&error])
+    return;
+
+  if (error.code != kStorageCellularForbidden)
+  {
+    [self handleError:error];
+    return;
+  }
+
+  __weak __typeof(self) ws = self;
+  [[MWMAlertViewController activeAlertController]
+      presentNoWiFiAlertWithOkBlock:^{
+        [ws enableCellularDownload:YES];
+        [ws retryDownloadNodeWithAlerts:countryId];
+      }
+                     andCancelBlock:nil];
+}
+
 - (void)updateNode:(NSString *)countryId
 {
   [self updateNode:countryId onCancel:nil];
@@ -109,10 +130,10 @@
   }
 }
 
-- (void)downloadNodes:(NSArray<NSString *> *)countryIds onSuccess:(nullable MWMVoidBlock)success
+- (void)downloadMaps:(NSArray<NSString *> *)countryIds onSuccess:(nullable MWMVoidBlock)success
 {
   NSError * error;
-  [self downloadNodes:countryIds error:&error];
+  [self downloadMaps:countryIds error:&error];
   if (error)
   {
     if (error.code == kStorageCellularForbidden)
@@ -121,7 +142,7 @@
       [[MWMAlertViewController activeAlertController]
           presentNoWiFiAlertWithOkBlock:^{
             [self enableCellularDownload:YES];
-            [ws downloadNodes:countryIds onSuccess:success];
+            [ws downloadMaps:countryIds onSuccess:success];
           }
                          andCancelBlock:nil];
     }

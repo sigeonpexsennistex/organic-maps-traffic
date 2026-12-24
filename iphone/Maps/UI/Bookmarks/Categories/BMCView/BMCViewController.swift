@@ -142,9 +142,11 @@ final class BMCViewController: MWMViewController {
     actionSheet.addAction(UIAlertAction(title: L("export_file"), style: .default, handler: { _ in
       self.shareCategoryFile(at: index, fileType: .kml, anchor: anchor)
     }))
-    actionSheet.addAction(UIAlertAction(title: L("export_file_gpx"), style: .default, handler: { _ in
-      self.shareCategoryFile(at: index, fileType: .gpx, anchor: anchor)
-    }))
+    if category.areaCount == 0 {
+      actionSheet.addAction(UIAlertAction(title: L("export_file_gpx"), style: .default, handler: { _ in
+        self.shareCategoryFile(at: index, fileType: .gpx, anchor: anchor)
+      }))
+    }
     actionSheet.addAction(UIAlertAction(title: L("export_file_geojson"), style: .default, handler: { _ in
       self.shareCategoryFile(at: index, fileType: .geoJson, anchor: anchor)
     }))
@@ -184,7 +186,7 @@ final class BMCViewController: MWMViewController {
   private func updateLoadingPlaceholderVisibility() {
     guard let loadingPlaceholderView else { return }
     let isVisible = viewModel.shouldShowLoadingPlaceholder()
-    UIView.transition(with: view, duration: kFastAnimationDuration, options: .transitionCrossDissolve) {
+    UIView.transition(with: view, duration: AppConstants.fastAnimationDuration, options: .transitionCrossDissolve) {
       loadingPlaceholderView.isHidden = !isVisible
       self.tableView.isHidden = isVisible
     } completion: { [weak self] _ in

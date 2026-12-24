@@ -15,7 +15,7 @@
     <string name="downloading">Tniżżil…</string>
     <!-- Choose measurement on first launch alert - choose metric system button -->
     <string name="kilometres">Kilometri</string>
-    <!-- Choose measurement on first launch alert - choose imperial system button -->
+    <!-- Imperial measurement option: 1 mile = 1609.344 m; Swedish/Norwegian "mil" = 10 km -->
     <string name="miles">Mili</string>
     <!-- Update maps later button text -->
     <string name="later">Aktar tard</string>
@@ -120,7 +120,7 @@
     <string name="category_hotel">Lukanda</string>
     <!-- Search category sight seeings and touristic attractions; any changes should be duplicated in categories.txt @category_tourism! -->
     <string name="category_tourism">Siti</string>
-    <!-- Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! -->
+    <!-- Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! Also a bookmarks list group header when sorting by type. -->
     <string name="category_entertainment">Divertiment</string>
     <!-- Search category for ATMs; any changes should be duplicated in categories.txt @category_atm! -->
     <string name="category_atm">ATM</string>
@@ -142,7 +142,7 @@
     <string name="category_police">Puliżija</string>
     <!-- Search category for recycling; any changes should be duplicated in categories.txt @category_recycling! -->
     <string name="category_recycling">Riċiklaġġ</string>
-    <!-- Search category for water; any changes should be duplicated in categories.txt @category_water! also used to sort bookmarks by type -->
+    <!-- Search category for water; any changes should be duplicated in categories.txt @category_water! Also a bookmarks list group header when sorting by type. -->
     <string name="category_water">Ilma</string>
     <!-- Search category for RV facilities; any changes should be duplicated in categories.txt @category_rv! -->
     <string name="category_rv">Faċilitajiet tal-RV</string>
@@ -171,16 +171,12 @@
     <string name="cant_change_this_setting">Jiddispjaċini, is-settings tal-Ħażna tal-Mappa huma mitfija bħalissa.</string>
     <!-- Alert message that downloading is in progress. -->
     <string name="downloading_is_active">It-tniżżil tal-mappa għaddej bħalissa.</string>
-    <!-- Share my position using SMS, %1$@ contains om:// and %2$@ https://omaps.app link WITHOUT NAME. @NOTE non-ascii symbols in the link will result in max 70 characters SMS instead of 140. -->
-    <string name="my_position_share_sms">Ara il-lokażżjoni kurrenti tiegħi ġo Organic Maps! %1$s or %2$s M\'għandekx mapep offlajn? Niżżel hawn: https://omaps.app/get</string>
-    <!-- Subject for emailed bookmark -->
-    <string name="bookmark_share_email_subject">Merħba, ara il-pin tiegħi fuq Organic Maps!</string>
-    <!-- Subject for emailed position -->
-    <string name="my_position_share_email_subject">Merħba, ara il-lokażżjoni kurrenti tiegħi fuq il-mappa ta\'Organic Maps!</string>
-    <!-- Share my position using EMail, %1$@ is om:// and %2$@ is https://omaps.app link WITHOUT NAME -->
-    <string name="my_position_share_email">Merħba, \n\nJien qiegħed hawn: %1$s. Għaffas din il-link %2$s jew fuq din %3$s biex tara il-post fuq il-mappa.\n\nGrazzi.</string>
     <!-- Share button text which opens menu with more buttons, like Message, EMail, Facebook etc. -->
     <string name="share">Aqsam</string>
+    <!-- Email subject when sharing a place. %1$@ is the place name or address. -->
+    <string name="share_place_subject">%1$s fuq Organic Maps</string>
+    <!-- Email subject when sharing a place that has no name or address. -->
+    <string name="share_place_subject_default">Post fuq Organic Maps</string>
     <!-- Share by email button text, also used in editor and About. -->
     <string name="email">E-mejl</string>
     <!-- Text for message when used successfully copied something -->
@@ -193,6 +189,10 @@
     <string name="osm_log_out_confirmation">Ċert li trid toħroġ mill-akkount tal-OpenStreetMap?</string>
     <!-- Title for tracks category in bookmarks manager -->
     <string name="tracks_title">Korsa</string>
+    <!-- Title for the section of imported polygon areas (zones or regions) in a bookmark list -->
+    <string name="areas_title">Żoni</string>
+    <!-- Placeholder for an imported polygon area without a name. -->
+    <string name="unnamed_area">L-ebda isem</string>
     <!-- Length of track in cell that describes route -->
     <string name="length">Tul</string>
     <string name="share_my_location">Ixxerja l-post tiegħi</string>
@@ -312,38 +312,6 @@
     <string name="enable_location_services">Attiva s-servizzi tal-post</string>
     <string name="save">Issejvja</string>
     <string name="create">Oħloq</string>
-    <!-- red color -->
-    <string name="red">Aħmar</string>
-    <!-- yellow color -->
-    <string name="yellow">Isfar</string>
-    <!-- blue color -->
-    <string name="blue">Blu</string>
-    <!-- green color -->
-    <string name="green">Aħdar</string>
-    <!-- purple color -->
-    <string name="purple">Vjola</string>
-    <!-- orange color -->
-    <string name="orange">Oranġjo</string>
-    <!-- brown color -->
-    <string name="brown">Kannella</string>
-    <!-- pink color -->
-    <string name="pink">Roża</string>
-    <!-- deep purple color -->
-    <string name="deep_purple">Vjola Fond</string>
-    <!-- light blue color -->
-    <string name="light_blue">Blu Ċar</string>
-    <!-- cyan color -->
-    <string name="cyan">Blu jagħti fl-aħdar</string>
-    <!-- teal color -->
-    <string name="teal">Teal</string>
-    <!-- lime color -->
-    <string name="lime">Lime</string>
-    <!-- deep orange color -->
-    <string name="deep_orange">Oranġjo Fond</string>
-    <!-- gray color -->
-    <string name="gray">Griż</string>
-    <!-- blue gray color -->
-    <string name="blue_gray">Blu Griż</string>
     <!-- Settings «Map» category: «Appearance» title -->
     <string name="pref_appearance_title">Dehra</string>
     <!-- Settings "Appearance" category: "Light" title, should be consistent with the pref_appearance_title translation. -->
@@ -379,6 +347,10 @@
     <!-- The message when user did not find anything in the search. -->
     <string name="search_not_found_query">Niżżel ir-reġjun fejn qed tfittex jew ipprova żid isem ta’ belt/raħal fil-qrib.</string>
     <string name="search_history_title">Kronoloġija tat-tiftix</string>
+    <!-- Tracks are recorded or imported GPS paths. -->
+    <string name="bookmarks_backup_title">Rizerva tal-werrejja u t-traċċi</string>
+    <!-- Tracks are recorded or imported GPS paths. -->
+    <string name="bookmarks_backup_description">Il-werrejja u t-traċċi jistgħu jiġu inklużi fir-rizervi tas-sistema Android meta r-rizerva tkun attivata f’dan it-tagħmir u ma jaqbżux il-limitu tad-daqs tagħha.</string>
     <string name="search_history_text">Ara t-tfittxijiet riċenti tiegħek.</string>
     <string name="clear_search">Neħħi l-kronoloġija tat-tiftix</string>
     <!-- Place Page link to Wikipedia article (if map object has it). -->
@@ -413,20 +385,15 @@
     <string name="editor_example_values">Valuri tal-Eżempju</string>
     <string name="editor_correct_mistake">Irranġa żball</string>
     <string name="editor_add_select_location">Agħżel il-Post</string>
-    <string name="editor_report_problem_desription_1">Jekk jogħġbok iddeskrivi l-problema fid-dettall sabiex il-komunita OpenStreetMap tkun tista ’tirranġaha.</string>
-    <string name="editor_report_problem_desription_2">Jew agħmilha int stess f’ https://www.openstreetmap.org/</string>
     <string name="editor_report_problem_send_button">Ibgħat</string>
-    <string name="editor_report_problem_title">Kwistjoni</string>
-    <string name="editor_report_problem_no_place_title">Dan il-post ma jeżistix</string>
-    <string name="editor_report_problem_under_construction_title">Magħluq għall-manutenzjoni</string>
-    <string name="editor_report_problem_duplicate_place_title">Post Duplikat</string>
     <string name="autodownload">Mapep Jitniżżlu Awtomatikament</string>
     <!-- Place Page opening hours text -->
     <string name="daily">Kuljum</string>
     <string name="twentyfour_seven">24/7</string>
     <string name="day_off_today">Magħluq illum</string>
     <string name="day_off">Magħluq</string>
-    <string name="today">Illum</string>
+    <string name="midnight">Nofsillejl</string>
+    <string name="noon">Nofsinhar</string>
     <string name="opens_in">Jiftaħ f’ %s</string>
     <string name="closes_in">Jagħlaq f’ %s</string>
     <string name="closed">Magħluq</string>
@@ -458,8 +425,6 @@
     <string name="select_cuisine">Agħżel il-kċina</string>
     <!-- login text field -->
     <string name="email_or_username">E-mejl jew isem l-utent</string>
-    <string name="editor_add_phone">Żid in-Numru tat-Telefown</string>
-    <string name="level">Livell</string>
     <!-- Building level -->
     <string name="level_value_generic">Livell: %s</string>
     <string name="downloader_delete_map_dialog">L-editti kollha tal-mappa tiegħek se jitħassru mal-mappa.</string>
@@ -469,7 +434,6 @@
     <string name="downloader_no_space_title">Mhux biżżejjed spazju</string>
     <!-- Message shown when there is not enough space to download maps -->
     <string name="downloader_no_space_message">Ħassar kwalunkwe dejta mhux neċessarja</string>
-    <string name="editor_login_error_dialog">Żball tal-illoggjar.</string>
     <string name="editor_profile_changes">Bidliet Ivverifikati</string>
     <string name="editor_focus_map_on_location">Mexxi l-mappa biex tqiegħed is-salib fil-post tal-post jew tan-negozju.</string>
     <string name="editor_edit_place_title">Editjar</string>
@@ -478,8 +442,6 @@
     <!-- The second part of the editor_edit_place_name_hint to explain that name should be entered in a local language, see https://wiki.openstreetmap.org/wiki/Key:name -->
     <string name="editor_default_language_hint">Kif inhi miktuba bil-lingwa lokali</string>
     <string name="editor_edit_place_category_title">Kategorija</string>
-    <string name="detailed_problem_description">Deskrizzjoni dettaljata tal-kwistjoni</string>
-    <string name="editor_report_problem_other_title">Problema differenti</string>
     <string name="placepage_add_business_button">Żid in-negozju</string>
     <string name="message_invalid_feature_position">Ebda oġġett ma jista\' jinstab hawn</string>
     <!-- Text in About and OSM Login screens. First %@ is replaced by a local, human readable date. -->
@@ -516,13 +478,18 @@
     <string name="current_location_unknown_error_title">Il-post attwali mhux magħruf.</string>
     <!-- abbreviation for kilometers per hour -->
     <string name="kilometers_per_hour">km/h</string>
+    <!-- Short label for miles per hour (1 mile = 1609.344 m), placed after a number; e.g. mph or mi/h -->
     <string name="miles_per_hour">mph</string>
+    <!-- Short label for hours (time unit), placed after a number -->
     <string name="hour">h</string>
+    <!-- Short label for minutes (time unit), placed after a number -->
     <string name="minute">min</string>
+    <!-- Short label for days (time unit), placed after a number -->
     <string name="day">d</string>
+    <!-- Short label for seconds (time unit), placed after a number -->
     <string name="second">s</string>
     <string name="placepage_more_button">Aktar</string>
-    <!-- A disable button text in the explanation dialog that opens hotel details page on Kayak website. -->
+    <!-- Toolbar title of the Edit Bookmark screen. -->
     <string name="placepage_edit_bookmark_button">Editja l-Bookmark</string>
     <string name="placepage_personal_notes_hint">Noti personali (kitba jew html)</string>
     <string name="editor_comment_hint">Kumment…</string>
@@ -551,7 +518,7 @@
     <string name="editor_share_to_all_dialog_message_1">Kun ċert li ma daħħalt l-ebda informazzjoni privata jew personali.</string>
     <string name="editor_share_to_all_dialog_message_2">L-edituri ta’ OpenStreetMap ser jiċċekkjaw il-bidliet u jikkuntattjawk jekk ikollhom xi mistoqsijiet.</string>
     <string name="navigation_stop_button">Waqqaf</string>
-    <!-- Shown as toast when starting the recent track recording -->
+    <!-- Shown while a track is being recorded: the start toast, the notification title and the home screen widget status. -->
     <string name="track_recording">Reġistrazzjoni tal-korsija</string>
     <!-- For the first routing -->
     <string name="accept">Aċċetta</string>
@@ -566,11 +533,7 @@
     <string name="mobile_data_description">L-internet mobbli huwa meħtieġ għan-notifiki tal-aġġornament tal-mapep u għat-tlugħ tal-editjar.</string>
     <string name="mobile_data_option_never">Tuża Qatt</string>
     <string name="mobile_data_option_ask">Staqsi Dejjem</string>
-    <string name="traffic_update_maps_text">Biex tintwera d-dejta dwar it-traffiku, il-mapep iridu jiġu aġġornati.</string>
     <string name="big_font">Żid id-daqs għat-tikketti tal-mapep</string>
-    <string name="traffic_update_app">Aġġorna Organic Maps</string>
-    <!-- "traffic" as in "road congestion" -->
-    <string name="traffic_data_unavailable">L-Informazzjoni dwar it-traffiku mhijiex disponibbli</string>
     <string name="enable_logging">Attiva l-illoggjar</string>
     <!-- Settings: "Send general feedback" button -->
     <string name="feedback_general">Feedback Ġenerali</string>
@@ -579,12 +542,12 @@
     <string name="prefs_languages_information_off_link">Għal aktar informazzjoni jekk jogħġbok iċċekkja din il-gwida.</string>
     <string name="transliteration_title">Jittraduċi ruħu fl-alfabett Latin</string>
     <string name="learn_more">Tgħallem iktar</string>
-    <string name="planning_route_manage_route">Immaniġġja r-Rotta</string>
-    <string name="button_plan">Pjan</string>
     <string name="placepage_remove_stop">Neħħi l-Waqfa</string>
-    <string name="placepage_add_stop">Żid Waqfa</string>
+    <!-- Keep it short: route planner button below the destination, PlacePage button, search field hint and full-screen map point picker title shown while choosing another destination. The picked place becomes the new destination, the previous one becomes a stop. -->
+    <string name="route_add_destination">Żid destinazzjoni</string>
+    <!-- Keep it short: PlacePage button, search field hint and full-screen map point picker title shown while choosing a new intermediate stop of a route. -->
+    <string name="placepage_add_stop">Żid waqfa</string>
     <string name="drag_to_reorder">Irranġa mill-ġdid</string>
-    <string name="saved">Salvat</string>
     <!-- Alert to ask user relogin to OpenStreetMap with OAuth2 flow after OAuth1 authentication is deprecated. -->
     <string name="alert_reauth_message">Illoggja f’ OpenStreetMap biex awtomatikament ittella’ l-editjar kollu tal-mappa tiegħek. Tgħallem aktar <a href="https://github.com/organicmaps/organicmaps/issues/6144">hawn</a>.</string>
     <string name="dialog_error_storage_title">Problema tal-aċċess għall-ħażna</string>
@@ -614,6 +577,7 @@
     <string name="bookmarks_error_title_list_name_already_taken">Dan l-isem diġa meħud</string>
     <string name="bookmarks_error_message_list_name_already_taken">Agħżel isem ieħor</string>
     <string name="please_wait">Stenna ftit…</string>
+    <!-- Placeholder for phone input in editor UI -->
     <string name="phone_number">Numru tat-telefown</string>
     <string name="profile">Profil ta’ OpenStreetMap</string>
     <plurals name="bookmarks_detect_message">
@@ -624,6 +588,14 @@
         <item quantity="other">Instabu %d fajls. Tista ’tarahom wara l-konverżjoni.</item>
     </plurals>
     <string name="restore">Irrestawra</string>
+    <!-- Number of imported polygon areas (zones or regions) saved in a bookmark list, not their surface size. -->
+    <plurals name="areas">
+        <item quantity="one">%d żona</item>
+        <item quantity="two">%d żoni</item>
+        <item quantity="few">%d żoni</item>
+        <item quantity="many">%d żoni</item>
+        <item quantity="other">%d żoni</item>
+    </plurals>
     <plurals name="tracks">
         <item quantity="one">Trekk %d</item>
         <item quantity="two">%d Trekks</item>
@@ -642,6 +614,7 @@
     <string name="button_layer_cycling">Ċikliżmu</string>
     <!-- Map layers menu: toggle button for the satellite imagery layer -->
     <string name="button_layer_satellite">Satellita</string>
+    <!-- Subway map layer button; also the spoken name of the subway (metro, underground) transport type, read by screen readers before a line number on transit line badges. -->
     <string name="button_layer_subway">Metro</string>
     <string name="layers_title">Stili u Saffi tal-Mapep</string>
     <string name="bookmarks_empty_list_title">Din il-lista hija vojta</string>
@@ -679,18 +652,32 @@
     <string name="show_to_the_right">Uri fuq il-lemin</string>
     <string name="show_at_the_bottom">Uri fil-qiegħ</string>
     <string name="enable_logging_warning_message">Attiva din l-għażla biex tirrekordja u tibgħat manwalment dijanjostiċi dettaljati dwar il-kwistjoni tiegħek lilna billi tuża “Irrapporta problemi” fid-djalogu għajnuna. Ir-reġistri jistgħu jinkludu informazzjoni dwar il-post.</string>
+    <!-- Driving profile in routing options settings. -->
+    <string name="routing_options_driving">Bil-karozza</string>
+    <!-- Cycling profile in routing options settings. -->
+    <string name="routing_options_cycling">Bir-rota</string>
+    <!-- Walking profile in routing options settings; also the label of a walking leg in transit route details. -->
+    <string name="routing_options_walking">Bil-mixi</string>
+    <!-- Section heading for routing settings shared by every routing mode. -->
+    <string name="routing_options_all_modes">Il-modi kollha tal-ivvjaġġar</string>
     <string name="driving_options_title">Għażliet tar-rotta</string>
+    <!-- Routing setting that automatically reorders intermediate stops -->
+    <string name="route_optimization">Ottimizzazzjoni tar-rotta</string>
+    <!-- Explains that route optimization automatically reorders intermediate stops -->
+    <string name="route_optimization_description">Tirranġa mill-ġdid il-waqfiet intermedji awtomatikament biex toħloq rotta aktar effiċjenti.</string>
     <!-- Recommended length for CarPlay and Android Auto is around 25-27 characters -->
     <string name="avoid_tolls">Evita ħlasijiet għall-użu tat-triq</string>
     <!-- Recommended length for CarPlay and Android Auto is around 25-27 characters -->
     <string name="avoid_unpaved">Evita toroq mhux pavimentati</string>
     <!-- Recommended length for CarPlay and Android Auto is around 25-27 characters -->
     <string name="avoid_ferry">Evita l-laneċ</string>
+    <!-- Walking routing option to avoid paths mapped as difficult, expert, or hard to see. -->
+    <string name="avoid_difficult_trails">Evita l-mogħdijiet diffiċli</string>
+    <!-- Routing option to avoid stairs on walking and cycling routes -->
+    <string name="avoid_steps">Evita t-taraġ</string>
     <string name="avoid_motorways">Evita l-passaġġi ħielsa</string>
     <string name="unable_to_calc_alert_title">Ir-rotta ma\' tistax tiġi kalkulata</string>
     <string name="unable_to_calc_alert_subtitle">Ma setgħetx tinstab rotta. Dan jista’ jkun ikkawżat mill-għażliet tar-rotta tiegħek jew mil-informazzjoni mhux kompluta ta’ OpenStreetMap. Ibdel l-għażliet tar-rotta tiegħek u erġa ’pprova.</string>
-    <string name="define_to_avoid_btn">Iddefinixxi t-toroq li tixtieq tevita</string>
-    <string name="change_driving_options_btn">Għażliet tar-rotta attivati</string>
     <string name="toll_road">Triq għall-pedaġġ</string>
     <string name="unpaved_road">Triq mhux pavimentata</string>
     <string name="ferry_crossing">Qsim bil-lanċa</string>
@@ -728,6 +715,10 @@
     <string name="moreyear_ago_sorttype">Aktar minn sena ilu</string>
     <string name="near_me_sorttype">Ħdejja</string>
     <string name="others_sorttype">Oħrajn</string>
+    <!-- Shown when Android refuses to start navigation; the route remains available for retry -->
+    <string name="navigation_start_error">Ma setgħetx tinbeda n-navigazzjoni. Jekk jogħġbok erġa’ pprova.</string>
+    <!-- Failed planning route message in navigation view -->
+    <string name="routing_planning_error">L-Ippjanar tar-rotta ma rnexxiex</string>
     <!-- Place Page opening hours text -->
     <string name="closed_now">Magħluq issa</string>
     <string name="opens_tomorrow_at">Jiftaħ għada fil-%s</string>
@@ -754,17 +745,21 @@
     <string name="medicine">Mediċina</string>
     <string name="search_in_the_list">Fittex fil-lista</string>
     <string name="religious_places">Postijiet reliġjużi</string>
+    <!-- Button that starts multi-selection in a bookmark list. -->
+    <string name="select">Agħżel</string>
+    <!-- Action that selects every bookmark and track in a bookmark list. -->
+    <string name="select_all">Agħżel kollox</string>
+    <!-- Action that clears the multi-selection in a bookmark list. -->
+    <string name="deselect_all">Neħħi l-għażla</string>
     <string name="select_list">Agħżel il-lista</string>
-    <string name="button_layer_isolines">Linji tal-Contour</string>
-    <string name="isolines_activation_error_dialog">L-attivazzjoni tal-linji tal-contour teħtieġ it-tniżżil tad-dejta tal-mappa għal din iż-żona</string>
-    <string name="isolines_location_error_dialog">Il-linji tal-Contour għadhom mhumiex disponibbli f ’din iż-żona</string>
+    <!-- Layers menu: label of the 3D terrain layer button -->
+    <string name="button_layer_terrain">Terren 3D</string>
+    <string name="isolines_location_error_dialog">Aġġorna din iż-żona biex tara l-linji tal-kontorn</string>
     <string name="elevation_profile_ascent">Tlugħ</string>
     <string name="elevation_profile_descent">Inżul</string>
     <string name="elevation_profile_min_elevation">Elevazzjoni minima</string>
     <string name="elevation_profile_max_elevation">Elevazzjoni massima</string>
     <string name="elevation_profile_difficulty">Diffikulta’</string>
-    <string name="elevation_profile_distance">Distanza:</string>
-    <string name="elevation_profile_time">Ħin:</string>
     <string name="isolines_toast_zooms_1_10">Iżżumja ’l ġewwa biex tesplora l-isolines</string>
     <string name="downloader_loading_ios">Tniżżil</string>
     <string name="download_map_title">Niżżel il-mappa ġenerali tad-dinja</string>
@@ -838,15 +833,14 @@
     <string name="pref_tts_no_system_tts">Is-settings tas-Sinteżi tad-diskors ma nstabux, żgur li t-tagħmir tiegħek jappoġġjah?</string>
     <string name="drive_through">Drive-through</string>
     <string name="clear_the_search">Neħħi t-tiftixa</string>
+    <!-- Accessibility text for the zoom-in button on the map and visible title for the CarPlay dashboard button. Keep it short. -->
     <string name="zoom_in">Iżżumja ’l ġewwa</string>
-    <!-- Accessibility text for the zoom-out button on the map -->
+    <!-- Accessibility text for the zoom-out button on the map and visible title for the CarPlay dashboard button. Keep it short. -->
     <string name="zoom_out">Iżżumja ’l barra</string>
     <!-- Restaurant or other food place's menu URL field in the Editor -->
     <string name="website_menu">Link tal-menu</string>
     <!-- Button in the Place Page which opens a restaurant or other food place's menu in a browser -->
     <string name="view_menu">Ara l-Menu</string>
-    <!-- Title for the "Open in Another App" button on the PlacePage. -->
-    <string name="open_in_app">Iftaħ f’ Applikazzjoni Oħra</string>
     <!-- To indicate if the place proposed self service… -->
     <string name="self_service">Self-service</string>
     <string name="select_option">Agħżel l-għażla</string>
@@ -854,39 +848,61 @@
     <string name="outdoor_seating">Sedili barra</string>
     <!-- Disclaimer summary shown when Power Saving Mode is enabled -->
     <string name="power_save_dialog_summary">Għan-navigazzjoni l-aktar preċiża, nirrakkomandaw li titfi l-mod tal-iffrankar tal-enerġija fl-issettjar tal-batterija tal-mowbajl.</string>
+    <!-- Title of the one-time Android dialog shown when starting track recording, warning that battery restrictions may interrupt it. -->
+    <string name="background_recording_warning_title">Ir-reġistrazzjoni tat-traċċa tista\' tieqaf</string>
+    <!-- One-time warning when starting track recording on Android. "Never sleeping apps" is a Samsung setting. The Settings button opens Samsung's list when available, with fallbacks to Android battery optimization settings or general settings. -->
+    <string name="background_recording_warning_message">Biex ir-reġistrazzjoni tat-traċċa ma tieqafx meta l-iskrin ikun mitfi, eskludi Organic Maps mill-ottimizzazzjoni tal-batterija. Fuq apparati Samsung, żid l-app mal-lista «Applikazzjonijiet li qatt ma jorqdu».</string>
     <!-- Prompt to start recording a track. -->
     <string name="start_track_recording">Rekord Track</string>
     <!-- Prompt for stopping a track recording. -->
     <string name="stop_track_recording">Waqqaf ir-reġistrazzjoni tal-korsa</string>
-    <!-- Title for the "Stop Without Saving" action for the alert when saving a track recording. -->
+    <!-- Subtitle of the place page of the track being recorded, and the name and title of the home screen widget. -->
     <string name="track_recording_title">Irrekordjar tat-Traċċa</string>
-    <!-- Title for the "Stop Without Saving" action for the alert when saving a track recording. -->
-    <string name="stop_without_saving">Waqqaf Mingħajr ma\' Tissejvja</string>
-    <!-- Title for the "Stop Without Saving" action for the alert when saving a track recording. -->
-    <string name="continue_recording">Kompli rrekordja</string>
-    <!-- Title for the alert when saving a track recording. -->
-    <string name="track_recording_alert_title">Issejvja fil-Bookmarks u l-Korsiji?</string>
     <!-- Message for the toast when saving the track recording is finished but nothing to save. -->
     <string name="track_recording_toast_nothing_to_save">Il-Korsija hija vojta - xejn x’ tissejvja</string>
     <!-- Error message when there are no File Manager apps installed to select a folder when importing Bookmarks and Tracks -->
     <string name="error_no_file_manager_app">Ma jistax juri d-djalogu tal-għażla tal-fowlder għax l-ebda applikazzjoni xierqa mhi installata fuq it-tagħmir tiegħek. Installa applikazzjoni tal-maniġer tal-fajl u erġa ’pprova.</string>
     <string name="choose_color">Agħżel Kulur</string>
     <string name="edit_track">Editja l-Korsija</string>
+    <!-- Title of the screen editing an imported polygon area (zone or region) of a bookmark list -->
+    <string name="edit_area">Editja ż-Żona</string>
     <string name="uri_open_location_failed">Ebda applikazzjoni installata li tista’ tiftaħ il-post</string>
-    <!-- preference string for using auto theme only in navigation mode -->
-    <string name="nav_auto">Auto fin-navigazzjoni</string>
     <!-- Setting option to sync the app's theme with the operating system's dark/light mode -->
     <string name="follow_system">Segwi s-sistema</string>
     <!-- Title of the bottom sheet when sharing the track -->
     <string name="share_track">Iqassam il-Traċċa</string>
-    <!-- Title for the dialog when deleting a track with the track name passed in %@ -->
-    <string name="delete_track_dialog_title">Ħassar %s?</string>
+    <!-- Title for the dialog when deleting a track or an area with its name passed in %@ -->
+    <string name="delete_item_dialog_title">Ħassar %s?</string>
+    <!-- Bookmark list title in multi-selection mode. %d is the number of selected bookmarks, tracks and areas. -->
+    <plurals name="n_items_selected">
+        <item quantity="one">Magħżula: %d</item>
+        <item quantity="two">Magħżula: %d</item>
+        <item quantity="few">Magħżula: %d</item>
+        <item quantity="many">Magħżula: %d</item>
+        <item quantity="other">Magħżula: %d</item>
+    </plurals>
+    <!-- Title for the dialog when deleting several bookmarks, tracks and areas at once. %d is their number. -->
+    <plurals name="delete_n_items_dialog_title">
+        <item quantity="one">Tħassar %d oġġett?</item>
+        <item quantity="two">Tħassar %d oġġetti?</item>
+        <item quantity="few">Tħassar %d oġġetti?</item>
+        <item quantity="many">Tħassar %d oġġetti?</item>
+        <item quantity="other">Tħassar %d oġġetti?</item>
+    </plurals>
+    <!-- move track or bookmark from the list button text -->
+    <string name="move">Ħawwad</string>
+    <!-- Text for the editing the Track's color button. -->
+    <string name="change_color">Biddel il-kulur</string>
+    <!-- Button or menu item that hides an imported polygon area (zone or region) of a bookmark list on the map -->
+    <string name="hide_area">Aħbi ż-żona</string>
+    <!-- Button or menu item that shows a hidden imported polygon area (zone or region) of a bookmark list on the map -->
+    <string name="show_area">Uri ż-żona</string>
+
+    <!-- SECTION: Uncategorized -->
+    <!-- Short label of the user's position marker on the elevation profile chart. Where a bare pronoun would be unnatural or gendered, a location noun ("My location") is preferred. -->
+    <string name="you">Int</string>
 
     <!-- SECTION: gps strings -->
-    <!-- Login to OSM button text -->
-    <string name="login_osm_credentials">Login bil-password</string>
-    <!-- Login to OSM button text -->
-    <string name="login_osm_browser">Login billi tuża l-browser</string>
     <!-- Editor section title that shows recently used categories (types of objects) when adding a place on the map -->
     <string name="editor_add_select_category_recent_subtitle">Użat riċentement</string>
     <!-- Toast message shown when bookmark colors are changed in category settings -->
@@ -909,4 +925,61 @@
     <string name="color_picker_grid">Grilja</string>
     <!-- Accessibility label for the voice-search mic button in the search bar -->
     <string name="voice_search">Tfittxija bil-vuċi</string>
+    <!-- Accessibility label of the icon-only button beside the search field, shown while choosing or replacing a route point; it opens a full-screen map picker with a crosshair -->
+    <string name="choose_on_map">Agħżel fuq il-mappa</string>
+    <!-- Search field hint and full-screen map point picker title shown while choosing the starting point of a route. Kept short because shortcut and voice-search buttons narrow the field -->
+    <string name="choose_start_location">Punt tal-bidu</string>
+    <!-- Search field hint and full-screen map point picker title shown while choosing the destination of a route. Kept short because shortcut and voice-search buttons narrow the field -->
+    <string name="choose_destination">Destinazzjoni</string>
+    <!-- Search field hint and full-screen map point picker title shown while replacing the already set starting point of a route. Kept short because shortcut and voice-search buttons narrow the field -->
+    <string name="change_start_location">Biddel il-bidu</string>
+    <!-- Search field hint and full-screen map point picker title shown while replacing the already set destination of a route. Kept short because shortcut and voice-search buttons narrow the field -->
+    <string name="change_destination">Biddel id-destinazzjoni</string>
+    <!-- Search field hint and full-screen map point picker title shown while replacing an already added intermediate stop of a route. Kept short because shortcut and voice-search buttons narrow the field -->
+    <string name="change_stop_along_route">Biddel il-waqfa</string>
+    <!-- Toast shown when the user tries to add one more intermediate stop to a route that already holds the maximum allowed number -->
+    <string name="routing_max_stops_reached">Inkiseb in-numru massimu ta\' waqfiet</string>
+    <!-- Toast shown when saving a planned route as a bookmark track fails -->
+    <string name="routing_save_route_error">Ir-rotta ma setgħetx tiġi ssejvjata bħala traċċa</string>
+    <!-- Hint under the title of the full-screen route point picker: a crosshair stays fixed in the centre of the screen while the user moves the map under it -->
+    <string name="choose_point_on_map_hint">Mexxi u kabbar il-mappa biex tqiegħed is-salib</string>
+    <!-- Track recording notification button: stops the recording and saves the recorded track. -->
+    <string name="track_recording_stop_and_save">Waqqaf u ssejvja</string>
+    <!-- Track recording home screen widget button: opens the app to save or delete the recorded track. -->
+    <string name="track_recording_finish">Temm</string>
+    <!-- Accessibility label for the button that reverses the complete planned route, including intermediate stops. -->
+    <string name="reverse_route">Aqleb ir-rotta</string>
+    <!-- Title of the transit route details screen, shown when the user taps the public transport summary tile. -->
+    <string name="transit_details_title">Dettalji tal-vjaġġ</string>
+    <!-- Heading for a user-added intermediate point (Add Stop) in the transit details breakdown (%1$d = its order in the route, starting at 1). -->
+    <string name="transit_waypoint_label">Waqfa %1$d</string>
+    <!-- Number of stops ridden on a single transit line. -->
+    <plurals name="transit_stops_count">
+        <item quantity="one">%d waqfa</item>
+        <item quantity="other">%d waqfiet</item>
+    </plurals>
+    <!-- Spoken name of the bus transport type, read by screen readers before a line number on transit line badges (route summary and details). -->
+    <string name="transit_type_bus">Karozza tal-linja</string>
+    <!-- Spoken name of the train transport type, read by screen readers before a line number on transit line badges (route summary and details). -->
+    <string name="transit_type_train">Ferrovija</string>
+    <!-- Spoken name of the tram (streetcar) transport type, read by screen readers before a line number on transit line badges (route summary and details). -->
+    <string name="transit_type_tram">Tramm</string>
+    <!-- Error message in Editor when a user enters an invalid floor (level) of a place -->
+    <string name="error_enter_correct_level">Daħħal numru ta’ sular validu</string>
+    <!-- Hint for the floor (level) field in the place editor. In OpenStreetMap the ground floor is level 0, basements are negative -->
+    <string name="editor_level">Sular (il-pjan terran huwa 0)</string>
+    <!-- Start navigation along the selected track. -->
+    <string name="navigate_track">Innaviga</string>
+    <!-- Route planner label for the selected entry point on an unnamed track. -->
+    <string name="navigate_track_entry">Punt magħżul</string>
+    <!-- Destination when following a track backwards to the start of a section after a gap. -->
+    <string name="navigate_track_section_start">Bidu tas-sezzjoni</string>
+    <!-- Destination when following a track forwards to the end of a section before a gap. -->
+    <string name="navigate_track_section_finish">Tmiem tas-sezzjoni</string>
+    <!-- Track start point label. -->
+    <string name="navigate_track_start">Bidu tat-traċċa</string>
+    <!-- Track finish point label. -->
+    <string name="navigate_track_finish">Tmiem tat-traċċa</string>
+    <!-- Error when the selected connected track section has no geometry left in the requested direction. -->
+    <string name="track_no_remaining_geometry">Ma fadal l-ebda traċċa f\'din id-direzzjoni. Agħżel punt ieħor.</string>
 </resources>

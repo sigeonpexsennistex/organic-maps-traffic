@@ -1,8 +1,9 @@
-IZINHLELO EZINTSHA:
-• Isibonisi somsebenzisi esivuselelwe sokusesha nokuhlela indlela
-• Ukuhlelwa kwezindlela zokuthutha zomphakathi (ibhasi, ithramu, isitimela esingaphansi komhlaba, i-light rail)
-• Ezinye izindlela ezisheshayo nezimfishane kakhulu
-• Izixwayiso zomzila mayelana nezitebhisi, iminyango, neminyango yokuphakamisa
-• Khetha noma yiluphi umbala wama-bookmark
-• Ukusekelwa kwamakhodi e-UK OS Grid, Irish Grid, ITM
-…okuningi ku-omaps.org/news
+• Khetha isiqalo ebalazweni noma eshadini lokuphakama, ulandele umzila ogciniwe kunoma yiluphi uhlangothi
+• Ukuseshwa okusheshayo, imiphumela yekheli engcono e-US naseCanada
+• OSM: 2 Disemba
+• Gwema izitebhisi ngezinyawo noma ngebhayisikili, nemigwaqo engakhonkiwe ngebhayisikili
+• Imigudu enzima iphawuliwe ukuze uyigweme uma uhamba ngezinyawo
+• Ukuqoshwa komzila nokubuyiswa kwe-GPS okuthuthukile
+• Izilungiso ze-Android Auto
+• Imephu inyakaza ngokushesha nangokushelela
+Kabanzi ku-omaps.org/news

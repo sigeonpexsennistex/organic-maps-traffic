@@ -9,6 +9,9 @@
 "type.aerialway.cable_car" = "Pendelbahn";
 "type.aerialway.chair_lift" = "Sessellift";
 "type.aerialway.drag_lift" = "Schlepplift";
+
+/* A cable car for conveying goods, passengers are usually not allowed */
+"type.aerialway.goods" = "Materialseilbahn";
 "type.aerialway.gondola" = "Gondelbahn";
 "type.aerialway.mixed_lift" = "Kombibahn";
 "type.aerialway.station" = "Seilbahnstation";
@@ -167,6 +170,9 @@
 /* A weather shelter by the public transport stop. */
 "type.amenity.shelter.public_transport" = "Unterstand";
 
+/* A civil defence shelter that protects people during air raids, missile or drone strikes. */
+"type.amenity.shelter.bomb_shelter" = "Schutzraum";
+
 /* Compared to wilderness_hut its smaller and simpler, without a fireplace. */
 "type.amenity.shelter.basic_hut" = "Biwakschachtel";
 
@@ -210,6 +216,7 @@
 "type.barrier.city_wall" = "Stadtmauer";
 "type.barrier.cycle_barrier" = "Umlaufschranke";
 "type.waterway.ditch" = "Entwässerungsgraben";
+"type.waterway.ditch.intermittent" = "Entwässerungsgraben (zeitweise)";
 "type.natural.water.moat" = "Graben";
 "type.natural.water.wastewater" = "Abwasser";
 "type.barrier.entrance" = "Durchgang";
@@ -407,28 +414,28 @@
 "type.highway" = "Straße";
 "type.highway.bridleway" = "Reitweg";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.bridleway.bridge" = "Brücke";
 "type.highway.bridleway.permissive" = "Reitweg";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.bridleway.tunnel" = "Tunnel";
 "type.highway.busway" = "Eigene Busstraße";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.busway.bridge" = "Brücke";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.busway.tunnel" = "Tunnel";
 "type.highway.bus_stop" = "Bushaltestelle";
 "type.highway.construction" = "Straße im Bau";
 "type.highway.cycleway" = "Radweg";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.cycleway.bridge" = "Brücke";
 "type.highway.cycleway.permissive" = "Radweg";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.cycleway.tunnel" = "Tunnel";
 "type.highway.elevator" = "Aufzug";
 "type.highway.footway" = "Fußweg";
@@ -436,33 +443,33 @@
 "type.highway.footway.crossing" = "Fußgängerübergang";
 "type.highway.footway.area" = "Fußweg";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.footway.bridge" = "Brücke";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.footway.tunnel" = "Fußgängertunnel";
 "type.highway.ford" = "Furt";
 "type.highway.living_street" = "Spielstraße";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.living_street.bridge" = "Brücke";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.living_street.tunnel" = "Spielstraßentunnel";
 "type.highway.motorway" = "Autobahn";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.motorway.bridge" = "Autobahnbrücke";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.motorway.tunnel" = "Autobahntunnel";
 "type.highway.motorway_junction" = "Autobahnausfahrt";
 "type.highway.motorway_link" = "Autobahnauffahrt";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.motorway_link.bridge" = "Brücke";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.motorway_link.tunnel" = "Tunnel";
 "type.highway.path" = "Pfad";
 
@@ -474,135 +481,137 @@
 "type.highway.path.bicycle" = "Rad- und Fußweg";
 "type.highway.footway.bicycle" = "Rad- und Fußweg";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.path.bridge" = "Brücke";
 "type.highway.path.horse" = "Reitweg";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.path.tunnel" = "Tunnel";
 "type.highway.pedestrian" = "Fußgängerzone";
 "type.highway.pedestrian.area" = "Fußgängerzone";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.pedestrian.bridge" = "Brücke";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.pedestrian.tunnel" = "Fußgängertunnel";
-"type.highway.platform" = "Plattform";
+
+/* Short label for a place where passengers wait for, board or leave public transport (bus, tram, train, metro, ferry, taxi, aerialway). Also used for highway=platform; keep the label generic. A raised platform may be absent. Do not translate as a software platform or a theatre stage. */
+"type.highway.platform" = "Wartebereich";
 "type.highway.primary" = "Hauptstraße";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.primary.bridge" = "Brücke";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.primary.tunnel" = "Hauptstraßentunnel";
 "type.highway.primary_link" = "Hauptstraße";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.primary_link.bridge" = "Brücke";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.primary_link.tunnel" = "Tunnel";
 "type.highway.raceway" = "Rennbahn";
 "type.highway.residential" = "Wohnstraße";
 "type.highway.residential.area" = "Wohnstraße";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.residential.bridge" = "Brücke";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.residential.tunnel" = "Wohnstraßentunnel";
 "type.highway.rest_area" = "Rastplatz";
 "type.highway.road" = "Straße";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.road.bridge" = "Brücke";
 
 /* A bridge structure outline. */
 "type.man_made.bridge" = "Brücke";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.road.tunnel" = "Tunnel";
 "type.highway.secondary" = "Straße";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.secondary.bridge" = "Brücke";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.secondary.tunnel" = "Straßentunnel";
 "type.highway.secondary_link" = "Straße";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.secondary_link.bridge" = "Brücke";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.secondary_link.tunnel" = "Straßentunnel";
 "type.highway.service" = "Zufahrtsweg";
 "type.highway.service.area" = "Zufahrtsweg";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.service.bridge" = "Brücke";
 "type.highway.service.driveway" = "Grundstückszufahrt";
 "type.highway.service.parking_aisle" = "Zufahrtsweg";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.service.tunnel" = "Straßentunnel";
 "type.highway.services" = "Raststätte";
 "type.highway.speed_camera" = "Blitzer";
 "type.highway.steps" = "Treppe";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.steps.bridge" = "Brücke";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.steps.tunnel" = "Tunnel";
 "type.highway.ladder" = "Leiter";
 "type.highway.tertiary" = "Straße";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.tertiary.bridge" = "Brücke";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.tertiary.tunnel" = "Straßentunnel";
 "type.highway.tertiary_link" = "Straße";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.tertiary_link.bridge" = "Brücke";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.tertiary_link.tunnel" = "Straßentunnel";
 "type.highway.track" = "Forst-/Feldweg";
 "type.highway.track.area" = "Forst-/Feldweg";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.track.bridge" = "Brücke";
 "type.highway.track.grade1" = "Forst-/Feldweg";
 "type.highway.track.no.access" = "Forst-/Feldweg";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.track.tunnel" = "Straßentunnel";
 "type.highway.traffic_signals" = "Ampel";
 "type.highway.trunk" = "Schnellstraße";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.trunk.bridge" = "Brücke";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.trunk.tunnel" = "Schnellstraßentunnel";
 "type.highway.trunk_link" = "Schnellstraße";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.trunk_link.bridge" = "Brücke";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.trunk_link.tunnel" = "Straßentunnel";
 "type.highway.unclassified" = "Nebenstraße";
 "type.highway.unclassified.area" = "Nebenstraße";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.unclassified.bridge" = "Brücke";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.unclassified.tunnel" = "Tunnel";
 "type.area_highway.cycleway" = "Radweg";
 "type.area_highway.footway" = "Fußweg";
@@ -719,6 +728,7 @@
 "type.landuse" = "Landnutzung";
 "type.landuse.allotments" = "Kleingarten";
 "type.landuse.basin" = "Wasserbecken";
+"type.landuse.basin.intermittent" = "Wasserbecken (zeitweise)";
 "type.landuse.brownfield" = "Brachfläche";
 
 /* In most (European) countries, сemeteries are usually independent of places of worship (e.g. military cemeteries), while grave yards are usually the yard of a place of worship. */
@@ -751,7 +761,6 @@
 "type.landuse.quarry" = "Steinbruch";
 "type.landuse.railway" = "Eisenbahnanlagen";
 "type.landuse.recreation_ground" = "Erholungsgebiet";
-"type.landuse.reservoir" = "Wasserfläche";
 "type.landuse.residential" = "Wohngebiet";
 "type.landuse.retail" = "Einzelhandelsgebiet";
 "type.landuse.salt_pond" = "Saline";
@@ -773,6 +782,7 @@
 "type.leisure.ice_rink" = "Eislaufplatz";
 "type.leisure.marina" = "Jachthafen";
 "type.leisure.nature_reserve" = "Naturschutzgebiet";
+"type.leisure.bird_hide" = "Vogelbeobachtungsstand";
 "type.leisure.outdoor_seating" = "Außensitzplätze";
 "type.leisure.firepit" = "Feuerstelle";
 "type.leisure.park" = "Park";
@@ -807,6 +817,9 @@
 "type.man_made.pier" = "Anlegestelle";
 "type.man_made.pipeline" = "Rohrleitung";
 "type.man_made.pipeline.overground" = "Oberirdische Rohrleitung";
+
+/* A covered water storage reservoir, usually for drinking water */
+"type.man_made.reservoir_covered" = "Wasserbehälter";
 "type.man_made.silo" = "Silo";
 "type.man_made.storage_tank" = "Speichertank";
 "type.man_made.surveillance" = "Überwachungskamera";
@@ -829,6 +842,9 @@
 "type.man_made.water_tower" = "Wasserturm";
 "type.man_made.water_well" = "Brunnen";
 "type.man_made.water_well.drinking_water_no" = "Brunnen";
+
+/* A facility that treats and supplies drinking water */
+"type.man_made.water_works" = "Wasserwerk";
 "type.man_made.windmill" = "Windmühle";
 "type.man_made.works" = "Fabrik";
 
@@ -869,13 +885,16 @@
 "type.natural.water.lake" = "See";
 "type.natural.water.lock" = "Schleusenkammer";
 "type.natural.water.pond" = "Teich";
-"type.natural.water.reservoir" = "Reservoir";
+"type.natural.water.reservoir" = "Stausee";
 "type.natural.water.basin" = "Wasserbecken";
 "type.natural.water.river" = "Fluss";
+"type.natural.water.intermittent" = "Wasserfläche (zeitweise)";
 "type.natural.land" = "Land";
 "type.natural.meadow" = "Wiese";
 "type.natural.orchard" = "Obstplantage";
 "type.natural.peak" = "Gipfel";
+"type.natural.hill" = "Hügel";
+"type.natural.arch" = "Felsenbogen";
 "type.natural.saddle" = "Bergsattel";
 "type.natural.rock" = "Fels";
 "type.natural.scrub" = "Dickicht";
@@ -973,7 +992,9 @@
 "type.psurface.unpaved_bad" = "psurface-unpaved_bad";
 "type.psurface.unpaved_good" = "psurface-unpaved_good";
 "type.public_transport" = "Öffentlicher Verkehr";
-"type.public_transport.platform" = "Plattform";
+
+/* Short label for a place where passengers wait for, board or leave public transport (bus, tram, train, metro, ferry, taxi, aerialway). Also used for highway=platform; keep the label generic. A raised platform may be absent. Do not translate as a software platform or a theatre stage. */
+"type.public_transport.platform" = "Wartebereich";
 "type.railway" = "Eisenbahn";
 "type.railway.abandoned" = "Ehemalige Eisenbahnstrecke";
 "type.railway.abandoned.bridge" = "Ehemalige Eisenbahnbrücke";
@@ -1334,6 +1355,9 @@
 "type.shop.greengrocer" = "Gemüseladen";
 "type.shop.grocery" = "Lebensmittelkonserven";
 "type.shop.hairdresser" = "Friseur";
+
+/* Traditional men's haircuts and beard trimming */
+"type.shop.hairdresser.barber" = "Barbier";
 "type.shop.hardware" = "Eisenwarengeschäft";
 "type.shop.health_food" = "Reformhaus";
 "type.shop.hearing_aids" = "Hörgeräteladen";
@@ -1459,6 +1483,7 @@
 "type.sport.rugby_union" = "Rugby Union";
 "type.sport.running" = "Laufen";
 "type.sport.softball" = "Softball";
+"type.sport.pilates" = "Pilates";
 "type.tourism" = "Tourismus";
 "type.tourism.aquarium" = "Aquarium";
 
@@ -1515,21 +1540,24 @@
 "type.waterway" = "Wasserweg";
 "type.waterway.access_point" = "Wasserstraßenzugangspunkt";
 "type.waterway.canal" = "Kanal";
+"type.waterway.canal.intermittent" = "Kanal (zeitweise)";
 "type.waterway.canal.tunnel" = "Kanal";
 "type.waterway.fish_pass" = "Fischtreppe";
+"type.waterway.fish_pass.intermittent" = "Fischtreppe (zeitweise)";
 "type.waterway.dam" = "Staudamm";
 "type.barrier.ditch" = "Graben";
 "type.natural.water.ditch" = "Entwässerungsgraben";
 "type.waterway.ditch.tunnel" = "Durchlass";
 "type.waterway.dock" = "Dock";
 "type.waterway.drain" = "Abfluss";
+"type.waterway.drain.intermittent" = "Abfluss (zeitweise)";
 "type.natural.water.drain" = "Abfluss";
 "type.waterway.drain.tunnel" = "Durchlass";
 "type.waterway.lock_gate" = "Schleusentor";
 "type.waterway.river" = "Fluss";
+"type.waterway.river.intermittent" = "Fluss (zeitweise)";
 "type.waterway.river.tunnel" = "Fluss";
 "type.waterway.stream" = "Bach";
-"type.waterway.stream.ephemeral" = "Bach (episodisch)";
 "type.waterway.stream.intermittent" = "Bach (zeitweise)";
 "type.waterway.stream.tunnel" = "Bach";
 "type.waterway.waterfall" = "Wasserfall";
@@ -1573,6 +1601,7 @@
 
 /* https://wiki.openstreetmap.org/wiki/Key:social_facility */
 "type.amenity.social_facility" = "Soziale Einrichtung";
+"type.amenity.stage" = "Bühne";
 
 /* https://wiki.openstreetmap.org/wiki/Tag:emergency=emergency_ward_entrance */
 "type.emergency.emergency_ward_entrance" = "Eingang der Notfallstation";
@@ -1605,6 +1634,9 @@
 "type.man_made.monitoring_station.weather" = "Wetterüberwachungsstation";
 "type.amenity.student_accommodation" = "Studentenunterkünfte";
 "type.craft.watchmaker" = "Uhrmacher";
+
+/* A workshop that makes and installs windows */
+"type.craft.window_construction" = "Fensterbau";
 "type.xmas_feature.market" = "Weihnachtsmarkt";
 "type.xmas_feature.tree" = "Weihnachtsbaum";
 "type.amenity.hookah_lounge" = "Shisha-Bar";

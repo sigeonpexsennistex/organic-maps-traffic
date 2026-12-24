@@ -26,26 +26,24 @@ QtOGLContextFactory::~QtOGLContextFactory()
 void QtOGLContextFactory::PrepareToShutdown()
 {
   m_preparedToShutdown = true;
+  // The listener may not outlive its owner, which shuts down next.
+  if (m_drawContext)
+    m_drawContext->SetPresentListener(nullptr);
 }
 
-bool QtOGLContextFactory::AcquireFrame()
+void QtOGLContextFactory::SetPresentListener(std::function<void()> fn)
+{
+  // The render thread creates the draw context, which takes the listener then.
+  ASSERT(!m_drawContext, ("Set before the drape engine is created"));
+  m_onPresent = std::move(fn);
+}
+
+GLuint QtOGLContextFactory::AcquireFrameTexture()
 {
   if (m_preparedToShutdown || !m_drawContext)
-    return false;
+    return 0;
 
-  return m_drawContext->AcquireFrame();
-}
-
-QRectF const & QtOGLContextFactory::GetTexRect() const
-{
-  ASSERT(m_drawContext != nullptr, ());
-  return m_drawContext->GetTexRect();
-}
-
-GLuint QtOGLContextFactory::GetTextureHandle() const
-{
-  ASSERT(m_drawContext != nullptr, ());
-  return m_drawContext->GetTextureHandle();
+  return m_drawContext->AcquireFrameTexture();
 }
 
 dp::GraphicsContext * QtOGLContextFactory::GetDrawContext()
@@ -54,6 +52,7 @@ dp::GraphicsContext * QtOGLContextFactory::GetDrawContext()
   {
     m_mainThreadReady.wait();
     m_drawContext = std::make_unique<QtRenderOGLContext>(m_rootContext, m_drawSurface.get());
+    m_drawContext->SetPresentListener(std::move(m_onPresent));
   }
 
   return m_drawContext.get();

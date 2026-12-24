@@ -17,7 +17,7 @@ public:
   void SetGuides(routing::GuidesTracks &&) override {}
   routing::RouterResultCode CalculateRoute(routing::Checkpoints const & checkpoints,
                                            m2::PointD const & startDirection, bool adjust,
-                                           routing::RouterDelegate const & delegate,
+                                           bool needAlternatives, routing::RouterDelegate const & delegate,
                                            routing::RoutesResult & result) override;
   bool FindClosestProjectionToRoad(m2::PointD const &, m2::PointD const &, double,
                                    routing::EdgeProj &) override

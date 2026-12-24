@@ -72,10 +72,9 @@ public class DisplayManager
       mCar = new DisplayHolder();
       mCar.notify = true;
       mCar.listener = listener;
+      if (mDevice == null)
+        mCurrentDisplayType = DisplayType.Car;
     }
-
-    if (isCarConnected() && !isDeviceConnected())
-      mCurrentDisplayType = displayType;
   }
 
   public void removeListener(@NonNull final DisplayType displayType)
@@ -86,15 +85,20 @@ public class DisplayManager
     {
       mDevice.destroy();
       mDevice = null;
-      if (isCarConnected() && !isCarDisplayUsed())
+      if (isCarConnected())
         changeDisplay(DisplayType.Car);
     }
     else if (displayType == DisplayType.Car && mCar != null)
     {
       mCar.destroy();
       mCar = null;
-      if (isDeviceConnected() && !isDeviceDisplayUsed())
+      if (isDeviceConnected())
         changeDisplay(DisplayType.Device);
+      else
+      {
+        // No phone host to notify; select its display for the next launch.
+        mCurrentDisplayType = DisplayType.Device;
+      }
     }
   }
 

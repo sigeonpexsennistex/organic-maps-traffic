@@ -401,13 +401,10 @@ UNIT_CLASS_TEST(ProcessorTest, Smoke)
   {
     TEST(ResultsMatch("bohr street 1 unit 3", {ExactMatch(wonderlandId, bohrStreet1)}), ());
   }
-#if defined(DEBUG) || __apple_build_version__ < 15000000
-  // TODO(AB): Fails on Mac's clang with any optimization enabled and -fassociative-math
   {
     Rules rules = {ExactMatch(wonderlandId, lantern1), ExactMatch(wonderlandId, lantern2)};
     TEST(ResultsMatch("bohr street 1 lantern ", rules), ());
   }
-#endif
   {
     Rules rules = {ExactMatch(wonderlandId, feynmanHouse), ExactMatch(wonderlandId, feynmanStreet)};
     TEST(ResultsMatch("wonderland los alamos feynman 1 unit 1 ", rules), ());
@@ -3318,6 +3315,29 @@ UNIT_CLASS_TEST(ProcessorTest, BurgerStreet)
   }
 }
 */
+
+UNIT_CLASS_TEST(ProcessorTest, SerbianShelters)
+{
+  TestPOI shelter({0, 0}, "", "");
+  shelter.SetTypes({{"amenity", "shelter"}});
+  TestPOI bivouac({0, 0.01}, "", "");
+  bivouac.SetTypes({{"amenity", "shelter", "basic_hut"}});
+  TestPOI leanTo({0, 0.02}, "", "");
+  leanTo.SetTypes({{"amenity", "shelter", "lean_to"}});
+  TestPOI lodge({0, 0.03}, "", "");
+  lodge.SetTypes({{"tourism", "alpine_hut"}});
+
+  auto const id = BuildCountry("Wonderland", [&](TestMwmBuilder & builder)
+  {
+    for (auto const * poi : {&shelter, &bivouac, &leanTo, &lodge})
+      builder.Add(*poi);
+  });
+
+  TEST(ResultsMatch("nadstrešnica", {ExactMatch(id, shelter)}, "sr"), ());
+  TEST(ResultsMatch("Колиба за ноћење", {ExactMatch(id, bivouac)}, "sr"), ());
+  TEST(ResultsMatch("Склониште типа шупе", {ExactMatch(id, leanTo)}, "sr"), ());
+  TEST(ResultsMatch("planinarski domovi", {ExactMatch(id, lodge)}, "sr"), ());
+}
 
 UNIT_CLASS_TEST(ProcessorTest, PostCategoryTest)
 {

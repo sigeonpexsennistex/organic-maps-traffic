@@ -57,6 +57,8 @@ using namespace storage;
 {
   CountryId m_countryId;
   CountryId m_autoDownloadCountryId;
+  // The country whose download failure alert is already shown.
+  CountryId m_errorAlertCountryId;
 }
 
 + (instancetype)dialogForController:(MapViewController *)controller
@@ -75,6 +77,10 @@ using namespace storage;
   NodeAttrs nodeAttrs;
   s.GetNodeAttrs(m_countryId, nodeAttrs);
 
+  // The next failure alerts again.
+  if (nodeAttrs.m_status != NodeStatus::Error || !p.IsAutoRetryDownloadFailed())
+    m_errorAlertCountryId = kInvalidCountryId;
+
   if (!nodeAttrs.m_present && ![MWMRouter isRoutingActive])
   {
     BOOL const isMultiParent = nodeAttrs.m_parentInfo.size() > 1;
@@ -91,7 +97,7 @@ using namespace storage;
     self.node.textColor = [UIColor blackPrimaryText];
     self.nodeSize.hidden = NO;
     self.nodeSize.textColor = [UIColor blackSecondaryText];
-    self.nodeSize.text = formattedSize(nodeAttrs.m_mwmSize);
+    self.nodeSize.text = formattedSize(nodeAttrs.m_downloadSize);
     self.nodeSize.font = UIFont.medium14.dynamic.monospaced;
 
     switch (nodeAttrs.m_status)
@@ -115,10 +121,12 @@ using namespace storage;
       break;
     }
     case NodeStatus::Downloading:
-      if (nodeAttrs.m_downloadingProgress.m_bytesTotal != 0)
-        [self showDownloading:(CGFloat)nodeAttrs.m_downloadingProgress.m_bytesDownloaded /
-                              nodeAttrs.m_downloadingProgress.m_bytesTotal];
+    {
+      auto const progress = s.GetDownloadingProgress(m_countryId);
+      if (progress.m_mwmTotal > 0)
+        [self showDownloading:(CGFloat)progress.m_mwmDownloaded / progress.m_mwmTotal];
       break;
+    }
     case NodeStatus::Applying:
     case NodeStatus::InQueue: [self showInQueue]; break;
     case NodeStatus::Undefined:
@@ -173,11 +181,14 @@ using namespace storage;
   self.progress.state = MWMCircularProgressStateFailed;
   MWMAlertViewController * avc = self.controller.alertController;
   [self addToSuperview];
-  auto const retryBlock = ^{
-    [self showInQueue];
-    [[MWMStorage sharedStorage] retryDownloadNode:@(self->m_countryId.c_str())];
-  };
-  auto const cancelBlock = ^{ [[MWMStorage sharedStorage] cancelDownloadNode:@(self->m_countryId.c_str())]; };
+  // Every storage event of the failed map (e.g. of each terrain block) comes here: alert only once.
+  if (m_errorAlertCountryId == m_countryId)
+    return;
+  m_errorAlertCountryId = m_countryId;
+  // The viewport, and m_countryId with it, can change while the alert is open.
+  NSString * countryId = @(m_countryId.c_str());
+  auto const retryBlock = ^{ [[MWMStorage sharedStorage] retryDownloadNodeWithAlerts:countryId]; };
+  auto const cancelBlock = ^{ [[MWMStorage sharedStorage] cancelDownloadNode:countryId]; };
   switch (errorCode)
   {
   case NodeErrorCode::NoError: break;
@@ -200,6 +211,7 @@ using namespace storage;
 
 - (void)showDownloading:(CGFloat)progress
 {
+  progress *= AppConstants.maxProgress;
   self.nodeSize.textColor = [UIColor blackSecondaryText];
   self.nodeSize.text = [NSString stringWithFormat:@"%@ %.2f%%", L(@"downloader_downloading"), progress * 100.f];
   self.downloadButton.hidden = YES;
@@ -239,10 +251,10 @@ using namespace storage;
     [self removeFromSuperview];
 }
 
-- (void)processCountry:(NSString *)countryId downloadedBytes:(uint64_t)downloadedBytes totalBytes:(uint64_t)totalBytes
+- (void)processCountry:(NSString *)countryId progress:(MWMStorageProgress)progress
 {
-  if (self.superview && m_countryId == countryId.UTF8String)
-    [self showDownloading:(CGFloat)downloadedBytes / totalBytes];
+  if (self.superview && m_countryId == countryId.UTF8String && progress.mwmTotal > 0)
+    [self showDownloading:(CGFloat)progress.mwmDownloaded / progress.mwmTotal];
 }
 
 #pragma mark - MWMCircularProgressDelegate
@@ -250,10 +262,7 @@ using namespace storage;
 - (void)progressButtonPressed:(nonnull MWMCircularProgress *)progress
 {
   if (progress.state == MWMCircularProgressStateFailed)
-  {
-    [self showInQueue];
-    [[MWMStorage sharedStorage] retryDownloadNode:@(m_countryId.c_str())];
-  }
+    [[MWMStorage sharedStorage] retryDownloadNodeWithAlerts:@(m_countryId.c_str())];
   else
   {
     if (m_autoDownloadCountryId == m_countryId)

@@ -9,6 +9,9 @@
 "type.aerialway.cable_car" = "Teleférico";
 "type.aerialway.chair_lift" = "Telecadeira";
 "type.aerialway.drag_lift" = "Telesquis";
+
+/* A cable car for conveying goods, passengers are usually not allowed */
+"type.aerialway.goods" = "Teleférico de carga";
 "type.aerialway.gondola" = "Telecabine";
 "type.aerialway.mixed_lift" = "Teleférico híbrido";
 "type.aerialway.station" = "Estação de teleférico";
@@ -167,6 +170,9 @@
 /* A weather shelter by the public transport stop. */
 "type.amenity.shelter.public_transport" = "Abrigo";
 
+/* A civil defence shelter that protects people during air raids, missile or drone strikes. */
+"type.amenity.shelter.bomb_shelter" = "Abrigo antiaéreo";
+
 /* Compared to wilderness_hut its smaller and simpler, without a fireplace. */
 "type.amenity.shelter.basic_hut" = "Cabana Básica";
 
@@ -210,6 +216,7 @@
 "type.barrier.city_wall" = "Muro da cidade";
 "type.barrier.cycle_barrier" = "Barreira de bicicletas";
 "type.waterway.ditch" = "Vala de drenagem";
+"type.waterway.ditch.intermittent" = "Vala de drenagem intermitente";
 "type.natural.water.moat" = "Fosso";
 "type.natural.water.wastewater" = "Águas residuais";
 "type.barrier.entrance" = "Entrada";
@@ -407,28 +414,28 @@
 "type.highway" = "Rodovia";
 "type.highway.bridleway" = "Caminho para cavaleiros";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.bridleway.bridge" = "Ponte para cavaleiros";
 "type.highway.bridleway.permissive" = "Caminho para cavaleiros permissivo";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.bridleway.tunnel" = "Túnel para cavaleiros";
 "type.highway.busway" = "Via exclusiva de ônibus";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.busway.bridge" = "Ponte";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.busway.tunnel" = "Túnel";
 "type.highway.bus_stop" = "Ponto de ônibus";
 "type.highway.construction" = "Pista em construção";
 "type.highway.cycleway" = "Ciclovia";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.cycleway.bridge" = "Ponte para ciclistas";
 "type.highway.cycleway.permissive" = "Caminho para ciclistas permissivo";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.cycleway.tunnel" = "Túnel para ciclistas";
 "type.highway.elevator" = "Elevador";
 "type.highway.footway" = "Caminho pedonal";
@@ -436,33 +443,33 @@
 "type.highway.footway.crossing" = "Travessia de pedestres";
 "type.highway.footway.area" = "Área de pedestres";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.footway.bridge" = "Ponte para pedestres";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.footway.tunnel" = "Túnel para pedestres";
 "type.highway.ford" = "Rio raso";
 "type.highway.living_street" = "Zona de coexistência";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.living_street.bridge" = "Ponte";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.living_street.tunnel" = "Túnel rodoviário";
 "type.highway.motorway" = "Rodovia";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.motorway.bridge" = "Ponte rodoviária";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.motorway.tunnel" = "Túnel rodoviário";
 "type.highway.motorway_junction" = "Saída de rodovia";
 "type.highway.motorway_link" = "Acesso a rodovia";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.motorway_link.bridge" = "Ponte";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.motorway_link.tunnel" = "Túnel";
 "type.highway.path" = "Caminho";
 
@@ -474,135 +481,137 @@
 "type.highway.path.bicycle" = "Caminho para ciclistas";
 "type.highway.footway.bicycle" = "Caminho para ciclistas";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.path.bridge" = "Ponte";
 "type.highway.path.horse" = "Caminho para cavaleiros";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.path.tunnel" = "Túnel";
 "type.highway.pedestrian" = "Rua pedonal";
-"type.highway.pedestrian.area" = "Pedestrian Area";
+"type.highway.pedestrian.area" = "Rua pedonal";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.pedestrian.bridge" = "Ponte para pedestres";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.pedestrian.tunnel" = "Túnel para pedestres";
-"type.highway.platform" = "Plataforma de transporte público";
+
+/* Short label for a place where passengers wait for, board or leave public transport (bus, tram, train, metro, ferry, taxi, aerialway). Also used for highway=platform; keep the label generic. A raised platform may be absent. Do not translate as a software platform or a theatre stage. */
+"type.highway.platform" = "Plataforma";
 "type.highway.primary" = "Estrada";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.primary.bridge" = "Ponte";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.primary.tunnel" = "Túnel rodoviário";
 "type.highway.primary_link" = "Rampa de Estrada Primária";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.primary_link.bridge" = "Ponte";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.primary_link.tunnel" = "Túnel";
 "type.highway.raceway" = "Pista de corrida";
 "type.highway.residential" = "Rua residencial";
 "type.highway.residential.area" = "Rua residencial";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.residential.bridge" = "Ponte";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.residential.tunnel" = "Túnel";
 "type.highway.rest_area" = "Área de descanso";
 "type.highway.road" = "Estrada";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.road.bridge" = "Ponte";
 
 /* A bridge structure outline. */
 "type.man_made.bridge" = "Ponte";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.road.tunnel" = "Túnel";
 "type.highway.secondary" = "Estrada secundária";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.secondary.bridge" = "Ponte";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.secondary.tunnel" = "Túnel";
 "type.highway.secondary_link" = "Rampa de acesso à estrada secundária";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.secondary_link.bridge" = "Ponte";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.secondary_link.tunnel" = "Túnel";
 "type.highway.service" = "Estrada de serviço";
 "type.highway.service.area" = "Estrada de serviço";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.service.bridge" = "Ponte";
 "type.highway.service.driveway" = "Via de acesso";
 "type.highway.service.parking_aisle" = "Corredor de estacionamento";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.service.tunnel" = "Túnel";
 "type.highway.services" = "Área de serviço";
 "type.highway.speed_camera" = "Radar de velocidade";
 "type.highway.steps" = "Escadaria";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.steps.bridge" = "Ponte";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.steps.tunnel" = "Túnel";
 "type.highway.ladder" = "Escada";
 "type.highway.tertiary" = "Estrada Terciária";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.tertiary.bridge" = "Ponte";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.tertiary.tunnel" = "Túnel";
 "type.highway.tertiary_link" = "Rampa de acesso à estrada terciária";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.tertiary_link.bridge" = "Ponte";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.tertiary_link.tunnel" = "Túnel";
 "type.highway.track" = "Trilha";
 "type.highway.track.area" = "Trilha";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.track.bridge" = "Ponte";
 "type.highway.track.grade1" = "Trilha";
 "type.highway.track.no.access" = "Trilha";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.track.tunnel" = "Túnel";
 "type.highway.traffic_signals" = "Semáforos";
 "type.highway.trunk" = "Estrada Troncal";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.trunk.bridge" = "Ponte";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.trunk.tunnel" = "Túnel";
 "type.highway.trunk_link" = "Rampa de acesso à estrada Tronco";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.trunk_link.bridge" = "Ponte";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.trunk_link.tunnel" = "Túnel";
 "type.highway.unclassified" = "Via Local ou Estrada Vicinal";
 "type.highway.unclassified.area" = "Via Local ou Estrada Vicinal";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.unclassified.bridge" = "Ponte";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.unclassified.tunnel" = "Túnel";
 "type.area_highway.cycleway" = "Ciclovia";
 "type.area_highway.footway" = "Caminho pedonal";
@@ -718,14 +727,15 @@
 "type.junction.roundabout" = "Rotatória";
 "type.landuse" = "Uso do solo";
 "type.landuse.allotments" = "Horta comunitária";
-"type.landuse.basin" = "Reservatório";
+"type.landuse.basin" = "Bacia";
+"type.landuse.basin.intermittent" = "Bacia intermitente";
 "type.landuse.brownfield" = "Terreno industrial devoluto";
 
 /* In most (European) countries, сemeteries are usually independent of places of worship (e.g. military cemeteries), while grave yards are usually the yard of a place of worship. */
-"type.landuse.cemetery" = "Cemetery";
+"type.landuse.cemetery" = "Cemitério";
 
 /* In most (European) countries, сemeteries are usually independent of places of worship (e.g. military cemeteries), while grave yards are usually the yard of a place of worship. */
-"type.landuse.cemetery.christian" = "Christian Cemetery";
+"type.landuse.cemetery.christian" = "Cemitério cristão";
 "type.landuse.religious" = "Adro de igreja";
 "type.landuse.churchyard" = "Adro de igreja";
 "type.landuse.commercial" = "Área comercial";
@@ -751,7 +761,6 @@
 "type.landuse.quarry" = "Pedreira";
 "type.landuse.railway" = "Área ferroviária";
 "type.landuse.recreation_ground" = "Área de lazer";
-"type.landuse.reservoir" = "Água";
 "type.landuse.residential" = "Área residencial";
 "type.landuse.retail" = "Área de varejo";
 "type.landuse.salt_pond" = "Salinas";
@@ -773,6 +782,7 @@
 "type.leisure.ice_rink" = "Rinque de patinação";
 "type.leisure.marina" = "Marina";
 "type.leisure.nature_reserve" = "Reserva natural";
+"type.leisure.bird_hide" = "Observatório de aves";
 "type.leisure.outdoor_seating" = "Assentos ao ar livre";
 "type.leisure.firepit" = "Pira";
 "type.leisure.park" = "Parque";
@@ -807,6 +817,9 @@
 "type.man_made.pier" = "Píer";
 "type.man_made.pipeline" = "Tubulação";
 "type.man_made.pipeline.overground" = "Pipeline aéreo";
+
+/* A covered water storage reservoir, usually for drinking water */
+"type.man_made.reservoir_covered" = "Reservatório coberto";
 "type.man_made.silo" = "Silo";
 "type.man_made.storage_tank" = "Tanque de armazenagem";
 "type.man_made.surveillance" = "Câmara de vigilância";
@@ -829,6 +842,9 @@
 "type.man_made.water_tower" = "Torre de água";
 "type.man_made.water_well" = "Poço de água";
 "type.man_made.water_well.drinking_water_no" = "Poço de água não potável";
+
+/* A facility that treats and supplies drinking water */
+"type.man_made.water_works" = "Estação de tratamento de água";
 "type.man_made.windmill" = "Moinho de vento";
 "type.man_made.works" = "Fábrica";
 
@@ -870,12 +886,15 @@
 "type.natural.water.lock" = "Eclusa";
 "type.natural.water.pond" = "Lagoa";
 "type.natural.water.reservoir" = "Reservatório";
-"type.natural.water.basin" = "Reservatório";
+"type.natural.water.basin" = "Bacia";
 "type.natural.water.river" = "Rio";
+"type.natural.water.intermittent" = "Corpo de água intermitente";
 "type.natural.land" = "Terra";
 "type.natural.meadow" = "Pradaria";
 "type.natural.orchard" = "Pomar";
 "type.natural.peak" = "Pico";
+"type.natural.hill" = "Colina";
+"type.natural.arch" = "Arco de Pedra";
 "type.natural.saddle" = "Sela de montanha";
 "type.natural.rock" = "Rocha";
 "type.natural.scrub" = "Matagal";
@@ -973,7 +992,9 @@
 "type.psurface.unpaved_bad" = "Superfície não pavimentada ruim";
 "type.psurface.unpaved_good" = "Superfície não pavimentada boa";
 "type.public_transport" = "Transporte público";
-"type.public_transport.platform" = "Plataforma de transporte público";
+
+/* Short label for a place where passengers wait for, board or leave public transport (bus, tram, train, metro, ferry, taxi, aerialway). Also used for highway=platform; keep the label generic. A raised platform may be absent. Do not translate as a software platform or a theatre stage. */
+"type.public_transport.platform" = "Plataforma";
 "type.railway" = "Ferrovia";
 "type.railway.abandoned" = "Ferrovia abandonada";
 "type.railway.abandoned.bridge" = "Ferrovia abandonada";
@@ -1334,6 +1355,9 @@
 "type.shop.greengrocer" = "Quitanda";
 "type.shop.grocery" = "Mercearia";
 "type.shop.hairdresser" = "Cabeleireiro(a)";
+
+/* Traditional men's haircuts and beard trimming */
+"type.shop.hairdresser.barber" = "Barbearia";
 "type.shop.hardware" = "Loja de ferragens";
 "type.shop.health_food" = "Loja de alimentos saudáveis";
 "type.shop.hearing_aids" = "Loja de aparelhos auditivos";
@@ -1459,6 +1483,7 @@
 "type.sport.rugby_union" = "Rugby";
 "type.sport.running" = "Corrida";
 "type.sport.softball" = "Softbol";
+"type.sport.pilates" = "Pilates";
 "type.tourism" = "Turismo";
 "type.tourism.aquarium" = "Aquário";
 
@@ -1515,22 +1540,25 @@
 "type.waterway" = "Curso de água";
 "type.waterway.access_point" = "Ponto de acesso à hidrovia";
 "type.waterway.canal" = "Canal";
+"type.waterway.canal.intermittent" = "Canal intermitente";
 "type.waterway.canal.tunnel" = "Túnel de canal";
 "type.waterway.fish_pass" = "Escada de peixes";
+"type.waterway.fish_pass.intermittent" = "Escada de peixes intermitente";
 "type.waterway.dam" = "Represa";
 "type.barrier.ditch" = "Vala";
 "type.natural.water.ditch" = "Vala de drenagem";
 "type.waterway.ditch.tunnel" = "Bueiro";
 "type.waterway.dock" = "Doca";
 "type.waterway.drain" = "Valeta de drenagem";
+"type.waterway.drain.intermittent" = "Valeta de drenagem intermitente";
 "type.natural.water.drain" = "Valeta de drenagem";
 "type.waterway.drain.tunnel" = "Bueiro";
 "type.waterway.lock_gate" = "Comporta de eclusa";
 "type.waterway.river" = "Rio";
+"type.waterway.river.intermittent" = "Rio intermitente";
 "type.waterway.river.tunnel" = "Rio";
 "type.waterway.stream" = "Ribeiro";
-"type.waterway.stream.ephemeral" = "Ribeiro efémero";
-"type.waterway.stream.intermittent" = "Ribeiro sasonal";
+"type.waterway.stream.intermittent" = "Ribeiro intermitente";
 "type.waterway.stream.tunnel" = "Ribeiro";
 "type.waterway.waterfall" = "Cachoeira";
 "type.waterway.weir" = "Açude";
@@ -1573,6 +1601,7 @@
 
 /* https://wiki.openstreetmap.org/wiki/Key:social_facility */
 "type.amenity.social_facility" = "Unidade de assistência social";
+"type.amenity.stage" = "Palco";
 
 /* https://wiki.openstreetmap.org/wiki/Tag:emergency=emergency_ward_entrance */
 "type.emergency.emergency_ward_entrance" = "Entrada da ala de emergência";
@@ -1605,6 +1634,9 @@
 "type.man_made.monitoring_station.weather" = "Estação de monitoramento meteorológico";
 "type.amenity.student_accommodation" = "Acomodação para estudantes";
 "type.craft.watchmaker" = "Relojoeiro";
+
+/* A workshop that makes and installs windows */
+"type.craft.window_construction" = "Fabricação de janelas";
 "type.xmas_feature.market" = "Mercado de Natal";
 "type.xmas_feature.tree" = "Árvore de Natal";
 "type.amenity.hookah_lounge" = "Lounge de narguilé";

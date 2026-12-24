@@ -4,10 +4,11 @@
 #include "coding/zip_creator.hpp"
 #include "coding/zip_reader.hpp"
 
-#include "base/logging.hpp"
 #include "base/macros.hpp"
+#include "base/scope_guard.hpp"
 
-#include <exception>
+#include "3party/minizip/minizip.hpp"
+
 #include <string>
 
 namespace zip_reader_test
@@ -35,44 +36,18 @@ UNIT_TEST(ZipReaderSmoke)
     f.Write(zipBytes, ARRAY_SIZE(zipBytes) - 1);
   }
 
-  bool noException = true;
-  try
   {
     ZipFileReader r(ZIPFILE, "test.txt");
     string s;
     r.ReadAsString(s);
     TEST_EQUAL(s, "Test\n", ("Invalid zip file contents"));
   }
-  catch (exception const & e)
-  {
-    noException = false;
-    LOG(LERROR, (e.what()));
-  }
-  TEST(noException, ("Unhandled exception"));
 
   // invalid zip
-  noException = true;
-  try
-  {
-    ZipFileReader r("some_nonexisting_filename", "test.txt");
-  }
-  catch (exception const &)
-  {
-    noException = false;
-  }
-  TEST(!noException, ());
+  TEST_THROW(ZipFileReader r("some_nonexisting_filename", "test.txt"), Reader::OpenException, ());
 
   // invalid file inside zip
-  noException = true;
-  try
-  {
-    ZipFileReader r(ZIPFILE, "test");
-  }
-  catch (exception const &)
-  {
-    noException = false;
-  }
-  TEST(!noException, ());
+  TEST_THROW(ZipFileReader r(ZIPFILE, "test"), ZipFileReader::LocateZipException, ());
 
   FileWriter::DeleteFileX(ZIPFILE);
 }
@@ -89,8 +64,8 @@ UNIT_TEST(ZipReaderExactNameMatch)
   }
 
   TEST_NO_THROW({ ZipFileReader const r(ZIPFILE, "test.txt"); }, ());
-  // A different-case name must not resolve to "test.txt" (throws LocateZipException).
-  TEST_ANY_THROW({ ZipFileReader const r(ZIPFILE, "Test.txt"); }, ());
+  // A different-case name must not resolve to "test.txt".
+  TEST_THROW(ZipFileReader const r(ZIPFILE, "Test.txt"), ZipFileReader::LocateZipException, ());
 
   FileWriter::DeleteFileX(ZIPFILE);
 }
@@ -107,7 +82,7 @@ UNIT_TEST(ZipReaderWildcardNameMatch)
   TEST(CreateZipFromFiles({FILE}, {"test.*"}, ZIPFILE), ());
 
   TEST_NO_THROW({ ZipFileReader const r(ZIPFILE, "test.*"); }, ());
-  TEST_ANY_THROW({ ZipFileReader const r(ZIPFILE, "test.txt"); }, ());
+  TEST_THROW(ZipFileReader const r(ZIPFILE, "test.txt"), ZipFileReader::LocateZipException, ());
 
   FileWriter::DeleteFileX(ZIPFILE);
   FileWriter::DeleteFileX(FILE);
@@ -165,35 +140,44 @@ UNIT_TEST(ZipFilesList)
   }
   TEST(!ZipFileReader::IsZip(ZIPFILE_INVALID), ());
 
-  try
-  {
-    ZipFileReader::FileList files;
-    ZipFileReader::FilesList(ZIPFILE, files);
+  ZipFileReader::FileList files;
+  ZipFileReader::FilesList(ZIPFILE, files);
+  TEST_EQUAL(files.size(), 3, ());
+  TEST_EQUAL(files[0].first, "1.txt", ());
+  TEST_EQUAL(files[0].second, 2, ());
+  TEST_EQUAL(files[1].first, "2.txt", ());
+  TEST_EQUAL(files[1].second, 2, ());
+  TEST_EQUAL(files[2].first, "3.ttt", ());
+  TEST_EQUAL(files[2].second, 2, ());
 
-    TEST_EQUAL(files.size(), 3, ());
-    TEST_EQUAL(files[0].first, "1.txt", ());
-    TEST_EQUAL(files[0].second, 2, ());
-    TEST_EQUAL(files[1].first, "2.txt", ());
-    TEST_EQUAL(files[1].second, 2, ());
-    TEST_EQUAL(files[2].first, "3.ttt", ());
-    TEST_EQUAL(files[2].second, 2, ());
-  }
-  catch (exception const & e)
-  {
-    TEST(false, ("Can't get list of files inside zip", e.what()));
-  }
-
-  try
-  {
-    ZipFileReader::FileList files;
-    ZipFileReader::FilesList(ZIPFILE_INVALID, files);
-    TEST(false, ("This test shouldn't be reached - exception should be thrown"));
-  }
-  catch (exception const &)
-  {}
+  TEST_THROW(ZipFileReader::FilesList(ZIPFILE_INVALID, files), ZipFileReader::OpenZipException, ());
 
   FileWriter::DeleteFileX(ZIPFILE_INVALID);
   FileWriter::DeleteFileX(ZIPFILE);
+}
+
+UNIT_TEST(ZipFilesListPreservesZip64Size)
+{
+  string const ZIPFILE = "list_zip64_test.zip";
+  SCOPE_GUARD(fileGuard, [&] { FileWriter::DeleteFileX(ZIPFILE); });
+  uint64_t constexpr kUncompressedSize = (uint64_t{1} << 32) + 5;
+  {
+    auto const zip = zipOpen64(ZIPFILE.c_str(), APPEND_STATUS_CREATE);
+    TEST(zip != nullptr, ());
+    SCOPE_GUARD(zipGuard, [&] { zipClose(zip, nullptr); });
+    // Raw mode lets us declare a size of 4 GiB + 5 bytes without writing the payload.
+    // Only the directory listing is tested; this synthetic entry cannot be extracted.
+    TEST_EQUAL(zipOpenNewFileInZip2_64(zip, "large.bin", nullptr, nullptr, 0, nullptr, 0, nullptr,
+                                       0 /* compression method */, 0 /* level */, 1 /* raw */, 1 /* zip64 */),
+               ZIP_OK, ());
+    TEST_EQUAL(zipCloseFileInZipRaw64(zip, kUncompressedSize, 0 /* crc */), ZIP_OK, ());
+  }
+
+  ZipFileReader::FileList files;
+  ZipFileReader::FilesList(ZIPFILE, files);
+  TEST_EQUAL(files.size(), 1, ());
+  TEST_EQUAL(files[0].first, "large.bin", ());
+  TEST_EQUAL(files[0].second, kUncompressedSize, ("A 32-bit FileList size would truncate this to 5 bytes"));
 }
 
 /// Compressed zip file with 2 files in assets folder:

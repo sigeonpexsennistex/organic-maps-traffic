@@ -4,6 +4,7 @@
 
 #include "kml/serdes.hpp"
 #include "kml/serdes_binary.hpp"
+#include "kml/serdes_common.hpp"
 #include "kml/serdes_geojson.hpp"
 #include "kml/serdes_gpx.hpp"
 
@@ -214,94 +215,6 @@ constexpr auto kFeatureTypeToBookmarkMatchInfo = []() consteval
   return arr;
 }();
 
-void ValidateKmlData(std::unique_ptr<kml::FileData> & data)
-{
-  if (!data)
-    return;
-
-  for (auto & t : data->m_tracksData)
-    if (t.m_layers.empty())
-      t.m_layers.emplace_back(kml::KmlParser::GetDefaultTrackLayer());
-}
-
-/// @todo(KK): This code is a temporary solution for the filtering the duplicated points in KMLs.
-/// When the deserealizer reads the data from the KML that uses <gx:Track>
-/// as a first step will be parsed the list of the timestamps <when> and than the list of the coordinates <gx:coord>.
-/// So the filtering can be done only when all the data is parsed.
-void RemoveDuplicatedTrackPoints(std::unique_ptr<kml::FileData> & data)
-{
-  for (auto & trackData : data->m_tracksData)
-  {
-    auto const & geometry = trackData.m_geometry;
-    kml::MultiGeometry validGeometry;
-
-    for (size_t lineIndex = 0; lineIndex < geometry.m_lines.size(); ++lineIndex)
-    {
-      auto const & line = geometry.m_lines[lineIndex];
-      auto const & timestamps = geometry.m_timestamps[lineIndex];
-
-      if (line.empty())
-      {
-        LOG(LWARNING, ("Empty line in track:", trackData.m_name[kml::kDefaultLang]));
-        continue;
-      }
-
-      bool const hasTimestamps = geometry.HasTimestampsFor(lineIndex);
-      if (hasTimestamps && timestamps.size() != line.size())
-        MYTHROW(kml::DeserializerKml::DeserializeException,
-                ("Timestamps count", timestamps.size(), "doesn't match points count", line.size()));
-
-      validGeometry.m_lines.emplace_back();
-      validGeometry.m_timestamps.emplace_back();
-
-      auto & validLine = validGeometry.m_lines.back();
-      validLine.reserve(line.size());
-      auto & validTimestamps = validGeometry.m_timestamps.back();
-      validTimestamps.reserve(timestamps.size());
-
-      /// @todo Can rewrite with unique loop analog to filter existing geometry and avoid new vectors allocation.
-      for (size_t pointIndex = 0; pointIndex < line.size(); ++pointIndex)
-      {
-        auto const & currPoint = line[pointIndex];
-
-        // We don't expect vertical surfaces, so do not compare heights here.
-        // Will get a lot of duplicating points otherwise after import some user KMLs.
-        // https://github.com/organicmaps/organicmaps/issues/3895
-        if (validLine.empty() || !AlmostEqualAbs(validLine.back().GetPoint(), currPoint.GetPoint(), kMwmPointAccuracy))
-        {
-          validLine.push_back(currPoint);
-          if (hasTimestamps)
-            validTimestamps.push_back(timestamps[pointIndex]);
-        }
-      }
-
-      if (validLine.size() < 2)
-      {
-        validGeometry.m_lines.pop_back();
-        validGeometry.m_timestamps.pop_back();
-        LOG(LWARNING, ("Degenerated line in track:", trackData.m_name[kml::kDefaultLang]));
-      }
-    }
-
-    trackData.m_geometry = std::move(validGeometry);
-  }
-
-  std::set<kml::LocalId> removedIds;
-  base::EraseIf(data->m_tracksData, [&removedIds](kml::TrackData const & td)
-  {
-    if (!td.m_geometry.IsValid())
-    {
-      removedIds.insert(td.m_localId);
-      return true;
-    }
-    return false;
-  });
-
-  if (!removedIds.empty())
-    for (auto & bm : data->m_bookmarksData)
-      base::EraseIf(bm.m_boundTracks, [&removedIds](kml::LocalId id) { return removedIds.contains(id); });
-}
-
 bool IsBadCharForPath(strings::UniChar c)
 {
   if (c < ' ')
@@ -442,11 +355,7 @@ std::string const kDefaultBookmarksFileName = "Bookmarks";
 // to file name to build names for all unnamed tracks
 void FillEmptyNames(std::unique_ptr<kml::FileData> & kmlData, std::string const & file)
 {
-  auto start = file.find_last_of('/') + 1;
-  auto end = file.find_last_of('.');
-  if (end == std::string::npos)
-    end = file.size();
-  auto const name = file.substr(start, end - start);
+  auto const name = base::GetNameFromFullPathWithoutExt(file);
 
   if (kmlData->m_categoryData.m_name.empty())
     kmlData->m_categoryData.m_name[kml::kDefaultLang] = name;
@@ -550,6 +459,10 @@ std::vector<std::string> GetKMLOrGPXFilesPathsToLoad(std::string const & filePat
   // Copy or convert or unpack (kmz) file from 'filePath' to GetBookmarksDirectory folder.
   if (auto const fileType = GetFileType(filePath))
   {
+    // An import can arrive before a bookmark save creates the directory.
+    if (!Platform::MkDirChecked(GetBookmarksDirectory()))
+      return {};
+
     switch (*fileType)
     {
     case FileType::Kml:
@@ -601,8 +514,7 @@ std::unique_ptr<kml::FileData> LoadKmlData(Reader const & reader, FileType fileT
     {
       CHECK(false, ("Not supported FileType"));
     }
-    ValidateKmlData(data);
-    RemoveDuplicatedTrackPoints(data);
+    kml::NormalizeImportedTracks(*data);
   }
   catch (Reader::Exception const & e)
   {
@@ -737,8 +649,6 @@ void ResetIds(kml::FileData & kmlData)
     bmData.m_id = kml::kInvalidMarkId;
   for (auto & trackData : kmlData.m_tracksData)
     trackData.m_id = kml::kInvalidTrackId;
-  for (auto & compilationData : kmlData.m_compilationsData)
-    compilationData.m_id = kml::kInvalidMarkGroupId;
 }
 
 static bool TruncType(std::string_view & type)
@@ -798,7 +708,8 @@ std::string GetLocalizedBookmarkBaseType(BookmarkBaseType type)
   case BookmarkBaseType::Hotel: return platform::GetLocalizedString("hotels");
   case BookmarkBaseType::Animals: return platform::GetLocalizedString("animals");
   case BookmarkBaseType::Building: return platform::GetLocalizedString("buildings");
-  case BookmarkBaseType::Entertainment: return platform::GetLocalizedString("entertainment");
+  // No dedicated string; the search category name matches exactly.
+  case BookmarkBaseType::Entertainment: return platform::GetLocalizedString("category_entertainment");
   case BookmarkBaseType::Exchange: return platform::GetLocalizedString("money");
   case BookmarkBaseType::Food: return platform::GetLocalizedString("food_places");
   case BookmarkBaseType::Gas: return platform::GetLocalizedString("fuel_places");
@@ -811,7 +722,8 @@ std::string GetLocalizedBookmarkBaseType(BookmarkBaseType type)
   case BookmarkBaseType::Shop: return platform::GetLocalizedString("shops");
   case BookmarkBaseType::Sights: return platform::GetLocalizedString("tourist_places");
   case BookmarkBaseType::Swim: return platform::GetLocalizedString("swim_places");
-  case BookmarkBaseType::Water: return platform::GetLocalizedString("water");
+  // No dedicated string; the search category name matches exactly.
+  case BookmarkBaseType::Water: return platform::GetLocalizedString("category_water");
   case BookmarkBaseType::Count: CHECK(false, ("Invalid bookmark base type")); return {};
   }
   UNREACHABLE();
@@ -828,4 +740,19 @@ void ExpandRectForPreview(m2::RectD & rect)
     return;
 
   rect.Scale(df::kBoundingBoxScale);
+}
+
+dp::Color GetAreaColor(kml::AreaStyle const & style)
+{
+  dp::Color const fill(style.m_fillColor);
+  auto const color = style.m_fill && fill.GetAlpha() > 0 ? fill : dp::Color(style.m_outlineColor);
+  return {color.GetRed(), color.GetGreen(), color.GetBlue()};
+}
+
+void SetAreaColor(kml::AreaStyle & style, dp::Color color)
+{
+  auto const recolor = [&color](uint32_t & rgba)
+  { rgba = dp::Color(color.GetRed(), color.GetGreen(), color.GetBlue(), dp::Color(rgba).GetAlpha()).GetRGBA(); };
+  recolor(style.m_fillColor);
+  recolor(style.m_outlineColor);
 }

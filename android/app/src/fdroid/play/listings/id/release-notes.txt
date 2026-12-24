@@ -1,9 +1,9 @@
-FITUR BARU:
-• Antarmuka pengguna pencarian dan perhitungan rute telah diperbarui
-• Perhitungan rute transportasi umum (bus, trem, kereta bawah tanah, kereta ringan)
-• Rute alternatif tercepat dan terpendek
-• Peringatan rute mengenai tangga, gerbang, dan gerbang angkat
-• Pilih warna apa pun untuk penanda
-• Dukungan untuk koordinat UK OS Grid, Irish Grid, dan ITM
-• Aktifkan Citra Satelit di pengaturan Organic Maps dengan URL server ubin raster khusus
-…selengkapnya di omaps.org/id/news
+• Pilih titik awal di peta atau profil elevasi dan ikuti trek tersimpan ke arah mana pun
+• Pencarian lebih cepat, hasil alamat yang lebih baik di AS dan Kanada
+• Data OSM: 2 Desember
+• Hindari tangga saat berjalan atau bersepeda, serta jalan tak beraspal saat bersepeda
+• Jalur yang sulit saat berjalan kaki: peringatan dan opsi untuk menghindarinya
+• Perekaman jalur yang lebih baik dan pemulihan GPS
+• Perbaikan Android Auto
+• Animasi peta lebih cepat dan lancar
+Selengkapnya di omaps.org/id/news

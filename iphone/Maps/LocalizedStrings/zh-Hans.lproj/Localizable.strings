@@ -16,7 +16,7 @@
 /* Choose measurement on first launch alert - choose metric system button */
 "kilometres" = "公里";
 
-/* Choose measurement on first launch alert - choose imperial system button */
+/* Imperial measurement option: 1 mile = 1609.344 m; Swedish/Norwegian "mil" = 10 km */
 "miles" = "英里";
 
 /* Update maps later button text */
@@ -45,9 +45,6 @@
 "close" = "关闭";
 "download" = "下载";
 
-/* REMOVE THIS STRING AFTER REFACTORING */
-"continue_button" = "继续";
-
 /* "Add new bookmark list" dialog title */
 "add_new_set" = "添加新的书签列表";
 
@@ -59,6 +56,9 @@
 
 /* "Bookmarks and Tracks" dialog title. Also used in iPhone home screen quick actions. */
 "bookmarks_and_tracks" = "书签和轨迹";
+
+/* Add bookmark dialog - bookmark name */
+"name" = "名称";
 
 /* Editor title above street and house number, duplicates [type.building.address] in types_strings.txt */
 "address" = "地址";
@@ -115,7 +115,7 @@
 /* Search category sight seeings and touristic attractions; any changes should be duplicated in categories.txt @category_tourism! */
 "category_tourism" = "旅游景点";
 
-/* Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! */
+/* Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! Also a bookmarks list group header when sorting by type. */
 "category_entertainment" = "娱乐";
 
 /* Search category for ATMs; any changes should be duplicated in categories.txt @category_atm! */
@@ -148,7 +148,7 @@
 /* Search category for recycling; any changes should be duplicated in categories.txt @category_recycling! */
 "category_recycling" = "回收";
 
-/* Search category for water; any changes should be duplicated in categories.txt @category_water! also used to sort bookmarks by type */
+/* Search category for water; any changes should be duplicated in categories.txt @category_water! Also a bookmarks list group header when sorting by type. */
 "category_water" = "水";
 
 /* Search category for RV facilities; any changes should be duplicated in categories.txt @category_rv! */
@@ -174,11 +174,23 @@
 /* Warning message when doing search around current position */
 "unknown_current_position" = "您的位置尚未确定";
 
-/* Subject for emailed bookmark */
-"bookmark_share_email_subject" = "嘿，看看我在 Organic Maps 上标记的图钉吧！";
+/* Text shown before a shared "my position" link, and the email subject when sharing the current location. */
+"share_my_position" = "我在 Organic Maps 上的位置";
 
-/* Subject for emailed position */
-"my_position_share_email_subject" = "嗨，到 Organic Maps 查看我当前的位置！";
+/* Email subject when sharing a place. %1$@ is the place name or address. */
+"share_place_subject" = "%1$@ - Organic Maps";
+
+/* Email subject when sharing a place that has no name or address. */
+"share_place_subject_default" = "Organic Maps 上的地点";
+
+/* Shared email link text; opens the shared place in Organic Maps or in a web browser. */
+"share_open_in_om_or_browser" = "在 Organic Maps 或浏览器中打开";
+
+/* Shared email link text; leads to the Organic Maps download page. */
+"share_get_om" = "获取 Organic Maps";
+
+/* Title for the "Open in Another App" button on the PlacePage; also shared email link text: opens the shared place in another (geo:) maps app. */
+"open_in_app" = "在另一个应用中打开";
 
 /* Share by email button text, also used in editor and About. */
 "email" = "电子邮件";
@@ -192,9 +204,16 @@
 /* Title for tracks category in bookmarks manager */
 "tracks_title" = "轨迹";
 
+/* Title for the section of imported polygon areas (zones or regions) in a bookmark list */
+"areas_title" = "区域";
+
+/* Placeholder for an imported polygon area without a name. */
+"unnamed_area" = "无名称";
+
 /* Length of track in cell that describes route */
 "length" = "长度";
 "share_my_location" = "分享我的位置";
+"prefs_group_network" = "网络";
 "prefs_group_route" = "导航";
 
 /* Setting name which enables or disables zoom buttons on the map screen. */
@@ -251,8 +270,14 @@
 /* Settings «Navigation» category: «Voice language» footer */
 "pref_tts_download_voices_description" = "要下载更高质量的语音，请打开“设置”App，然后前往“辅助功能”→“VoiceOver”→“语音”→“声音”。";
 
-/* Settings «Route» category: «Test Voice Directions» title */
-"pref_tts_test_voice_title" = "测试语音指令（TTS，文本转语音系统）";
+/* Header above Apple's group of novelty text-to-speech voices (Bells, Bubbles, Zarvox...), shown after the regional voice sections and Eloquence group. Use Apple's term for this group from Settings > Accessibility > VoiceOver > Speech. */
+"pref_tts_voice_group_novelty" = "Novelty";
+
+/* Accessibility label of the button that plays a sample of a text-to-speech voice. */
+"pref_tts_voice_preview_play" = "Play sample";
+
+/* Accessibility label of the button that stops the sample of a text-to-speech voice being played. */
+"pref_tts_voice_preview_stop" = "Stop sample";
 "pref_map_auto_zoom" = "自动缩放";
 "placepage_distance" = "距离";
 "search_show_on_map" = "在地图上查看";
@@ -373,9 +398,6 @@
 /* blue gray color */
 "blue_gray" = "蓝灰色";
 
-/* place preview title */
-"info" = "信息";
-
 /* Prints version number in About dialog */
 "version" = "Organic Maps 版本：%@";
 
@@ -387,9 +409,6 @@
 
 /* Settings "Appearance" category: "Dark" title, should be consistent with the pref_appearance_title translation. */
 "pref_appearance_dark" = "深色";
-
-/* Title for "Other" section in TTS settings. */
-"pref_tts_other_section_title" = "其他";
 
 /* Tex label above the Donate button */
 "donate_description" = "向数百万用户赠送无广告的免费地图！";
@@ -408,9 +427,6 @@
 
 /* Alert title */
 "email_error_title" = "电子邮件发送失败";
-
-/* Settings item title */
-"pref_calibration_title" = "指南针校准";
 
 /* Downloaded maps category */
 "downloader_available_maps" = "可用";
@@ -509,6 +525,8 @@
 "twentyfour_seven" = "24/7 全天候营业";
 "day_off_today" = "今天不营业";
 "day_off" = "不营业";
+"midnight" = "午夜";
+"noon" = "中午";
 "today" = "今天";
 "opens_in" = "将于 %@ 后营业";
 "closes_in" = "将于 %@ 后不营业";
@@ -535,7 +553,6 @@
 
 /* login text field */
 "email_or_username" = "电子邮件或用户名";
-"level" = "楼层";
 "downloader_delete_map_dialog" = "所有对地图的修改都将与地图一起被删除。";
 "downloader_update_maps" = "更新地图";
 "downloader_search_field_hint" = "搜索地图";
@@ -586,15 +603,22 @@
 
 /* abbreviation for kilometers per hour */
 "kilometers_per_hour" = "公里每小时";
+
+/* Short label for miles per hour (1 mile = 1609.344 m), placed after a number; e.g. mph or mi/h */
 "miles_per_hour" = "英里每小时";
+
+/* Short label for hours (time unit), placed after a number */
 "hour" = "小时";
+
+/* Short label for minutes (time unit), placed after a number */
 "minute" = "分钟";
+
+/* Short label for days (time unit), placed after a number */
 "day" = "天";
+
+/* Short label for seconds (time unit), placed after a number */
 "second" = "秒";
 "placepage_more_button" = "更多";
-
-/* A disable button text in the explanation dialog that opens hotel details page on Kayak website. */
-"placepage_edit_bookmark_button" = "编辑书签";
 "placepage_personal_notes_hint" = "个人备注（文字或 html）";
 "editor_comment_hint" = "备注…";
 "editor_reset_edits_message" = "重置所有本地更改？";
@@ -639,11 +663,13 @@
 "traffic_data_unavailable" = "交通数据不可用";
 "enable_logging" = "启用日志记录";
 "transliteration_title" = "拉丁字母音译";
-"planning_route_manage_route" = "管理路线";
-"button_plan" = "规划";
 "placepage_remove_stop" = "删除站点";
-"placepage_add_stop" = "添加经停点";
-"saved" = "已保存";
+
+/* Keep it short: route planner button below the destination, PlacePage button, search field hint and full-screen map point picker title shown while choosing another destination. The picked place becomes the new destination, the previous one becomes a stop. */
+"route_add_destination" = "添加目的地";
+
+/* Keep it short: PlacePage button, search field hint and full-screen map point picker title shown while choosing a new intermediate stop of a route. */
+"placepage_add_stop" = "添加途经点";
 "error_enter_correct_name" = "请输入正确的名称";
 "bookmark_lists" = "列表";
 
@@ -661,6 +687,9 @@
 "bookmarks_error_title_list_name_already_taken" = "这个名称已经被使用了";
 "profile" = "OpenStreetMap 资料";
 "restore" = "恢复";
+
+/* Settings privacy group in settings screen */
+"privacy" = "隐私";
 "privacy_policy" = "隐私政策";
 "terms_of_use" = "使用条款";
 
@@ -672,6 +701,8 @@
 
 /* Map layers menu: toggle button for the satellite imagery layer */
 "button_layer_satellite" = "卫星";
+
+/* Subway map layer button; also the spoken name of the subway (metro, underground) transport type, read by screen readers before a line number on transit line badges. */
 "button_layer_subway" = "地铁";
 "layers_title" = "地图样式和图层";
 
@@ -713,7 +744,25 @@
 "show_to_the_right" = "右侧显示";
 "show_at_the_bottom" = "底部显示";
 "enable_logging_warning_message" = "临时启用此选项，以便使用“报告错误”功能在帮助对话框中记录并手动发送详细诊断日志给我们。日志可能包含位置信息。";
+
+/* Driving profile in routing options settings. */
+"routing_options_driving" = "驾车";
+
+/* Cycling profile in routing options settings. */
+"routing_options_cycling" = "骑行";
+
+/* Walking profile in routing options settings; also the label of a walking leg in transit route details. */
+"routing_options_walking" = "步行";
+
+/* Section heading for routing settings shared by every routing mode. */
+"routing_options_all_modes" = "所有出行方式";
 "driving_options_title" = "绕行设置";
+
+/* Routing setting that automatically reorders intermediate stops */
+"route_optimization" = "路线优化";
+
+/* Explains that route optimization automatically reorders intermediate stops */
+"route_optimization_description" = "自动重新排列经停点，以生成更高效的路线。";
 
 /* Recommended length for CarPlay and Android Auto is around 25-27 characters */
 "avoid_tolls" = "避开收费公路";
@@ -723,11 +772,15 @@
 
 /* Recommended length for CarPlay and Android Auto is around 25-27 characters */
 "avoid_ferry" = "避开轮渡";
+
+/* Walking routing option to avoid paths mapped as difficult, expert, or hard to see. */
+"avoid_difficult_trails" = "避开难走的步道";
+
+/* Routing option to avoid stairs on walking and cycling routes */
+"avoid_steps" = "避开阶梯";
 "avoid_motorways" = "避开高速公路";
 "unable_to_calc_alert_title" = "无法规划路线";
 "unable_to_calc_alert_subtitle" = "找不到路线。这可能是由于您的绕行设置或 OpenStreetMap 数据不完整造成的。请更改设置，然后重试。";
-"define_to_avoid_btn" = "选择要避开的道路";
-"change_driving_options_btn" = "绕行设置已开启";
 "toll_road" = "收费公路";
 "unpaved_road" = "未铺砌道路";
 "ferry_crossing" = "轮渡";
@@ -773,9 +826,6 @@
 /* Failed planning route message in navigation view */
 "routing_planning_error" = "路线计划失败";
 
-/* Arrive routing message in navigation view */
-"routing_arrive" = "已到达 %@";
-
 /* Text for routing::RouterResultCode::FileTooOld dialog. */
 "dialog_routing_download_and_update_maps" = "要规划路线，请下载并更新所有沿路线的地图。";
 "editor_done_dialog_1" = "您已经改变了世界地图。请别再藏着掖着了！告诉您的朋友们并一起来编辑地图。";
@@ -800,7 +850,6 @@
 "please_note" = "请注意";
 "migration_download_error_dialog" = "下载失败";
 "editor_add_select_category" = "选择类别";
-"editor_add_select_category_popular_subtitle" = "受欢迎的";
 "editor_add_select_category_all_subtitle" = "所有类别";
 "whatsnew_editor_message_1" = "添加新地点到地图，并直接通过此应用编辑已存在的地点。";
 "dialog_incorrect_feature_position" = "更改位置";
@@ -822,29 +871,18 @@
 "location_services_disabled_on_device_3" = "3. 选择“定位服务”";
 "location_services_disabled_on_device_4" = "4. 打开“定位服务”";
 "location_services_disabled_on_device_additional_message" = "或没有定位继续使用 Organic Maps";
-"book_button" = "预定";
 "placepage_call_button" = "呼叫";
 "placepage_bookmark_name_hint" = "书签名称";
 "placepage_delete_bookmark_button" = "删除书签";
 "editor_edits_sent_message" = "您的说明将发送至 OpenStreetMap";
 "text_more_button" = "…更多";
 "refresh" = "更新";
-
-/* iOS dialog for the case when recent track recording is on and the app comes back from background */
-"recent_track_background_dialog_title" = "禁止记录您最近去过的路线吗？";
-"off_recent_track_background_button" = "禁用";
-
-/* For sharing via SMS and so on */
-"sharing_call_action_look" = "来看看";
-"recent_track_background_dialog_message" = "Organic Maps 在后台使用您的位置记录您最近去过的路线。";
 "general_settings" = "常规设置";
 
 /* "traffic" as in road congestion */
 "traffic_update_app_message" = "若要显示交通数据，必须更新应用。";
 "log_file_size" = "日志文件大小：%@";
-"planning_route_remove_title" = "拖拽到此处以移除";
 "placepage_replace_stop" = "更换停机坪";
-"start_from_my_position" = "起点";
 
 /* For iOS message 'alert_reauth_message' should be splitted in two parts: message + link. Here's first part */
 "alert_reauth_message_ios" = "请登录 OpenStreetMap 以自动上传您的所有地图编辑。了解更多";
@@ -864,15 +902,8 @@
 "popular_place" = "受欢迎的";
 "hide_from_map" = "从地图上隐藏";
 "tags_loading_error_subtitle" = "加载标签时出错，请重试";
-
-/* Position of the name label on the map relative to the bookmark pin (on the right) */
-"right" = "右侧";
-
-/* Position of the name label on the map relative to the bookmark pin (at the bottom) */
-"bottom" = "底部";
 "trip_start" = "出发";
 "pick_destination" = "目的地";
-"follow_my_position" = "重新居中";
 "search_results" = "搜索结果";
 "then_turn" = "然后";
 "redirect_route_alert" = "您想重新规划路线吗？";
@@ -918,24 +949,31 @@
 "medicine" = "医疗";
 "search_in_the_list" = "在列表中搜索";
 "religious_places" = "宗教场所";
+
+/* Button that starts multi-selection in a bookmark list. */
+"select" = "选择";
+
+/* Action that selects every bookmark and track in a bookmark list. */
+"select_all" = "全选";
+
+/* Action that clears the multi-selection in a bookmark list. */
+"deselect_all" = "取消全选";
 "transit_not_found" = "本区域的地铁导航目前不可用";
 "dialog_pedestrian_route_is_long_header" = "未找到地铁路线图";
 "dialog_pedestrian_route_is_long_message" = "选择地铁站附近的起点和终点";
-"button_layer_isolines" = "等高线";
-"isolines_activation_error_dialog" = "如需使用等高线，请更新或下载所需区域的地图";
-"isolines_location_error_dialog" = "暂时无法获取该地区的等高线";
+
+/* Layers menu: label of the 3D terrain layer button */
+"button_layer_terrain" = "3D 地形";
+"isolines_location_error_dialog" = "更新该地区以查看等高线";
 "elevation_profile_ascent" = "上坡";
 "elevation_profile_descent" = "下坡";
 "elevation_profile_min_elevation" = "最低高度";
 "elevation_profile_max_elevation" = "最高高度";
-
-/* Displayed in the elevation profile chart while track recording has fewer than two points. */
-"elevation_profile_placeholder" = "开始移动以查看海拔剖面";
 "isolines_toast_zooms_1_10" = "放大地图以查看等高线";
 "downloader_loading_ios" = "正在下载";
 
 /* Telegram group url for the "?" About page */
-"telegram_url" = "https://t.me/OrganicMapsApp";
+"telegram_url" = "https://t.me/OrganicMapsZH";
 
 /* Instagram account url for the "?" About page */
 "instagram_url" = "https://www.instagram.com/organicmaps.app";
@@ -995,11 +1033,14 @@
 "bookmarks_export" = "导出所有书签和轨迹";
 "drive_through" = "面下车通道";
 
+/* Accessibility text for the zoom-in button on the map and visible title for the CarPlay dashboard button. Keep it short. */
+"zoom_in" = "放大";
+
+/* Accessibility text for the zoom-out button on the map and visible title for the CarPlay dashboard button. Keep it short. */
+"zoom_out" = "缩小";
+
 /* Restaurant or other food place's menu URL field in the Editor */
 "website_menu" = "菜单链接";
-
-/* Title for the "Open in Another App" button on the PlacePage. */
-"open_in_app" = "在另一个应用中打开";
 
 /* To indicate if the place proposed self service… */
 "self_service" = "自助服务";
@@ -1015,11 +1056,9 @@
 
 /* Message for the toast when saving the track recording is finished but nothing to save. */
 "track_recording_toast_nothing_to_save" = "轨迹为空 — 无内容可保存";
-"edit_track" = "编辑轨迹";
-"elevation_profile_diff_level" = "难度等级";
-"elevation_profile_diff_level_easy" = "容易";
-"elevation_profile_diff_level_moderate" = "中等";
-"elevation_profile_diff_level_hard" = "困难";
+
+/* Title of the screen editing an imported polygon area (zone or region) of a bookmark list */
+"edit_area" = "编辑区域";
 "downloader_updating_ios" = "更新";
 
 /* Autoupdate dialog on start */
@@ -1038,7 +1077,13 @@
 "placepage_delete_track_button" = "删除轨迹";
 
 /* The track deletion confirmaion alert message. */
-"placepage_delete_track_confirmation_alert_message" = "您确定要删除这条音轨吗？";
+"placepage_delete_track_confirmation_alert_message" = "您确定要删除这条轨迹吗？";
+
+/* Confirmation alert title when deleting an ongoing track recording. */
+"placepage_delete_track_recording_confirmation_alert_title" = "要删除此轨迹记录吗？";
+
+/* Button that dismisses the deletion alert and keeps the track recording running. */
+"continue_track_recording" = "继续记录";
 
 /* Placeholder for track name input on track edit screen */
 "placepage_track_name_hint" = "轨迹名称";
@@ -1051,6 +1096,18 @@
 
 /* Text for the editing the Track's color button. */
 "change_color" = "更改颜色";
+
+/* Text for the hiding track. */
+"hide_track" = "隐藏轨迹";
+
+/* Text for the showing track. */
+"show_track" = "显示轨迹";
+
+/* Button or menu item that hides an imported polygon area (zone or region) of a bookmark list on the map */
+"hide_area" = "隐藏区域";
+
+/* Button or menu item that shows a hidden imported polygon area (zone or region) of a bookmark list on the map */
+"show_area" = "显示区域";
 
 /* Main screen title "Map" displayed in the navigation back button's menu. */
 "map" = "地图";
@@ -1070,7 +1127,7 @@
 /* Message for the "iCloud is Disabled" alert. */
 "icloud_disabled_message" = "请在您的设备设置中启用 iCloud，以使用此功能。";
 
-/* Title for the "Enable iCloud Syncronization" alert's "Enable" action button. */
+/* Action button that enables a disabled feature, such as iCloud synchronization or location services. */
 "enable" = "启用";
 
 /* Title for the "Enable iCloud Syncronization" alert's "Backup" action button. */
@@ -1132,10 +1189,10 @@
 /* abbreviation for kilometers */
 "km" = "公里";
 
-/* abbreviation for mile(s) */
+/* Short label for miles (length unit, 1 mi = 1609.344 m), placed after a number */
 "mi" = "英里";
 
-/* A unit of measure */
+/* Short label for feet (1 ft = 0.3048 m), after numbers; local abbreviations and uninflected unit names are allowed */
 "ft" = "英尺";
 
 /* Toast text when the maps version should be updated to display the OSM hiking and cycling routes */
@@ -1167,3 +1224,60 @@
 
 /* Toast message shown when track colors are changed in category settings */
 "toast_tracks_color_changed" = "轨迹颜色已更改";
+
+/* Accessibility label of the icon-only button beside the search field, shown while choosing or replacing a route point; it opens a full-screen map picker with a crosshair */
+"choose_on_map" = "在地图上选择";
+
+/* Search field hint and full-screen map point picker title shown while choosing the starting point of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"choose_start_location" = "起点";
+
+/* Search field hint and full-screen map point picker title shown while choosing the destination of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"choose_destination" = "目的地";
+
+/* Search field hint and full-screen map point picker title shown while replacing the already set starting point of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"change_start_location" = "更改起点";
+
+/* Search field hint and full-screen map point picker title shown while replacing the already set destination of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"change_destination" = "更改目的地";
+
+/* Search field hint and full-screen map point picker title shown while replacing an already added intermediate stop of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"change_stop_along_route" = "更改途经点";
+
+/* Toast shown when the user tries to add one more intermediate stop to a route that already holds the maximum allowed number */
+"routing_max_stops_reached" = "已达到最大途经点数量";
+
+/* Toast shown when saving a planned route as a bookmark track fails */
+"routing_save_route_error" = "无法将路线保存为轨迹";
+
+/* Hint under the title of the full-screen route point picker: a crosshair stays fixed in the centre of the screen while the user moves the map under it */
+"choose_point_on_map_hint" = "移动并缩放地图以定位十字";
+
+/* Accessibility label for the button that reverses the complete planned route, including intermediate stops. */
+"reverse_route" = "反转路线";
+
+/* Error message in Editor when a user enters an invalid floor (level) of a place */
+"error_enter_correct_level" = "请输入有效的楼层号";
+
+/* Hint for the floor (level) field in the place editor. In OpenStreetMap the ground floor is level 0, basements are negative */
+"editor_level" = "楼层（一楼为0）";
+
+/* Start navigation along the selected track. */
+"navigate_track" = "导航";
+
+/* Route planner label for the selected entry point on an unnamed track. */
+"navigate_track_entry" = "所选位置";
+
+/* Destination when following a track backwards to the start of a section after a gap. */
+"navigate_track_section_start" = "路段起点";
+
+/* Destination when following a track forwards to the end of a section before a gap. */
+"navigate_track_section_finish" = "路段终点";
+
+/* Track start point label. */
+"navigate_track_start" = "轨迹起点";
+
+/* Track finish point label. */
+"navigate_track_finish" = "轨迹终点";
+
+/* Error when the selected connected track section has no geometry left in the requested direction. */
+"track_no_remaining_geometry" = "此方向上已没有剩余轨迹。请选择其他点。";

@@ -15,14 +15,14 @@
     <string name="downloading">Спампоўванне…</string>
     <!-- Choose measurement on first launch alert - choose metric system button -->
     <string name="kilometres">Кіламетры</string>
-    <!-- Choose measurement on first launch alert - choose imperial system button -->
+    <!-- Imperial measurement option: 1 mile = 1609.344 m; Swedish/Norwegian "mil" = 10 km -->
     <string name="miles">Мілі</string>
     <!-- Update maps later button text -->
     <string name="later">Потым</string>
     <!-- View and button titles for accessibility. Also used in iPhone home screen quick actions. -->
     <string name="search">Пошук</string>
     <!-- Search box placeholder text; Used when searching on the map itself, not when searching for a map -->
-    <string name="search_map">Пошук на карце</string>
+    <string name="search_map">Пошук на мапе</string>
     <!-- Location services are disabled by user alert - message -->
     <string name="location_is_disabled_long_text">Служба геалакацыі адключана для гэтай прылады або праграмы. Калі ласка, уключыце яе ў Наладах.</string>
     <!-- A dialog title, that warns a user that Precise Location is disabled and suggests to turn it on -->
@@ -30,7 +30,7 @@
     <!-- A dialog text, that warns a user that Precise Location is disabled and suggests to turn it on -->
     <string name="precise_location_is_disabled_long_text">Для забеспячэння дакладнай навігацыі ўключыце дакладнае месцазнаходжанне ў наладах.</string>
     <!-- View and button titles for accessibility -->
-    <string name="zoom_to_country">Паказаць на карце</string>
+    <string name="zoom_to_country">Паказаць на мапе</string>
     <!-- Message to display at the center of the screen when the country download has failed -->
     <string name="country_status_download_failed">Збой спампоўвання</string>
     <!-- Button text for the button under the country_status_download_failed message -->
@@ -120,7 +120,7 @@
     <string name="category_hotel">Гатэль</string>
     <!-- Search category sight seeings and touristic attractions; any changes should be duplicated in categories.txt @category_tourism! -->
     <string name="category_tourism">Славутасці</string>
-    <!-- Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! -->
+    <!-- Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! Also a bookmarks list group header when sorting by type. -->
     <string name="category_entertainment">Забавы</string>
     <!-- Search category for ATMs; any changes should be duplicated in categories.txt @category_atm! -->
     <string name="category_atm">Банкамат</string>
@@ -142,7 +142,7 @@
     <string name="category_police">Паліцыя</string>
     <!-- Search category for recycling; any changes should be duplicated in categories.txt @category_recycling! -->
     <string name="category_recycling">Перапрацоўка адходаў</string>
-    <!-- Search category for water; any changes should be duplicated in categories.txt @category_water! also used to sort bookmarks by type -->
+    <!-- Search category for water; any changes should be duplicated in categories.txt @category_water! Also a bookmarks list group header when sorting by type. -->
     <string name="category_water">Вада</string>
     <!-- Search category for RV facilities; any changes should be duplicated in categories.txt @category_rv! -->
     <string name="category_rv">Для аўтадамоў</string>
@@ -171,16 +171,12 @@
     <string name="cant_change_this_setting">На жаль, налады сховішча мапы зараз адключаны.</string>
     <!-- Alert message that downloading is in progress. -->
     <string name="downloading_is_active">Ідзе спампоўванне мапы.</string>
-    <!-- Share my position using SMS, %1$@ contains om:// and %2$@ https://omaps.app link WITHOUT NAME. @NOTE non-ascii symbols in the link will result in max 70 characters SMS instead of 140. -->
-    <string name="my_position_share_sms">Гэй, глядзі дзе я зараз на мапе Organic Maps! %1$s або %2$s Няма афлайн-мап? Спампуй тут: https://omaps.app/get</string>
-    <!-- Subject for emailed bookmark -->
-    <string name="bookmark_share_email_subject">Гэй, глядзі маю метку на Organic Maps!</string>
-    <!-- Subject for emailed position -->
-    <string name="my_position_share_email_subject">Гэй, глядзі дзе я зараз на карце Organic Maps!</string>
-    <!-- Share my position using EMail, %1$@ is om:// and %2$@ is https://omaps.app link WITHOUT NAME -->
-    <string name="my_position_share_email">Прывітанне, \n \nЯ зараз тут: %1$s. Перайдзі па гэтай %2$s або гэтай %3$s спасылцы, каб убачыць месца на карце. \n \nДзякуй.</string>
     <!-- Share button text which opens menu with more buttons, like Message, EMail, Facebook etc. -->
     <string name="share">Абагуліць</string>
+    <!-- Email subject when sharing a place. %1$@ is the place name or address. -->
+    <string name="share_place_subject">%1$s у Organic Maps</string>
+    <!-- Email subject when sharing a place that has no name or address. -->
+    <string name="share_place_subject_default">Месца ў Organic Maps</string>
     <!-- Share by email button text, also used in editor and About. -->
     <string name="email">Электронная пошта</string>
     <!-- Text for message when used successfully copied something -->
@@ -193,6 +189,10 @@
     <string name="osm_log_out_confirmation">Вы ўпэўнены, што хочаце выйсці са свайго ўліковага запісу OpenStreetMap?</string>
     <!-- Title for tracks category in bookmarks manager -->
     <string name="tracks_title">Маршруты</string>
+    <!-- Title for the section of imported polygon areas (zones or regions) in a bookmark list -->
+    <string name="areas_title">Зоны</string>
+    <!-- Placeholder for an imported polygon area without a name. -->
+    <string name="unnamed_area">Без назвы</string>
     <!-- Length of track in cell that describes route -->
     <string name="length">Даўжыня</string>
     <string name="share_my_location">Абагуліць маё месцазнаходжанне</string>
@@ -203,7 +203,7 @@
     <string name="prefs_group_route">Навігацыя</string>
     <!-- Setting name which enables or disables zoom buttons on the map screen. -->
     <string name="pref_zoom_title">Кнопкі «+» і «-» на мапе</string>
-    <string name="pref_zoom_summary">Адлюстраванне на карце</string>
+    <string name="pref_zoom_summary">Адлюстраванне на мапе</string>
     <string name="pref_auto_night_in_navigation_title">Начны стыль пры навігацыі ў цемры</string>
     <!-- Settings «Map» category: «Night style» title -->
     <string name="pref_map_style_title">Начны рэжым</string>
@@ -247,7 +247,7 @@
     <string name="pref_tts_unavailable">Недаступны</string>
     <string name="pref_map_auto_zoom">Аўтаматычны маштаб</string>
     <string name="placepage_distance">Адлегласць</string>
-    <string name="search_show_on_map">Паглядзець на карце</string>
+    <string name="search_show_on_map">Паглядзець на мапе</string>
     <!-- Menu button -->
     <string name="menu">Меню</string>
     <!-- Text in menu -->
@@ -289,7 +289,7 @@
     <string name="downloader_queued">У чарзе</string>
     <string name="downloader_near_me_subtitle">Каля мяне</string>
     <!-- In maps downloader and country place page shows how many maps are downloaded / to download, e.g. "Maps: 3 of 10" -->
-    <string name="downloader_status_maps">Карты</string>
+    <string name="downloader_status_maps">Мапы</string>
     <string name="downloader_download_all_button">Спампаваць усе</string>
     <string name="downloader_downloading">Спампоўванне:</string>
     <!-- Displayed in a dialog that appears when a user tries to delete a map while the app is in the follow route mode -->
@@ -312,38 +312,6 @@
     <string name="enable_location_services">Уключыце геалакацыю</string>
     <string name="save">Захаваць</string>
     <string name="create">стварыць</string>
-    <!-- red color -->
-    <string name="red">Чырвоны</string>
-    <!-- yellow color -->
-    <string name="yellow">Жоўты</string>
-    <!-- blue color -->
-    <string name="blue">Сіні</string>
-    <!-- green color -->
-    <string name="green">Зялёны</string>
-    <!-- purple color -->
-    <string name="purple">Пурпурны</string>
-    <!-- orange color -->
-    <string name="orange">Аранжавы</string>
-    <!-- brown color -->
-    <string name="brown">Карычневы</string>
-    <!-- pink color -->
-    <string name="pink">Ружовы</string>
-    <!-- deep purple color -->
-    <string name="deep_purple">Цёмна-пурпурны</string>
-    <!-- light blue color -->
-    <string name="light_blue">Блакітны</string>
-    <!-- cyan color -->
-    <string name="cyan">Сіне-зялёны</string>
-    <!-- teal color -->
-    <string name="teal">Смарагдавы</string>
-    <!-- lime color -->
-    <string name="lime">Лайм</string>
-    <!-- deep orange color -->
-    <string name="deep_orange">Цёмна-аранжавы</string>
-    <!-- gray color -->
-    <string name="gray">Шэры</string>
-    <!-- blue gray color -->
-    <string name="blue_gray">Блакітна-шэры</string>
     <!-- Settings «Map» category: «Appearance» title -->
     <string name="pref_appearance_title">Выгляд</string>
     <!-- Settings "Appearance" category: "Light" title, should be consistent with the pref_appearance_title translation. -->
@@ -358,7 +326,7 @@
     <!-- SECTION: Routing dialogs strings -->
     <string name="dialog_routing_disclaimer_title">Падчас руху па маршруце памятайце:</string>
     <string name="dialog_routing_disclaimer_priority">— Дарожныя ўмовы, правілы дарожнага руху і дарожныя знакі заўсёды маюць прыярытэт над падказкамі навігацыі;</string>
-    <string name="dialog_routing_disclaimer_precision">— Карта можа быць недакладнай, а прапанаваны маршрут не заўжды найлепшым;</string>
+    <string name="dialog_routing_disclaimer_precision">— Мапа можа быць недакладнай, а прапанаваны маршрут не заўжды найлепшым;</string>
     <string name="dialog_routing_disclaimer_recommendations">— Прапанаваныя маршруты трэба ўспрымаць толькі як рэкамендацыі;</string>
     <string name="dialog_routing_disclaimer_borders">— Будзьце ўважлівы з маршрутамі ў памежных зонах: маршруты, пракладзеныя нашай праграмай, часам могуць перасякаць мяжу ў недазволеных месцах.</string>
     <string name="dialog_routing_disclaimer_beware">Будзьце пільнымі і паводзьце сябе бяспечна на дарозе!</string>
@@ -379,6 +347,10 @@
     <!-- The message when user did not find anything in the search. -->
     <string name="search_not_found_query">Спампуйце рэгіён, у якім вы шукаеце, або паспрабуйце дадаць назву бліжэйшага горада/вёскі.</string>
     <string name="search_history_title">Гісторыя пошуку</string>
+    <!-- Tracks are recorded or imported GPS paths. -->
+    <string name="bookmarks_backup_title">Рэзервовая копія закладак і трэкаў</string>
+    <!-- Tracks are recorded or imported GPS paths. -->
+    <string name="bookmarks_backup_description">Закладкі і трэкі могуць трапляць у сістэмныя рэзервовыя копіі Android, калі на прыладзе ўключана рэзервовае капіраванне і яны не перавышаюць яго ліміт памеру.</string>
     <string name="search_history_text">Прагляд апошніх выкарыстаных пошукавых запытаў.</string>
     <string name="clear_search">Ачысціць гісторыю пошуку</string>
     <!-- Place Page link to Wikipedia article (if map object has it). -->
@@ -392,7 +364,7 @@
     <string name="p2p_from_here">Адсюль</string>
     <string name="p2p_to_here">Дасюль</string>
     <string name="p2p_only_from_current">Навігацыя магчыма толькі ад цяперашняга месцазнаходжання.</string>
-    <string name="p2p_reroute_from_current">Хочаце перапракласці маршрут ад цяперашняга месцазнаходжання?</string>
+    <string name="p2p_reroute_from_current">Жадаеце перапракласці маршрут ад цяперашняга месцазнаходжання?</string>
     <!-- Edit open hours/set time and minutes dialog -->
     <string name="next_button">Далей</string>
     <!-- Tab title in the Edit Opening Hours time picker -->
@@ -403,33 +375,28 @@
     <string name="editor_time_delete">Выдаліць расклад</string>
     <!-- Text for allday switch. -->
     <string name="editor_time_allday">Цэлы дзень (24 гадзіны)</string>
-    <string name="editor_time_open">Адкрыта</string>
-    <string name="editor_time_close">Закрыта</string>
-    <string name="editor_time_add_closed">Дадаць час, калі закрыта</string>
+    <string name="editor_time_open">Адчынена</string>
+    <string name="editor_time_close">Зачынена</string>
+    <string name="editor_time_add_closed">Дадаць час, калі зачынена</string>
     <string name="editor_time_title">Час працы</string>
     <string name="editor_time_advanced">Пашыраны рэжым</string>
     <string name="editor_time_simple">Просты рэжым</string>
-    <string name="editor_hours_closed">Час, калі закрыта</string>
+    <string name="editor_hours_closed">Час, калі зачынена</string>
     <string name="editor_example_values">Прыклады значэнняў</string>
     <string name="editor_correct_mistake">Выправіць памылку</string>
     <string name="editor_add_select_location">Выберыце месца</string>
-    <string name="editor_report_problem_desription_1">Калі ласка, падрабязна апішыце праблему, каб супольнасць OpenStreetMap магла выправіць памылку.</string>
-    <string name="editor_report_problem_desription_2">Або зрабіце гэта самі на https://www.openstreetmap.org/</string>
     <string name="editor_report_problem_send_button">Адправіць</string>
-    <string name="editor_report_problem_title">Праблема</string>
-    <string name="editor_report_problem_no_place_title">Месца не існуе</string>
-    <string name="editor_report_problem_under_construction_title">Закрыта на рамонт</string>
-    <string name="editor_report_problem_duplicate_place_title">Месца паўтараецца</string>
     <string name="autodownload">Аўтаматычнае спампоўванне</string>
     <!-- Place Page opening hours text -->
     <string name="daily">Штодзённа</string>
     <string name="twentyfour_seven">24/7</string>
-    <string name="day_off_today">Сёння закрыта</string>
-    <string name="day_off">Закрыта</string>
-    <string name="today">Сёння</string>
+    <string name="day_off_today">Сёння зачынена</string>
+    <string name="day_off">Зачынена</string>
+    <string name="midnight">Поўнач</string>
+    <string name="noon">Поўдзень</string>
     <string name="opens_in">Адчыняецца праз %s</string>
     <string name="closes_in">Зачыняецца праз %s</string>
-    <string name="closed">Закрыта</string>
+    <string name="closed">Зачынена</string>
     <string name="edit_opening_hours">Правіць часы працы</string>
     <string name="no_osm_account">Не зарэгістраваныя на OpenStreetMap?</string>
     <string name="register_at_openstreetmap">Зарэгістравацца на OpenStreetMap</string>
@@ -458,8 +425,6 @@
     <string name="select_cuisine">Выбраць кухню</string>
     <!-- login text field -->
     <string name="email_or_username">Email або імя карыстальніка</string>
-    <string name="editor_add_phone">Дадаць тэлефон</string>
-    <string name="level">Паверх</string>
     <!-- Building level -->
     <string name="level_value_generic">Узровень: %s</string>
     <string name="downloader_delete_map_dialog">Разам з мапай будуць выдалены і ўсе вашы праўкі мапы.</string>
@@ -469,7 +434,6 @@
     <string name="downloader_no_space_title">Не хапае месца</string>
     <!-- Message shown when there is not enough space to download maps -->
     <string name="downloader_no_space_message">Выдаліце непатрэбныя даныя</string>
-    <string name="editor_login_error_dialog">Памылка аўтарызацыі.</string>
     <string name="editor_profile_changes">Правераныя змены</string>
     <string name="editor_focus_map_on_location">Перацягвайце мапу, каб паставіць крыжык на месцы або кампаніі.</string>
     <string name="editor_edit_place_title">Рэдагаванне</string>
@@ -478,8 +442,6 @@
     <!-- The second part of the editor_edit_place_name_hint to explain that name should be entered in a local language, see https://wiki.openstreetmap.org/wiki/Key:name -->
     <string name="editor_default_language_hint">На мясцовай мове</string>
     <string name="editor_edit_place_category_title">Катэгорыя</string>
-    <string name="detailed_problem_description">Падрабязнае апісанне праблемы</string>
-    <string name="editor_report_problem_other_title">Іншая праблема</string>
     <string name="placepage_add_business_button">Дадаць установу</string>
     <string name="message_invalid_feature_position">Аб\'ект не можа знаходзіцца тут</string>
     <!-- Text in About and OSM Login screens. First %@ is replaced by a local, human readable date. -->
@@ -500,7 +462,7 @@
     <!-- Title for OSM note section in the editor -->
     <string name="editor_other_info">Заўвага для валанцёраў OpenStreetMap (неабавязкова)</string>
     <!-- Hint of the input field in the OSM note section of the editor -->
-    <string name="editor_note_hint">Апішыце памылкі на карце або рэчы, якія немагчыма адрэдагаваць з дапамогай Organic Maps</string>
+    <string name="editor_note_hint">Апішыце памылкі на мапе або рэчы, якія немагчыма адрэдагаваць з дапамогай Organic Maps</string>
     <!-- Information about OSM at the top of the editing page -->
     <string name="editor_about_osm">Вашы праўкі запампоўваюцца ў публічную базу даных <a href="https://wiki.openstreetmap.org/wiki/About_OpenStreetMap">OpenStreetMap</a>. Не дадавайце асабістую інфармацыю або інфармацыю, якая абаронена аўтарскім правам.</string>
     <string name="editor_more_about_osm">Падрабязней пра OpenStreetMap</string>
@@ -516,13 +478,18 @@
     <string name="current_location_unknown_error_title">Месцазнаходжанне невядома.</string>
     <!-- abbreviation for kilometers per hour -->
     <string name="kilometers_per_hour">км/г</string>
+    <!-- Short label for miles per hour (1 mile = 1609.344 m), placed after a number; e.g. mph or mi/h -->
     <string name="miles_per_hour">міль/г</string>
+    <!-- Short label for hours (time unit), placed after a number -->
     <string name="hour">г</string>
+    <!-- Short label for minutes (time unit), placed after a number -->
     <string name="minute">хв</string>
+    <!-- Short label for days (time unit), placed after a number -->
     <string name="day">д</string>
+    <!-- Short label for seconds (time unit), placed after a number -->
     <string name="second">с</string>
     <string name="placepage_more_button">Яшчэ</string>
-    <!-- A disable button text in the explanation dialog that opens hotel details page on Kayak website. -->
+    <!-- Toolbar title of the Edit Bookmark screen. -->
     <string name="placepage_edit_bookmark_button">Рэдагаваць закладку</string>
     <string name="placepage_personal_notes_hint">Асабістыя нататкі (тэкст або html)</string>
     <string name="editor_comment_hint">Каментарый…</string>
@@ -551,7 +518,7 @@
     <string name="editor_share_to_all_dialog_message_1">Упэўніцеся, што вы не ўвялі ніякіх асабістых даных.</string>
     <string name="editor_share_to_all_dialog_message_2">Рэдактары OpenStreetMap правераць змены і звяжуцца з вамі, калі ў іх узнікнуць пытанні.</string>
     <string name="navigation_stop_button">Спыніць</string>
-    <!-- Shown as toast when starting the recent track recording -->
+    <!-- Shown while a track is being recorded: the start toast, the notification title and the home screen widget status. -->
     <string name="track_recording">Запіс маршруту</string>
     <!-- For the first routing -->
     <string name="accept">Прыняць</string>
@@ -566,11 +533,7 @@
     <string name="mobile_data_description">Мабільны інтэрнэт патрабуецца для апавяшчэнняў пра абнаўленне мапы і каб запампоўваць праўкі.</string>
     <string name="mobile_data_option_never">Ніколі не выкарыстоўваць</string>
     <string name="mobile_data_option_ask">Заўсёды пытаць</string>
-    <string name="traffic_update_maps_text">Каб паказаць даныя пра заторы, трэба абнавіць мапы.</string>
     <string name="big_font">Павялічыць шрыфт мапы</string>
-    <string name="traffic_update_app">Абнавіце Organic Maps</string>
-    <!-- "traffic" as in "road congestion" -->
-    <string name="traffic_data_unavailable">Даныя пра заторы недаступны</string>
     <string name="enable_logging">Уключыць вядзенне журнала</string>
     <!-- Settings: "Send general feedback" button -->
     <string name="feedback_general">Агульны водгук</string>
@@ -579,12 +542,12 @@
     <string name="prefs_languages_information_off_link">Больш падрабязная інфармацыя знаходзіцца ў гэтым кіраўніцтве.</string>
     <string name="transliteration_title">Транслітарацыя лацінкай</string>
     <string name="learn_more">Даведацца больш</string>
-    <string name="planning_route_manage_route">Кіраваць маршрутам</string>
-    <string name="button_plan">Пракласці</string>
     <string name="placepage_remove_stop">Выдаліць прыпынак</string>
+    <!-- Keep it short: route planner button below the destination, PlacePage button, search field hint and full-screen map point picker title shown while choosing another destination. The picked place becomes the new destination, the previous one becomes a stop. -->
+    <string name="route_add_destination">Дадаць пункт прызначэння</string>
+    <!-- Keep it short: PlacePage button, search field hint and full-screen map point picker title shown while choosing a new intermediate stop of a route. -->
     <string name="placepage_add_stop">Дадаць прыпынак</string>
     <string name="drag_to_reorder">Перарадкаваць</string>
-    <string name="saved">Захавана</string>
     <!-- Alert to ask user relogin to OpenStreetMap with OAuth2 flow after OAuth1 authentication is deprecated. -->
     <string name="alert_reauth_message">Увайдзіце ў OpenStreetMap, каб аўтаматычна запампоўваць усе свае праўкі мапы. Даведайцеся больш <a href="https://github.com/organicmaps/organicmaps/issues/6144">тут</a>.</string>
     <string name="dialog_error_storage_title">Праблема з доступам да сховішча</string>
@@ -614,6 +577,7 @@
     <string name="bookmarks_error_title_list_name_already_taken">Гэтая назва ўжо занятая</string>
     <string name="bookmarks_error_message_list_name_already_taken">Выберыце іншую назву</string>
     <string name="please_wait">Пачакайце…</string>
+    <!-- Placeholder for phone input in editor UI -->
     <string name="phone_number">Нумар тэлефона</string>
     <string name="profile">Профіль OpenStreetMap</string>
     <plurals name="bookmarks_detect_message">
@@ -624,6 +588,13 @@
         <item quantity="other">Знойдзена %d файлаў. Вы можаце ўбачыць іх пасля пераўтварэння.</item>
     </plurals>
     <string name="restore">Аднавіць</string>
+    <!-- Number of imported polygon areas (zones or regions) saved in a bookmark list, not their surface size. -->
+    <plurals name="areas">
+        <item quantity="one">%d зона</item>
+        <item quantity="few">%d зоны</item>
+        <item quantity="many">%d зон</item>
+        <item quantity="other">%d зоны</item>
+    </plurals>
     <plurals name="tracks">
         <item quantity="zero">%d сцежак</item>
         <item quantity="one">%d сцежка</item>
@@ -642,6 +613,7 @@
     <string name="button_layer_cycling">Пакатушкі</string>
     <!-- Map layers menu: toggle button for the satellite imagery layer -->
     <string name="button_layer_satellite">Спадарожнік</string>
+    <!-- Subway map layer button; also the spoken name of the subway (metro, underground) transport type, read by screen readers before a line number on transit line badges. -->
     <string name="button_layer_subway">Метро</string>
     <string name="layers_title">Стылі і слаі мапы</string>
     <string name="bookmarks_empty_list_title">Гэты спіс пусты</string>
@@ -679,18 +651,32 @@
     <string name="show_to_the_right">Паказваць справа</string>
     <string name="show_at_the_bottom">Паказваць знізу</string>
     <string name="enable_logging_warning_message">Часова ўключыце гэты параметр , каб запісаць і ўручную адправіць нам падрабязную інфармацыю пра знойдзеную праблему праз кнопку «Паведаміць аб памылцы» ў акне «Даведка». Журнал падзей можа змяшчаць даныя пра месцазнаходжанне.</string>
+    <!-- Driving profile in routing options settings. -->
+    <string name="routing_options_driving">Аўтамабілем</string>
+    <!-- Cycling profile in routing options settings. -->
+    <string name="routing_options_cycling">Роварам</string>
+    <!-- Walking profile in routing options settings; also the label of a walking leg in transit route details. -->
+    <string name="routing_options_walking">Пешшу</string>
+    <!-- Section heading for routing settings shared by every routing mode. -->
+    <string name="routing_options_all_modes">Для ўсіх спосабаў перамяшчэння</string>
     <string name="driving_options_title">Налады пракладвання маршрутаў</string>
+    <!-- Routing setting that automatically reorders intermediate stops -->
+    <string name="route_optimization">Аптымізацыя маршруту</string>
+    <!-- Explains that route optimization automatically reorders intermediate stops -->
+    <string name="route_optimization_description">Аўтаматычна пераўпарадкоўвае прамежкавыя прыпынкі, каб стварыць больш эфектыўны маршрут.</string>
     <!-- Recommended length for CarPlay and Android Auto is around 25-27 characters -->
     <string name="avoid_tolls">Пазбягаць платных дарог</string>
     <!-- Recommended length for CarPlay and Android Auto is around 25-27 characters -->
     <string name="avoid_unpaved">Пазбягаць грунтавых дарог</string>
     <!-- Recommended length for CarPlay and Android Auto is around 25-27 characters -->
     <string name="avoid_ferry">Пазбягаць паромаў</string>
+    <!-- Walking routing option to avoid paths mapped as difficult, expert, or hard to see. -->
+    <string name="avoid_difficult_trails">Пазбягаць складаных сцежак</string>
+    <!-- Routing option to avoid stairs on walking and cycling routes -->
+    <string name="avoid_steps">Пазбягаць лесвіц</string>
     <string name="avoid_motorways">Пазбягаць аўтамагістраляў</string>
     <string name="unable_to_calc_alert_title">Немагчыма пракласці маршрут</string>
     <string name="unable_to_calc_alert_subtitle">Не ўдалося пракласці маршрут. Магчыма гэта звязана з наладамі пракладвання маршрутаў або няпоўнымі данымі OpenStreetMap. Змяніце налады і паспрабуйце зноў.</string>
-    <string name="define_to_avoid_btn">Вызначыць, якіх дарог пазбягаць</string>
-    <string name="change_driving_options_btn">Налады пракладвання маршрутаў уключаны</string>
     <string name="toll_road">Платная дарога</string>
     <string name="unpaved_road">Грунтавая дарога</string>
     <string name="ferry_crossing">Паромная пераправа</string>
@@ -734,6 +720,10 @@
     <string name="moreyear_ago_sorttype">Больш за год таму</string>
     <string name="near_me_sorttype">Каля мяне</string>
     <string name="others_sorttype">Іншыя</string>
+    <!-- Shown when Android refuses to start navigation; the route remains available for retry -->
+    <string name="navigation_start_error">Не ўдалося пачаць навігацыю. Паспрабуйце яшчэ раз.</string>
+    <!-- Failed planning route message in navigation view -->
+    <string name="routing_planning_error">Памылка пракладання маршрута</string>
     <!-- Place Page opening hours text -->
     <string name="closed_now">Зараз закрыта</string>
     <string name="opens_tomorrow_at">Адкрыецца заўтра ў %s</string>
@@ -760,17 +750,21 @@
     <string name="medicine">Медыцына</string>
     <string name="search_in_the_list">Шукаць у спісе</string>
     <string name="religious_places">Святыя месцы</string>
+    <!-- Button that starts multi-selection in a bookmark list. -->
+    <string name="select">Вылучыць</string>
+    <!-- Action that selects every bookmark and track in a bookmark list. -->
+    <string name="select_all">Вылучыць усе</string>
+    <!-- Action that clears the multi-selection in a bookmark list. -->
+    <string name="deselect_all">Зняць вылучэнне</string>
     <string name="select_list">Выбраць спіс</string>
-    <string name="button_layer_isolines">Рэльеф</string>
-    <string name="isolines_activation_error_dialog">Каб задзейнічаць лініі рэльефу, трэба абнавіць мапу гэтага рэгіёна</string>
-    <string name="isolines_location_error_dialog">Для гэтага рэгіёна мапы рэльефу яшчэ недаступны</string>
+    <!-- Layers menu: label of the 3D terrain layer button -->
+    <string name="button_layer_terrain">3D-рэльеф</string>
+    <string name="isolines_location_error_dialog">Абнавіце гэты рэгіён, каб убачыць лініі вышынь</string>
     <string name="elevation_profile_ascent">Пад\'ём</string>
     <string name="elevation_profile_descent">Спуск</string>
     <string name="elevation_profile_min_elevation">Мін. вышыня</string>
     <string name="elevation_profile_max_elevation">Макс. вышыня</string>
     <string name="elevation_profile_difficulty">Складанасць</string>
-    <string name="elevation_profile_distance">Адл.:</string>
-    <string name="elevation_profile_time">Час:</string>
     <string name="isolines_toast_zooms_1_10">Павялічце мапу, каб убачыць рэльеф</string>
     <string name="downloader_loading_ios">Спампоўванне</string>
     <string name="download_map_title">Спампаваць аглядную мапу свету</string>
@@ -854,15 +848,14 @@
     <string name="pref_tts_no_system_tts">Налады сінтэзу маўлення не знойдзены. Вы ўпэўнены, што ваша прылада падтрымлівае гэта?</string>
     <string name="drive_through">З акенцам для кіроўцаў</string>
     <string name="clear_the_search">Ачысціць пошук</string>
+    <!-- Accessibility text for the zoom-in button on the map and visible title for the CarPlay dashboard button. Keep it short. -->
     <string name="zoom_in">Наблізіць</string>
-    <!-- Accessibility text for the zoom-out button on the map -->
+    <!-- Accessibility text for the zoom-out button on the map and visible title for the CarPlay dashboard button. Keep it short. -->
     <string name="zoom_out">Аддаліць</string>
     <!-- Restaurant or other food place's menu URL field in the Editor -->
     <string name="website_menu">Спасылка на меню</string>
     <!-- Button in the Place Page which opens a restaurant or other food place's menu in a browser -->
     <string name="view_menu">Паглядзець меню</string>
-    <!-- Title for the "Open in Another App" button on the PlacePage. -->
-    <string name="open_in_app">Адкрыць у іншай праграме</string>
     <!-- To indicate if the place proposed self service… -->
     <string name="self_service">Самаабслугоўванне</string>
     <string name="select_option">Выберыце варыянт</string>
@@ -870,39 +863,65 @@
     <string name="outdoor_seating">Месцы на адкрытым паветры</string>
     <!-- Disclaimer summary shown when Power Saving Mode is enabled -->
     <string name="power_save_dialog_summary">Для найбольш дакладнай навігацыі рэкамендуем адключыць рэжым энергазберажэння ў наладах батарэі тэлефона.</string>
+    <!-- Title of the one-time Android dialog shown when starting track recording, warning that battery restrictions may interrupt it. -->
+    <string name="background_recording_warning_title">Запіс трэка можа спыніцца</string>
+    <!-- One-time warning when starting track recording on Android. "Never sleeping apps" is a Samsung setting. The Settings button opens Samsung's list when available, with fallbacks to Android battery optimization settings or general settings. -->
+    <string name="background_recording_warning_message">Каб запіс трэка не перарываўся пры выключаным экране, адключыце аптымізацыю батарэі для Organic Maps. На прыладах Samsung дадайце праграму ў спіс «Праграмы, якія ніколі не спяць».</string>
     <!-- Prompt to start recording a track. -->
     <string name="start_track_recording">Запіс маршруту</string>
     <!-- Prompt for stopping a track recording. -->
     <string name="stop_track_recording">Спыніць запіс маршруту</string>
-    <!-- Title for the "Stop Without Saving" action for the alert when saving a track recording. -->
+    <!-- Subtitle of the place page of the track being recorded, and the name and title of the home screen widget. -->
     <string name="track_recording_title">Запіс маршруту</string>
-    <!-- Title for the "Stop Without Saving" action for the alert when saving a track recording. -->
-    <string name="stop_without_saving">Спыніць без захавання</string>
-    <!-- Title for the "Stop Without Saving" action for the alert when saving a track recording. -->
-    <string name="continue_recording">Працягнуць запіс</string>
-    <!-- Title for the alert when saving a track recording. -->
-    <string name="track_recording_alert_title">Захаваць у закладкі і трэкі?</string>
     <!-- Message for the toast when saving the track recording is finished but nothing to save. -->
     <string name="track_recording_toast_nothing_to_save">Маршрут пусты - няма чаго захоўваць</string>
     <!-- Error message when there are no File Manager apps installed to select a folder when importing Bookmarks and Tracks -->
     <string name="error_no_file_manager_app">Немагчыма паказаць акно выбару папкі, бо на вашай прыладзе не ўсталявана адпаведнай праграмы. Усталюйце файлавы менеджар і паўтарыце спробу.</string>
     <string name="choose_color">Выберыце колер</string>
     <string name="edit_track">Рэдагаваць маршрут</string>
+    <!-- Title of the screen editing an imported polygon area (zone or region) of a bookmark list -->
+    <string name="edit_area">Рэдагаваць зону</string>
     <string name="uri_open_location_failed">Не ўсталявана праграма, якая можа адкрыць месцазнаходжанне</string>
-    <!-- preference string for using auto theme only in navigation mode -->
-    <string name="nav_auto">Аўто ў навігацыі</string>
     <!-- Setting option to sync the app's theme with the operating system's dark/light mode -->
     <string name="follow_system">Як у сістэме</string>
     <!-- Title of the bottom sheet when sharing the track -->
     <string name="share_track">Падзяліцца трэкам</string>
-    <!-- Title for the dialog when deleting a track with the track name passed in %@ -->
-    <string name="delete_track_dialog_title">Выдаліць %s?</string>
+    <!-- Title for the dialog when deleting a track or an area with its name passed in %@ -->
+    <string name="delete_item_dialog_title">Выдаліць %s?</string>
+    <!-- Bookmark list title in multi-selection mode. %d is the number of selected bookmarks, tracks and areas. -->
+    <plurals name="n_items_selected">
+        <item quantity="zero">Вылучана: %d</item>
+        <item quantity="one">Вылучана: %d</item>
+        <item quantity="few">Вылучана: %d</item>
+        <item quantity="many">Вылучана: %d</item>
+        <item quantity="other">Вылучана: %d</item>
+    </plurals>
+    <!-- Title for the dialog when deleting several bookmarks, tracks and areas at once. %d is their number. -->
+    <plurals name="delete_n_items_dialog_title">
+        <item quantity="zero">Выдаліць %d аб\'ектаў?</item>
+        <item quantity="one">Выдаліць %d аб\'ект?</item>
+        <item quantity="few">Выдаліць %d аб\'екты?</item>
+        <item quantity="many">Выдаліць %d аб\'ектаў?</item>
+        <item quantity="other">Выдаліць %d аб\'ектаў?</item>
+    </plurals>
+    <!-- move track or bookmark from the list button text -->
+    <string name="move">Перамясціць</string>
+    <!-- Text for the editing the Track's color button. -->
+    <string name="change_color">Змяніць колер</string>
+    <!-- Text for the hiding track. -->
+    <string name="hide_track">Схаваць трэк</string>
+    <!-- Text for the showing track. -->
+    <string name="show_track">Паказаць трэк</string>
+    <!-- Button or menu item that hides an imported polygon area (zone or region) of a bookmark list on the map -->
+    <string name="hide_area">Схаваць зону</string>
+    <!-- Button or menu item that shows a hidden imported polygon area (zone or region) of a bookmark list on the map -->
+    <string name="show_area">Паказаць зону</string>
+
+    <!-- SECTION: Uncategorized -->
+    <!-- Short label of the user's position marker on the elevation profile chart. Where a bare pronoun would be unnatural or gendered, a location noun ("My location") is preferred. -->
+    <string name="you">Вы</string>
 
     <!-- SECTION: gps strings -->
-    <!-- Login to OSM button text -->
-    <string name="login_osm_credentials">Увайсці з паролем</string>
-    <!-- Login to OSM button text -->
-    <string name="login_osm_browser">Уваход праз браўзер</string>
     <!-- Editor section title that shows recently used categories (types of objects) when adding a place on the map -->
     <string name="editor_add_select_category_recent_subtitle">Нядаўна выкарыстоўваныя</string>
     <!-- Toast message shown when bookmark colors are changed in category settings -->
@@ -925,4 +944,63 @@
     <string name="color_picker_grid">Сетка</string>
     <!-- Accessibility label for the voice-search mic button in the search bar -->
     <string name="voice_search">Галасавы пошук</string>
+    <!-- Accessibility label of the icon-only button beside the search field, shown while choosing or replacing a route point; it opens a full-screen map picker with a crosshair -->
+    <string name="choose_on_map">Выбраць на мапе</string>
+    <!-- Search field hint and full-screen map point picker title shown while choosing the starting point of a route. Kept short because shortcut and voice-search buttons narrow the field -->
+    <string name="choose_start_location">Адкуль</string>
+    <!-- Search field hint and full-screen map point picker title shown while choosing the destination of a route. Kept short because shortcut and voice-search buttons narrow the field -->
+    <string name="choose_destination">Куды</string>
+    <!-- Search field hint and full-screen map point picker title shown while replacing the already set starting point of a route. Kept short because shortcut and voice-search buttons narrow the field -->
+    <string name="change_start_location">Змяніць пачатак</string>
+    <!-- Search field hint and full-screen map point picker title shown while replacing the already set destination of a route. Kept short because shortcut and voice-search buttons narrow the field -->
+    <string name="change_destination">Змяніць пункт прызначэння</string>
+    <!-- Search field hint and full-screen map point picker title shown while replacing an already added intermediate stop of a route. Kept short because shortcut and voice-search buttons narrow the field -->
+    <string name="change_stop_along_route">Змяніць прыпынак</string>
+    <!-- Toast shown when the user tries to add one more intermediate stop to a route that already holds the maximum allowed number -->
+    <string name="routing_max_stops_reached">Дасягнута максімальная колькасць прыпынкаў</string>
+    <!-- Toast shown when saving a planned route as a bookmark track fails -->
+    <string name="routing_save_route_error">Не ўдалося захаваць маршрут як трэк</string>
+    <!-- Hint under the title of the full-screen route point picker: a crosshair stays fixed in the centre of the screen while the user moves the map under it -->
+    <string name="choose_point_on_map_hint">Рухайце мапу і змяняйце маштаб, каб размясціць крыжык</string>
+    <!-- Track recording notification button: stops the recording and saves the recorded track. -->
+    <string name="track_recording_stop_and_save">Спыніць і захаваць</string>
+    <!-- Track recording home screen widget button: opens the app to save or delete the recorded track. -->
+    <string name="track_recording_finish">Завяршыць</string>
+    <!-- Accessibility label for the button that reverses the complete planned route, including intermediate stops. -->
+    <string name="reverse_route">Развярнуць маршрут</string>
+    <!-- Title of the transit route details screen, shown when the user taps the public transport summary tile. -->
+    <string name="transit_details_title">Дэталі маршруту</string>
+    <!-- Heading for a user-added intermediate point (Add Stop) in the transit details breakdown (%1$d = its order in the route, starting at 1). -->
+    <string name="transit_waypoint_label">Прыпынак %1$d</string>
+    <!-- Number of stops ridden on a single transit line. -->
+    <plurals name="transit_stops_count">
+        <item quantity="one">%d прыпынак</item>
+        <item quantity="few">%d прыпынкі</item>
+        <item quantity="many">%d прыпынкаў</item>
+        <item quantity="other">%d прыпынка</item>
+    </plurals>
+    <!-- Spoken name of the bus transport type, read by screen readers before a line number on transit line badges (route summary and details). -->
+    <string name="transit_type_bus">Аўтобус</string>
+    <!-- Spoken name of the train transport type, read by screen readers before a line number on transit line badges (route summary and details). -->
+    <string name="transit_type_train">Цягнік</string>
+    <!-- Spoken name of the tram (streetcar) transport type, read by screen readers before a line number on transit line badges (route summary and details). -->
+    <string name="transit_type_tram">Трамвай</string>
+    <!-- Error message in Editor when a user enters an invalid floor (level) of a place -->
+    <string name="error_enter_correct_level">Увядзіце правільны нумар паверха</string>
+    <!-- Hint for the floor (level) field in the place editor. In OpenStreetMap the ground floor is level 0, basements are negative -->
+    <string name="editor_level">Паверх (першы паверх — 0)</string>
+    <!-- Start navigation along the selected track. -->
+    <string name="navigate_track">Навігацыя</string>
+    <!-- Route planner label for the selected entry point on an unnamed track. -->
+    <string name="navigate_track_entry">Выбраная кропка</string>
+    <!-- Destination when following a track backwards to the start of a section after a gap. -->
+    <string name="navigate_track_section_start">Пачатак адрэзка</string>
+    <!-- Destination when following a track forwards to the end of a section before a gap. -->
+    <string name="navigate_track_section_finish">Канец адрэзка</string>
+    <!-- Track start point label. -->
+    <string name="navigate_track_start">Пачатак трэка</string>
+    <!-- Track finish point label. -->
+    <string name="navigate_track_finish">Канец трэка</string>
+    <!-- Error when the selected connected track section has no geometry left in the requested direction. -->
+    <string name="track_no_remaining_geometry">У гэтым кірунку трэка больш няма. Выберыце іншую кропку.</string>
 </resources>

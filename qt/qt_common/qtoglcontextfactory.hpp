@@ -5,6 +5,7 @@
 
 #include <QtGui/QOpenGLContext>
 
+#include <functional>
 #include <latch>
 #include <memory>
 
@@ -19,10 +20,14 @@ public:
   ~QtOGLContextFactory() override;
 
   void PrepareToShutdown();
+  // Register before creating the drape engine.
+  // The listener runs on the render thread under the frame mutex; queue work without re-entering the context.
+  void SetPresentListener(std::function<void()> fn);
 
-  bool AcquireFrame();
-  GLuint GetTextureHandle() const;
-  QRectF const & GetTexRect() const;
+  // Call from a single consumer with its shared GL context current.
+  // An acquired texture stays valid until a different nonzero ID is returned or the factory is destroyed.
+  // Returns zero when no texture can be acquired.
+  GLuint AcquireFrameTexture();
 
   // dp::GraphicsContextFactory overrides:
   dp::GraphicsContext * GetDrawContext() override;
@@ -35,6 +40,7 @@ private:
   std::unique_ptr<QOffscreenSurface> CreateSurface();
 
   QOpenGLContext * m_rootContext;
+  std::function<void()> m_onPresent;
   std::unique_ptr<QtRenderOGLContext> m_drawContext;
   std::unique_ptr<QOffscreenSurface> m_drawSurface;
   std::unique_ptr<QtUploadOGLContext> m_uploadContext;

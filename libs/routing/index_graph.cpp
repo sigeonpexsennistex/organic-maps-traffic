@@ -4,6 +4,8 @@
 #include "routing/routing_options.hpp"
 #include "routing/world_graph.hpp"
 
+#include "geometry/mercator.hpp"
+
 #include "base/assert.hpp"
 #include "base/checked_cast.hpp"
 
@@ -356,11 +358,11 @@ void IndexGraph::ReconstructJointSegment(astar::VertexData<JointSegment, RouteWe
 
     do
     {
-      RouteWeight const weight =
-          CalculateEdgeWeight(EdgeEstimator::Purpose::Weight, isOutgoing, prev, current, weightTimeToParent);
+      auto const weight =
+          CalculateEdgeWeightComponents(EdgeEstimator::Purpose::Weight, isOutgoing, prev, current, weightTimeToParent);
 
       if (isOutgoing || prev != parent)
-        summaryWeight += weight;
+        summaryWeight += weight.GetTotal();
 
       if (prev == parent)
         parentWeights.emplace_back(weight);
@@ -396,25 +398,21 @@ void IndexGraph::GetNeighboringEdge(astar::VertexData<Segment, RouteWeight> cons
   if (IsAccessNoForSure(rp, weightToFrom, useAccessConditional))
     return;
 
-  auto const weight = CalculateEdgeWeight(EdgeEstimator::Purpose::Weight, isOutgoing, from, to, weightToFrom);
-
-  edges.emplace_back(to, weight);
+  edges.emplace_back(to,
+                     CalculateEdgeWeightComponents(EdgeEstimator::Purpose::Weight, isOutgoing, from, to, weightToFrom));
 }
 
 IndexGraph::PenaltyData IndexGraph::GetRoadPenaltyData(Segment const & segment) const
 {
   auto const & road = GetRoadGeometry(segment.GetFeatureId());
-  return {road.IsPassThroughAllowed(), road.GetRoutingOptions().Has(RoutingOptions::Road::Ferry)};
+  return {road.GetHighwayType(), road.GetRoutingOptions().Has(RoutingOptions::Road::Ferry)};
 }
 
 RouteWeight IndexGraph::GetPenalties(EdgeEstimator::Purpose purpose, Segment const & u, Segment const & v,
                                      std::optional<RouteWeight> const & prevWeight) const
 {
-  auto const & fromPenaltyData = GetRoadPenaltyData(u);
-  auto const & toPenaltyData = GetRoadPenaltyData(v);
-  // Route crosses border of pass-through/non-pass-through area if |u| and |v| have different
-  // pass through restrictions.
-  int8_t const passThroughPenalty = fromPenaltyData.m_passThroughAllowed == toPenaltyData.m_passThroughAllowed ? 0 : 1;
+  auto const fromPenaltyData = GetRoadPenaltyData(u);
+  auto const toPenaltyData = GetRoadPenaltyData(v);
 
   int8_t accessPenalty = 0;
   int8_t accessConditionalPenalties = 0;
@@ -464,13 +462,56 @@ RouteWeight IndexGraph::GetPenalties(EdgeEstimator::Purpose purpose, Segment con
 
   double weightPenalty = 0.0;
   if (IsUTurn(u, v))
+  {
     weightPenalty += m_estimator->GetUTurnPenalty(purpose);
+  }
+  else if (u.GetFeatureId() != v.GetFeatureId())
+  {
+    double const turnPenalty =
+        m_estimator->GetTurnPenalty(purpose, fromPenaltyData.m_highwayType, toPenaltyData.m_highwayType);
+    if (turnPenalty > 0.0 && IsTurn(u, v))
+    {
+      weightPenalty +=
+          turnPenalty * m_estimator->GetTurnPenaltyFactor(toPenaltyData.m_highwayType, GetPoint(u, true /* front */));
+    }
+  }
 
   if (IsBoarding(fromPenaltyData.m_isFerry, toPenaltyData.m_isFerry))
     weightPenalty += m_estimator->GetFerryLandingPenalty(purpose);
 
-  return {weightPenalty /* weight */, passThroughPenalty, accessPenalty, accessConditionalPenalties,
-          0.0 /* transitTime */};
+  return {weightPenalty /* weight */, accessPenalty, accessConditionalPenalties, 0.0 /* transitTime */};
+}
+
+bool IndexGraph::IsTurn(Segment const & u, Segment const & v) const
+{
+  // A road of another type may continue a road straight, e.g. a residential street becomes a service one.
+  // A turn changes the direction by 30 degrees or more.
+  double constexpr kMaxStraightCos = 0.8660254037844386;  // cos(30 degrees)
+
+  // Returns the travel direction of |segment| at its junction with the other segment. Segments may have zero
+  // length, so the direction is taken to the nearest point of the road that differs from the junction.
+  auto const getDirection = [this](Segment const & segment, bool junctionIsFront)
+  {
+    // The next GetRoadGeometry() call may invalidate this reference.
+    auto const & road = GetRoadGeometry(segment.GetFeatureId());
+    auto const & junction = road.GetPoint(segment.GetPointId(junctionIsFront));
+    int32_t const step = segment.IsForward() == junctionIsFront ? -1 : 1;
+    auto const count = static_cast<int32_t>(road.GetPointsCount());
+    for (auto i = static_cast<int32_t>(segment.GetPointId(!junctionIsFront)); 0 <= i && i < count; i += step)
+    {
+      auto const & point = road.GetPoint(i);
+      if (point != junction)
+      {
+        auto const direction = mercator::FromLatLon(point) - mercator::FromLatLon(junction);
+        return junctionIsFront ? -direction : direction;
+      }
+    }
+    return m2::PointD::Zero();
+  };
+
+  auto const in = getDirection(u, true /* junctionIsFront */);
+  auto const out = getDirection(v, false /* junctionIsFront */);
+  return m2::DotProduct(in, out) < kMaxStraightCos * in.Length() * out.Length();
 }
 
 WorldGraphMode IndexGraph::GetMode() const
@@ -506,6 +547,13 @@ bool IndexGraph::IsUTurnAndRestricted(Segment const & parent, Segment const & ch
 RouteWeight IndexGraph::CalculateEdgeWeight(EdgeEstimator::Purpose purpose, bool isOutgoing, Segment const & from,
                                             Segment const & to, std::optional<RouteWeight> const & prevWeight) const
 {
+  return CalculateEdgeWeightComponents(purpose, isOutgoing, from, to, prevWeight).GetTotal();
+}
+
+SegmentEdgeWeight IndexGraph::CalculateEdgeWeightComponents(EdgeEstimator::Purpose purpose, bool isOutgoing,
+                                                            Segment const & from, Segment const & to,
+                                                            std::optional<RouteWeight> const & prevWeight) const
+{
   auto const & segment = isOutgoing ? to : from;
   auto const & road = GetRoadGeometry(segment.GetFeatureId());
 
@@ -513,9 +561,8 @@ RouteWeight IndexGraph::CalculateEdgeWeight(EdgeEstimator::Purpose purpose, bool
   if (m_currentTimeGetter && prevWeight)
     arrivalTime = m_currentTimeGetter() + prevWeight->GetWeight();
 
-  auto const weight = RouteWeight(m_estimator->CalcSegmentWeight(segment, road, purpose, arrivalTime));
+  auto const segmentWeight = m_estimator->CalcSegmentWeight(segment, road, purpose, arrivalTime);
   auto const penalties = GetPenalties(purpose, isOutgoing ? from : to, isOutgoing ? to : from, prevWeight);
-
-  return weight + penalties;
+  return {segmentWeight, penalties};
 }
 }  // namespace routing

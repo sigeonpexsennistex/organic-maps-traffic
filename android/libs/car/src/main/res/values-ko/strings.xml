@@ -12,7 +12,7 @@
     <string name="country_status_download_failed">다운로드에 실패하였습니다</string>
     <string name="close">닫기</string>
     <string name="download">다운로드</string>
-    <string name="download_resources">시작하시기 전에 일반 세계 지도를 귀하의 장치로 다운로드하겠습니다.\n%s 데이터가 필요합니다。</string>
+    <string name="download_resources">앱을 사용하기 전에 기기에 세계 개요 지도를 다운로드해 주세요.\n저장 공간 %s가 필요합니다.</string>
     <!-- Should be used in the bookmarks-only context, see bookmarks_and_tracks if tracks are also implied. -->
     <string name="bookmarks">북마크</string>
     <!-- Settings button in system menu -->
@@ -68,9 +68,12 @@
     <string name="editor_time_open">개점</string>
     <string name="twentyfour_seven">24 시간</string>
     <string name="day_off_today">오늘 영업 종료됨</string>
+    <string name="midnight">자정</string>
+    <string name="noon">정오</string>
     <string name="opens_in">%s에서 열립니다</string>
     <string name="closes_in">%s로 마감</string>
     <string name="closed">닫음</string>
+    <!-- Short label for minutes (time unit), placed after a number -->
     <string name="minute">분</string>
     <string name="big_font">지도에서 글꼴 크기 늘리기</string>
     <string name="transliteration_title">라틴어로 음역</string>
@@ -98,6 +101,8 @@
     <string name="by_date">날짜 별</string>
     <!-- Android -->
     <string name="by_name">이름별</string>
+    <!-- Shown when Android refuses to start navigation; the route remains available for retry -->
+    <string name="navigation_start_error">내비게이션을 시작할 수 없습니다. 다시 시도해 주세요.</string>
 
     <!-- SECTION: Bookmark types used for sorting -->
     <string name="downloader_loading_ios">다운로드 중</string>
@@ -106,4 +111,14 @@
     <string name="aa_request_permission_activity_text">Organic Maps Android Auto에서 이 앱이 제대로 작동하려면 위치 권한이 필요합니다</string>
     <!-- Grant Permissions button. -->
     <string name="aa_grant_permissions">권한 부여</string>
+
+    <!-- SECTION: gps strings -->
+    <!-- Destination when following a track backwards to the start of a section after a gap. -->
+    <string name="navigate_track_section_start">구간 시작 지점</string>
+    <!-- Destination when following a track forwards to the end of a section before a gap. -->
+    <string name="navigate_track_section_finish">구간 종료 지점</string>
+    <!-- Track start point label. -->
+    <string name="navigate_track_start">트랙 시작점</string>
+    <!-- Track finish point label. -->
+    <string name="navigate_track_finish">트랙 도착점</string>
 </resources>

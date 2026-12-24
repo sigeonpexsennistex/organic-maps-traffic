@@ -10,6 +10,7 @@ set(SRC
   http_client_test.cpp
   get_text_by_id_tests.cpp
   glaze_test.cpp
+  gui_thread_tests.cpp
   language_test.cpp
   local_country_file_tests.cpp
   location_test.cpp
@@ -27,6 +28,10 @@ set(SRC
 if (PLATFORM_DESKTOP AND NOT PLATFORM_MAC)
   list(APPEND SRC http_client_qt_retry_test.cpp)
   list(APPEND SRC http_client_qt_http2_test.cpp)
+endif()
+
+if (PLATFORM_LINUX)
+  list(APPEND SRC platform_linux_migration_test.cpp)
 endif()
 
 omim_add_test(${PROJECT_NAME} ${SRC} REQUIRE_QT REQUIRE_SERVER)

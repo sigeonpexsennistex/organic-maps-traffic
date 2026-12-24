@@ -1,8 +1,9 @@
-UUSED FUNKTSIOONID:
-• Uuendatud otsingu- ja marsruudi planeerimise kasutajaliides
-• Ühistranspordi marsruutide planeerimine (buss, tramm, metroo, kergraudtee)
-• Alternatiivsed kiireimad ja lühimad marsruudid
-• Marsruudi hoiatused astmete, väravate ja tõstetavate väravate kohta
-• Vali järjehoidjatele mis tahes värv
-• Toetus koordinaatidele UK OS Grid, Irish Grid, ITM
-…rohkem infot leiate aadressilt omaps.org/et/news
+• Vali alguspunkt kaardil või kõrgusprofiilil ja järgi salvestatud rada kummaski suunas
+• Parem aadressiotsing USAs ja Kanadas. Kiirem otsing kõikjal
+• OpenStreetMapi andmed 2. detsembri seisuga
+• Väldi treppe jalgsi ja rattaga ning sillutamata teid rattaga
+• Rasked rajad on jalgsimarsruudil märgitud ja neid saab vältida
+• Parem raja salvestamine ja GPS-ühenduse taastamine
+• Android Auto parandused
+• Kiiremad ja sujuvamad kaardianimatsioonid
+Loe lähemalt omaps.org/et/news

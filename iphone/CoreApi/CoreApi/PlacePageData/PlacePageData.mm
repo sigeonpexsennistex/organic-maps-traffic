@@ -24,8 +24,9 @@ static PlacePageRoadType convertRoadType(RoadWarningMarkType roadType)
   case RoadWarningMarkType::Toll: return PlacePageRoadTypeToll;
   case RoadWarningMarkType::Ferry: return PlacePageRoadTypeFerry;
   case RoadWarningMarkType::Dirty: return PlacePageRoadTypeDirty;
-  // Steps/gate/lift_gate warnings have no "avoid" routing option, so no special road action button.
-  case RoadWarningMarkType::Steps:
+  case RoadWarningMarkType::Steps: return PlacePageRoadTypeSteps;
+  case RoadWarningMarkType::DifficultTrail:
+  case RoadWarningMarkType::ExpertTrail: return PlacePageRoadTypeDifficultTrail;
   case RoadWarningMarkType::Gate:
   case RoadWarningMarkType::LiftGate:
   case RoadWarningMarkType::Count: return PlacePageRoadTypeNone;
@@ -92,8 +93,9 @@ static PlacePageRoadType convertRoadType(RoadWarningMarkType roadType)
       [[MWMStorage sharedStorage] addObserver:self];
       // Show the OSM contribution section only when the selected place has an associated country (hidden for oceans,
       // etc.).
-      _osmContributionData = [[PlacePageOSMContributionData alloc] initWithRawData:rawData()
-                                                                     mapAttributes:_mapNodeAttributes];
+      _osmContributionData =
+          [[PlacePageOSMContributionData alloc] initWithRawData:rawData()
+                                                      mapStatus:GetFramework().GetStorage().CountryStatusEx(countryId)];
     }
 
     _objectType = [self objectTypeFromRawData];
@@ -176,17 +178,20 @@ static PlacePageRoadType convertRoadType(RoadWarningMarkType roadType)
   {
     _mapNodeAttributes = [[MWMStorage sharedStorage] attributesForCountry:countryId];
     if ([PlacePageData hasData])
-      _osmContributionData = [[PlacePageOSMContributionData alloc] initWithRawData:rawData()
-                                                                     mapAttributes:_mapNodeAttributes];
+      _osmContributionData = [[PlacePageOSMContributionData alloc]
+          initWithRawData:rawData()
+                mapStatus:GetFramework().GetStorage().CountryStatusEx(countryId.UTF8String)];
     if (self.onMapNodeStatusUpdate != nil)
       self.onMapNodeStatusUpdate();
   }
 }
 
-- (void)processCountry:(NSString *)countryId downloadedBytes:(uint64_t)downloadedBytes totalBytes:(uint64_t)totalBytes
+- (void)processCountry:(NSString *)countryId progress:(MWMStorageProgress)progress
 {
-  if ([countryId isEqualToString:self.mapNodeAttributes.countryId] && self.onMapNodeProgressUpdate != nil)
-    self.onMapNodeProgressUpdate(downloadedBytes, totalBytes);
+  // The download button follows the map alone, see MWMMapNodeAttributes.mapStatus.
+  if (progress.mwmTotal > 0 && [countryId isEqualToString:self.mapNodeAttributes.countryId] &&
+      self.onMapNodeProgressUpdate != nil)
+    self.onMapNodeProgressUpdate(progress.mwmDownloaded, progress.mwmTotal);
 }
 
 @end

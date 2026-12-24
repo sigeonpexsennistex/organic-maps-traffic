@@ -15,7 +15,7 @@
     <string name="downloading">กำลังดาวน์โหลด…</string>
     <!-- Choose measurement on first launch alert - choose metric system button -->
     <string name="kilometres">กิโลเมตร</string>
-    <!-- Choose measurement on first launch alert - choose imperial system button -->
+    <!-- Imperial measurement option: 1 mile = 1609.344 m; Swedish/Norwegian "mil" = 10 km -->
     <string name="miles">ไมล์</string>
     <!-- Update maps later button text -->
     <string name="later">ภายหลัง</string>
@@ -120,7 +120,7 @@
     <string name="category_hotel">โรงแรม</string>
     <!-- Search category sight seeings and touristic attractions; any changes should be duplicated in categories.txt @category_tourism! -->
     <string name="category_tourism">สถานที่ท่องเที่ยว</string>
-    <!-- Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! -->
+    <!-- Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! Also a bookmarks list group header when sorting by type. -->
     <string name="category_entertainment">แหล่งบันเทิง</string>
     <!-- Search category for ATMs; any changes should be duplicated in categories.txt @category_atm! -->
     <string name="category_atm">เอทีเอ็ม</string>
@@ -142,7 +142,7 @@
     <string name="category_police">ตำรวจ</string>
     <!-- Search category for recycling; any changes should be duplicated in categories.txt @category_recycling! -->
     <string name="category_recycling">การรีไซเคิล</string>
-    <!-- Search category for water; any changes should be duplicated in categories.txt @category_water! also used to sort bookmarks by type -->
+    <!-- Search category for water; any changes should be duplicated in categories.txt @category_water! Also a bookmarks list group header when sorting by type. -->
     <string name="category_water">น้ำ</string>
     <!-- Search category for RV facilities; any changes should be duplicated in categories.txt @category_rv! -->
     <string name="category_rv">สำหรับ RV</string>
@@ -171,16 +171,12 @@
     <string name="cant_change_this_setting">ขออภัย ไม่มีการเปิดใช้งานการตั้งค่าพื้นที่จัดเก็บแผนที่ในปัจจุบัน</string>
     <!-- Alert message that downloading is in progress. -->
     <string name="downloading_is_active">กำลังดำเนินการดาวน์โหลดประเทศในตอนนี้</string>
-    <!-- Share my position using SMS, %1$@ contains om:// and %2$@ https://omaps.app link WITHOUT NAME. @NOTE non-ascii symbols in the link will result in max 70 characters SMS instead of 140. -->
-    <string name="my_position_share_sms">เฮ้อ ตรวจสอบตำแหน่งที่ตั้งปัจจุบันของฉันที่ Organic Maps! %1$s หรือ %2$s ไม่มีการติดตั้งแผนที่แบบออฟไลน์? ดาวน์โหลดที่นี่: https://omaps.app/get</string>
-    <!-- Subject for emailed bookmark -->
-    <string name="bookmark_share_email_subject">เฮ้ ตรวจสอบหมุดของฉันที่ แผนที่ Organic Maps!</string>
-    <!-- Subject for emailed position -->
-    <string name="my_position_share_email_subject">นี่ มาดูตำแหน่งปัจจุบันของฉันที่แผนที่ Organic Maps สิ!</string>
-    <!-- Share my position using EMail, %1$@ is om:// and %2$@ is https://omaps.app link WITHOUT NAME -->
-    <string name="my_position_share_email">หวัดดี\n\nฉันอยู่ที่นี่ตอนนี้: %1$s. คลิกลิงก์นี้ %2$s หรือลิงก์นี้ %3$s เพื่อดูสถานที่บนแผนที่\n\nขอบคุณ</string>
     <!-- Share button text which opens menu with more buttons, like Message, EMail, Facebook etc. -->
     <string name="share">แชร์</string>
+    <!-- Email subject when sharing a place. %1$@ is the place name or address. -->
+    <string name="share_place_subject">%1$s บน Organic Maps</string>
+    <!-- Email subject when sharing a place that has no name or address. -->
+    <string name="share_place_subject_default">สถานที่บน Organic Maps</string>
     <!-- Share by email button text, also used in editor and About. -->
     <string name="email">อีเมล</string>
     <!-- Text for message when used successfully copied something -->
@@ -193,6 +189,10 @@
     <string name="osm_log_out_confirmation">คุณแน่ใจหรือไม่ว่าต้องการออกจากระบบบัญชี OpenStreetMap ของคุณ?</string>
     <!-- Title for tracks category in bookmarks manager -->
     <string name="tracks_title">การติดตาม</string>
+    <!-- Title for the section of imported polygon areas (zones or regions) in a bookmark list -->
+    <string name="areas_title">พื้นที่</string>
+    <!-- Placeholder for an imported polygon area without a name. -->
+    <string name="unnamed_area">ไม่มีชื่อ</string>
     <!-- Length of track in cell that describes route -->
     <string name="length">ระยะเวลา</string>
     <string name="share_my_location">แชร์ตำแหน่งที่ตั้งของฉัน</string>
@@ -312,38 +312,6 @@
     <string name="enable_location_services">โปรดเปิดการใช้งานการบริการตำแหน่งที่ตั้ง</string>
     <string name="save">บันทึก</string>
     <string name="create">สร้าง</string>
-    <!-- red color -->
-    <string name="red">สีแดง</string>
-    <!-- yellow color -->
-    <string name="yellow">สีเหลือง</string>
-    <!-- blue color -->
-    <string name="blue">สีน้ำเงิน</string>
-    <!-- green color -->
-    <string name="green">สีเขียว</string>
-    <!-- purple color -->
-    <string name="purple">สีม่วง</string>
-    <!-- orange color -->
-    <string name="orange">สีส้ม</string>
-    <!-- brown color -->
-    <string name="brown">สีน้ำตาล</string>
-    <!-- pink color -->
-    <string name="pink">สีชมพู</string>
-    <!-- deep purple color -->
-    <string name="deep_purple">สีม่วงเข้ม</string>
-    <!-- light blue color -->
-    <string name="light_blue">สีฟ้าอ่อน</string>
-    <!-- cyan color -->
-    <string name="cyan">สีฟ้าอมเขียว</string>
-    <!-- teal color -->
-    <string name="teal">สีเขียวนกเป็ดน้ำ</string>
-    <!-- lime color -->
-    <string name="lime">สีเขียวอมเหลือง</string>
-    <!-- deep orange color -->
-    <string name="deep_orange">สีส้มเข้ม</string>
-    <!-- gray color -->
-    <string name="gray">สีเทา</string>
-    <!-- blue gray color -->
-    <string name="blue_gray">สีฟ้าอมเทา</string>
     <!-- Settings «Map» category: «Appearance» title -->
     <string name="pref_appearance_title">รูปแบบ</string>
     <!-- Settings "Appearance" category: "Light" title, should be consistent with the pref_appearance_title translation. -->
@@ -379,6 +347,10 @@
     <!-- The message when user did not find anything in the search. -->
     <string name="search_not_found_query">ดาวน์โหลดภูมิภาคที่คุณกำลังค้นหาหรือลองเพิ่มชื่อเมือง/หมู่บ้านใกล้เคียง</string>
     <string name="search_history_title">ประวัติการค้นหา</string>
+    <!-- Tracks are recorded or imported GPS paths. -->
+    <string name="bookmarks_backup_title">สำรองข้อมูลบุ๊กมาร์กและแทร็ก</string>
+    <!-- Tracks are recorded or imported GPS paths. -->
+    <string name="bookmarks_backup_description">บุ๊กมาร์กและแทร็กสามารถรวมอยู่ในการสำรองข้อมูลระบบ Android ได้ เมื่อเปิดใช้การสำรองข้อมูลในอุปกรณ์นี้และมีขนาดไม่เกินขีดจำกัด</string>
     <string name="search_history_text">เข้าถึงคำถามที่ใช้ในการค้นหาเมื่อเร็ว ๆ นี้ได้อย่างรวดเร็ว</string>
     <string name="clear_search">ล้างการค้นหาประวัติ</string>
     <!-- Place Page link to Wikipedia article (if map object has it). -->
@@ -413,20 +385,15 @@
     <string name="editor_example_values">ตัวอย่างของค่าที่ตั้งไว้</string>
     <string name="editor_correct_mistake">แก้ไขข้อผิดพลาด</string>
     <string name="editor_add_select_location">เลือกสถานที่</string>
-    <string name="editor_report_problem_desription_1">กรุณาอธิบายปัญหาโดยละเอียดเพื่อที่ชุมชน OpenStreetMap จะสามารถแก้ไขข้อผิดพลาดได้</string>
-    <string name="editor_report_problem_desription_2">หรือทำด้วยตัวคุณเองที่ https://www.openstreetmap.org/</string>
     <string name="editor_report_problem_send_button">ส่ง</string>
-    <string name="editor_report_problem_title">ปัญหา</string>
-    <string name="editor_report_problem_no_place_title">ไม่มีสถานที่นี้อยู่</string>
-    <string name="editor_report_problem_under_construction_title">ปิดปรับปรุง</string>
-    <string name="editor_report_problem_duplicate_place_title">สถานที่ซ้ำ</string>
     <string name="autodownload">ดาวน์โหลดอัตโนมัติ</string>
     <!-- Place Page opening hours text -->
     <string name="daily">ทุกวัน</string>
     <string name="twentyfour_seven">ทั้งกลางวันและกลางคืน</string>
     <string name="day_off_today">วันนี้ปิด</string>
     <string name="day_off">ปิด</string>
-    <string name="today">วันนี้</string>
+    <string name="midnight">เที่ยงคืน</string>
+    <string name="noon">เที่ยงวัน</string>
     <string name="opens_in">เปิดใน %s</string>
     <string name="closes_in">ปิดใน %s</string>
     <string name="closed">ปิด</string>
@@ -458,8 +425,6 @@
     <string name="select_cuisine">เลือกประเภทอาหาร</string>
     <!-- login text field -->
     <string name="email_or_username">อีเมลหรือชื่อผู้ใช้</string>
-    <string name="editor_add_phone">เพิ่มโทรศัพท์</string>
-    <string name="level">ชั้น</string>
     <!-- Building level -->
     <string name="level_value_generic">ระดับ: %s</string>
     <string name="downloader_delete_map_dialog">การเปลี่ยนแปลงแผนที่ทั้งหมดจะถูกลบไปพร้อมกับแผนที่</string>
@@ -469,7 +434,6 @@
     <string name="downloader_no_space_title">มีพื้นที่ไม่เพียงพอ</string>
     <!-- Message shown when there is not enough space to download maps -->
     <string name="downloader_no_space_message">กรุณาลบข้อมูลที่ไม่จำเป็น</string>
-    <string name="editor_login_error_dialog">ข้อผิดพลาดในการล็อกอิน</string>
     <string name="editor_profile_changes">การเปลี่ยนแปลงที่อนุมัติแล้ว</string>
     <string name="editor_focus_map_on_location">ลากแผนที่เพื่อวางกากบาทที่ตำแหน่งของสถานที่หรือธุรกิจ</string>
     <string name="editor_edit_place_title">กำลังแก้ไข</string>
@@ -478,8 +442,6 @@
     <!-- The second part of the editor_edit_place_name_hint to explain that name should be entered in a local language, see https://wiki.openstreetmap.org/wiki/Key:name -->
     <string name="editor_default_language_hint">ตามที่เขียนเป็นภาษาท้องถิ่น</string>
     <string name="editor_edit_place_category_title">หมวดหมู่</string>
-    <string name="detailed_problem_description">คำอธิบายปัญหาอย่างละเอียด</string>
-    <string name="editor_report_problem_other_title">ปัญหาอีกอย่างหนึ่ง</string>
     <string name="placepage_add_business_button">เพิ่มองค์กร</string>
     <string name="message_invalid_feature_position">ไม่สามารถตั้งวัตถุได้ที่นี่</string>
     <!-- Text in About and OSM Login screens. First %@ is replaced by a local, human readable date. -->
@@ -516,13 +478,18 @@
     <string name="current_location_unknown_error_title">ไม่ทราบชื่อของที่ตั้งปัจจุบัน</string>
     <!-- abbreviation for kilometers per hour -->
     <string name="kilometers_per_hour">กม./ชม.</string>
+    <!-- Short label for miles per hour (1 mile = 1609.344 m), placed after a number; e.g. mph or mi/h -->
     <string name="miles_per_hour">ไมล์/ชม.</string>
+    <!-- Short label for hours (time unit), placed after a number -->
     <string name="hour">ชม.</string>
+    <!-- Short label for minutes (time unit), placed after a number -->
     <string name="minute">น.</string>
+    <!-- Short label for days (time unit), placed after a number -->
     <string name="day">วัน</string>
+    <!-- Short label for seconds (time unit), placed after a number -->
     <string name="second">วิ</string>
     <string name="placepage_more_button">เพิ่มเติม</string>
-    <!-- A disable button text in the explanation dialog that opens hotel details page on Kayak website. -->
+    <!-- Toolbar title of the Edit Bookmark screen. -->
     <string name="placepage_edit_bookmark_button">แก้ไข Bookmark</string>
     <string name="placepage_personal_notes_hint">ข้อความส่วนตัว (ข้อความหรือ html)</string>
     <string name="editor_comment_hint">ข้อคิดเห็น…</string>
@@ -551,7 +518,7 @@
     <string name="editor_share_to_all_dialog_message_1">ตรวจสอบว่าคุณไม่ได้กรอกข้อมูลส่วนตัวใด ๆ</string>
     <string name="editor_share_to_all_dialog_message_2">ผู้แก้ไข OpenStreetMap จะตรวจสอบการเปลี่ยนแปลงและติดต่อคุณหากมีคำถามใดๆ</string>
     <string name="navigation_stop_button">หยุด</string>
-    <!-- Shown as toast when starting the recent track recording -->
+    <!-- Shown while a track is being recorded: the start toast, the notification title and the home screen widget status. -->
     <string name="track_recording">การบันทึกเส้นทาง</string>
     <!-- For the first routing -->
     <string name="accept">ยอมรับ</string>
@@ -566,11 +533,7 @@
     <string name="mobile_data_description">จำเป็นต้องใช้อินเทอร์เน็ตมือถือในการแสดงข้อมูลโดยรายละเอียดเกี่ยวกับสถานที่ เช่น รูปถ่าย ราคา และรีวิว</string>
     <string name="mobile_data_option_never">ไม่ใช้เลย</string>
     <string name="mobile_data_option_ask">ถามก่อนเสมอ</string>
-    <string name="traffic_update_maps_text">ต้องอัปเดตแผนที่เพื่อแสดงข้อมูลการจราจร</string>
     <string name="big_font">เพิ่มขนาดฟอนต์บนแผนที่</string>
-    <string name="traffic_update_app">กรุณาอัปเดต Organic Maps</string>
-    <!-- "traffic" as in "road congestion" -->
-    <string name="traffic_data_unavailable">ไม่มีข้อมูลการจราจร</string>
     <string name="enable_logging">เปิดใช้งานการเก็บล็อก</string>
     <!-- Settings: "Send general feedback" button -->
     <string name="feedback_general">ข้อเสนอแนะทั่วไป</string>
@@ -579,12 +542,12 @@
     <string name="prefs_languages_information_off_link">สำหรับข้อมูลเพิ่มเติม กรุณาเข้าชมคำแนะนำนี้</string>
     <string name="transliteration_title">การทับศัพท์เป็นภาษาละติน</string>
     <string name="learn_more">ศึกษาเพิ่มเติม</string>
-    <string name="planning_route_manage_route">จัดการเส้นทาง</string>
-    <string name="button_plan">วางแผน</string>
     <string name="placepage_remove_stop">ลบจุดแวะพัก</string>
-    <string name="placepage_add_stop">เพิ่มจุดแวะพัก</string>
+    <!-- Keep it short: route planner button below the destination, PlacePage button, search field hint and full-screen map point picker title shown while choosing another destination. The picked place becomes the new destination, the previous one becomes a stop. -->
+    <string name="route_add_destination">เพิ่มจุดหมาย</string>
+    <!-- Keep it short: PlacePage button, search field hint and full-screen map point picker title shown while choosing a new intermediate stop of a route. -->
+    <string name="placepage_add_stop">เพิ่มจุดหยุด</string>
     <string name="drag_to_reorder">สั่งซื้อใหม่</string>
-    <string name="saved">บันทึกแล้ว</string>
     <!-- Alert to ask user relogin to OpenStreetMap with OAuth2 flow after OAuth1 authentication is deprecated. -->
     <string name="alert_reauth_message">กรุณาเข้าสู่ระบบ OpenStreetMap เพื่ออัปโหลดการแก้ไขแผนที่ทั้งหมดของคุณโดยอัตโนมัติ เรียนรู้เพิ่มเติม<a href="https://github.com/organicmaps/organicmaps/issues/6144">ที่นี่</a></string>
     <string name="dialog_error_storage_title">ปัญหาการเข้าถึงที่เก็บข้อมูล</string>
@@ -610,6 +573,7 @@
     <string name="bookmarks_error_title_list_name_already_taken">ชื่อนี้ถูกนำมาใช้แล้ว</string>
     <string name="bookmarks_error_message_list_name_already_taken">โปรดเลือกชื่ออื่น</string>
     <string name="please_wait">โปรดรอสักครู่ …</string>
+    <!-- Placeholder for phone input in editor UI -->
     <string name="phone_number">หมายเลขโทรศัพท์</string>
     <string name="profile">โปรไฟล์ OpenStreetMap</string>
     <plurals name="bookmarks_detect_message">
@@ -617,6 +581,10 @@
         <item quantity="other">พบ %d ไฟล์ คุณจะเห็นพวกเขาหลังจากการแปลง</item>
     </plurals>
     <string name="restore">ฟื้นฟู</string>
+    <!-- Number of imported polygon areas (zones or regions) saved in a bookmark list, not their surface size. -->
+    <plurals name="areas">
+        <item quantity="other">%d พื้นที่</item>
+    </plurals>
     <plurals name="tracks">
         <item quantity="one">%d ติดตาม</item>
         <item quantity="other">%d ติดตามต่าง ๆ</item>
@@ -632,6 +600,7 @@
     <string name="button_layer_cycling">การปั่นจักรยาน</string>
     <!-- Map layers menu: toggle button for the satellite imagery layer -->
     <string name="button_layer_satellite">ดาวเทียม</string>
+    <!-- Subway map layer button; also the spoken name of the subway (metro, underground) transport type, read by screen readers before a line number on transit line badges. -->
     <string name="button_layer_subway">รถไฟใต้ดิน</string>
     <string name="layers_title">รูปแบบและเลเยอร์ของแผนที่</string>
     <string name="bookmarks_empty_list_title">รายการนี้ว่างเปล่า</string>
@@ -669,18 +638,32 @@
     <string name="show_to_the_right">แสดงทางขวา</string>
     <string name="show_at_the_bottom">แสดงที่ด้านล่าง</string>
     <string name="enable_logging_warning_message">ออปชันเพื่อเปิดการบันทึกประวัติการทำงานเพื่อการวินิจฉัย ประวัติดังกล่าวอาจเป็นประโยชน์กับทีมงานช่วยเหลือของเราที่คอยจัดการกับปัญหาที่เจอระหว่างแอปทำงาน โปรดเปิดออปชันดังกล่าวจากการร้องข้อการสนับสนุนจาก Organic Maps เท่านั้น</string>
+    <!-- Driving profile in routing options settings. -->
+    <string name="routing_options_driving">ขับรถ</string>
+    <!-- Cycling profile in routing options settings. -->
+    <string name="routing_options_cycling">ปั่นจักรยาน</string>
+    <!-- Walking profile in routing options settings; also the label of a walking leg in transit route details. -->
+    <string name="routing_options_walking">เดิน</string>
+    <!-- Section heading for routing settings shared by every routing mode. -->
+    <string name="routing_options_all_modes">ทุกรูปแบบการเดินทาง</string>
     <string name="driving_options_title">ทางเลือกเส้นทางขับขี่</string>
+    <!-- Routing setting that automatically reorders intermediate stops -->
+    <string name="route_optimization">การปรับเส้นทางให้เหมาะสม</string>
+    <!-- Explains that route optimization automatically reorders intermediate stops -->
+    <string name="route_optimization_description">จัดเรียงจุดแวะระหว่างทางใหม่โดยอัตโนมัติเพื่อสร้างเส้นทางที่มีประสิทธิภาพยิ่งขึ้น</string>
     <!-- Recommended length for CarPlay and Android Auto is around 25-27 characters -->
     <string name="avoid_tolls">หลีกเลี่ยงถนนที่เก็บค่าผ่านทาง</string>
     <!-- Recommended length for CarPlay and Android Auto is around 25-27 characters -->
     <string name="avoid_unpaved">เลี่ยงถนนดินทั้งหมด</string>
     <!-- Recommended length for CarPlay and Android Auto is around 25-27 characters -->
     <string name="avoid_ferry">เลี่ยงการข้ามฟากด้วยเรือ</string>
+    <!-- Walking routing option to avoid paths mapped as difficult, expert, or hard to see. -->
+    <string name="avoid_difficult_trails">หลีกเลี่ยงเส้นทางเดินป่าที่ยาก</string>
+    <!-- Routing option to avoid stairs on walking and cycling routes -->
+    <string name="avoid_steps">เลี่ยงบันได</string>
     <string name="avoid_motorways">หลีกเลี่ยงมอเตอร์เวย์</string>
     <string name="unable_to_calc_alert_title">ไม่สามารถคำนวณเส้นทาง</string>
     <string name="unable_to_calc_alert_subtitle">ขออภัย เราไม่สามารถค้นหาเส้นทาง โดยสาเหตุอาจมาจากทางเลือกที่คุณกำหนดไว้ โปรดเปลี่ยนการตั้งค่าทางเลือกและลองใหม่อีกครั้ง</string>
-    <string name="define_to_avoid_btn">กำหนดถนนที่ต้องการเลี่ยง</string>
-    <string name="change_driving_options_btn">เปิดใช้การค้นหาเส้นทางขับขี่แล้ว</string>
     <string name="toll_road">ถนนแบบเสียค่าผ่านทาง</string>
     <string name="unpaved_road">ถนนดิน</string>
     <string name="ferry_crossing">เรือข้ามฟาก</string>
@@ -724,6 +707,10 @@
     <string name="moreyear_ago_sorttype">มากกว่าหนึ่งปีที่ผ่านมา</string>
     <string name="near_me_sorttype">ใกล้ฉัน</string>
     <string name="others_sorttype">อื่นๆ</string>
+    <!-- Shown when Android refuses to start navigation; the route remains available for retry -->
+    <string name="navigation_start_error">ไม่สามารถเริ่มการนำทางได้ โปรดลองอีกครั้ง</string>
+    <!-- Failed planning route message in navigation view -->
+    <string name="routing_planning_error">การวางแผนเส้นทางล้มเหลว</string>
     <!-- Place Page opening hours text -->
     <string name="closed_now">ปิดตอนนี้</string>
     <string name="opens_tomorrow_at">เปิดพรุ่งนี้ที่ %s</string>
@@ -750,17 +737,21 @@
     <string name="medicine">ยา</string>
     <string name="search_in_the_list">ค้นหาในรายการ</string>
     <string name="religious_places">สถานที่ทางศาสนา</string>
+    <!-- Button that starts multi-selection in a bookmark list. -->
+    <string name="select">เลือก</string>
+    <!-- Action that selects every bookmark and track in a bookmark list. -->
+    <string name="select_all">เลือกทั้งหมด</string>
+    <!-- Action that clears the multi-selection in a bookmark list. -->
+    <string name="deselect_all">ยกเลิกการเลือก</string>
     <string name="select_list">เลือกรายการ</string>
-    <string name="button_layer_isolines">ความสูง</string>
-    <string name="isolines_activation_error_dialog">ในการเปิดใช้งานเลเยอร์แผนที่ภูมิประเทศโปรดอัปเดตหรือดาวน์โหลดแผนที่ของบริเวณนั้น</string>
-    <string name="isolines_location_error_dialog">เลเยอร์แผนที่ภูมิประเทศยังใช้งานไม่ได้ในพื้นที่นี้</string>
+    <!-- Layers menu: label of the 3D terrain layer button -->
+    <string name="button_layer_terrain">ภูมิประเทศ 3D</string>
+    <string name="isolines_location_error_dialog">อัปเดตพื้นที่นี้เพื่อดูเส้นชั้นความสูง</string>
     <string name="elevation_profile_ascent">การขึ้น</string>
     <string name="elevation_profile_descent">การลง</string>
     <string name="elevation_profile_min_elevation">ต่ำสุด</string>
     <string name="elevation_profile_max_elevation">สูงสุด</string>
     <string name="elevation_profile_difficulty">ลำบาก</string>
-    <string name="elevation_profile_distance">ระยะทาง</string>
-    <string name="elevation_profile_time">เวลา:</string>
     <string name="isolines_toast_zooms_1_10">ขยายเข้าเพื่อสำรวจเส้นชั้นความสูง</string>
     <string name="downloader_loading_ios">การดาวน์โหลด</string>
     <string name="download_map_title">ดาวน์โหลดแผนที่ภาพรวมของโลก</string>
@@ -834,15 +825,14 @@
     <string name="pref_tts_no_system_tts">ไม่พบการตั้งค่าการสังเคราะห์เสียง คุณแน่ใจหรือไม่ว่าอุปกรณ์ของคุณรองรับ</string>
     <string name="drive_through">ขับรถผ่าน</string>
     <string name="clear_the_search">ล้างการค้นหา</string>
+    <!-- Accessibility text for the zoom-in button on the map and visible title for the CarPlay dashboard button. Keep it short. -->
     <string name="zoom_in">ขยายเข้า</string>
-    <!-- Accessibility text for the zoom-out button on the map -->
+    <!-- Accessibility text for the zoom-out button on the map and visible title for the CarPlay dashboard button. Keep it short. -->
     <string name="zoom_out">ซูมออก</string>
     <!-- Restaurant or other food place's menu URL field in the Editor -->
     <string name="website_menu">ลิงค์เมนู</string>
     <!-- Button in the Place Page which opens a restaurant or other food place's menu in a browser -->
     <string name="view_menu">ดูเมนู</string>
-    <!-- Title for the "Open in Another App" button on the PlacePage. -->
-    <string name="open_in_app">เปิดในแอปอื่น</string>
     <!-- To indicate if the place proposed self service… -->
     <string name="self_service">บริการตนเอง</string>
     <string name="select_option">เลือกตัวเลือก</string>
@@ -850,39 +840,57 @@
     <string name="outdoor_seating">ที่นั่งกลางแจ้ง</string>
     <!-- Disclaimer summary shown when Power Saving Mode is enabled -->
     <string name="power_save_dialog_summary">เพื่อการนำทางที่แม่นยำที่สุด เราขอแนะนำให้ปิดใช้งานโหมดประหยัดพลังงานในการตั้งค่าแบตเตอรี่ของโทรศัพท์</string>
+    <!-- Title of the one-time Android dialog shown when starting track recording, warning that battery restrictions may interrupt it. -->
+    <string name="background_recording_warning_title">การบันทึกเส้นทางอาจหยุดลง</string>
+    <!-- One-time warning when starting track recording on Android. "Never sleeping apps" is a Samsung setting. The Settings button opens Samsung's list when available, with fallbacks to Android battery optimization settings or general settings. -->
+    <string name="background_recording_warning_message">เพื่อป้องกันไม่ให้การบันทึกเส้นทางหยุดลงเมื่อหน้าจอปิด โปรดยกเว้น Organic Maps จากการปรับประสิทธิภาพแบตเตอรี่ สำหรับอุปกรณ์ Samsung ให้เพิ่มแอปนี้ลงในรายชื่อ “แอปที่ไม่พักการทำงาน”</string>
     <!-- Prompt to start recording a track. -->
     <string name="start_track_recording">บันทึกเส้นทาง</string>
     <!-- Prompt for stopping a track recording. -->
     <string name="stop_track_recording">หยุดการบันทึกเส้นทาง</string>
-    <!-- Title for the "Stop Without Saving" action for the alert when saving a track recording. -->
+    <!-- Subtitle of the place page of the track being recorded, and the name and title of the home screen widget. -->
     <string name="track_recording_title">บันทึกเส้นทาง</string>
-    <!-- Title for the "Stop Without Saving" action for the alert when saving a track recording. -->
-    <string name="stop_without_saving">หยุดโดยไม่บันทึก</string>
-    <!-- Title for the "Stop Without Saving" action for the alert when saving a track recording. -->
-    <string name="continue_recording">ดำเนินการบันทึกต่อ</string>
-    <!-- Title for the alert when saving a track recording. -->
-    <string name="track_recording_alert_title">บันทึกการบันทึกลงในบุ๊กมาร์กและการติดตามใช่ไหม</string>
     <!-- Message for the toast when saving the track recording is finished but nothing to save. -->
     <string name="track_recording_toast_nothing_to_save">เส้นทางว่างเปล่า - ไม่มีอะไรจะบันทึก</string>
     <!-- Error message when there are no File Manager apps installed to select a folder when importing Bookmarks and Tracks -->
     <string name="error_no_file_manager_app">ไม่สามารถแสดงกล่องโต้ตอบการเลือกโฟลเดอร์ได้เนื่องจากไม่ได้ติดตั้งแอปที่เหมาะสมในอุปกรณ์ของคุณ โปรดติดตั้งแอปตัวจัดการไฟล์แล้วลองอีกครั้ง</string>
     <string name="choose_color">เลือกสี</string>
     <string name="edit_track">แก้ไขเส้นทาง</string>
+    <!-- Title of the screen editing an imported polygon area (zone or region) of a bookmark list -->
+    <string name="edit_area">แก้ไขพื้นที่</string>
     <string name="uri_open_location_failed">ไม่มีการติดตั้งแอปที่สามารถเปิดตำแหน่งได้</string>
-    <!-- preference string for using auto theme only in navigation mode -->
-    <string name="nav_auto">อัตโนมัติในการนำทาง</string>
     <!-- Setting option to sync the app's theme with the operating system's dark/light mode -->
     <string name="follow_system">ตามระบบ</string>
     <!-- Title of the bottom sheet when sharing the track -->
     <string name="share_track">แชร์ติดตาม</string>
-    <!-- Title for the dialog when deleting a track with the track name passed in %@ -->
-    <string name="delete_track_dialog_title">ลบ %s?</string>
+    <!-- Title for the dialog when deleting a track or an area with its name passed in %@ -->
+    <string name="delete_item_dialog_title">ลบ %s?</string>
+    <!-- Bookmark list title in multi-selection mode. %d is the number of selected bookmarks, tracks and areas. -->
+    <plurals name="n_items_selected">
+        <item quantity="other">เลือก %d รายการ</item>
+    </plurals>
+    <!-- Title for the dialog when deleting several bookmarks, tracks and areas at once. %d is their number. -->
+    <plurals name="delete_n_items_dialog_title">
+        <item quantity="other">ลบ %d รายการหรือไม่?</item>
+    </plurals>
+    <!-- move track or bookmark from the list button text -->
+    <string name="move">ย้าย</string>
+    <!-- Text for the editing the Track's color button. -->
+    <string name="change_color">เปลี่ยนสี</string>
+    <!-- Text for the hiding track. -->
+    <string name="hide_track">ซ่อนเส้นทาง</string>
+    <!-- Text for the showing track. -->
+    <string name="show_track">แสดงเส้นทาง</string>
+    <!-- Button or menu item that hides an imported polygon area (zone or region) of a bookmark list on the map -->
+    <string name="hide_area">ซ่อนพื้นที่</string>
+    <!-- Button or menu item that shows a hidden imported polygon area (zone or region) of a bookmark list on the map -->
+    <string name="show_area">แสดงพื้นที่</string>
+
+    <!-- SECTION: Uncategorized -->
+    <!-- Short label of the user's position marker on the elevation profile chart. Where a bare pronoun would be unnatural or gendered, a location noun ("My location") is preferred. -->
+    <string name="you">คุณ</string>
 
     <!-- SECTION: gps strings -->
-    <!-- Login to OSM button text -->
-    <string name="login_osm_credentials">เข้าสู่ระบบด้วยรหัสผ่าน</string>
-    <!-- Login to OSM button text -->
-    <string name="login_osm_browser">เข้าสู่ระบบโดยใช้เบราว์เซอร์</string>
     <!-- Editor section title that shows recently used categories (types of objects) when adding a place on the map -->
     <string name="editor_add_select_category_recent_subtitle">ใช้ล่าสุด</string>
     <!-- Toast message shown when bookmark colors are changed in category settings -->
@@ -905,4 +913,60 @@
     <string name="color_picker_grid">กริด</string>
     <!-- Accessibility label for the voice-search mic button in the search bar -->
     <string name="voice_search">ค้นหาด้วยเสียง</string>
+    <!-- Accessibility label of the icon-only button beside the search field, shown while choosing or replacing a route point; it opens a full-screen map picker with a crosshair -->
+    <string name="choose_on_map">เลือกบนแผนที่</string>
+    <!-- Search field hint and full-screen map point picker title shown while choosing the starting point of a route. Kept short because shortcut and voice-search buttons narrow the field -->
+    <string name="choose_start_location">จุดเริ่มต้น</string>
+    <!-- Search field hint and full-screen map point picker title shown while choosing the destination of a route. Kept short because shortcut and voice-search buttons narrow the field -->
+    <string name="choose_destination">จุดหมาย</string>
+    <!-- Search field hint and full-screen map point picker title shown while replacing the already set starting point of a route. Kept short because shortcut and voice-search buttons narrow the field -->
+    <string name="change_start_location">เปลี่ยนจุดเริ่มต้น</string>
+    <!-- Search field hint and full-screen map point picker title shown while replacing the already set destination of a route. Kept short because shortcut and voice-search buttons narrow the field -->
+    <string name="change_destination">เปลี่ยนจุดหมาย</string>
+    <!-- Search field hint and full-screen map point picker title shown while replacing an already added intermediate stop of a route. Kept short because shortcut and voice-search buttons narrow the field -->
+    <string name="change_stop_along_route">เปลี่ยนจุดหยุด</string>
+    <!-- Toast shown when the user tries to add one more intermediate stop to a route that already holds the maximum allowed number -->
+    <string name="routing_max_stops_reached">ถึงจำนวนจุดหยุดสูงสุดแล้ว</string>
+    <!-- Toast shown when saving a planned route as a bookmark track fails -->
+    <string name="routing_save_route_error">ไม่สามารถบันทึกเส้นทางเป็นแทร็กได้</string>
+    <!-- Hint under the title of the full-screen route point picker: a crosshair stays fixed in the centre of the screen while the user moves the map under it -->
+    <string name="choose_point_on_map_hint">เลื่อนและซูมแผนที่เพื่อวางกากบาท</string>
+    <!-- Track recording notification button: stops the recording and saves the recorded track. -->
+    <string name="track_recording_stop_and_save">หยุดและบันทึก</string>
+    <!-- Track recording home screen widget button: opens the app to save or delete the recorded track. -->
+    <string name="track_recording_finish">เสร็จสิ้น</string>
+    <!-- Accessibility label for the button that reverses the complete planned route, including intermediate stops. -->
+    <string name="reverse_route">กลับทิศทางเส้นทาง</string>
+    <!-- Title of the transit route details screen, shown when the user taps the public transport summary tile. -->
+    <string name="transit_details_title">รายละเอียดการเดินทาง</string>
+    <!-- Heading for a user-added intermediate point (Add Stop) in the transit details breakdown (%1$d = its order in the route, starting at 1). -->
+    <string name="transit_waypoint_label">จุดแวะพัก %1$d</string>
+    <!-- Number of stops ridden on a single transit line. -->
+    <plurals name="transit_stops_count">
+        <item quantity="other">%d ป้าย</item>
+    </plurals>
+    <!-- Spoken name of the bus transport type, read by screen readers before a line number on transit line badges (route summary and details). -->
+    <string name="transit_type_bus">รถประจำทาง</string>
+    <!-- Spoken name of the train transport type, read by screen readers before a line number on transit line badges (route summary and details). -->
+    <string name="transit_type_train">รถไฟ</string>
+    <!-- Spoken name of the tram (streetcar) transport type, read by screen readers before a line number on transit line badges (route summary and details). -->
+    <string name="transit_type_tram">รถราง</string>
+    <!-- Error message in Editor when a user enters an invalid floor (level) of a place -->
+    <string name="error_enter_correct_level">กรุณาป้อนหมายเลขชั้นที่ถูกต้อง</string>
+    <!-- Hint for the floor (level) field in the place editor. In OpenStreetMap the ground floor is level 0, basements are negative -->
+    <string name="editor_level">ชั้น (ชั้นล่างคือ 0)</string>
+    <!-- Start navigation along the selected track. -->
+    <string name="navigate_track">นำทาง</string>
+    <!-- Route planner label for the selected entry point on an unnamed track. -->
+    <string name="navigate_track_entry">จุดที่เลือก</string>
+    <!-- Destination when following a track backwards to the start of a section after a gap. -->
+    <string name="navigate_track_section_start">จุดเริ่มต้นของช่วงเส้นทาง</string>
+    <!-- Destination when following a track forwards to the end of a section before a gap. -->
+    <string name="navigate_track_section_finish">จุดสิ้นสุดของช่วงเส้นทาง</string>
+    <!-- Track start point label. -->
+    <string name="navigate_track_start">จุดเริ่มต้นเส้นทาง</string>
+    <!-- Track finish point label. -->
+    <string name="navigate_track_finish">จุดสิ้นสุดเส้นทาง</string>
+    <!-- Error when the selected connected track section has no geometry left in the requested direction. -->
+    <string name="track_no_remaining_geometry">ไม่มีเส้นทางเหลือในทิศทางนี้ เลือกจุดอื่น</string>
 </resources>

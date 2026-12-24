@@ -6,12 +6,15 @@
 "type.addr_interpolation.even" = "Адреса/блок";
 "type.addr_interpolation.odd" = "Адреса/блок";
 "type.aerialway" = "Канатна дорога";
-"type.aerialway.cable_car" = "Канатна дорога";
-"type.aerialway.chair_lift" = "Канатна дорога";
-"type.aerialway.drag_lift" = "Канатна дорога";
-"type.aerialway.gondola" = "Канатна дорога";
-"type.aerialway.mixed_lift" = "Канатна дорога";
-"type.aerialway.station" = "Канатна дорога";
+"type.aerialway.cable_car" = "Маятникова канатна дорога";
+"type.aerialway.chair_lift" = "Крісельний підйомник";
+"type.aerialway.drag_lift" = "Бугельний витяг";
+
+/* A cable car for conveying goods, passengers are usually not allowed */
+"type.aerialway.goods" = "Вантажна канатна дорога";
+"type.aerialway.gondola" = "Гондольний підйомник";
+"type.aerialway.mixed_lift" = "Комбінований підйомник";
+"type.aerialway.station" = "Станція канатної дороги";
 "type.aeroway" = "Аерокосмічна інфраструктура";
 "type.aeroway.aerodrome" = "Аеропорт";
 "type.aeroway.aerodrome.international" = "Міжнародний аеропорт";
@@ -167,6 +170,9 @@
 /* A weather shelter by the public transport stop. */
 "type.amenity.shelter.public_transport" = "Навіс";
 
+/* A civil defence shelter that protects people during air raids, missile or drone strikes. */
+"type.amenity.shelter.bomb_shelter" = "Бомбосховище";
+
 /* Compared to wilderness_hut its smaller and simpler, without a fireplace. */
 "type.amenity.shelter.basic_hut" = "Хатинка-бівуак";
 
@@ -210,6 +216,7 @@
 "type.barrier.city_wall" = "Міська стіна";
 "type.barrier.cycle_barrier" = "Велосипедна перешкода";
 "type.waterway.ditch" = "Дренажна канава";
+"type.waterway.ditch.intermittent" = "Пересихаюча дренажна канава";
 "type.natural.water.moat" = "Рів";
 "type.natural.water.wastewater" = "Стічні води";
 "type.barrier.entrance" = "Прохід";
@@ -407,28 +414,28 @@
 "type.highway" = "Дорога";
 "type.highway.bridleway" = "Кінна доріжка";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.bridleway.bridge" = "Міст";
 "type.highway.bridleway.permissive" = "Кінна доріжка";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.bridleway.tunnel" = "Тунель";
 "type.highway.busway" = "Виділена автобусна дорога";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.busway.bridge" = "Міст";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.busway.tunnel" = "Тунель";
 "type.highway.bus_stop" = "Зупинка";
 "type.highway.construction" = "Дорога, що будується";
 "type.highway.cycleway" = "Велодоріжка";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.cycleway.bridge" = "Міст";
 "type.highway.cycleway.permissive" = "Велодоріжка";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.cycleway.tunnel" = "Тунель";
 "type.highway.elevator" = "Ліфт";
 "type.highway.footway" = "Пішохідна доріжка";
@@ -436,33 +443,33 @@
 "type.highway.footway.crossing" = "Пішохідний перехід";
 "type.highway.footway.area" = "Пішохідна зона";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.footway.bridge" = "Міст";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.footway.tunnel" = "Тунель";
 "type.highway.ford" = "Брід";
 "type.highway.living_street" = "Житлова зона";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.living_street.bridge" = "Міст";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.living_street.tunnel" = "Тунель";
 "type.highway.motorway" = "Автомагістраль";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.motorway.bridge" = "Міст";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.motorway.tunnel" = "Тунель";
 "type.highway.motorway_junction" = "З'їзд";
 "type.highway.motorway_link" = "З'їзд з автомагістралі";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.motorway_link.bridge" = "Міст";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.motorway_link.tunnel" = "Тунель";
 "type.highway.path" = "Стежка";
 
@@ -474,135 +481,137 @@
 "type.highway.path.bicycle" = "Велопішохідна доріжка";
 "type.highway.footway.bicycle" = "Велопішохідна доріжка";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.path.bridge" = "Міст";
 "type.highway.path.horse" = "Кінна стежка";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.path.tunnel" = "Тунель";
 "type.highway.pedestrian" = "Пішохідна вулиця";
 "type.highway.pedestrian.area" = "Пішохідна зона";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.pedestrian.bridge" = "Міст";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.pedestrian.tunnel" = "Тунель";
+
+/* Short label for a place where passengers wait for, board or leave public transport (bus, tram, train, metro, ferry, taxi, aerialway). Also used for highway=platform; keep the label generic. A raised platform may be absent. Do not translate as a software platform or a theatre stage. */
 "type.highway.platform" = "Платформа";
 "type.highway.primary" = "Шосе";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.primary.bridge" = "Міст";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.primary.tunnel" = "Тунель";
 "type.highway.primary_link" = "З'їзд з шосе";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.primary_link.bridge" = "Міст";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.primary_link.tunnel" = "Тунель";
 "type.highway.raceway" = "Гоночний трек";
 "type.highway.residential" = "Вулиця";
 "type.highway.residential.area" = "Вулиця";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.residential.bridge" = "Міст";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.residential.tunnel" = "Тунель";
 "type.highway.rest_area" = "Зона відпочинку";
 "type.highway.road" = "Дорога";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.road.bridge" = "Міст";
 
 /* A bridge structure outline. */
 "type.man_made.bridge" = "Міст";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.road.tunnel" = "Тунель";
 "type.highway.secondary" = "Автодорога";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.secondary.bridge" = "Міст";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.secondary.tunnel" = "Тунель";
 "type.highway.secondary_link" = "З'їзд з автодороги";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.secondary_link.bridge" = "Міст";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.secondary_link.tunnel" = "Тунель";
 "type.highway.service" = "Проїзд";
 "type.highway.service.area" = "Проїзд";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.service.bridge" = "Міст";
 "type.highway.service.driveway" = "Під'їзд";
 "type.highway.service.parking_aisle" = "Паркувальний проїзд";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.service.tunnel" = "Тунель";
 "type.highway.services" = "Зона обслуговування";
 "type.highway.speed_camera" = "Камера швидкості";
 "type.highway.steps" = "Сходи";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.steps.bridge" = "Міст";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.steps.tunnel" = "Тунель";
 "type.highway.ladder" = "Драбина";
 "type.highway.tertiary" = "Дорога";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.tertiary.bridge" = "Міст";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.tertiary.tunnel" = "Тунель";
 "type.highway.tertiary_link" = "З'їзд з дороги";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.tertiary_link.bridge" = "Міст";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.tertiary_link.tunnel" = "Тунель";
 "type.highway.track" = "Ґрунтівка";
 "type.highway.track.area" = "Ґрунтівка";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.track.bridge" = "Міст";
 "type.highway.track.grade1" = "Ґрунтівка";
 "type.highway.track.no.access" = "Ґрунтівка";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.track.tunnel" = "Тунель";
 "type.highway.traffic_signals" = "Світлофор";
 "type.highway.trunk" = "Траса";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.trunk.bridge" = "Міст";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.trunk.tunnel" = "Тунель";
 "type.highway.trunk_link" = "З'їзд з траси";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.trunk_link.bridge" = "Міст";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.trunk_link.tunnel" = "Тунель";
 "type.highway.unclassified" = "Невелика дорога";
 "type.highway.unclassified.area" = "Невелика дорога";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.unclassified.bridge" = "Міст";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.unclassified.tunnel" = "Тунель";
 "type.area_highway.cycleway" = "Велодоріжка";
 "type.area_highway.footway" = "Пішохідна доріжка";
@@ -719,6 +728,7 @@
 "type.landuse" = "Землевикористання";
 "type.landuse.allotments" = "Земельні ділянки";
 "type.landuse.basin" = "Резервуар";
+"type.landuse.basin.intermittent" = "Пересихаючий резервуар";
 "type.landuse.brownfield" = "Земля для будівництва";
 
 /* In most (European) countries, сemeteries are usually independent of places of worship (e.g. military cemeteries), while grave yards are usually the yard of a place of worship. */
@@ -751,7 +761,6 @@
 "type.landuse.quarry" = "Кар'єр";
 "type.landuse.railway" = "Залізничні споруди";
 "type.landuse.recreation_ground" = "База відпочинку";
-"type.landuse.reservoir" = "Водоймище";
 "type.landuse.residential" = "Житлова зона";
 "type.landuse.retail" = "Зона торгівлі";
 "type.landuse.salt_pond" = "Соляний став";
@@ -773,6 +782,7 @@
 "type.leisure.ice_rink" = "Каток";
 "type.leisure.marina" = "Пристань";
 "type.leisure.nature_reserve" = "Заповідник";
+"type.leisure.bird_hide" = "Укриття для спостереження за птахами";
 "type.leisure.outdoor_seating" = "Сидіння на відкритому повітрі";
 "type.leisure.firepit" = "Вогняна яма";
 "type.leisure.park" = "Парк";
@@ -807,6 +817,9 @@
 "type.man_made.pier" = "Пірс";
 "type.man_made.pipeline" = "Трубопровід";
 "type.man_made.pipeline.overground" = "Наземний трубопровід";
+
+/* A covered water storage reservoir, usually for drinking water */
+"type.man_made.reservoir_covered" = "Критий резервуар";
 "type.man_made.silo" = "Силос";
 "type.man_made.storage_tank" = "Резервуар";
 "type.man_made.surveillance" = "Камера спостереження";
@@ -829,6 +842,9 @@
 "type.man_made.water_tower" = "Водонапірна вежа";
 "type.man_made.water_well" = "Криниця";
 "type.man_made.water_well.drinking_water_no" = "Криниця";
+
+/* A facility that treats and supplies drinking water */
+"type.man_made.water_works" = "Водопровідна станція";
 "type.man_made.windmill" = "Вітряний млин";
 "type.man_made.works" = "Промислове виробництво";
 
@@ -872,10 +888,13 @@
 "type.natural.water.reservoir" = "Водосховище";
 "type.natural.water.basin" = "Резервуар";
 "type.natural.water.river" = "Річка";
+"type.natural.water.intermittent" = "Пересихаюче водоймище";
 "type.natural.land" = "Суша";
 "type.natural.meadow" = "Луг";
 "type.natural.orchard" = "Сад";
 "type.natural.peak" = "Гора";
+"type.natural.hill" = "Пагорб";
+"type.natural.arch" = "Скельна арка";
 "type.natural.saddle" = "Сідловина";
 "type.natural.rock" = "Камінь";
 "type.natural.scrub" = "Зарості";
@@ -973,6 +992,8 @@
 "type.psurface.unpaved_bad" = "psurface-unpaved_bad";
 "type.psurface.unpaved_good" = "psurface-unpaved_good";
 "type.public_transport" = "Громадський транспорт";
+
+/* Short label for a place where passengers wait for, board or leave public transport (bus, tram, train, metro, ferry, taxi, aerialway). Also used for highway=platform; keep the label generic. A raised platform may be absent. Do not translate as a software platform or a theatre stage. */
 "type.public_transport.platform" = "Платформа";
 "type.railway" = "Залізниця";
 "type.railway.abandoned" = "Закинута залізниця";
@@ -1334,6 +1355,9 @@
 "type.shop.greengrocer" = "Овочі та фрукти";
 "type.shop.grocery" = "Бакалія";
 "type.shop.hairdresser" = "Перукарня";
+
+/* Traditional men's haircuts and beard trimming */
+"type.shop.hairdresser.barber" = "Барбершоп";
 "type.shop.hardware" = "Господарськи товари";
 "type.shop.health_food" = "Магазин здорового харчування";
 "type.shop.hearing_aids" = "Магазин слухових апаратів";
@@ -1459,6 +1483,7 @@
 "type.sport.rugby_union" = "Регбі-15";
 "type.sport.running" = "Біг";
 "type.sport.softball" = "Софтбол";
+"type.sport.pilates" = "Пілатес";
 "type.tourism" = "Туризм";
 "type.tourism.aquarium" = "Акваріум";
 
@@ -1515,22 +1540,25 @@
 "type.waterway" = "Водяний шлях";
 "type.waterway.access_point" = "Пункт доступу до водного шляху";
 "type.waterway.canal" = "Канал";
+"type.waterway.canal.intermittent" = "Пересихаючий канал";
 "type.waterway.canal.tunnel" = "Канал";
 "type.waterway.fish_pass" = "Рибохід";
+"type.waterway.fish_pass.intermittent" = "Пересихаючий рибохід";
 "type.waterway.dam" = "Дамба";
 "type.barrier.ditch" = "Канава";
 "type.natural.water.ditch" = "Дренажна канава";
 "type.waterway.ditch.tunnel" = "Водопропускна труба";
 "type.waterway.dock" = "Причал";
 "type.waterway.drain" = "Водовідвід";
+"type.waterway.drain.intermittent" = "Пересихаючий водовідвід";
 "type.natural.water.drain" = "Водовідвід";
 "type.waterway.drain.tunnel" = "Водопропускна труба";
 "type.waterway.lock_gate" = "Шлюз";
 "type.waterway.river" = "Річка";
+"type.waterway.river.intermittent" = "Пересихаюча річка";
 "type.waterway.river.tunnel" = "Річка";
 "type.waterway.stream" = "Струмок";
-"type.waterway.stream.ephemeral" = "Струмок";
-"type.waterway.stream.intermittent" = "Струмок";
+"type.waterway.stream.intermittent" = "Пересихаючий струмок";
 "type.waterway.stream.tunnel" = "Струмок";
 "type.waterway.waterfall" = "Водоспад";
 "type.waterway.weir" = "Гребля";
@@ -1573,6 +1601,7 @@
 
 /* https://wiki.openstreetmap.org/wiki/Key:social_facility */
 "type.amenity.social_facility" = "Соціальна установа";
+"type.amenity.stage" = "Сцена";
 
 /* https://wiki.openstreetmap.org/wiki/Tag:emergency=emergency_ward_entrance */
 "type.emergency.emergency_ward_entrance" = "Вхід до відділення невідкладної допомоги";
@@ -1605,6 +1634,9 @@
 "type.man_made.monitoring_station.weather" = "Станція моніторингу погоди";
 "type.amenity.student_accommodation" = "Проживання студентів";
 "type.craft.watchmaker" = "Годинникар";
+
+/* A workshop that makes and installs windows */
+"type.craft.window_construction" = "Виготовлення вікон";
 "type.xmas_feature.market" = "Різдвяний ярмарок";
 "type.xmas_feature.tree" = "Різдвяна ялинка";
 "type.amenity.hookah_lounge" = "Кальянна";

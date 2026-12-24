@@ -1,5 +1,6 @@
 #import "MWMBookmarksManager.h"
 
+#import "MWMArea.h"
 #import "MWMBookmark+Core.h"
 #import "MWMBookmarkGroup.h"
 #import "MWMBookmarksSection.h"
@@ -9,9 +10,12 @@
 
 #include "Framework.h"
 
+#include "map/bookmark_helpers.hpp"
 #include "map/bookmarks_search_params.hpp"
 
 #include "coding/internal/file_data.hpp"
+
+#include "platform/preferred_languages.hpp"
 
 #include "base/stl_helpers.hpp"
 #include "base/string_utils.hpp"
@@ -63,9 +67,35 @@ static MWMPredefinedColor convertPredefinedColor(kml::PredefinedColor predefined
   return static_cast<MWMPredefinedColor>(predefinedColor);
 }
 
+template <typename IdCollection>
+static IdCollection convertIdsToCore(NSArray<NSNumber *> * ids)
+{
+  IdCollection result;
+  result.reserve(ids.count);
+  for (NSNumber * value in ids)
+    result.push_back(value.unsignedLongLongValue);
+  return result;
+}
+
 static UIColor * UIColorFromCoreColor(dp::Color const & color)
 {
   return [UIColor colorWithRed:color.GetRedF() green:color.GetGreenF() blue:color.GetBlueF() alpha:color.GetAlphaF()];
+}
+
+static std::string GetMapLanguageNorm()
+{
+  return languages::Normalize(languages::GetCurrentMapLanguage());
+}
+
+static MWMArea * MakeAreaSnapshot(kml::AreaData const & area, MWMMarkGroupID groupId, std::string const & languageNorm)
+{
+  auto const color = GetAreaColor(area.m_style);
+  return [[MWMArea alloc] initWithAreaId:area.m_id
+                                 groupId:groupId
+                                    name:@(kml::GetPreferredBookmarkStr(area.m_name, languageNorm).c_str())
+                                   notes:@(kml::GetPreferredBookmarkStr(area.m_description, languageNorm).c_str())
+                                   color:UIColorFromCoreColor(color)
+                                 visible:area.m_visible];
 }
 
 static void DeleteTemporaryBookmarksFile(std::string const & filePath)
@@ -193,6 +223,15 @@ static void DeleteTemporaryBookmarksFile(std::string const & filePath)
     };
   }
   self.bm.SetAsyncLoadingCallbacks(std::move(bookmarkCallbacks));
+
+  __weak auto wSelf = self;
+  self.bm.SetBookmarksChangedCallback([wSelf]()
+  {
+    [wSelf loopObservers:^(id<MWMBookmarksObserver> observer) {
+      if ([observer respondsToSelector:@selector(onBookmarksChanged)])
+        [observer onBookmarksChanged];
+    }];
+  });
 }
 
 #pragma mark - Bookmarks loading
@@ -220,7 +259,7 @@ static void DeleteTemporaryBookmarksFile(std::string const & filePath)
 - (void)deleteCategoryAtFilePath:(NSString *)filePath
 {
   auto const groupId = self.bm.GetCategoryByFileName(filePath.UTF8String);
-  if (groupId)
+  if (groupId != kml::kInvalidMarkGroupId)
     [self deleteCategory:groupId];
 }
 
@@ -256,6 +295,11 @@ static void DeleteTemporaryBookmarksFile(std::string const & filePath)
   return self.bm.GetTrackIds(groupId).size();
 }
 
+- (uint64_t)getCategoryAreasCount:(MWMMarkGroupID)groupId
+{
+  return self.bm.GetAreaIds(groupId).size();
+}
+
 - (MWMBookmarkGroupAccessStatus)getCategoryAccessStatus:(MWMMarkGroupID)groupId
 {
   switch (self.bm.GetCategoryData(groupId).m_accessRules)
@@ -288,19 +332,6 @@ static void DeleteTemporaryBookmarksFile(std::string const & filePath)
 - (NSString *)getCategoryAuthorId:(MWMMarkGroupID)groupId
 {
   return @(self.bm.GetCategoryData(groupId).m_authorId.c_str());
-}
-
-- (MWMBookmarkGroupType)getCategoryGroupType:(MWMMarkGroupID)groupId
-{
-  if (self.bm.IsCompilation(groupId) == false)
-    return MWMBookmarkGroupTypeRoot;
-  switch (self.bm.GetCompilationType(groupId))
-  {
-  case kml::CompilationType::Category: return MWMBookmarkGroupTypeCategory;
-  case kml::CompilationType::Collection: return MWMBookmarkGroupTypeCollection;
-  case kml::CompilationType::Day: return MWMBookmarkGroupTypeDay;
-  }
-  return MWMBookmarkGroupTypeRoot;
 }
 
 - (nullable NSURL *)getCategoryImageUrl:(MWMMarkGroupID)groupId
@@ -356,6 +387,16 @@ static void DeleteTemporaryBookmarksFile(std::string const & filePath)
 - (void)setCatalogCategoriesVisible:(BOOL)isVisible
 {
   self.bm.SetAllCategoriesVisibility(isVisible);
+}
+
+- (void)setTrack:(MWMTrackID)trackId isVisible:(BOOL)isVisible
+{
+  GetFramework().SetTrackVisibility(trackId, isVisible);
+}
+
+- (void)setArea:(MWMAreaID)areaId isVisible:(BOOL)isVisible
+{
+  self.bm.GetEditSession().SetAreaVisibility(areaId, isVisible);
 }
 
 - (void)deleteCategory:(MWMMarkGroupID)groupId
@@ -422,8 +463,9 @@ static void DeleteTemporaryBookmarksFile(std::string const & filePath)
   sortParams.m_sortingType = convertSortingTypeToCore(sortingType);
   sortParams.m_hasMyPosition = location != nil;
   sortParams.m_myPosition = myPosition;
-  sortParams.m_onResults = [weakSelf, sortId, completion](BookmarkManager::SortedBlocksCollection && sortedBlocks,
-                                                          BookmarkManager::SortParams::Status status)
+  sortParams.m_onResults =
+      [weakSelf, sortId, groupId, completion](BookmarkManager::SortedBlocksCollection && sortedBlocks,
+                                              BookmarkManager::SortParams::Status status)
   {
     __strong auto self = weakSelf;
     if (!self || sortId != self.lastSortId)
@@ -434,6 +476,7 @@ static void DeleteTemporaryBookmarksFile(std::string const & filePath)
     case BookmarkManager::SortParams::Status::Completed:
     {
       NSMutableArray * result = [NSMutableArray array];
+      auto const languageNorm = GetMapLanguageNorm();
       for (auto const & sortedBlock : sortedBlocks)
       {
         NSMutableArray * bookmarks = nil;
@@ -450,9 +493,17 @@ static void DeleteTemporaryBookmarksFile(std::string const & filePath)
           for (auto const & trackId : sortedBlock.m_trackIds)
             [tracks addObject:[[MWMTrack alloc] initWithTrackId:trackId trackData:self.bm.GetTrack(trackId)]];
         }
+        NSMutableArray * areas = nil;
+        if (sortedBlock.m_areaIds.size() > 0)
+        {
+          areas = [NSMutableArray array];
+          for (auto const & areaId : sortedBlock.m_areaIds)
+            [areas addObject:MakeAreaSnapshot(*self.bm.GetArea(areaId), groupId, languageNorm)];
+        }
         [result addObject:[[MWMBookmarksSection alloc] initWithTitle:@(sortedBlock.m_blockName.c_str())
                                                            bookmarks:bookmarks
-                                                              tracks:tracks]];
+                                                              tracks:tracks
+                                                               areas:areas]];
       }
       completion([result copy]);
       break;
@@ -484,13 +535,22 @@ static void DeleteTemporaryBookmarksFile(std::string const & filePath)
 
 #pragma mark - Bookmarks
 
-- (NSArray<MWMCarPlayBookmarkObject *> *)bookmarksForCategory:(MWMMarkGroupID)categoryId
+- (NSArray<MWMCarPlayBookmarkObject *> *)bookmarksForCategory:(MWMMarkGroupID)categoryId limit:(NSInteger)limit
 {
+  CHECK_GREATER_OR_EQUAL(limit, 0, ());
+  // A CarPlay list may outlive the category it was built for.
+  if (!self.bm.HasBmCategory(categoryId))
+    return @[];
+
   NSMutableArray<MWMCarPlayBookmarkObject *> * result = [NSMutableArray array];
   auto const & bookmarkIds = self.bm.GetUserMarkIds(categoryId);
   for (auto bookmarkId : bookmarkIds)
   {
+    // Address lookup is expensive; rows CarPlay cannot display need no snapshot.
+    if (result.count == static_cast<NSUInteger>(limit))
+      break;
     MWMCarPlayBookmarkObject * bookmark = [[MWMCarPlayBookmarkObject alloc] initWithBookmarkId:bookmarkId];
+    CHECK(bookmark, ("A loaded category contains a missing bookmark", categoryId, bookmarkId));
     [result addObject:bookmark];
   }
   return [result copy];
@@ -505,22 +565,85 @@ static void DeleteTemporaryBookmarksFile(std::string const & filePath)
   return [collection copy];
 }
 
+- (void)notifyDeletedBookmarks:(MWMMarkIDCollection)bookmarkIds
+                        tracks:(MWMTrackIDCollection)trackIds
+                         areas:(MWMAreaIDCollection)areaIds
+{
+  BOOL const hasBookmarks = bookmarkIds.count > 0;
+  BOOL const hasTracks = trackIds.count > 0;
+  // Report every requested id, including ones Core no longer has: subscribers such as EditBookmarkViewController
+  // wait for their own id to come back to dismiss, and must not be left hanging on an already-deleted id.
+  [self loopObservers:^(id<MWMBookmarksObserver> observer) {
+    if (hasBookmarks && [observer respondsToSelector:@selector(onBookmarksDeleted:)])
+      [observer onBookmarksDeleted:bookmarkIds];
+
+    if (hasTracks && [observer respondsToSelector:@selector(onTracksDeleted:)])
+      [observer onTracksDeleted:trackIds];
+
+    if (areaIds.count > 0 && [observer respondsToSelector:@selector(onAreasDeleted:)])
+      [observer onAreasDeleted:areaIds];
+  }];
+}
+
 - (void)deleteBookmark:(MWMMarkID)bookmarkId
 {
-  self.bm.GetEditSession().DeleteBookmark(bookmarkId);
-  [self loopObservers:^(id<MWMBookmarksObserver> observer) {
-    if ([observer respondsToSelector:@selector(onBookmarkDeleted:)])
-      [observer onBookmarkDeleted:bookmarkId];
-  }];
+  auto & bm = self.bm;
+  if (bm.HasBookmark(bookmarkId))
+    bm.GetEditSession().DeleteBookmark(bookmarkId);
+
+  [self notifyDeletedBookmarks:@[@(bookmarkId)] tracks:@[] areas:@[]];
 }
 
 - (void)deleteTrack:(MWMTrackID)trackId
 {
-  self.bm.GetEditSession().DeleteTrack(trackId);
-  [self loopObservers:^(id<MWMBookmarksObserver> observer) {
-    if ([observer respondsToSelector:@selector(onTrackDeleted:)])
-      [observer onTrackDeleted:trackId];
-  }];
+  auto & bm = self.bm;
+  if (bm.HasTrack(trackId))
+    bm.GetEditSession().DeleteTrack(trackId);
+
+  [self notifyDeletedBookmarks:@[] tracks:@[@(trackId)] areas:@[]];
+}
+
+- (void)deleteBookmarks:(MWMMarkIDCollection)bookmarkIds
+                 tracks:(MWMTrackIDCollection)trackIds
+                  areas:(MWMAreaIDCollection)areaIds
+{
+  if (bookmarkIds.count == 0 && trackIds.count == 0 && areaIds.count == 0)
+    return;
+
+  auto const marks = convertIdsToCore<kml::MarkIdCollection>(bookmarkIds);
+  auto const tracks = convertIdsToCore<kml::TrackIdCollection>(trackIds);
+  auto const areas = convertIdsToCore<kml::AreaIdCollection>(areaIds);
+  GetFramework().DeleteBookmarksAndTracks(marks, tracks, areas);
+  [self notifyDeletedBookmarks:bookmarkIds tracks:trackIds areas:areaIds];
+}
+
+- (void)moveBookmarks:(MWMMarkIDCollection)bookmarkIds
+               tracks:(MWMTrackIDCollection)trackIds
+                areas:(MWMAreaIDCollection)areaIds
+            toGroupId:(MWMMarkGroupID)groupId
+{
+  if (bookmarkIds.count == 0 && trackIds.count == 0 && areaIds.count == 0)
+    return;
+
+  auto const marks = convertIdsToCore<kml::MarkIdCollection>(bookmarkIds);
+  auto const tracks = convertIdsToCore<kml::TrackIdCollection>(trackIds);
+  auto const areas = convertIdsToCore<kml::AreaIdCollection>(areaIds);
+  self.bm.GetEditSession().MoveBookmarksAndTracks(marks, tracks, areas, groupId);
+}
+
+- (void)setColor:(UIColor *)color
+    forBookmarks:(MWMMarkIDCollection)bookmarkIds
+          tracks:(MWMTrackIDCollection)trackIds
+           areas:(MWMAreaIDCollection)areaIds
+{
+  if (bookmarkIds.count == 0 && trackIds.count == 0 && areaIds.count == 0)
+    return;
+
+  auto const marks = convertIdsToCore<kml::MarkIdCollection>(bookmarkIds);
+  auto const tracks = convertIdsToCore<kml::TrackIdCollection>(trackIds);
+  auto const areas = convertIdsToCore<kml::AreaIdCollection>(areaIds);
+  self.bm.GetEditSession().SetBookmarksAndTracksColor(marks, tracks, areas,
+                                                      [MWMBookmarksManager getColorFromUIColor:color]);
 }
 
 - (MWMBookmark *)bookmarkWithId:(MWMMarkID)bookmarkId
@@ -617,24 +740,62 @@ static void DeleteTemporaryBookmarksFile(std::string const & filePath)
   return result;
 }
 
-- (NSArray<MWMBookmarkGroup *> *)collectionsForGroup:(MWMMarkGroupID)groupId
-{
-  auto const & collectionIds = self.bm.GetChildrenCollections(groupId);
-  NSMutableArray * result = [[NSMutableArray alloc] initWithCapacity:collectionIds.size()];
+#pragma mark - Areas
 
-  for (auto collectionId : collectionIds)
-    [result addObject:[[MWMBookmarkGroup alloc] initWithCategoryId:collectionId bookmarksManager:self]];
-  return result;
+- (MWMArea *)areaWithId:(MWMAreaID)areaId
+{
+  auto const & bm = self.bm;
+  auto const * area = bm.GetArea(areaId);
+  return area ? MakeAreaSnapshot(*area, bm.GetAreaGroupId(areaId), GetMapLanguageNorm()) : nil;
 }
 
-- (NSArray<MWMBookmarkGroup *> *)categoriesForGroup:(MWMMarkGroupID)groupId
+- (BOOL)updateArea:(MWMAreaID)areaId
+           groupId:(MWMMarkGroupID)groupId
+              name:(NSString *)name
+             notes:(NSString *)notes
+             color:(UIColor *)color
+           visible:(BOOL)visible
 {
-  auto const & categoryIds = self.bm.GetChildrenCategories(groupId);
-  NSMutableArray * result = [[NSMutableArray alloc] initWithCapacity:categoryIds.size()];
+  auto & bm = self.bm;
+  auto const * area = bm.GetArea(areaId);
+  if (!area || !bm.HasBmCategory(groupId))
+    return NO;
 
-  for (auto categoryId : categoryIds)
-    [result addObject:[[MWMBookmarkGroup alloc] initWithCategoryId:categoryId bookmarksManager:self]];
-  return result;
+  auto const currentGroupId = bm.GetAreaGroupId(areaId);
+  bool const moveArea = groupId != currentGroupId;
+  std::string const newName = name.UTF8String;
+  std::string const newNotes = notes.UTF8String;
+  bool const changeName = newName != GetPreferredBookmarkStr(area->m_name);
+  bool const changeNotes = newNotes != GetPreferredBookmarkStr(area->m_description);
+  auto const newColor = [MWMBookmarksManager getColorFromUIColor:color];
+  auto const rgb = dp::Color(newColor.GetRed(), newColor.GetGreen(), newColor.GetBlue());
+  bool const changeColor = rgb != GetAreaColor(area->m_style);
+  bool const changeVisibility = visible != area->m_visible;
+  if (!moveArea && !changeName && !changeNotes && !changeColor && !changeVisibility)
+    return NO;
+
+  auto edit = bm.GetEditSession();
+  if (moveArea)
+    edit.MoveBookmarksAndTracks({}, {}, {areaId}, groupId);
+
+  if (changeName || changeNotes || changeColor)
+    edit.SetAreaParams(areaId, changeName ? std::optional(newName) : std::nullopt,
+                       changeNotes ? std::optional(newNotes) : std::nullopt, rgb);
+  if (changeVisibility)
+    edit.SetAreaVisibility(areaId, visible);
+
+  return YES;
+}
+
+- (NSArray<MWMArea *> *)areasForGroup:(MWMMarkGroupID)groupId
+{
+  auto const & bm = self.bm;
+  auto const & areaIds = bm.GetAreaIds(groupId);
+  NSMutableArray<MWMArea *> * result = [NSMutableArray arrayWithCapacity:areaIds.size()];
+  auto const languageNorm = GetMapLanguageNorm();
+  for (auto areaId : areaIds)
+    [result addObject:MakeAreaSnapshot(*bm.GetArea(areaId), groupId, languageNorm)];
+  return [result copy];
 }
 
 #pragma mark - Category sharing
@@ -751,20 +912,6 @@ static void DeleteTemporaryBookmarksFile(std::string const & filePath)
     bookmark->SetCustomName(title.UTF8String);
 }
 
-- (void)updateBookmark:(MWMMarkID)bookmarkId setColor:(UIColor *)color
-{
-  auto editSession = self.bm.GetEditSession();
-
-  auto bookmark = editSession.GetBookmarkForEdit(bookmarkId);
-  ASSERT(bookmark, ("Invalid bookmark id:", bookmarkId));
-
-  auto const newColor = [MWMBookmarksManager getColorFromUIColor:color];
-  if (newColor != bookmark->GetColorForRendering())
-    self.bm.SetLastEditedBmColor(kml::MakeCustomBookmarkColorData(newColor));
-
-  bookmark->SetColor(newColor);
-}
-
 - (void)setCategory:(MWMMarkGroupID)groupId bookmarksColor:(UIColor *)color
 {
   auto editSession = self.bm.GetEditSession();
@@ -776,17 +923,6 @@ static void DeleteTemporaryBookmarksFile(std::string const & filePath)
 {
   auto editSession = self.bm.GetEditSession();
   editSession.SetCategoryTracksColor(groupId, [MWMBookmarksManager getColorFromUIColor:color]);
-}
-
-- (void)moveBookmark:(MWMMarkID)bookmarkId toGroupId:(MWMMarkGroupID)groupId
-{
-  ASSERT_NOT_EQUAL(groupId, kml::kInvalidMarkGroupId, ());
-  auto const currentGroupId = self.bm.GetBookmark(bookmarkId)->GetGroupId();
-  if (currentGroupId != groupId)
-  {
-    auto editSession = self.bm.GetEditSession();
-    editSession.MoveBookmark(bookmarkId, currentGroupId, groupId);
-  }
 }
 
 - (void)updateTrack:(MWMTrackID)trackId
@@ -812,31 +948,6 @@ static void DeleteTemporaryBookmarksFile(std::string const & filePath)
 
   track->SetName(title.UTF8String);
   track->SetDescription(description.UTF8String);
-}
-
-- (void)updateTrack:(MWMTrackID)trackId setColor:(UIColor *)color
-{
-  auto editSession = self.bm.GetEditSession();
-
-  auto track = editSession.GetTrackForEdit(trackId);
-  ASSERT(track, ("Invalid track id:", trackId));
-
-  auto const currentColor = track->GetColor(0);
-  auto const newColor = [MWMBookmarksManager getColorFromUIColor:color];
-
-  if (newColor != currentColor)
-    track->SetColor(newColor);
-}
-
-- (void)moveTrack:(MWMTrackID)trackId toGroupId:(MWMMarkGroupID)groupId
-{
-  ASSERT_NOT_EQUAL(groupId, kml::kInvalidMarkGroupId, ());
-  auto const currentGroupId = self.bm.GetTrack(trackId)->GetGroupId();
-  if (currentGroupId != groupId)
-  {
-    auto editSession = self.bm.GetEditSession();
-    editSession.MoveTrack(trackId, currentGroupId, groupId);
-  }
 }
 
 - (BOOL)hasRecentlyDeletedBookmark

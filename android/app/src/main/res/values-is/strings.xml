@@ -15,7 +15,7 @@
     <string name="downloading">Sæki…</string>
     <!-- Choose measurement on first launch alert - choose metric system button -->
     <string name="kilometres">Kílómetrar</string>
-    <!-- Choose measurement on first launch alert - choose imperial system button -->
+    <!-- Imperial measurement option: 1 mile = 1609.344 m; Swedish/Norwegian "mil" = 10 km -->
     <string name="miles">Mílur</string>
     <!-- Update maps later button text -->
     <string name="later">Seinna</string>
@@ -120,7 +120,7 @@
     <string name="category_hotel">Hótel</string>
     <!-- Search category sight seeings and touristic attractions; any changes should be duplicated in categories.txt @category_tourism! -->
     <string name="category_tourism">Skoðunarverðir staðir</string>
-    <!-- Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! -->
+    <!-- Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! Also a bookmarks list group header when sorting by type. -->
     <string name="category_entertainment">Skemmtun</string>
     <!-- Search category for ATMs; any changes should be duplicated in categories.txt @category_atm! -->
     <string name="category_atm">Hraðbanki</string>
@@ -142,7 +142,7 @@
     <string name="category_police">Lögreglustöð</string>
     <!-- Search category for recycling; any changes should be duplicated in categories.txt @category_recycling! -->
     <string name="category_recycling">Endurvinnsla</string>
-    <!-- Search category for water; any changes should be duplicated in categories.txt @category_water! also used to sort bookmarks by type -->
+    <!-- Search category for water; any changes should be duplicated in categories.txt @category_water! Also a bookmarks list group header when sorting by type. -->
     <string name="category_water">Vatn</string>
     <!-- Search category for RV facilities; any changes should be duplicated in categories.txt @category_rv! -->
     <string name="category_rv">Aðstaða fyrir húsbíla</string>
@@ -171,16 +171,12 @@
     <string name="cant_change_this_setting">Því miður, stillingar á geymslu korta eru óvirkar.</string>
     <!-- Alert message that downloading is in progress. -->
     <string name="downloading_is_active">Verið er að sækja landakort.</string>
-    <!-- Share my position using SMS, %1$@ contains om:// and %2$@ https://omaps.app link WITHOUT NAME. @NOTE non-ascii symbols in the link will result in max 70 characters SMS instead of 140. -->
-    <string name="my_position_share_sms">Skoðaðu núverandi staðsetninguna mína á Organic Maps landakortinu! %1$s eða %2$s Ertu ekki með ónettengd kort? Sæktu þau hér: https://omaps.app/get</string>
-    <!-- Subject for emailed bookmark -->
-    <string name="bookmark_share_email_subject">Hæ, skoðaðu staðsetninguna mína á Organic Maps!</string>
-    <!-- Subject for emailed position -->
-    <string name="my_position_share_email_subject">Hæ, skoðaðu núverandi staðsetninguna mína á Organic Maps landakortinu!</string>
-    <!-- Share my position using EMail, %1$@ is om:// and %2$@ is https://omaps.app link WITHOUT NAME -->
-    <string name="my_position_share_email">Hæ, \n \nÉg er núna hérna: %1$s. Smelltu á þennan tengil %2$s eða þennan %3$s til að sjá staðinn á kortinu. \n \nBestu þakkir.</string>
     <!-- Share button text which opens menu with more buttons, like Message, EMail, Facebook etc. -->
     <string name="share">Deila</string>
+    <!-- Email subject when sharing a place. %1$@ is the place name or address. -->
+    <string name="share_place_subject">%1$s í Organic Maps</string>
+    <!-- Email subject when sharing a place that has no name or address. -->
+    <string name="share_place_subject_default">Staður í Organic Maps</string>
     <!-- Share by email button text, also used in editor and About. -->
     <string name="email">Tölvupóstur</string>
     <!-- Text for message when used successfully copied something -->
@@ -193,6 +189,10 @@
     <string name="osm_log_out_confirmation">Ertu viss um að þú viljir skrá þig út af OpenStreetMap-aðgangnum þínum?</string>
     <!-- Title for tracks category in bookmarks manager -->
     <string name="tracks_title">Ferlar</string>
+    <!-- Title for the section of imported polygon areas (zones or regions) in a bookmark list -->
+    <string name="areas_title">Svæði</string>
+    <!-- Placeholder for an imported polygon area without a name. -->
+    <string name="unnamed_area">Ekkert nafn</string>
     <!-- Length of track in cell that describes route -->
     <string name="length">Lengd</string>
     <string name="share_my_location">Deila staðsetningu minni</string>
@@ -312,38 +312,6 @@
     <string name="enable_location_services">Virkjaðu staðsetningarþjónustur</string>
     <string name="save">Vista</string>
     <string name="create">búa til</string>
-    <!-- red color -->
-    <string name="red">Rautt</string>
-    <!-- yellow color -->
-    <string name="yellow">Gult</string>
-    <!-- blue color -->
-    <string name="blue">Blátt</string>
-    <!-- green color -->
-    <string name="green">Grænt</string>
-    <!-- purple color -->
-    <string name="purple">Purpurablátt</string>
-    <!-- orange color -->
-    <string name="orange">Appelsínugult</string>
-    <!-- brown color -->
-    <string name="brown">Brúnt</string>
-    <!-- pink color -->
-    <string name="pink">Bleikt</string>
-    <!-- deep purple color -->
-    <string name="deep_purple">Dökkpurpurablátt</string>
-    <!-- light blue color -->
-    <string name="light_blue">Ljósblátt</string>
-    <!-- cyan color -->
-    <string name="cyan">Grænblátt (cyan)</string>
-    <!-- teal color -->
-    <string name="teal">Blágrænt</string>
-    <!-- lime color -->
-    <string name="lime">Límónugrænt</string>
-    <!-- deep orange color -->
-    <string name="deep_orange">Dimmappelsínugult</string>
-    <!-- gray color -->
-    <string name="gray">Grátt</string>
-    <!-- blue gray color -->
-    <string name="blue_gray">Blágrátt</string>
     <!-- Settings «Map» category: «Appearance» title -->
     <string name="pref_appearance_title">Útlit</string>
     <!-- Settings "Appearance" category: "Light" title, should be consistent with the pref_appearance_title translation. -->
@@ -379,6 +347,10 @@
     <!-- The message when user did not find anything in the search. -->
     <string name="search_not_found_query">Sæktu kortið af því svæði sem þú ert að leita á eða prófaðu að bæta við nafni á nálægum bæ eða þorpi.</string>
     <string name="search_history_title">Leitarferill</string>
+    <!-- Tracks are recorded or imported GPS paths. -->
+    <string name="bookmarks_backup_title">Öryggisafrit bókamerkja og ferla</string>
+    <!-- Tracks are recorded or imported GPS paths. -->
+    <string name="bookmarks_backup_description">Bókamerki og ferlar geta verið tekin með í kerfisöryggisafritum Android þegar öryggisafritun er virk á þessu tæki og þau fara ekki yfir stærðarmörk hennar.</string>
     <string name="search_history_text">Skoðaðu nýlegar leitir þínar.</string>
     <string name="clear_search">Hreinsa leitarferil</string>
     <!-- Place Page link to Wikipedia article (if map object has it). -->
@@ -413,20 +385,15 @@
     <string name="editor_example_values">Dæmi um gildi</string>
     <string name="editor_correct_mistake">Leiðrétta mistök</string>
     <string name="editor_add_select_location">Veldu staðsetningu</string>
-    <string name="editor_report_problem_desription_1">Lýstu vandamálinu nákvæmlega svo meðlimir OpenStreetMap samfélagsins geti lagfært það.</string>
-    <string name="editor_report_problem_desription_2">Eða gerðu það sjálf/ur á https://www.openstreetmap.org/</string>
     <string name="editor_report_problem_send_button">Senda</string>
-    <string name="editor_report_problem_title">Vandamál</string>
-    <string name="editor_report_problem_no_place_title">Þessi staður er ekki til</string>
-    <string name="editor_report_problem_under_construction_title">Lokað vegna viðhalds</string>
-    <string name="editor_report_problem_duplicate_place_title">Tvítekinn staður</string>
     <string name="autodownload">Sækja kort sjálfvirkt</string>
     <!-- Place Page opening hours text -->
     <string name="daily">Daglega</string>
     <string name="twentyfour_seven">24/7</string>
     <string name="day_off_today">Lokað í dag</string>
     <string name="day_off">Lokað</string>
-    <string name="today">Í dag</string>
+    <string name="midnight">Miðnætti</string>
+    <string name="noon">Hádegi</string>
     <string name="opens_in">Opnar eftir %s</string>
     <string name="closes_in">Lokar eftir %s</string>
     <string name="closed">Lokað</string>
@@ -458,8 +425,6 @@
     <string name="select_cuisine">Veldu matreiðsluhefð</string>
     <!-- login text field -->
     <string name="email_or_username">Tölvupóstur eða notandanafn</string>
-    <string name="editor_add_phone">Bæta við símanúmeri</string>
-    <string name="level">Hæð</string>
     <!-- Building level -->
     <string name="level_value_generic">Hæð: %s</string>
     <string name="downloader_delete_map_dialog">Öllum breytingunum þínum verður eytt með kortinu.</string>
@@ -469,7 +434,6 @@
     <string name="downloader_no_space_title">Ekki nægilegt pláss</string>
     <!-- Message shown when there is not enough space to download maps -->
     <string name="downloader_no_space_message">Eyddu öllum ónauðsynlegum gögnum</string>
-    <string name="editor_login_error_dialog">Villa við innskráningu.</string>
     <string name="editor_profile_changes">Staðfestar breytingar</string>
     <string name="editor_focus_map_on_location">Dragðu kortið þannig að krossinn lendi á staðnum eða fyrirtækinu.</string>
     <string name="editor_edit_place_title">Breytingar</string>
@@ -478,8 +442,6 @@
     <!-- The second part of the editor_edit_place_name_hint to explain that name should be entered in a local language, see https://wiki.openstreetmap.org/wiki/Key:name -->
     <string name="editor_default_language_hint">Eins og það er skrifað á tungumáli staðarins</string>
     <string name="editor_edit_place_category_title">Flokkur</string>
-    <string name="detailed_problem_description">Nánari lýsing á vandamálinu</string>
-    <string name="editor_report_problem_other_title">Annað vandamál</string>
     <string name="placepage_add_business_button">Bæta við fyrirtæki</string>
     <string name="message_invalid_feature_position">Ekki er hægt að staðsetja neitt atriði hér</string>
     <!-- Text in About and OSM Login screens. First %@ is replaced by a local, human readable date. -->
@@ -516,13 +478,18 @@
     <string name="current_location_unknown_error_title">Fyrirliggjandi staðsetning er óþekkt.</string>
     <!-- abbreviation for kilometers per hour -->
     <string name="kilometers_per_hour">km/klst</string>
-    <string name="miles_per_hour">mi/klst</string>
+    <!-- Short label for miles per hour (1 mile = 1609.344 m), placed after a number; e.g. mph or mi/h -->
+    <string name="miles_per_hour">mí/klst</string>
+    <!-- Short label for hours (time unit), placed after a number -->
     <string name="hour">klst</string>
+    <!-- Short label for minutes (time unit), placed after a number -->
     <string name="minute">mín</string>
+    <!-- Short label for days (time unit), placed after a number -->
     <string name="day">d</string>
+    <!-- Short label for seconds (time unit), placed after a number -->
     <string name="second">sek</string>
     <string name="placepage_more_button">Meira</string>
-    <!-- A disable button text in the explanation dialog that opens hotel details page on Kayak website. -->
+    <!-- Toolbar title of the Edit Bookmark screen. -->
     <string name="placepage_edit_bookmark_button">Breyta bókamerki</string>
     <string name="placepage_personal_notes_hint">Persónulegir minnispunktar (texti eða html)</string>
     <string name="editor_comment_hint">Athugasemd…</string>
@@ -551,7 +518,7 @@
     <string name="editor_share_to_all_dialog_message_1">Gakktu úr skugga um að þú hafir ekki sett inn nein einkagögn eða persónulegar upplýsingar.</string>
     <string name="editor_share_to_all_dialog_message_2">Ritstjórar OpenStreetMap munu yfirfara breytingarnar og hafa samband við þig ef þeir eru með spurningar.</string>
     <string name="navigation_stop_button">Stöðva</string>
-    <!-- Shown as toast when starting the recent track recording -->
+    <!-- Shown while a track is being recorded: the start toast, the notification title and the home screen widget status. -->
     <string name="track_recording">Skrái ferilinn</string>
     <!-- For the first routing -->
     <string name="accept">Samþykkja</string>
@@ -566,11 +533,7 @@
     <string name="mobile_data_description">Farsímagagnatenging er nauðsynleg fyrir tilkynningar um uppfærslur á korti og til að senda inn breytingar.</string>
     <string name="mobile_data_option_never">Aldrei nota</string>
     <string name="mobile_data_option_ask">Alltaf spyrja</string>
-    <string name="traffic_update_maps_text">Til að birta umferðargögn, þarf að uppfæra kortin.</string>
     <string name="big_font">Auka stærð á skýringum</string>
-    <string name="traffic_update_app">Endilega uppfærðu Organic Maps</string>
-    <!-- "traffic" as in "road congestion" -->
-    <string name="traffic_data_unavailable">Umferðargögn eru ekki tiltæk</string>
     <string name="enable_logging">Virkja atvikaskráningu</string>
     <!-- Settings: "Send general feedback" button -->
     <string name="feedback_general">Almennar umsagnir</string>
@@ -579,12 +542,12 @@
     <string name="prefs_languages_information_off_link">Til að sjá nánari upplýsingar, ættirðu að skoða þessar leiðbeiningar.</string>
     <string name="transliteration_title">Umrita yfir í latneskt stafróf</string>
     <string name="learn_more">Kanna nánar</string>
-    <string name="planning_route_manage_route">Sýsla með leið</string>
-    <string name="button_plan">Skipuleggja</string>
     <string name="placepage_remove_stop">Fjarlægja stopp</string>
+    <!-- Keep it short: route planner button below the destination, PlacePage button, search field hint and full-screen map point picker title shown while choosing another destination. The picked place becomes the new destination, the previous one becomes a stop. -->
+    <string name="route_add_destination">Bæta við áfangastað</string>
+    <!-- Keep it short: PlacePage button, search field hint and full-screen map point picker title shown while choosing a new intermediate stop of a route. -->
     <string name="placepage_add_stop">Bæta við stoppi</string>
     <string name="drag_to_reorder">Endurraða</string>
-    <string name="saved">Vistað</string>
     <!-- Alert to ask user relogin to OpenStreetMap with OAuth2 flow after OAuth1 authentication is deprecated. -->
     <string name="alert_reauth_message">Skráðu þig inn á OpenStreetMap til að senda sjálfkrafa inn allar breytingar þínar á kortinu. Kannaðu þetta nánar <a href="https://github.com/organicmaps/organicmaps/issues/6144">hér</a>.</string>
     <string name="dialog_error_storage_title">Vandamál við aðgang að gagnageymslu</string>
@@ -612,6 +575,7 @@
     <string name="bookmarks_error_title_list_name_already_taken">Þetta nafn er þegar í notkun</string>
     <string name="bookmarks_error_message_list_name_already_taken">Veldu eitthvað annað heiti</string>
     <string name="please_wait">Bíddu aðeins…</string>
+    <!-- Placeholder for phone input in editor UI -->
     <string name="phone_number">Símanúmer</string>
     <string name="profile">OpenStreetMap-notandasnið</string>
     <plurals name="bookmarks_detect_message">
@@ -620,6 +584,11 @@
         <item quantity="other">%d skrár fundust. Þú getur séð þær eftir umbreytingu.</item>
     </plurals>
     <string name="restore">Endurheimta</string>
+    <!-- Number of imported polygon areas (zones or regions) saved in a bookmark list, not their surface size. -->
+    <plurals name="areas">
+        <item quantity="one">%d svæði</item>
+        <item quantity="other">%d svæði</item>
+    </plurals>
     <plurals name="tracks">
         <item quantity="zero">%d ferlar</item>
         <item quantity="one">%d ferill</item>
@@ -636,6 +605,7 @@
     <string name="button_layer_cycling">Hjólreiðar</string>
     <!-- Map layers menu: toggle button for the satellite imagery layer -->
     <string name="button_layer_satellite">Gervitungl</string>
+    <!-- Subway map layer button; also the spoken name of the subway (metro, underground) transport type, read by screen readers before a line number on transit line badges. -->
     <string name="button_layer_subway">Neðanjarðarlest</string>
     <string name="layers_title">Stílar landakorta og þekjur</string>
     <string name="bookmarks_empty_list_title">Þessi listi er tómur</string>
@@ -673,18 +643,32 @@
     <string name="show_to_the_right">Birta hægra megin</string>
     <string name="show_at_the_bottom">Birta neðst</string>
     <string name="enable_logging_warning_message">Virkjaðu þennan valkost tímabundið til að skrá og senda síðan handvirkt nákvæma greiningarskrá um vandamálið þitt með því að nota \"Tilkynna um villu\" í hjálparglugganum. Slíkar atvikaskrár geta innihaldið upplýsingar um staðsetningu.</string>
+    <!-- Driving profile in routing options settings. -->
+    <string name="routing_options_driving">Akstur</string>
+    <!-- Cycling profile in routing options settings. -->
+    <string name="routing_options_cycling">Hjólreiðar</string>
+    <!-- Walking profile in routing options settings; also the label of a walking leg in transit route details. -->
+    <string name="routing_options_walking">Ganga</string>
+    <!-- Section heading for routing settings shared by every routing mode. -->
+    <string name="routing_options_all_modes">Allir ferðamátar</string>
     <string name="driving_options_title">Valkostir leiðagerðar</string>
+    <!-- Routing setting that automatically reorders intermediate stops -->
+    <string name="route_optimization">Bestun leiðar</string>
+    <!-- Explains that route optimization automatically reorders intermediate stops -->
+    <string name="route_optimization_description">Endurraðar millistöðvum sjálfkrafa til að búa til skilvirkari leið.</string>
     <!-- Recommended length for CarPlay and Android Auto is around 25-27 characters -->
     <string name="avoid_tolls">Forðast gjaldskyldu</string>
     <!-- Recommended length for CarPlay and Android Auto is around 25-27 characters -->
     <string name="avoid_unpaved">Forðast vegi með óbundnu slitlagi</string>
     <!-- Recommended length for CarPlay and Android Auto is around 25-27 characters -->
     <string name="avoid_ferry">Forðast ferjur</string>
+    <!-- Walking routing option to avoid paths mapped as difficult, expert, or hard to see. -->
+    <string name="avoid_difficult_trails">Forðast erfiða göngustíga</string>
+    <!-- Routing option to avoid stairs on walking and cycling routes -->
+    <string name="avoid_steps">Forðast stiga</string>
     <string name="avoid_motorways">Forðast hraðbrautir</string>
     <string name="unable_to_calc_alert_title">Tókst ekki að reikna leið</string>
     <string name="unable_to_calc_alert_subtitle">Leið fannst ekki. Það gæti stafað af stillingum þínum fyrir leiðagerð eða ófullkomnum gögnum í OpenStreetMap. Breyttu stillingum þínum fyrir leiðagerð og prófaðu aftur.</string>
-    <string name="define_to_avoid_btn">Skilgreindu vegi sem á að forðast</string>
-    <string name="change_driving_options_btn">Valkostir leiðagerðar virkir</string>
     <string name="toll_road">Vegur með gjaldskyldu</string>
     <string name="unpaved_road">Óbundið slitlag</string>
     <string name="ferry_crossing">Þverun með ferju</string>
@@ -728,6 +712,10 @@
     <string name="moreyear_ago_sorttype">Fyrir meira en ári síðan</string>
     <string name="near_me_sorttype">Nálægt mér</string>
     <string name="others_sorttype">Annað</string>
+    <!-- Shown when Android refuses to start navigation; the route remains available for retry -->
+    <string name="navigation_start_error">Ómögulegt að hefja leiðsögn. Vinsamlegast reyndu aftur.</string>
+    <!-- Failed planning route message in navigation view -->
+    <string name="routing_planning_error">Skipulagning ferðar mistókst</string>
     <!-- Place Page opening hours text -->
     <string name="closed_now">Lokað núna</string>
     <string name="opens_tomorrow_at">Opnar á morgun kl. %s</string>
@@ -754,17 +742,21 @@
     <string name="medicine">Lækningar</string>
     <string name="search_in_the_list">Leita í listanum</string>
     <string name="religious_places">Trúarlegir staðir</string>
+    <!-- Button that starts multi-selection in a bookmark list. -->
+    <string name="select">Velja</string>
+    <!-- Action that selects every bookmark and track in a bookmark list. -->
+    <string name="select_all">Velja allt</string>
+    <!-- Action that clears the multi-selection in a bookmark list. -->
+    <string name="deselect_all">Afvelja allt</string>
     <string name="select_list">Veldu lista</string>
-    <string name="button_layer_isolines">Hæðarlínur</string>
-    <string name="isolines_activation_error_dialog">Til að virkja hæðarlínur þarf að sækja kortagögn fyrir þetta svæði</string>
-    <string name="isolines_location_error_dialog">Hæðarlínur eru ennþá ekki tiltækar á þessu svæði</string>
+    <!-- Layers menu: label of the 3D terrain layer button -->
+    <string name="button_layer_terrain">3D-landslag</string>
+    <string name="isolines_location_error_dialog">Uppfærðu þetta svæði til að sjá hæðarlínur</string>
     <string name="elevation_profile_ascent">Hækkun</string>
     <string name="elevation_profile_descent">Lækkun</string>
     <string name="elevation_profile_min_elevation">Lágm.hæð</string>
     <string name="elevation_profile_max_elevation">Hám.hæð</string>
     <string name="elevation_profile_difficulty">Erfiðleikastig</string>
-    <string name="elevation_profile_distance">Fjarl.:</string>
-    <string name="elevation_profile_time">Tími:</string>
     <string name="isolines_toast_zooms_1_10">Renndu að til að skoða hæðarlínur</string>
     <string name="downloader_loading_ios">Sæki</string>
     <string name="download_map_title">Sækja heims-yfirlitskortið</string>
@@ -848,15 +840,14 @@
     <string name="pref_tts_no_system_tts">Stillingar talgervils fundust ekki, ertu viss um að tækið þitt sé með stuðning við slíkt?</string>
     <string name="drive_through">Bílaafgreiðsla</string>
     <string name="clear_the_search">Hreinsa leitina</string>
+    <!-- Accessibility text for the zoom-in button on the map and visible title for the CarPlay dashboard button. Keep it short. -->
     <string name="zoom_in">Renna að</string>
-    <!-- Accessibility text for the zoom-out button on the map -->
+    <!-- Accessibility text for the zoom-out button on the map and visible title for the CarPlay dashboard button. Keep it short. -->
     <string name="zoom_out">Renna frá</string>
     <!-- Restaurant or other food place's menu URL field in the Editor -->
     <string name="website_menu">Tengill í valmynd</string>
     <!-- Button in the Place Page which opens a restaurant or other food place's menu in a browser -->
     <string name="view_menu">Skoða valmynd</string>
-    <!-- Title for the "Open in Another App" button on the PlacePage. -->
-    <string name="open_in_app">Opna í öðru forriti</string>
     <!-- To indicate if the place proposed self service… -->
     <string name="self_service">Sjálfsafgreiðsla</string>
     <string name="select_option">Veldu valkost</string>
@@ -864,39 +855,57 @@
     <string name="outdoor_seating">Sæti utandyra</string>
     <!-- Disclaimer summary shown when Power Saving Mode is enabled -->
     <string name="power_save_dialog_summary">Til að tryggja nákvæma leiðsögn ættirðu að gera orkusparnaðarham óvirkan í raflöðustillingum símans.</string>
+    <!-- Title of the one-time Android dialog shown when starting track recording, warning that battery restrictions may interrupt it. -->
+    <string name="background_recording_warning_title">Skráning ferils gæti stöðvast</string>
+    <!-- One-time warning when starting track recording on Android. "Never sleeping apps" is a Samsung setting. The Settings button opens Samsung's list when available, with fallbacks to Android battery optimization settings or general settings. -->
+    <string name="background_recording_warning_message">Til að skráning ferils stöðvist ekki þegar slökkt er á skjánum skaltu slökkva á rafhlöðubestun fyrir Organic Maps. Á Samsung-tækjum skaltu bæta forritinu við listann „Forrit sem sofna aldrei“.</string>
     <!-- Prompt to start recording a track. -->
     <string name="start_track_recording">Skrá feril</string>
     <!-- Prompt for stopping a track recording. -->
     <string name="stop_track_recording">Stöðva skráningu ferils</string>
-    <!-- Title for the "Stop Without Saving" action for the alert when saving a track recording. -->
+    <!-- Subtitle of the place page of the track being recorded, and the name and title of the home screen widget. -->
     <string name="track_recording_title">Upptaka ferils</string>
-    <!-- Title for the "Stop Without Saving" action for the alert when saving a track recording. -->
-    <string name="stop_without_saving">Stöðva án þess að vista</string>
-    <!-- Title for the "Stop Without Saving" action for the alert when saving a track recording. -->
-    <string name="continue_recording">Halda áfram skráningu</string>
-    <!-- Title for the alert when saving a track recording. -->
-    <string name="track_recording_alert_title">Vista inn í bókamerki og ferla?</string>
     <!-- Message for the toast when saving the track recording is finished but nothing to save. -->
     <string name="track_recording_toast_nothing_to_save">Ferill er tómur - ekkert til að vista</string>
     <!-- Error message when there are no File Manager apps installed to select a folder when importing Bookmarks and Tracks -->
     <string name="error_no_file_manager_app">Mistókst að birta val á möppum þar sem ekkert hentugt forrit er uppsett á tækinu þínu. Settu upp skráastjóra og prófaðu svo aftur.</string>
     <string name="choose_color">Veldu lit</string>
     <string name="edit_track">Breyta ferli</string>
+    <!-- Title of the screen editing an imported polygon area (zone or region) of a bookmark list -->
+    <string name="edit_area">Breyta svæði</string>
     <string name="uri_open_location_failed">Ekkert forrit er uppsett sem gæti opnað staðsetninguna</string>
-    <!-- preference string for using auto theme only in navigation mode -->
-    <string name="nav_auto">Sjálfvirkt við leiðsögn</string>
     <!-- Setting option to sync the app's theme with the operating system's dark/light mode -->
     <string name="follow_system">Fylgja kerfi</string>
     <!-- Title of the bottom sheet when sharing the track -->
     <string name="share_track">Deila ferli</string>
-    <!-- Title for the dialog when deleting a track with the track name passed in %@ -->
-    <string name="delete_track_dialog_title">Eyða %s?</string>
+    <!-- Title for the dialog when deleting a track or an area with its name passed in %@ -->
+    <string name="delete_item_dialog_title">Eyða %s?</string>
+    <!-- Bookmark list title in multi-selection mode. %d is the number of selected bookmarks, tracks and areas. -->
+    <plurals name="n_items_selected">
+        <item quantity="zero">%d valin</item>
+        <item quantity="one">%d valin</item>
+        <item quantity="other">%d valin</item>
+    </plurals>
+    <!-- Title for the dialog when deleting several bookmarks, tracks and areas at once. %d is their number. -->
+    <plurals name="delete_n_items_dialog_title">
+        <item quantity="zero">Eyða %d atriðum?</item>
+        <item quantity="one">Eyða %d atriði?</item>
+        <item quantity="other">Eyða %d atriðum?</item>
+    </plurals>
+    <!-- move track or bookmark from the list button text -->
+    <string name="move">Færa</string>
+    <!-- Text for the editing the Track's color button. -->
+    <string name="change_color">Breyta lit</string>
+    <!-- Button or menu item that hides an imported polygon area (zone or region) of a bookmark list on the map -->
+    <string name="hide_area">Fela svæði</string>
+    <!-- Button or menu item that shows a hidden imported polygon area (zone or region) of a bookmark list on the map -->
+    <string name="show_area">Sýna svæði</string>
+
+    <!-- SECTION: Uncategorized -->
+    <!-- Short label of the user's position marker on the elevation profile chart. Where a bare pronoun would be unnatural or gendered, a location noun ("My location") is preferred. -->
+    <string name="you">Þú</string>
 
     <!-- SECTION: gps strings -->
-    <!-- Login to OSM button text -->
-    <string name="login_osm_credentials">Innskráning með lykilorði</string>
-    <!-- Login to OSM button text -->
-    <string name="login_osm_browser">Innskráning með vafra</string>
     <!-- Editor section title that shows recently used categories (types of objects) when adding a place on the map -->
     <string name="editor_add_select_category_recent_subtitle">Nýlega notað</string>
     <!-- Toast message shown when bookmark colors are changed in category settings -->
@@ -919,4 +928,61 @@
     <string name="color_picker_grid">Rist</string>
     <!-- Accessibility label for the voice-search mic button in the search bar -->
     <string name="voice_search">Raddaleit</string>
+    <!-- Accessibility label of the icon-only button beside the search field, shown while choosing or replacing a route point; it opens a full-screen map picker with a crosshair -->
+    <string name="choose_on_map">Velja á korti</string>
+    <!-- Search field hint and full-screen map point picker title shown while choosing the starting point of a route. Kept short because shortcut and voice-search buttons narrow the field -->
+    <string name="choose_start_location">Upphafsstaður</string>
+    <!-- Search field hint and full-screen map point picker title shown while choosing the destination of a route. Kept short because shortcut and voice-search buttons narrow the field -->
+    <string name="choose_destination">Áfangastaður</string>
+    <!-- Search field hint and full-screen map point picker title shown while replacing the already set starting point of a route. Kept short because shortcut and voice-search buttons narrow the field -->
+    <string name="change_start_location">Breyta upphafsstað</string>
+    <!-- Search field hint and full-screen map point picker title shown while replacing the already set destination of a route. Kept short because shortcut and voice-search buttons narrow the field -->
+    <string name="change_destination">Breyta áfangastað</string>
+    <!-- Search field hint and full-screen map point picker title shown while replacing an already added intermediate stop of a route. Kept short because shortcut and voice-search buttons narrow the field -->
+    <string name="change_stop_along_route">Breyta stoppi</string>
+    <!-- Toast shown when the user tries to add one more intermediate stop to a route that already holds the maximum allowed number -->
+    <string name="routing_max_stops_reached">Hámarksfjölda stoppa er náð</string>
+    <!-- Toast shown when saving a planned route as a bookmark track fails -->
+    <string name="routing_save_route_error">Ekki tókst að vista leiðina sem feril</string>
+    <!-- Hint under the title of the full-screen route point picker: a crosshair stays fixed in the centre of the screen while the user moves the map under it -->
+    <string name="choose_point_on_map_hint">Hreyfðu og stækkaðu kortið til að staðsetja krossinn</string>
+    <!-- Track recording notification button: stops the recording and saves the recorded track. -->
+    <string name="track_recording_stop_and_save">Stöðva og vista</string>
+    <!-- Track recording home screen widget button: opens the app to save or delete the recorded track. -->
+    <string name="track_recording_finish">Ljúka</string>
+    <!-- Accessibility label for the button that reverses the complete planned route, including intermediate stops. -->
+    <string name="reverse_route">Snúa leið við</string>
+    <!-- Title of the transit route details screen, shown when the user taps the public transport summary tile. -->
+    <string name="transit_details_title">Ferðaupplýsingar</string>
+    <!-- Heading for a user-added intermediate point (Add Stop) in the transit details breakdown (%1$d = its order in the route, starting at 1). -->
+    <string name="transit_waypoint_label">Stopp %1$d</string>
+    <!-- Number of stops ridden on a single transit line. -->
+    <plurals name="transit_stops_count">
+        <item quantity="one">%d stoppistöð</item>
+        <item quantity="other">%d stoppistöðvar</item>
+    </plurals>
+    <!-- Spoken name of the bus transport type, read by screen readers before a line number on transit line badges (route summary and details). -->
+    <string name="transit_type_bus">Strætó</string>
+    <!-- Spoken name of the train transport type, read by screen readers before a line number on transit line badges (route summary and details). -->
+    <string name="transit_type_train">Lest</string>
+    <!-- Spoken name of the tram (streetcar) transport type, read by screen readers before a line number on transit line badges (route summary and details). -->
+    <string name="transit_type_tram">Sporvagn</string>
+    <!-- Error message in Editor when a user enters an invalid floor (level) of a place -->
+    <string name="error_enter_correct_level">Settu inn gilt hæðarnúmer</string>
+    <!-- Hint for the floor (level) field in the place editor. In OpenStreetMap the ground floor is level 0, basements are negative -->
+    <string name="editor_level">Hæð (jarðhæð er 0)</string>
+    <!-- Start navigation along the selected track. -->
+    <string name="navigate_track">Leiðsögn</string>
+    <!-- Route planner label for the selected entry point on an unnamed track. -->
+    <string name="navigate_track_entry">Valinn punktur</string>
+    <!-- Destination when following a track backwards to the start of a section after a gap. -->
+    <string name="navigate_track_section_start">Upphaf kafla</string>
+    <!-- Destination when following a track forwards to the end of a section before a gap. -->
+    <string name="navigate_track_section_finish">Lok kafla</string>
+    <!-- Track start point label. -->
+    <string name="navigate_track_start">Upphaf ferils</string>
+    <!-- Track finish point label. -->
+    <string name="navigate_track_finish">Endir ferils</string>
+    <!-- Error when the selected connected track section has no geometry left in the requested direction. -->
+    <string name="track_no_remaining_geometry">Enginn ferill er eftir í þessa átt. Veldu annan punkt.</string>
 </resources>

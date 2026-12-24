@@ -68,9 +68,12 @@
     <string name="editor_time_open">Nyitva</string>
     <string name="twentyfour_seven">24/7</string>
     <string name="day_off_today">Ma zárva</string>
+    <string name="midnight">Éjfél</string>
+    <string name="noon">Dél</string>
     <string name="opens_in">Kinyit %s múlva</string>
     <string name="closes_in">Bezár %s múlva</string>
     <string name="closed">Zárva</string>
+    <!-- Short label for minutes (time unit), placed after a number -->
     <string name="minute">p</string>
     <string name="big_font">Betűméret növelése a térképen</string>
     <string name="transliteration_title">Átírás latin betűkre</string>
@@ -98,6 +101,8 @@
     <string name="by_date">Dátum szerint</string>
     <!-- Android -->
     <string name="by_name">Név szerint</string>
+    <!-- Shown when Android refuses to start navigation; the route remains available for retry -->
+    <string name="navigation_start_error">A navigáció elindítása nem sikerült. Kérjük, próbálja meg újra.</string>
 
     <!-- SECTION: Bookmark types used for sorting -->
     <string name="downloader_loading_ios">Letöltés</string>
@@ -106,4 +111,14 @@
     <string name="aa_request_permission_activity_text">Az Organic Maps az Android Autoban helymeghatározási engedélyeket igényel a hatékony működéshez</string>
     <!-- Grant Permissions button. -->
     <string name="aa_grant_permissions">Engedélyek megadása</string>
+
+    <!-- SECTION: gps strings -->
+    <!-- Destination when following a track backwards to the start of a section after a gap. -->
+    <string name="navigate_track_section_start">Szakasz kezdete</string>
+    <!-- Destination when following a track forwards to the end of a section before a gap. -->
+    <string name="navigate_track_section_finish">Szakasz vége</string>
+    <!-- Track start point label. -->
+    <string name="navigate_track_start">Nyomvonal kezdete</string>
+    <!-- Track finish point label. -->
+    <string name="navigate_track_finish">Nyomvonal vége</string>
 </resources>

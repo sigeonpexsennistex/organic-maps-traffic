@@ -16,7 +16,7 @@
 /* Choose measurement on first launch alert - choose metric system button */
 "kilometres" = "ກິໂລແມັດ";
 
-/* Choose measurement on first launch alert - choose imperial system button */
+/* Imperial measurement option: 1 mile = 1609.344 m; Swedish/Norwegian "mil" = 10 km */
 "miles" = "ໄມລ໌";
 
 /* Update maps later button text */
@@ -45,9 +45,6 @@
 "close" = "ປິດ";
 "download" = "ດາວໂຫລດ";
 
-/* REMOVE THIS STRING AFTER REFACTORING */
-"continue_button" = "ຕໍ່ໄປ";
-
 /* "Add new bookmark list" dialog title */
 "add_new_set" = "ເພີ່ມລາຍການໃໝ່";
 
@@ -59,6 +56,9 @@
 
 /* "Bookmarks and Tracks" dialog title. Also used in iPhone home screen quick actions. */
 "bookmarks_and_tracks" = "ບຸກມາກ ແລະ ເສັ້ນທາງ";
+
+/* Add bookmark dialog - bookmark name */
+"name" = "ຊື່";
 
 /* Editor title above street and house number, duplicates [type.building.address] in types_strings.txt */
 "address" = "ທີ່ຢູ່";
@@ -115,7 +115,7 @@
 /* Search category sight seeings and touristic attractions; any changes should be duplicated in categories.txt @category_tourism! */
 "category_tourism" = "Sights";
 
-/* Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! */
+/* Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! Also a bookmarks list group header when sorting by type. */
 "category_entertainment" = "Entertainment";
 
 /* Search category for ATMs; any changes should be duplicated in categories.txt @category_atm! */
@@ -148,7 +148,7 @@
 /* Search category for recycling; any changes should be duplicated in categories.txt @category_recycling! */
 "category_recycling" = "Recycling";
 
-/* Search category for water; any changes should be duplicated in categories.txt @category_water! also used to sort bookmarks by type */
+/* Search category for water; any changes should be duplicated in categories.txt @category_water! Also a bookmarks list group header when sorting by type. */
 "category_water" = "Water";
 
 /* Search category for RV facilities; any changes should be duplicated in categories.txt @category_rv! */
@@ -174,11 +174,23 @@
 /* Warning message when doing search around current position */
 "unknown_current_position" = "ຍັງບໍ່ທັນສາມາດລະບຸຕຳແໜ່ງຂອງທ່ານໄດ້";
 
-/* Subject for emailed bookmark */
-"bookmark_share_email_subject" = "ເຮີ້ຍ, ເບິ່ງປັກໝຸດຂອງຂ້ອຍໃນ Organic Maps ແມ້!";
+/* Text shown before a shared "my position" link, and the email subject when sharing the current location. */
+"share_my_position" = "ຂ້ອຍຢູ່ທີ່ນີ້ໃນ Organic Maps";
 
-/* Subject for emailed position */
-"my_position_share_email_subject" = "ເຮີ້ຍ, ເບິ່ງຕຳແໜ່ງປັດຈຸບັນຂອງຂ້ອຍໃນແຜນທີ່ Organic Maps ແມ້!";
+/* Email subject when sharing a place. %1$@ is the place name or address. */
+"share_place_subject" = "%1$@ ໃນ Organic Maps";
+
+/* Email subject when sharing a place that has no name or address. */
+"share_place_subject_default" = "ສະຖານທີ່ໃນ Organic Maps";
+
+/* Shared email link text; opens the shared place in Organic Maps or in a web browser. */
+"share_open_in_om_or_browser" = "ເປີດໃນ Organic Maps ຫຼືໃນບຣາວເຊີ";
+
+/* Shared email link text; leads to the Organic Maps download page. */
+"share_get_om" = "ຮັບ Organic Maps";
+
+/* Title for the "Open in Another App" button on the PlacePage; also shared email link text: opens the shared place in another (geo:) maps app. */
+"open_in_app" = "ເປີດໃນແອັບອື່ນ";
 
 /* Share by email button text, also used in editor and About. */
 "email" = "ອີເມລ";
@@ -192,9 +204,16 @@
 /* Title for tracks category in bookmarks manager */
 "tracks_title" = "ເສັ້ນທາງ";
 
+/* Title for the section of imported polygon areas (zones or regions) in a bookmark list */
+"areas_title" = "ເຂດ";
+
+/* Placeholder for an imported polygon area without a name. */
+"unnamed_area" = "ບໍ່ມີຊື່";
+
 /* Length of track in cell that describes route */
 "length" = "ຄວາມຍາວ";
 "share_my_location" = "ແບ່ງປັນຕຳແໜ່ງຂອງຂ້ອຍ";
+"prefs_group_network" = "ເຄືອຂ່າຍ";
 "prefs_group_route" = "ການນຳທາງ";
 
 /* Setting name which enables or disables zoom buttons on the map screen. */
@@ -251,8 +270,14 @@
 /* Settings «Navigation» category: «Voice language» footer */
 "pref_tts_download_voices_description" = "ເພື່ອດາວໂຫຼດສຽງຄຸນນະພາບສູງກວ່າ, ເປີດແອັບ ການຕັ້ງຄ່າ ແລ້ວໄປທີ່ ການເຂົ້າເຖິງ → VoiceOver → ການເວົ້າ → ສຽງ.";
 
-/* Settings «Route» category: «Test Voice Directions» title */
-"pref_tts_test_voice_title" = "ທົດສອບຄຳແນະນຳດ້ວຍສຽງ (TTS)";
+/* Header above Apple's group of novelty text-to-speech voices (Bells, Bubbles, Zarvox...), shown after the regional voice sections and Eloquence group. Use Apple's term for this group from Settings > Accessibility > VoiceOver > Speech. */
+"pref_tts_voice_group_novelty" = "Novelty";
+
+/* Accessibility label of the button that plays a sample of a text-to-speech voice. */
+"pref_tts_voice_preview_play" = "Play sample";
+
+/* Accessibility label of the button that stops the sample of a text-to-speech voice being played. */
+"pref_tts_voice_preview_stop" = "Stop sample";
 "pref_map_auto_zoom" = "ຊູມອັດຕະໂນມັດ";
 "placepage_distance" = "ໄລຍະທາງ";
 "search_show_on_map" = "ເບິ່ງໃນແຜນທີ່";
@@ -373,9 +398,6 @@
 /* blue gray color */
 "blue_gray" = "ສີເທົາຟ້າ";
 
-/* place preview title */
-"info" = "ຂໍ້ມູນ";
-
 /* Prints version number in About dialog */
 "version" = "ເວີຊັນ Organic Maps: %@";
 
@@ -387,9 +409,6 @@
 
 /* Settings "Appearance" category: "Dark" title, should be consistent with the pref_appearance_title translation. */
 "pref_appearance_dark" = "ມືດ";
-
-/* Title for "Other" section in TTS settings. */
-"pref_tts_other_section_title" = "ອື່ນໆ";
 
 /* Tex label above the Donate button */
 "donate_description" = "ມອບແຜນທີ່ຟຣີທີ່ບໍ່ມີໂຄສະນາໃຫ້ກັບຜູ້ໃຊ້ຫຼາຍລ້ານຄົນ!";
@@ -408,9 +427,6 @@
 
 /* Alert title */
 "email_error_title" = "ເກີດຂໍ້ຜິດພາດໃນການສົ່ງອີເມລ";
-
-/* Settings item title */
-"pref_calibration_title" = "ການປັບຕັ້ງເຂັມທິດ";
 
 /* Downloaded maps category */
 "downloader_available_maps" = "ມີໃຫ້ໃຊ້";
@@ -509,6 +525,8 @@
 "twentyfour_seven" = "24/7";
 "day_off_today" = "ປິດມື້ນີ້";
 "day_off" = "ປິດ";
+"midnight" = "ທ່ຽງຄືນ";
+"noon" = "ທ່ຽງວັນ";
 "today" = "ມື້ນີ້";
 "opens_in" = "ຈະເປີດໃນອີກ %@";
 "closes_in" = "ຈະປິດໃນອີກ %@";
@@ -535,7 +553,6 @@
 
 /* login text field */
 "email_or_username" = "ອີເມລ ຫຼື ຊື່ຜູ້ໃຊ້";
-"level" = "ຊັ້ນ";
 "downloader_delete_map_dialog" = "ການແກ້ໄຂແຜນທີ່ທັງໝົດຂອງທ່ານຈະຖືກລຶບໄປພ້ອມກັບແຜນທີ່.";
 "downloader_update_maps" = "ອັບເດດແຜນທີ່";
 "downloader_search_field_hint" = "ຊອກຫາແຜນທີ່";
@@ -586,15 +603,22 @@
 
 /* abbreviation for kilometers per hour */
 "kilometers_per_hour" = "ກມ/ຊມ";
+
+/* Short label for miles per hour (1 mile = 1609.344 m), placed after a number; e.g. mph or mi/h */
 "miles_per_hour" = "ໄມ/ຊມ";
+
+/* Short label for hours (time unit), placed after a number */
 "hour" = "ຊມ";
+
+/* Short label for minutes (time unit), placed after a number */
 "minute" = "ນາທີ";
+
+/* Short label for days (time unit), placed after a number */
 "day" = "ມື້";
+
+/* Short label for seconds (time unit), placed after a number */
 "second" = "ວິ";
 "placepage_more_button" = "ເພີ່ມເຕີມ";
-
-/* A disable button text in the explanation dialog that opens hotel details page on Kayak website. */
-"placepage_edit_bookmark_button" = "ແກ້ໄຂບຸກມາກ";
 "placepage_personal_notes_hint" = "ບັນທຶກສ່ວນຕົວ (ຂໍ້ຄວາມ ຫຼື html)";
 "editor_comment_hint" = "ສະແດງຄວາມຄິດເຫັນ…";
 "editor_reset_edits_message" = "ຍົກເລີກການປ່ຽນແປງພາຍໃນທັງໝົດບໍ່?";
@@ -639,11 +663,13 @@
 "traffic_data_unavailable" = "ຂໍ້ມູນການຈະລາຈອນບໍ່ພ້ອມໃຊ້ງານ";
 "enable_logging" = "ເປີດການບັນທຶກລັອກ";
 "transliteration_title" = "ຖອດອັກສອນເປັນພາສາລາແຕັງ";
-"planning_route_manage_route" = "ຈັດການເສັ້ນທາງ";
-"button_plan" = "ວາງແຜນ";
 "placepage_remove_stop" = "ເອົາຈຸດແວ່ພັກອອກ";
-"placepage_add_stop" = "ເພີ່ມຈຸດແວ່ພັກ";
-"saved" = "ບັນທຶກແລ້ວ";
+
+/* Keep it short: route planner button below the destination, PlacePage button, search field hint and full-screen map point picker title shown while choosing another destination. The picked place becomes the new destination, the previous one becomes a stop. */
+"route_add_destination" = "ເພີ່ມປາຍທາງ";
+
+/* Keep it short: PlacePage button, search field hint and full-screen map point picker title shown while choosing a new intermediate stop of a route. */
+"placepage_add_stop" = "ເພີ່ມຈຸດຈອດ";
 "error_enter_correct_name" = "ກະລຸນາປ້ອນຊື່ທີ່ຖືກຕ້ອງ";
 "bookmark_lists" = "ລາຍການ";
 
@@ -661,6 +687,9 @@
 "bookmarks_error_title_list_name_already_taken" = "ຊື່ນີ້ຖືກໃຊ້ແລ້ວ";
 "profile" = "ໂປຣໄຟລ໌ OpenStreetMap";
 "restore" = "ກູ້ຄືນ";
+
+/* Settings privacy group in settings screen */
+"privacy" = "ຄວາມເປັນສ່ວນຕົວ";
 "privacy_policy" = "ນະໂຍບາຍຄວາມເປັນສ່ວນຕົວ";
 "terms_of_use" = "ເງື່ອນໄຂການໃຊ້ງານ";
 
@@ -672,6 +701,8 @@
 
 /* Map layers menu: toggle button for the satellite imagery layer */
 "button_layer_satellite" = "ດາວທຽມ";
+
+/* Subway map layer button; also the spoken name of the subway (metro, underground) transport type, read by screen readers before a line number on transit line badges. */
 "button_layer_subway" = "ລົດໄຟໃຕ້ດິນ";
 "layers_title" = "ຮູບແບບແຜນທີ່ ແລະ ເລເຢີ້";
 
@@ -713,7 +744,25 @@
 "show_to_the_right" = "ສະແດງທາງເບື້ອງຂວາ";
 "show_at_the_bottom" = "ສະແດງທາງເບື້ອງລຸ່ມ";
 "enable_logging_warning_message" = "ເປີດໃຊ້ຕົວເລືອກນີ້ຊົ່ວຄາວເພື່ອບັນທຶກ ແລະ ສົ່ງລັອກການວິນິດໄສໂດຍລະອຽດກ່ຽວກັບບັນຫາຂອງທ່ານໃຫ້ພວກເຮົາໂດຍໃຊ້ \"ລາຍງານຂໍ້ຜິດພາດ\" ໃນສ່ວນຊ່ວຍເຫຼືອ. ລັອກອາດຈະລວມມີຂໍ້ມູນຕຳແໜ່ງທີ່ຕັ້ງ.";
+
+/* Driving profile in routing options settings. */
+"routing_options_driving" = "ຂັບລົດ";
+
+/* Cycling profile in routing options settings. */
+"routing_options_cycling" = "ຂີ່ລົດຖີບ";
+
+/* Walking profile in routing options settings; also the label of a walking leg in transit route details. */
+"routing_options_walking" = "ຍ່າງ";
+
+/* Section heading for routing settings shared by every routing mode. */
+"routing_options_all_modes" = "ທຸກຮູບແບບການເດີນທາງ";
 "driving_options_title" = "ຕົວເລືອກການສ້າງເສັ້ນທາງ";
+
+/* Routing setting that automatically reorders intermediate stops */
+"route_optimization" = "ການປັບເສັ້ນທາງໃຫ້ເໝາະສົມ";
+
+/* Explains that route optimization automatically reorders intermediate stops */
+"route_optimization_description" = "ຈັດລຽງຈຸດຢຸດລະຫວ່າງທາງໃໝ່ອັດຕະໂນມັດ ເພື່ອສ້າງເສັ້ນທາງທີ່ມີປະສິດທິພາບກວ່າ.";
 
 /* Recommended length for CarPlay and Android Auto is around 25-27 characters */
 "avoid_tolls" = "ເລ່ຽງທາງເສຍຄ່າທຳນຽມ";
@@ -723,11 +772,15 @@
 
 /* Recommended length for CarPlay and Android Auto is around 25-27 characters */
 "avoid_ferry" = "ເລ່ຽງເຮືອຂ້າມຟາກ";
+
+/* Walking routing option to avoid paths mapped as difficult, expert, or hard to see. */
+"avoid_difficult_trails" = "ຫຼີກລ່ຽງທາງຍ່າງທີ່ຍາກ";
+
+/* Routing option to avoid stairs on walking and cycling routes */
+"avoid_steps" = "ເລ່ຽງຂັ້ນໄດ";
 "avoid_motorways" = "ເລ່ຽງທາງດ່ວນ";
 "unable_to_calc_alert_title" = "ບໍ່ສາມາດຄິດໄລ່ເສັ້ນທາງໄດ້";
 "unable_to_calc_alert_subtitle" = "ບໍ່ພົບເສັ້ນທາງ. ນີ້ອາດຈະເກີດຈາກຕົວເລືອກການສ້າງເສັ້ນທາງຂອງທ່ານ ຫຼື ຂໍ້ມູນ OpenStreetMap ບໍ່ສົມບູນ. ກະລຸນາປ່ຽນຕົວເລືອກການສ້າງເສັ້ນທາງຂອງທ່ານ ແລະ ລອງໃໝ່.";
-"define_to_avoid_btn" = "ກຳນົດຖະໜົນທີ່ຕ້ອງການເລ່ຽງ";
-"change_driving_options_btn" = "ເປີດໃຊ້ຕົວເລືອກການສ້າງເສັ້ນທາງແລ້ວ";
 "toll_road" = "ທາງເສຍຄ່າທຳນຽມ";
 "unpaved_road" = "ທາງບໍ່ປູຢາງ";
 "ferry_crossing" = "ຈຸດຂ້າມເຮືອຟາກ";
@@ -773,9 +826,6 @@
 /* Failed planning route message in navigation view */
 "routing_planning_error" = "ວາງແຜນເສັ້ນທາງບໍ່ສຳເລັດ";
 
-/* Arrive routing message in navigation view */
-"routing_arrive" = "ມາຮອດໃນເວລາ %@";
-
 /* Text for routing::RouterResultCode::FileTooOld dialog. */
 "dialog_routing_download_and_update_maps" = "ດາວໂຫຼດ ແລະ ອັບເດດແຜນທີ່ທັງໝົດຕາມເສັ້ນທາງເພື່ອຄິດໄລ່ເສັ້ນທາງ.";
 "editor_done_dialog_1" = "ທ່ານໄດ້ຊ່ວຍປ່ຽນແປງແຜນທີ່ໂລກແລ້ວ! ຢ່າເກັບໄວ້ຄົນດຽວ; ບອກໝູ່ເພື່ອນຂອງທ່ານໃຫ້ມາຊ່ວຍກັນແກ້ໄຂນຳກັນ.";
@@ -800,7 +850,6 @@
 "please_note" = "ກະລຸນາໝາຍເຫດ";
 "migration_download_error_dialog" = "ເກີດຂໍ້ຜິດພາດໃນການດາວໂຫຼດ";
 "editor_add_select_category" = "ເລືອກໝວດໝູ່";
-"editor_add_select_category_popular_subtitle" = "ຍອດນິຍົມ";
 "editor_add_select_category_all_subtitle" = "ໝວດໝູ່ທັງໝົດ";
 "whatsnew_editor_message_1" = "ເພີ່ມສະຖານທີ່ໃໝ່ລົງໃນແຜນທີ່ ແລະ ແກ້ໄຂສະຖານທີ່ທີ່ມີຢູ່ແລ້ວໄດ້ໂດຍກົງຈາກແອັບ.";
 "dialog_incorrect_feature_position" = "ປ່ຽນຕຳແໜ່ງ";
@@ -822,29 +871,18 @@
 "location_services_disabled_on_device_3" = "3. ເລືອກ ບໍລິການຕຳແໜ່ງ";
 "location_services_disabled_on_device_4" = "4. ເປີດ ບໍລິການຕຳແໜ່ງ";
 "location_services_disabled_on_device_additional_message" = "ຫຼື ໃຊ້ Organic Maps ຕໍ່ໄປໂດຍບໍ່ໃຊ້ຕຳແໜ່ງ";
-"book_button" = "ຈອງ";
 "placepage_call_button" = "ໂທ";
 "placepage_bookmark_name_hint" = "ຊື່ບຸກມາກ";
 "placepage_delete_bookmark_button" = "ລຶບບຸກມາກ";
 "editor_edits_sent_message" = "ໝາຍເຫດຂອງທ່ານຈະຖືກສົ່ງໄປຫາ OpenStreetMap";
 "text_more_button" = "…ເພີ່ມເຕີມ";
 "refresh" = "ອັບເດດ";
-
-/* iOS dialog for the case when recent track recording is on and the app comes back from background */
-"recent_track_background_dialog_title" = "ປິດການບັນທຶກເສັ້ນທາງການເດີນທາງຫຼ້າສຸດຂອງທ່ານຫຼືບໍ່?";
-"off_recent_track_background_button" = "ປິດໃຊ້ງານ";
-
-/* For sharing via SMS and so on */
-"sharing_call_action_look" = "ເບິ່ງທີ່ນີ້";
-"recent_track_background_dialog_message" = "Organic Maps ໃຊ້ຕຳແໜ່ງຂອງທ່ານໃນເບື້ອງຫຼັງເພື່ອບັນທຶກເສັ້ນທາງການເດີນທາງຫຼ້າສຸດຂອງທ່ານ.";
 "general_settings" = "ການຕັ້ງຄ່າທົ່ວໄປ";
 
 /* "traffic" as in road congestion */
 "traffic_update_app_message" = "ເພື່ອສະແດງຂໍ້ມູນການຈໍລະຈອນ, ຕ້ອງອັບເດດແອັບພລິເຄຊັນ.";
 "log_file_size" = "ຂະໜາດໄຟລ໌ລັອກ: %@";
-"planning_route_remove_title" = "ລາກມາທີ່ນີ້ເພື່ອລຶບ";
 "placepage_replace_stop" = "ປ່ຽນແທນຈຸດແວ່ພັກ";
-"start_from_my_position" = "ເລີ່ມຕົ້ນຈາກ";
 
 /* For iOS message 'alert_reauth_message' should be splitted in two parts: message + link. Here's first part */
 "alert_reauth_message_ios" = "ກະລຸນາເຂົ້າສູ່ລະບົບ OpenStreetMap ເພື່ອອັບໂຫຼດການແກ້ໄຂແຜນທີ່ທັງໝົດຂອງທ່ານໂດຍອັດຕະໂນມັດ. ສຶກສາເພີ່ມເຕີມ";
@@ -864,15 +902,8 @@
 "popular_place" = "ຍອດນິຍົມ";
 "hide_from_map" = "ເຊື່ອງຈາກແຜນທີ່";
 "tags_loading_error_subtitle" = "ເກີດຂໍ້ຜິດພາດໃນການໂຫຼດແທັກ, ກະລຸນາລອງໃໝ່";
-
-/* Position of the name label on the map relative to the bookmark pin (on the right) */
-"right" = "ຂວາ";
-
-/* Position of the name label on the map relative to the bookmark pin (at the bottom) */
-"bottom" = "ລຸ່ມ";
 "trip_start" = "ໄປກັນເລີຍ";
 "pick_destination" = "ຈຸດໝາຍປາຍທາງ";
-"follow_my_position" = "ຈັດຕຳແໜ່ງກາງໃໝ່";
 "search_results" = "ຜົນການຄົ້ນຫາ";
 "then_turn" = "ຈາກນັ້ນ";
 "redirect_route_alert" = "ທ່ານຕ້ອງການສ້າງເສັ້ນທາງໃໝ່ຫຼືບໍ່?";
@@ -918,19 +949,26 @@
 "medicine" = "ການແພດ";
 "search_in_the_list" = "ຄົ້ນຫາໃນລາຍການ";
 "religious_places" = "ສະຖານທີ່ທາງສາດສະໜາ";
+
+/* Button that starts multi-selection in a bookmark list. */
+"select" = "ເລືອກ";
+
+/* Action that selects every bookmark and track in a bookmark list. */
+"select_all" = "ເລືອກທັງໝົດ";
+
+/* Action that clears the multi-selection in a bookmark list. */
+"deselect_all" = "ຍົກເລີກການເລືອກ";
 "transit_not_found" = "ການນຳທາງດ້ວຍລົດໄຟໃຕ້ດິນໃນພາກພື້ນນີ້ຍັງບໍ່ທັນມີເທື່ອ";
 "dialog_pedestrian_route_is_long_header" = "ບໍ່ພົບເສັ້ນທາງລົດໄຟໃຕ້ດິນ";
 "dialog_pedestrian_route_is_long_message" = "ກະລຸນາເລືອກຈຸດເລີ່ມຕົ້ນ ຫຼື ປາຍທາງໃຫ້ໃກ້ກັບສະຖານີລົດໄຟໃຕ້ດິນ";
-"button_layer_isolines" = "ເສັ້ນລະດັບຄວາມສູງ";
-"isolines_activation_error_dialog" = "ການເປີດໃຊ້ເສັ້ນລະດັບຄວາມສູງຕ້ອງດາວໂຫລດຂໍ້ມູນແຜນທີ່ສຳລັບພາກພື້ນນີ້";
-"isolines_location_error_dialog" = "ເສັ້ນລະດັບຄວາມສູງຍັງບໍ່ທັນມີເທື່ອໃນເຂດນີ້";
+
+/* Layers menu: label of the 3D terrain layer button */
+"button_layer_terrain" = "ພູມສັນຖານ 3D";
+"isolines_location_error_dialog" = "ອັບເດດເຂດນີ້ເພື່ອເບິ່ງເສັ້ນລະດັບຄວາມສູງ";
 "elevation_profile_ascent" = "ທາງຂຶ້ນ";
 "elevation_profile_descent" = "ທາງລົງ";
 "elevation_profile_min_elevation" = "ລະດັບຄວາມສູງຕ່ຳສຸດ";
 "elevation_profile_max_elevation" = "ລະດັບຄວາມສູງສູງສຸດ";
-
-/* Displayed in the elevation profile chart while track recording has fewer than two points. */
-"elevation_profile_placeholder" = "ເລີ່ມເຄື່ອນທີ່ເພື່ອເບິ່ງໂປຣໄຟລ໌ລະດັບຄວາມສູງ";
 "isolines_toast_zooms_1_10" = "ຊູມເຂົ້າເພື່ອເບິ່ງເສັ້ນລະດັບຄວາມສູງ";
 "downloader_loading_ios" = "ກຳລັງດາວໂຫລດ";
 
@@ -995,11 +1033,14 @@
 "bookmarks_export" = "ສົ່ງອອກບຸກມາກ ແລະ ເສັ້ນທາງທັງໝົດ";
 "drive_through" = "ໄດຣຟ໌ທຣູ";
 
+/* Accessibility text for the zoom-in button on the map and visible title for the CarPlay dashboard button. Keep it short. */
+"zoom_in" = "ຊູມເຂົ້າ";
+
+/* Accessibility text for the zoom-out button on the map and visible title for the CarPlay dashboard button. Keep it short. */
+"zoom_out" = "ຊູມອອກ";
+
 /* Restaurant or other food place's menu URL field in the Editor */
 "website_menu" = "ລິ້ງເມນູ";
-
-/* Title for the "Open in Another App" button on the PlacePage. */
-"open_in_app" = "ເປີດໃນແອັບອື່ນ";
 
 /* To indicate if the place proposed self service… */
 "self_service" = "ບໍລິການຕົນເອງ";
@@ -1015,11 +1056,9 @@
 
 /* Message for the toast when saving the track recording is finished but nothing to save. */
 "track_recording_toast_nothing_to_save" = "ເສັ້ນທາງວ່າງເປົ່າ - ບໍ່ມີຫຍັງໃຫ້ບັນທຶກ";
-"edit_track" = "ແກ້ໄຂເສັ້ນທາງ";
-"elevation_profile_diff_level" = "ລະດັບຄວາມຍາກ";
-"elevation_profile_diff_level_easy" = "ງ່າຍ";
-"elevation_profile_diff_level_moderate" = "ປານກາງ";
-"elevation_profile_diff_level_hard" = "ຍາກ";
+
+/* Title of the screen editing an imported polygon area (zone or region) of a bookmark list */
+"edit_area" = "ແກ້ໄຂເຂດ";
 "downloader_updating_ios" = "ກຳລັງອັບເດດ";
 
 /* Autoupdate dialog on start */
@@ -1040,6 +1079,12 @@
 /* The track deletion confirmaion alert message. */
 "placepage_delete_track_confirmation_alert_message" = "ທ່ານແນ່ໃຈຫຼືບໍ່ວ່າຕ້ອງການລຶບເສັ້ນທາງນີ້?";
 
+/* Confirmation alert title when deleting an ongoing track recording. */
+"placepage_delete_track_recording_confirmation_alert_title" = "ລຶບບັນທຶກເສັ້ນທາງນີ້ບໍ?";
+
+/* Button that dismisses the deletion alert and keeps the track recording running. */
+"continue_track_recording" = "ບັນທຶກຕໍ່";
+
 /* Placeholder for track name input on track edit screen */
 "placepage_track_name_hint" = "ຊື່ເສັ້ນທາງ";
 
@@ -1051,6 +1096,18 @@
 
 /* Text for the editing the Track's color button. */
 "change_color" = "ປ່ຽນສີ";
+
+/* Text for the hiding track. */
+"hide_track" = "Hide track";
+
+/* Text for the showing track. */
+"show_track" = "Show track";
+
+/* Button or menu item that hides an imported polygon area (zone or region) of a bookmark list on the map */
+"hide_area" = "ເຊື່ອງເຂດ";
+
+/* Button or menu item that shows a hidden imported polygon area (zone or region) of a bookmark list on the map */
+"show_area" = "ສະແດງເຂດ";
 
 /* Main screen title "Map" displayed in the navigation back button's menu. */
 "map" = "ແຜນທີ່";
@@ -1070,7 +1127,7 @@
 /* Message for the "iCloud is Disabled" alert. */
 "icloud_disabled_message" = "ກະລຸນາເປີດໃຊ້ iCloud ໃນການຕັ້ງຄ່າອຸປະກອນຂອງທ່ານເພື່ອໃຊ້ຟີເຈີນີ້.";
 
-/* Title for the "Enable iCloud Syncronization" alert's "Enable" action button. */
+/* Action button that enables a disabled feature, such as iCloud synchronization or location services. */
 "enable" = "ເປີດໃຊ້ງານ";
 
 /* Title for the "Enable iCloud Syncronization" alert's "Backup" action button. */
@@ -1132,10 +1189,10 @@
 /* abbreviation for kilometers */
 "km" = "ກມ";
 
-/* abbreviation for mile(s) */
+/* Short label for miles (length unit, 1 mi = 1609.344 m), placed after a number */
 "mi" = "ໄມລ໌";
 
-/* A unit of measure */
+/* Short label for feet (1 ft = 0.3048 m), after numbers; local abbreviations and uninflected unit names are allowed */
 "ft" = "ຟຸດ";
 
 /* Toast text when the maps version should be updated to display the OSM hiking and cycling routes */
@@ -1167,3 +1224,60 @@
 
 /* Toast message shown when track colors are changed in category settings */
 "toast_tracks_color_changed" = "ສີຂອງເສັ້ນທາງໄດ້ປ່ຽນແລ້ວ";
+
+/* Accessibility label of the icon-only button beside the search field, shown while choosing or replacing a route point; it opens a full-screen map picker with a crosshair */
+"choose_on_map" = "ເລືອກຢູ່ໃນແຜນທີ່";
+
+/* Search field hint and full-screen map point picker title shown while choosing the starting point of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"choose_start_location" = "ຈຸດເລີ່ມຕົ້ນ";
+
+/* Search field hint and full-screen map point picker title shown while choosing the destination of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"choose_destination" = "ປາຍທາງ";
+
+/* Search field hint and full-screen map point picker title shown while replacing the already set starting point of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"change_start_location" = "ປ່ຽນຈຸດເລີ່ມຕົ້ນ";
+
+/* Search field hint and full-screen map point picker title shown while replacing the already set destination of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"change_destination" = "ປ່ຽນປາຍທາງ";
+
+/* Search field hint and full-screen map point picker title shown while replacing an already added intermediate stop of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"change_stop_along_route" = "ປ່ຽນຈຸດຈອດ";
+
+/* Toast shown when the user tries to add one more intermediate stop to a route that already holds the maximum allowed number */
+"routing_max_stops_reached" = "ຮອດຈຳນວນຈຸດຈອດສູງສຸດແລ້ວ";
+
+/* Toast shown when saving a planned route as a bookmark track fails */
+"routing_save_route_error" = "ບໍ່ສາມາດບັນທຶກເສັ້ນທາງເປັນຮ່ອງຮອຍ GPS ໄດ້";
+
+/* Hint under the title of the full-screen route point picker: a crosshair stays fixed in the centre of the screen while the user moves the map under it */
+"choose_point_on_map_hint" = "ຍ້າຍ ແລະ ຊູມແຜນທີ່ເພື່ອວາງເຄື່ອງໝາຍບວກ";
+
+/* Accessibility label for the button that reverses the complete planned route, including intermediate stops. */
+"reverse_route" = "ກັບທິດທາງເສັ້ນທາງ";
+
+/* Error message in Editor when a user enters an invalid floor (level) of a place */
+"error_enter_correct_level" = "ປ້ອນໝາຍເລກຊັ້ນທີ່ຖືກຕ້ອງ";
+
+/* Hint for the floor (level) field in the place editor. In OpenStreetMap the ground floor is level 0, basements are negative */
+"editor_level" = "ຊັ້ນ (ຊັ້ນລຸ່ມແມ່ນ 0)";
+
+/* Start navigation along the selected track. */
+"navigate_track" = "ນຳທາງ";
+
+/* Route planner label for the selected entry point on an unnamed track. */
+"navigate_track_entry" = "ຈຸດທີ່ເລືອກ";
+
+/* Destination when following a track backwards to the start of a section after a gap. */
+"navigate_track_section_start" = "ຈຸດເລີ່ມຕົ້ນຂອງຊ່ວງເສັ້ນທາງ";
+
+/* Destination when following a track forwards to the end of a section before a gap. */
+"navigate_track_section_finish" = "ຈຸດສິ້ນສຸດຂອງຊ່ວງເສັ້ນທາງ";
+
+/* Track start point label. */
+"navigate_track_start" = "ຈຸດເລີ່ມຕົ້ນເສັ້ນທາງ";
+
+/* Track finish point label. */
+"navigate_track_finish" = "ຈຸດສິ້ນສຸດເສັ້ນທາງ";
+
+/* Error when the selected connected track section has no geometry left in the requested direction. */
+"track_no_remaining_geometry" = "ບໍ່ມີເສັ້ນທາງເຫຼືອໃນທິດທາງນີ້. ເລືອກຈຸດອື່ນ.";

@@ -4,6 +4,7 @@
 
 #include "base/logging.hpp"
 #include "base/macros.hpp"
+#include "base/scope_guard.hpp"
 #include "base/timer.hpp"
 
 #include <functional>
@@ -17,12 +18,14 @@ AsyncRouter::RouterDelegateProxy::RouterDelegateProxy(ReadyCallbackOwnership con
                                                       NeedMoreMapsCallback const & onNeedMoreMaps,
                                                       RemoveRouteCallback const & onRemoveRoute,
                                                       PointCheckCallback const & onPointCheck,
-                                                      ProgressCallback const & onProgress, uint32_t timeoutSec)
+                                                      ProgressCallback const & onProgress, uint32_t timeoutSec,
+                                                      std::optional<RoutingOptions> routingOptions)
   : m_onReadyOwnership(onReady)
   , m_onNeedMoreMaps(onNeedMoreMaps)
   , m_onRemoveRoute(onRemoveRoute)
   , m_onPointCheck(onPointCheck)
   , m_onProgress(onProgress)
+  , m_delegate(routingOptions)
 {
   m_delegate.Reset();
   m_delegate.SetPointCheckCallback(std::bind(&RouterDelegateProxy::OnPointCheck, this, std::placeholders::_1));
@@ -75,25 +78,30 @@ void AsyncRouter::RouterDelegateProxy::Cancel()
 bool AsyncRouter::FindClosestProjectionToRoad(m2::PointD const & point, m2::PointD const & direction, double radius,
                                               EdgeProj & proj)
 {
-  /// @todo No need to put a lock_guard at first glance. May be wrong ..
+  lock_guard ul(m_guard);
+  // Calculations mutate the road graph caches. GPS updates can return the session to OnRoute
+  // before a rebuild finishes, so guard projection by worker activity, not session state.
+  if (!m_router || m_isCalculating)
+    return false;
+
   return m_router->FindClosestProjectionToRoad(point, direction, radius, proj);
 }
 
 void AsyncRouter::RouterDelegateProxy::OnProgress(float progress)
 {
-  ProgressCallback onProgress = nullptr;
-
   {
     lock_guard l(m_guard);
-    if (!m_onProgress)
+    if (!m_onProgress || m_delegate.IsCancelled())
       return;
-
-    if (m_delegate.IsCancelled())
-      return;
-
-    onProgress = m_onProgress;
-    GetPlatform().RunTask(Platform::Thread::Gui, [onProgress, progress]() { onProgress(progress); });
   }
+
+  GetPlatform().RunTask(Platform::Thread::Gui, [self = shared_from_this(), progress]()
+  {
+    // Cancellation can happen after the worker queues a progress update.
+    if (self->m_delegate.IsCancelled())
+      return;
+    self->m_onProgress(progress);
+  });
 }
 
 void AsyncRouter::RouterDelegateProxy::OnPointCheck(ms::LatLon const & pt)
@@ -134,9 +142,6 @@ AsyncRouter::~AsyncRouter()
   {
     lock_guard ul(m_guard);
 
-    // Delete AbsentRegionsFinder _before_ the delegate.
-    m_absentRegionsFinder.reset();
-
     ResetDelegate();
 
     m_threadExit = true;
@@ -154,24 +159,29 @@ void AsyncRouter::SetRouter(std::unique_ptr<IRouter> && router, std::unique_ptr<
 
   m_router = std::move(router);
   m_absentRegionsFinder = std::move(finder);
+  m_cachedRoutesId = 0;
 }
 
 void AsyncRouter::CalculateRoute(Checkpoints const & checkpoints, m2::PointD const & direction, bool adjustToPrevRoute,
-                                 ReadyCallbackOwnership const & readyCallback,
+                                 bool needAlternatives, ReadyCallbackOwnership const & readyCallback,
                                  NeedMoreMapsCallback const & needMoreMapsCallback,
                                  RemoveRouteCallback const & removeRouteCallback,
-                                 ProgressCallback const & progressCallback, uint32_t timeoutSec)
+                                 ProgressCallback const & progressCallback, uint32_t timeoutSec,
+                                 std::optional<RoutingOptions> routingOptions)
 {
   lock_guard ul(m_guard);
 
   m_checkpoints = checkpoints;
   m_startDirection = direction;
   m_adjustToPrevRoute = adjustToPrevRoute;
+  m_needAlternatives = needAlternatives;
+  m_cachedRoutesId = 0;
 
   ResetDelegate();
 
-  m_delegateProxy = std::make_shared<RouterDelegateProxy>(readyCallback, needMoreMapsCallback, removeRouteCallback,
-                                                          m_pointCheckCallback, progressCallback, timeoutSec);
+  m_delegateProxy =
+      std::make_shared<RouterDelegateProxy>(readyCallback, needMoreMapsCallback, removeRouteCallback,
+                                            m_pointCheckCallback, progressCallback, timeoutSec, routingOptions);
 
   m_hasRequest = true;
   m_threadCondVar.notify_one();
@@ -188,16 +198,23 @@ void AsyncRouter::ClearState()
   lock_guard ul(m_guard);
 
   m_clearState = true;
+  m_cachedRoutesId = 0;
   m_threadCondVar.notify_one();
 
   ResetDelegate();
 }
 
-void AsyncRouter::SwapAltRouteToActive()
+bool AsyncRouter::SwapAltRouteToActive(uint64_t routesId)
 {
   lock_guard ul(m_guard);
-  if (m_router)
-    m_router->SwapAltRouteToActive();
+  // Requests invalidate the generation before the worker can touch its caches. Only a successful
+  // completion republishes it together with the idle state.
+  if (!m_router || routesId == 0 || routesId != m_cachedRoutesId)
+    return false;
+
+  ASSERT(!m_isCalculating, ());
+  m_router->SwapAltRouteToActive();
+  return true;
 }
 
 // static
@@ -209,14 +226,12 @@ void AsyncRouter::LogCode(RouterResultCode code, double const elapsedSec)
   case RouterResultCode::EndPointNotFound: LOG(LWARNING, ("Can't find end point node")); break;
   case RouterResultCode::PointsInDifferentMWM: LOG(LWARNING, ("Points are in different MWMs")); break;
   case RouterResultCode::RouteNotFound: LOG(LWARNING, ("Route not found")); break;
-  case RouterResultCode::RouteFileNotExist: LOG(LWARNING, ("There is no routing file")); break;
   case RouterResultCode::NeedMoreMaps:
     LOG(LINFO, ("Routing can find a better way with additional maps, elapsed seconds:", elapsedSec));
     break;
   case RouterResultCode::Cancelled: LOG(LINFO, ("Route calculation cancelled, elapsed seconds:", elapsedSec)); break;
   case RouterResultCode::NoError: LOG(LINFO, ("Route found, elapsed seconds:", elapsedSec)); break;
   case RouterResultCode::NoCurrentPosition: LOG(LINFO, ("No current position")); break;
-  case RouterResultCode::InconsistentMWMandRoute: LOG(LINFO, ("Inconsistent mwm and route")); break;
   case RouterResultCode::InternalError: LOG(LINFO, ("Internal error")); break;
   case RouterResultCode::FileTooOld: LOG(LINFO, ("File too old")); break;
   case RouterResultCode::IntermediatePointNotFound: LOG(LWARNING, ("Can't find intermediate point node")); break;
@@ -274,6 +289,7 @@ void AsyncRouter::CalculateRoute()
   std::shared_ptr<RouterDelegateProxy> delegateProxy;
   m2::PointD startDirection;
   bool adjustToPrevRoute = false;
+  bool needAlternatives = true;
   std::shared_ptr<AbsentRegionsFinder> absentRegionsFinder;
   std::shared_ptr<IRouter> router;
   uint64_t routeId = 0;
@@ -294,6 +310,7 @@ void AsyncRouter::CalculateRoute()
     checkpoints = m_checkpoints;
     startDirection = m_startDirection;
     adjustToPrevRoute = m_adjustToPrevRoute;
+    needAlternatives = m_needAlternatives;
     delegateProxy = m_delegateProxy;
     router = m_router;
     absentRegionsFinder = m_absentRegionsFinder;
@@ -301,7 +318,16 @@ void AsyncRouter::CalculateRoute()
     routerName = router->GetName();
     router->SetGuides(std::move(m_guides));
     m_guides.clear();
+    m_isCalculating = true;
   }
+
+  // The search for absent regions borrows the delegate: join it on every exit before releasing |delegateProxy|.
+  // Does nothing after GetAbsentRegions().
+  SCOPE_GUARD(joinRegionsSearch, [&absentRegionsFinder]
+  {
+    if (absentRegionsFinder)
+      absentRegionsFinder->GetAllRegions();
+  });
 
   auto result = std::make_shared<RoutesResult>(router->GetName(), routeId);
   RouterResultCode code = RouterResultCode::NoError;
@@ -311,6 +337,18 @@ void AsyncRouter::CalculateRoute()
 
   try
   {
+    bool completed = false;
+    // Publish the cache generation together with the idle state. A failed or superseded request
+    // cannot safely associate the old displayed alternatives with the router's current caches.
+    SCOPE_GUARD(routerIdle, [&]
+    {
+      lock_guard ul(m_guard);
+      bool const cacheIsValid = completed && code == RouterResultCode::NoError && result->IsValid() &&
+                                m_delegateProxy == delegateProxy && !m_clearState;
+      m_cachedRoutesId = cacheIsValid ? routeId : 0;
+      m_isCalculating = false;
+    });
+
     LOG(LINFO, ("Calculating the route of direct length", checkpoints.GetSummaryLengthBetweenPointsMeters(),
                 "m. checkpoints:", checkpoints, "startDirection:", startDirection, "router name:", router->GetName()));
 
@@ -320,8 +358,8 @@ void AsyncRouter::CalculateRoute()
 
     if (code == RouterResultCode::NoError)
     {
-      code =
-          router->CalculateRoute(checkpoints, startDirection, adjustToPrevRoute, delegateProxy->GetDelegate(), *result);
+      code = router->CalculateRoute(checkpoints, startDirection, adjustToPrevRoute, needAlternatives,
+                                    delegateProxy->GetDelegate(), *result);
     }
 
     router->SetGuides({});
@@ -329,6 +367,7 @@ void AsyncRouter::CalculateRoute()
     LogCode(code, elapsedSec);
     if (result->IsValid())
       LOG(LINFO, ("ETA:", result->GetActive().GetTotalTimeSec(), "sec."));
+    completed = true;
   }
   catch (RootException const & e)
   {

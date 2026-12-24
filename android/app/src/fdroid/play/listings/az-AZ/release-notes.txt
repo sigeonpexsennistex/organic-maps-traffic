@@ -1,8 +1,9 @@
-YENİ XÜSUSİYYƏTLƏR:
-• Axtarış və marşrutlaşdırma istifadəçi interfeysi yeniləndi
-• Nəqliyyat marşrutlaşdırılması (avtobus, tramvay, metro, yüngül relsli qatar)
-• Alternativ ən sürətli və ən qısa marşrutlar
-• Pilləkənlər, darvazalar və qaldırıcı darvazalar barədə marşrut xəbərdarlıqları
-• İşarələr üçün istənilən rəngi seçin
-• UK OS Grid, Irish Grid, ITM koordinatlarına dəstək
-…daha çox omaps.org/news ünvanında
+• Xəritə və ya yüksəklik qrafikində başlanğıcı seçib saxlanmış treki hər iki istiqamətdə izləyin
+• ABŞ və Kanadada ünvan axtarışı təkmilləşdi. Axtarış hər yerdə sürətləndi
+• OSM məlumatları: 2 dekabr
+• Piyada və ya velosipedlə pilləkənlərdən, velosipedlə isə asfalt olunmamış yollardan yayın
+• Piyada marşrutlarında çətin cığırlar göstərilir və onlardan yan keçmək olur
+• Trek yazısı və GPS bərpası yaxşılaşdı
+• Android Auto düzəlişləri
+• Daha sürətli və axıcı animasiyalar
+Ətraflı: omaps.org/news

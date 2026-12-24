@@ -16,7 +16,7 @@
 /* Choose measurement on first launch alert - choose metric system button */
 "kilometres" = "킬로미터";
 
-/* Choose measurement on first launch alert - choose imperial system button */
+/* Imperial measurement option: 1 mile = 1609.344 m; Swedish/Norwegian "mil" = 10 km */
 "miles" = "마일";
 
 /* Update maps later button text */
@@ -45,9 +45,6 @@
 "close" = "닫기";
 "download" = "다운로드";
 
-/* REMOVE THIS STRING AFTER REFACTORING */
-"continue_button" = "계속";
-
 /* "Add new bookmark list" dialog title */
 "add_new_set" = "새로운 목록 추가";
 
@@ -59,6 +56,9 @@
 
 /* "Bookmarks and Tracks" dialog title. Also used in iPhone home screen quick actions. */
 "bookmarks_and_tracks" = "북마크 및 트랙";
+
+/* Add bookmark dialog - bookmark name */
+"name" = "이름";
 
 /* Editor title above street and house number, duplicates [type.building.address] in types_strings.txt */
 "address" = "주소";
@@ -115,7 +115,7 @@
 /* Search category sight seeings and touristic attractions; any changes should be duplicated in categories.txt @category_tourism! */
 "category_tourism" = "관광";
 
-/* Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! */
+/* Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! Also a bookmarks list group header when sorting by type. */
 "category_entertainment" = "엔터테인먼트";
 
 /* Search category for ATMs; any changes should be duplicated in categories.txt @category_atm! */
@@ -148,7 +148,7 @@
 /* Search category for recycling; any changes should be duplicated in categories.txt @category_recycling! */
 "category_recycling" = "재활용";
 
-/* Search category for water; any changes should be duplicated in categories.txt @category_water! also used to sort bookmarks by type */
+/* Search category for water; any changes should be duplicated in categories.txt @category_water! Also a bookmarks list group header when sorting by type. */
 "category_water" = "물";
 
 /* Search category for RV facilities; any changes should be duplicated in categories.txt @category_rv! */
@@ -174,11 +174,23 @@
 /* Warning message when doing search around current position */
 "unknown_current_position" = "귀하의 위치를 아직 알아내지 못 했습니다";
 
-/* Subject for emailed bookmark */
-"bookmark_share_email_subject" = "Organic Maps 지도에서 내 핀 보기";
+/* Text shown before a shared "my position" link, and the email subject when sharing the current location. */
+"share_my_position" = "Organic Maps에서 여기에 있습니다";
 
-/* Subject for emailed position */
-"my_position_share_email_subject" = "Organic Maps 지도에서 제 현재 위치를 살펴 보시기 바랍니다";
+/* Email subject when sharing a place. %1$@ is the place name or address. */
+"share_place_subject" = "%1$@ - Organic Maps";
+
+/* Email subject when sharing a place that has no name or address. */
+"share_place_subject_default" = "Organic Maps의 장소";
+
+/* Shared email link text; opens the shared place in Organic Maps or in a web browser. */
+"share_open_in_om_or_browser" = "Organic Maps 또는 브라우저에서 열기";
+
+/* Shared email link text; leads to the Organic Maps download page. */
+"share_get_om" = "Organic Maps 받기";
+
+/* Title for the "Open in Another App" button on the PlacePage; also shared email link text: opens the shared place in another (geo:) maps app. */
+"open_in_app" = "다른 앱에서 열기";
 
 /* Share by email button text, also used in editor and About. */
 "email" = "이메일";
@@ -192,9 +204,16 @@
 /* Title for tracks category in bookmarks manager */
 "tracks_title" = "트랙";
 
+/* Title for the section of imported polygon areas (zones or regions) in a bookmark list */
+"areas_title" = "구역";
+
+/* Placeholder for an imported polygon area without a name. */
+"unnamed_area" = "이름 없음";
+
 /* Length of track in cell that describes route */
 "length" = "길이";
 "share_my_location" = "내 위치 공유";
+"prefs_group_network" = "네트워크";
 "prefs_group_route" = "내비게이션";
 
 /* Setting name which enables or disables zoom buttons on the map screen. */
@@ -251,8 +270,14 @@
 /* Settings «Navigation» category: «Voice language» footer */
 "pref_tts_download_voices_description" = "더 높은 품질의 음성을 다운로드하려면 설정 앱을 열고 손쉬운 사용 → VoiceOver → 말하기 → 음성으로 이동하세요.";
 
-/* Settings «Route» category: «Test Voice Directions» title */
-"pref_tts_test_voice_title" = "음성 길 안내 테스트(TTS, 텍스트 음성 변환)";
+/* Header above Apple's group of novelty text-to-speech voices (Bells, Bubbles, Zarvox...), shown after the regional voice sections and Eloquence group. Use Apple's term for this group from Settings > Accessibility > VoiceOver > Speech. */
+"pref_tts_voice_group_novelty" = "Novelty";
+
+/* Accessibility label of the button that plays a sample of a text-to-speech voice. */
+"pref_tts_voice_preview_play" = "Play sample";
+
+/* Accessibility label of the button that stops the sample of a text-to-speech voice being played. */
+"pref_tts_voice_preview_stop" = "Stop sample";
 "pref_map_auto_zoom" = "자동 줌";
 "placepage_distance" = "거리";
 "search_show_on_map" = "지도 보기";
@@ -373,9 +398,6 @@
 /* blue gray color */
 "blue_gray" = "청회색";
 
-/* place preview title */
-"info" = "정보";
-
 /* Prints version number in About dialog */
 "version" = "Organic Maps 버전: %@";
 
@@ -387,9 +409,6 @@
 
 /* Settings "Appearance" category: "Dark" title, should be consistent with the pref_appearance_title translation. */
 "pref_appearance_dark" = "다크";
-
-/* Title for "Other" section in TTS settings. */
-"pref_tts_other_section_title" = "다른 언어";
 
 /* Tex label above the Donate button */
 "donate_description" = "수백만 명의 사용자에게 광고 없는 무료 지도를 선물하세요!";
@@ -408,9 +427,6 @@
 
 /* Alert title */
 "email_error_title" = "메일 전송 중 오류";
-
-/* Settings item title */
-"pref_calibration_title" = "나침반 보정";
 
 /* Downloaded maps category */
 "downloader_available_maps" = "사용 가능";
@@ -509,6 +525,8 @@
 "twentyfour_seven" = "24 시간";
 "day_off_today" = "오늘 영업 종료됨";
 "day_off" = "종료됨";
+"midnight" = "자정";
+"noon" = "정오";
 "today" = "오늘";
 "opens_in" = "%@에서 열립니다";
 "closes_in" = "%@로 마감";
@@ -535,7 +553,6 @@
 
 /* login text field */
 "email_or_username" = "이메일 또는 사용자 이름";
-"level" = "층";
 "downloader_delete_map_dialog" = "모든 지도의 변경 사항은 지도와 함께 삭제됩니다.";
 "downloader_update_maps" = "지도 업데이트";
 "downloader_search_field_hint" = "지도 찾기";
@@ -586,15 +603,22 @@
 
 /* abbreviation for kilometers per hour */
 "kilometers_per_hour" = "km/h";
+
+/* Short label for miles per hour (1 mile = 1609.344 m), placed after a number; e.g. mph or mi/h */
 "miles_per_hour" = "mph";
+
+/* Short label for hours (time unit), placed after a number */
 "hour" = "h";
+
+/* Short label for minutes (time unit), placed after a number */
 "minute" = "분";
+
+/* Short label for days (time unit), placed after a number */
 "day" = "일";
+
+/* Short label for seconds (time unit), placed after a number */
 "second" = "초";
 "placepage_more_button" = "자세히";
-
-/* A disable button text in the explanation dialog that opens hotel details page on Kayak website. */
-"placepage_edit_bookmark_button" = "즐겨찾기 편집";
 "placepage_personal_notes_hint" = "개인 메모 (글자 혹은 html)";
 "editor_comment_hint" = "설명…";
 "editor_reset_edits_message" = "지역 변경 사항을 재설정하시겠습니까?";
@@ -639,11 +663,13 @@
 "traffic_data_unavailable" = "교통 데이터를 사용할 수 없습니다";
 "enable_logging" = "로깅 사용";
 "transliteration_title" = "라틴어로 음역";
-"planning_route_manage_route" = "경로 관리";
-"button_plan" = "계획";
 "placepage_remove_stop" = "정류장 제거";
-"placepage_add_stop" = "스톱 추가";
-"saved" = "저장됨";
+
+/* Keep it short: route planner button below the destination, PlacePage button, search field hint and full-screen map point picker title shown while choosing another destination. The picked place becomes the new destination, the previous one becomes a stop. */
+"route_add_destination" = "목적지 추가";
+
+/* Keep it short: PlacePage button, search field hint and full-screen map point picker title shown while choosing a new intermediate stop of a route. */
+"placepage_add_stop" = "경유지 추가";
 "error_enter_correct_name" = "올바른 이름을 입력하세요.";
 "bookmark_lists" = "목록";
 
@@ -661,6 +687,9 @@
 "bookmarks_error_title_list_name_already_taken" = "이 이름은 이미 사용 중입니다.";
 "profile" = "OpenStreetMap 프로필";
 "restore" = "복원";
+
+/* Settings privacy group in settings screen */
+"privacy" = "개인정보 보호";
 "privacy_policy" = "개인정보 보호 방침";
 "terms_of_use" = "사용 약관";
 
@@ -672,6 +701,8 @@
 
 /* Map layers menu: toggle button for the satellite imagery layer */
 "button_layer_satellite" = "위성";
+
+/* Subway map layer button; also the spoken name of the subway (metro, underground) transport type, read by screen readers before a line number on transit line badges. */
 "button_layer_subway" = "지하철";
 "layers_title" = "맵 스타일 및 레이어";
 
@@ -713,7 +744,25 @@
 "show_to_the_right" = "오른쪽에 표시";
 "show_at_the_bottom" = "하단에 표시";
 "enable_logging_warning_message" = "이 옵션은 진단을 목적으로 로그를 엽니다 이를 통해 앱에 대한 문제를 분석하는 우리의 스탭을 도울 수 있습니다 이 옵션은 오직 Organic Maps 지원 요청에서만 가능합니다.";
+
+/* Driving profile in routing options settings. */
+"routing_options_driving" = "자동차";
+
+/* Cycling profile in routing options settings. */
+"routing_options_cycling" = "자전거";
+
+/* Walking profile in routing options settings; also the label of a walking leg in transit route details. */
+"routing_options_walking" = "도보";
+
+/* Section heading for routing settings shared by every routing mode. */
+"routing_options_all_modes" = "모든 이동 수단";
 "driving_options_title" = "운전 옵션";
+
+/* Routing setting that automatically reorders intermediate stops */
+"route_optimization" = "경로 최적화";
+
+/* Explains that route optimization automatically reorders intermediate stops */
+"route_optimization_description" = "더 효율적인 경로를 만들도록 중간 경유지를 자동으로 재정렬합니다.";
 
 /* Recommended length for CarPlay and Android Auto is around 25-27 characters */
 "avoid_tolls" = "유료 도로 피하기";
@@ -723,11 +772,15 @@
 
 /* Recommended length for CarPlay and Android Auto is around 25-27 characters */
 "avoid_ferry" = "여객선 횡단길 피하기";
+
+/* Walking routing option to avoid paths mapped as difficult, expert, or hard to see. */
+"avoid_difficult_trails" = "어려운 등산로 피하기";
+
+/* Routing option to avoid stairs on walking and cycling routes */
+"avoid_steps" = "계단 피하기";
 "avoid_motorways" = "고속도로 피하기";
 "unable_to_calc_alert_title" = "루트를 계산할 수 없습니다";
 "unable_to_calc_alert_subtitle" = "아쉽게도 귀하가 정의한 옵션으로는 루트를 찾을 수가 없습니다. 설정을 바꾸신다음 다시 시도해주세요";
-"define_to_avoid_btn" = "피할 도로 정의하기";
-"change_driving_options_btn" = "운전 옵션이 가능합니다";
 "toll_road" = "유료 도로";
 "unpaved_road" = "비포장 도로";
 "ferry_crossing" = "여객선 횡단길";
@@ -773,9 +826,6 @@
 /* Failed planning route message in navigation view */
 "routing_planning_error" = "경로 계획 실패";
 
-/* Arrive routing message in navigation view */
-"routing_arrive" = "도착: %@";
-
 /* Text for routing::RouterResultCode::FileTooOld dialog. */
 "dialog_routing_download_and_update_maps" = "경로를 만들려면, 경로를 따라 모든 지도를 다운로드하고 업데이트하십시오.";
 "editor_done_dialog_1" = "세계 지도를 변경했습니다. 이를 숨기지 마십시오! 친구에게 말하고, 이를 함께 편집합니다.";
@@ -800,7 +850,6 @@
 "please_note" = "참고 사항";
 "migration_download_error_dialog" = "다운로드 오류";
 "editor_add_select_category" = "범주 선택";
-"editor_add_select_category_popular_subtitle" = "인기있는";
 "editor_add_select_category_all_subtitle" = "모든 카테고리";
 "whatsnew_editor_message_1" = "지도에 새로운 장소를 추가하고 응용 프로그램에서 직접 기존 편집 할 수 있습니다.";
 "dialog_incorrect_feature_position" = "위치 변경";
@@ -822,29 +871,18 @@
 "location_services_disabled_on_device_3" = "3. 위치 서비스 선택";
 "location_services_disabled_on_device_4" = "4. 위치 서비스 켜기";
 "location_services_disabled_on_device_additional_message" = "또는 위치 정보 없이 Organic Maps을 계속 사용하세요";
-"book_button" = "예약";
 "placepage_call_button" = "전화";
 "placepage_bookmark_name_hint" = "즐겨찾기 이름";
 "placepage_delete_bookmark_button" = "즐겨찾기 삭제";
 "editor_edits_sent_message" = "메모가 오픈스트리트맵으로 전송됩니다";
 "text_more_button" = "…기타";
 "refresh" = "최신 정보";
-
-/* iOS dialog for the case when recent track recording is on and the app comes back from background */
-"recent_track_background_dialog_title" = "최근 여행한 경로 녹음을 비활성화하시겠습니까?";
-"off_recent_track_background_button" = "비활성화";
-
-/* For sharing via SMS and so on */
-"sharing_call_action_look" = "체크아웃";
-"recent_track_background_dialog_message" = "Organic Maps는 최근 여행한 경로를 녹음하기 위해 배경 화면에서 지역 위치 서비스를 사용합니다.";
 "general_settings" = "일반 설정";
 
 /* "traffic" as in road congestion */
 "traffic_update_app_message" = "교통 데이터를 표시하려면 응용 프로그램을 업데이트해야 합니다.";
 "log_file_size" = "로그 파일 크기: %@";
-"planning_route_remove_title" = "여기로 끌어와서 제거";
 "placepage_replace_stop" = "교체 중지";
-"start_from_my_position" = "시작 위치:";
 
 /* For iOS message 'alert_reauth_message' should be splitted in two parts: message + link. Here's first part */
 "alert_reauth_message_ios" = "모든 지도 편집 내용을 자동으로 업로드하려면 오픈스트리트맵에 로그인하세요. 자세히 알아보기";
@@ -864,15 +902,8 @@
 "popular_place" = "인기";
 "hide_from_map" = "지도에서 숨기기";
 "tags_loading_error_subtitle" = "태그를 불러오는 중 에러가 발생했습니다. 다시 시도해보세요";
-
-/* Position of the name label on the map relative to the bookmark pin (on the right) */
-"right" = "오른쪽";
-
-/* Position of the name label on the map relative to the bookmark pin (at the bottom) */
-"bottom" = "하단";
 "trip_start" = "가자";
 "pick_destination" = "목적지";
-"follow_my_position" = "내 위치 조정하기";
 "search_results" = "검색 결과";
 "then_turn" = "그 다음";
 "redirect_route_alert" = "루트를 재구축하길 원하시나요?";
@@ -918,19 +949,26 @@
 "medicine" = "의료";
 "search_in_the_list" = "리스트에서 검색";
 "religious_places" = "종교적 장소";
+
+/* Button that starts multi-selection in a bookmark list. */
+"select" = "선택";
+
+/* Action that selects every bookmark and track in a bookmark list. */
+"select_all" = "모두 선택";
+
+/* Action that clears the multi-selection in a bookmark list. */
+"deselect_all" = "선택 해제";
 "transit_not_found" = "이 지역의 지하철 노선 기능이 아직 없습니다";
 "dialog_pedestrian_route_is_long_header" = "지하철 루트가 발견되지 않았습니다";
 "dialog_pedestrian_route_is_long_message" = "지하철역에서 가까운 출발점 또는 종점을 선택하세요";
-"button_layer_isolines" = "지형";
-"isolines_activation_error_dialog" = "지형 레이어를 활성화하고 사용하려면 해당 지역의 지도를 업데이트하거나 다운로드하십시오";
-"isolines_location_error_dialog" = "이 지역의 지형 레이어는 아직 사용할 수 없습니다";
+
+/* Layers menu: label of the 3D terrain layer button */
+"button_layer_terrain" = "3D 지형";
+"isolines_location_error_dialog" = "이 지역을 업데이트하면 등고선을 볼 수 있습니다";
 "elevation_profile_ascent" = "올라가기";
 "elevation_profile_descent" = "내려가기";
 "elevation_profile_min_elevation" = "최소 높이";
 "elevation_profile_max_elevation" = "최대 높이";
-
-/* Displayed in the elevation profile chart while track recording has fewer than two points. */
-"elevation_profile_placeholder" = "고도 프로필을 보려면 움직이기 시작하세요";
 "isolines_toast_zooms_1_10" = "등치선 탐색을 위한 확대";
 "downloader_loading_ios" = "다운로드 중";
 
@@ -989,17 +1027,20 @@
 "car_continue_in_the_car" = "차량 화면으로 이동";
 
 /* Outdoors/hiking map style (activity) name in the Styles and Layers dialog */
-"button_layer_outdoor" = "하이킹";
+"button_layer_outdoor" = "아웃도어";
 
 /* Bookmark categories screen, button that opens share dialog to export all bookmarks and tracks */
 "bookmarks_export" = "모든 북마크 및 트랙 내보내기";
 "drive_through" = "드라이브 스루";
 
+/* Accessibility text for the zoom-in button on the map and visible title for the CarPlay dashboard button. Keep it short. */
+"zoom_in" = "확대";
+
+/* Accessibility text for the zoom-out button on the map and visible title for the CarPlay dashboard button. Keep it short. */
+"zoom_out" = "축소";
+
 /* Restaurant or other food place's menu URL field in the Editor */
 "website_menu" = "메뉴 링크";
-
-/* Title for the "Open in Another App" button on the PlacePage. */
-"open_in_app" = "다른 앱에서 열기";
 
 /* To indicate if the place proposed self service… */
 "self_service" = "셀프 서비스";
@@ -1015,11 +1056,9 @@
 
 /* Message for the toast when saving the track recording is finished but nothing to save. */
 "track_recording_toast_nothing_to_save" = "경로가 비어 있음 - 저장할 항목이 없음";
-"edit_track" = "경로 편집";
-"elevation_profile_diff_level" = "난이도";
-"elevation_profile_diff_level_easy" = "쉬움";
-"elevation_profile_diff_level_moderate" = "보통";
-"elevation_profile_diff_level_hard" = "어려움";
+
+/* Title of the screen editing an imported polygon area (zone or region) of a bookmark list */
+"edit_area" = "구역 편집";
 "downloader_updating_ios" = "업데이트 중";
 
 /* Autoupdate dialog on start */
@@ -1040,6 +1079,12 @@
 /* The track deletion confirmaion alert message. */
 "placepage_delete_track_confirmation_alert_message" = "이 트랙을 삭제하시겠습니까?";
 
+/* Confirmation alert title when deleting an ongoing track recording. */
+"placepage_delete_track_recording_confirmation_alert_title" = "이 트랙 기록을 삭제하시겠습니까?";
+
+/* Button that dismisses the deletion alert and keeps the track recording running. */
+"continue_track_recording" = "기록 계속하기";
+
 /* Placeholder for track name input on track edit screen */
 "placepage_track_name_hint" = "트랙 이름";
 
@@ -1051,6 +1096,18 @@
 
 /* Text for the editing the Track's color button. */
 "change_color" = "색상 변경";
+
+/* Text for the hiding track. */
+"hide_track" = "경로 숨기기";
+
+/* Text for the showing track. */
+"show_track" = "경로 표시";
+
+/* Button or menu item that hides an imported polygon area (zone or region) of a bookmark list on the map */
+"hide_area" = "구역 숨기기";
+
+/* Button or menu item that shows a hidden imported polygon area (zone or region) of a bookmark list on the map */
+"show_area" = "구역 표시";
 
 /* Main screen title "Map" displayed in the navigation back button's menu. */
 "map" = "지도";
@@ -1070,7 +1127,7 @@
 /* Message for the "iCloud is Disabled" alert. */
 "icloud_disabled_message" = "이 기능을 사용하려면 기기 설정에서 iCloud를 활성화하세요.";
 
-/* Title for the "Enable iCloud Syncronization" alert's "Enable" action button. */
+/* Action button that enables a disabled feature, such as iCloud synchronization or location services. */
 "enable" = "사용";
 
 /* Title for the "Enable iCloud Syncronization" alert's "Backup" action button. */
@@ -1132,11 +1189,11 @@
 /* abbreviation for kilometers */
 "km" = "km";
 
-/* abbreviation for mile(s) */
+/* Short label for miles (length unit, 1 mi = 1609.344 m), placed after a number */
 "mi" = "mi";
 
-/* A unit of measure */
-"ft" = "풋";
+/* Short label for feet (1 ft = 0.3048 m), after numbers; local abbreviations and uninflected unit names are allowed */
+"ft" = "ft";
 
 /* Toast text when the maps version should be updated to display the OSM hiking and cycling routes */
 "routes_update_maps_text" = "경로를 표시하려면 지도를 업데이트해야 합니다.";
@@ -1167,3 +1224,60 @@
 
 /* Toast message shown when track colors are changed in category settings */
 "toast_tracks_color_changed" = "트랙 색상이 변경됨";
+
+/* Accessibility label of the icon-only button beside the search field, shown while choosing or replacing a route point; it opens a full-screen map picker with a crosshair */
+"choose_on_map" = "지도에서 선택";
+
+/* Search field hint and full-screen map point picker title shown while choosing the starting point of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"choose_start_location" = "출발지";
+
+/* Search field hint and full-screen map point picker title shown while choosing the destination of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"choose_destination" = "목적지";
+
+/* Search field hint and full-screen map point picker title shown while replacing the already set starting point of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"change_start_location" = "출발지 변경";
+
+/* Search field hint and full-screen map point picker title shown while replacing the already set destination of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"change_destination" = "목적지 변경";
+
+/* Search field hint and full-screen map point picker title shown while replacing an already added intermediate stop of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"change_stop_along_route" = "경유지 변경";
+
+/* Toast shown when the user tries to add one more intermediate stop to a route that already holds the maximum allowed number */
+"routing_max_stops_reached" = "경유지 최대 개수에 도달했습니다";
+
+/* Toast shown when saving a planned route as a bookmark track fails */
+"routing_save_route_error" = "경로를 트랙으로 저장할 수 없습니다";
+
+/* Hint under the title of the full-screen route point picker: a crosshair stays fixed in the centre of the screen while the user moves the map under it */
+"choose_point_on_map_hint" = "지도를 이동하고 확대/축소하여 십자선을 원하는 위치에 배치하세요";
+
+/* Accessibility label for the button that reverses the complete planned route, including intermediate stops. */
+"reverse_route" = "경로를 반대로 설정";
+
+/* Error message in Editor when a user enters an invalid floor (level) of a place */
+"error_enter_correct_level" = "유효한 층 번호를 입력하십시오";
+
+/* Hint for the floor (level) field in the place editor. In OpenStreetMap the ground floor is level 0, basements are negative */
+"editor_level" = "층 (1층은 0)";
+
+/* Start navigation along the selected track. */
+"navigate_track" = "길 안내";
+
+/* Route planner label for the selected entry point on an unnamed track. */
+"navigate_track_entry" = "선택한 지점";
+
+/* Destination when following a track backwards to the start of a section after a gap. */
+"navigate_track_section_start" = "구간 시작 지점";
+
+/* Destination when following a track forwards to the end of a section before a gap. */
+"navigate_track_section_finish" = "구간 종료 지점";
+
+/* Track start point label. */
+"navigate_track_start" = "트랙 시작점";
+
+/* Track finish point label. */
+"navigate_track_finish" = "트랙 도착점";
+
+/* Error when the selected connected track section has no geometry left in the requested direction. */
+"track_no_remaining_geometry" = "이 방향으로는 남은 트랙이 없습니다. 다른 지점을 선택하세요.";

@@ -1,8 +1,9 @@
-NEUE FUNKTIONEN:
-• Aktualisierte Benutzeroberfläche für Suche und Routenplanung
-• Routenplanung für öffentliche Verkehrsmittel (Bus, Straßenbahn, U-Bahn, Stadtbahn)
-• Alternative schnellste und kürzeste Routen
-• Routenwarnungen zu Stufen, Toren und Hebetoren
-• Beliebige Farbe für Lesezeichen auswählen
-• Unterstützung für Koordinaten im Format UK OS Grid, Irish Grid und ITM
-…mehr unter omaps.org/de/news
+• Start auf Karte oder Höhenprofil wählen und gespeicherten Track in beide Richtungen verfolgen
+• Bessere Adresssuche in den USA und Kanada. Weltweit schnellere Suche
+• OpenStreetMap-Daten vom 2. Dezember
+• Treppen zu Fuß und mit dem Rad meiden, unbefestigte Wege auch beim Radfahren
+• Schwierige Wanderwege sind markiert und lassen sich meiden
+• Bessere Trackaufzeichnung und GPS-Wiederherstellung
+• Android Auto korrigiert
+• Schnellere, flüssigere Kartenanimationen
+Mehr auf omaps.org/de/news

@@ -1,11 +1,9 @@
-NEW FEATURES:
-• Updated search and routing user interface
-• Public transport routing (bus, tram, subway, light rail)
-• Alternative fastest and shortest routes
-• Route warnings about steps, gates, and lift gates
-• Select any color for bookmarks
-• Support for UK OS Grid, Irish Grid, ITM coordinates
-• Enable Satellite Imagery in Organic Maps settings with a custom raster tile server URL
-• OSM data as of June 24
-• Wikipedia data as of June 20 (including Italian)
-…more at omaps.org/news
+• Pick a starting point on the map or elevation chart and follow a saved track in either direction
+• Improved address search in the US and Canada. Search is faster everywhere
+• OpenStreetMap data as of December 2
+• Avoid stairs when walking or cycling. Cyclists can also avoid unpaved roads
+• Walking routes mark difficult trails so you can choose to avoid them
+• Improved track recording and GPS recovery
+• Android Auto fixes
+• Faster, smoother map animations
+More at omaps.org/news

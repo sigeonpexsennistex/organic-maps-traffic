@@ -16,7 +16,7 @@
 /* Choose measurement on first launch alert - choose metric system button */
 "kilometres" = "Kilomita";
 
-/* Choose measurement on first launch alert - choose imperial system button */
+/* Imperial measurement option: 1 mile = 1609.344 m; Swedish/Norwegian "mil" = 10 km */
 "miles" = "Maili";
 
 /* Update maps later button text */
@@ -45,9 +45,6 @@
 "close" = "Funga";
 "download" = "Pakua";
 
-/* REMOVE THIS STRING AFTER REFACTORING */
-"continue_button" = "Endelea";
-
 /* "Add new bookmark list" dialog title */
 "add_new_set" = "Ongeza Orodha Mpya";
 
@@ -59,6 +56,9 @@
 
 /* "Bookmarks and Tracks" dialog title. Also used in iPhone home screen quick actions. */
 "bookmarks_and_tracks" = "Alamisho na Njia";
+
+/* Add bookmark dialog - bookmark name */
+"name" = "Jina";
 
 /* Editor title above street and house number, duplicates [type.building.address] in types_strings.txt */
 "address" = "Anwani";
@@ -115,7 +115,7 @@
 /* Search category sight seeings and touristic attractions; any changes should be duplicated in categories.txt @category_tourism! */
 "category_tourism" = "Vivutio";
 
-/* Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! */
+/* Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! Also a bookmarks list group header when sorting by type. */
 "category_entertainment" = "Burudani";
 
 /* Search category for ATMs; any changes should be duplicated in categories.txt @category_atm! */
@@ -148,7 +148,7 @@
 /* Search category for recycling; any changes should be duplicated in categories.txt @category_recycling! */
 "category_recycling" = "Urejelezaji";
 
-/* Search category for water; any changes should be duplicated in categories.txt @category_water! also used to sort bookmarks by type */
+/* Search category for water; any changes should be duplicated in categories.txt @category_water! Also a bookmarks list group header when sorting by type. */
 "category_water" = "Maji";
 
 /* Search category for RV facilities; any changes should be duplicated in categories.txt @category_rv! */
@@ -174,11 +174,23 @@
 /* Warning message when doing search around current position */
 "unknown_current_position" = "Mahali pako bado halijabainishwa";
 
-/* Subject for emailed bookmark */
-"bookmark_share_email_subject" = "Hey, angalia alama yangu katika Organic Maps!";
+/* Text shown before a shared "my position" link, and the email subject when sharing the current location. */
+"share_my_position" = "Niko hapa kwenye Organic Maps";
 
-/* Subject for emailed position */
-"my_position_share_email_subject" = "Hey, angalia eneo langu la sasa kwenye ramani ya Organic Maps!";
+/* Email subject when sharing a place. %1$@ is the place name or address. */
+"share_place_subject" = "%1$@ kwenye Organic Maps";
+
+/* Email subject when sharing a place that has no name or address. */
+"share_place_subject_default" = "Mahali kwenye Organic Maps";
+
+/* Shared email link text; opens the shared place in Organic Maps or in a web browser. */
+"share_open_in_om_or_browser" = "Fungua kwenye Organic Maps au kwenye kivinjari";
+
+/* Shared email link text; leads to the Organic Maps download page. */
+"share_get_om" = "Pata Organic Maps";
+
+/* Title for the "Open in Another App" button on the PlacePage; also shared email link text: opens the shared place in another (geo:) maps app. */
+"open_in_app" = "Fungua Katika Programu Nyingine";
 
 /* Share by email button text, also used in editor and About. */
 "email" = "Barua pepe";
@@ -192,9 +204,16 @@
 /* Title for tracks category in bookmarks manager */
 "tracks_title" = "Njia";
 
+/* Title for the section of imported polygon areas (zones or regions) in a bookmark list */
+"areas_title" = "Maeneo";
+
+/* Placeholder for an imported polygon area without a name. */
+"unnamed_area" = "Hakuna jina";
+
 /* Length of track in cell that describes route */
 "length" = "Urefu";
 "share_my_location" = "Shiriki Mahali Pangu";
+"prefs_group_network" = "Mtandao";
 "prefs_group_route" = "Uelekezi";
 
 /* Setting name which enables or disables zoom buttons on the map screen. */
@@ -251,8 +270,14 @@
 /* Settings «Navigation» category: «Voice language» footer */
 "pref_tts_download_voices_description" = "Ili kupakua sauti ya ubora wa juu, fungua programu ya Mipangilio na uende kwenye Ufikivu → VoiceOver → Matamshi → Sauti.";
 
-/* Settings «Route» category: «Test Voice Directions» title */
-"pref_tts_test_voice_title" = "Jaribu maelekezo ya sauti (TTS, maandishi-kwa-hotuba)";
+/* Header above Apple's group of novelty text-to-speech voices (Bells, Bubbles, Zarvox...), shown after the regional voice sections and Eloquence group. Use Apple's term for this group from Settings > Accessibility > VoiceOver > Speech. */
+"pref_tts_voice_group_novelty" = "Novelty";
+
+/* Accessibility label of the button that plays a sample of a text-to-speech voice. */
+"pref_tts_voice_preview_play" = "Play sample";
+
+/* Accessibility label of the button that stops the sample of a text-to-speech voice being played. */
+"pref_tts_voice_preview_stop" = "Stop sample";
 "pref_map_auto_zoom" = "Kuzoom kiotomatiki";
 "placepage_distance" = "Umbali";
 "search_show_on_map" = "Tazama kwenye ramani";
@@ -373,9 +398,6 @@
 /* blue gray color */
 "blue_gray" = "Kijivu Buluu";
 
-/* place preview title */
-"info" = "Taarifa";
-
 /* Prints version number in About dialog */
 "version" = "Toleo la Organic Maps: %@";
 
@@ -387,9 +409,6 @@
 
 /* Settings "Appearance" category: "Dark" title, should be consistent with the pref_appearance_title translation. */
 "pref_appearance_dark" = "Giza";
-
-/* Title for "Other" section in TTS settings. */
-"pref_tts_other_section_title" = "Mengine";
 
 /* Tex label above the Donate button */
 "donate_description" = "Zawadia mamilioni ya watumiaji ramani za bure bila matangazo!";
@@ -408,9 +427,6 @@
 
 /* Alert title */
 "email_error_title" = "Hitilafu katika kutuma barua pepe";
-
-/* Settings item title */
-"pref_calibration_title" = "Kalibresheni ya kompasi";
 
 /* Downloaded maps category */
 "downloader_available_maps" = "Inapatikana";
@@ -509,6 +525,8 @@
 "twentyfour_seven" = "24/7";
 "day_off_today" = "Imefungwa leo";
 "day_off" = "Imefungwa";
+"midnight" = "Usiku wa manane";
+"noon" = "Adhuhuri";
 "today" = "Leo";
 "opens_in" = "Inafunguka katika %@";
 "closes_in" = "Inakaribia kwa %@";
@@ -535,7 +553,6 @@
 
 /* login text field */
 "email_or_username" = "Barua pepe au jina la mtumiaji";
-"level" = "Ghorofa";
 "downloader_delete_map_dialog" = "Marekebisho yako yote ya ramani yatafutwa pamoja na ramani.";
 "downloader_update_maps" = "Sasisha Ramani";
 "downloader_search_field_hint" = "Tafuta ramani";
@@ -586,15 +603,22 @@
 
 /* abbreviation for kilometers per hour */
 "kilometers_per_hour" = "km/h";
+
+/* Short label for miles per hour (1 mile = 1609.344 m), placed after a number; e.g. mph or mi/h */
 "miles_per_hour" = "maili kwa saa";
+
+/* Short label for hours (time unit), placed after a number */
 "hour" = "h";
-"minute" = "kidogo";
+
+/* Short label for minutes (time unit), placed after a number */
+"minute" = "dak";
+
+/* Short label for days (time unit), placed after a number */
 "day" = "d";
+
+/* Short label for seconds (time unit), placed after a number */
 "second" = "s";
 "placepage_more_button" = "Zaidi";
-
-/* A disable button text in the explanation dialog that opens hotel details page on Kayak website. */
-"placepage_edit_bookmark_button" = "Hariri alama ya ukurasa";
 "placepage_personal_notes_hint" = "Vidokezo vya kibinafsi (maandishi au HTML)";
 "editor_comment_hint" = "Maoni…";
 "editor_reset_edits_message" = "Tupa mabadiliko yote ya ndani?";
@@ -639,11 +663,13 @@
 "traffic_data_unavailable" = "Takwimu za trafiki hazipatikani";
 "enable_logging" = "Wezesha kurekodi";
 "transliteration_title" = "Tafsiri kwa lugha ya Kilatini";
-"planning_route_manage_route" = "Dhibiti njia ya kufuata";
-"button_plan" = "Panga";
 "placepage_remove_stop" = "Ondoa eneo la kusimama";
-"placepage_add_stop" = "Ongeza eneo la kusimama";
-"saved" = "Imehifadhiwa";
+
+/* Keep it short: route planner button below the destination, PlacePage button, search field hint and full-screen map point picker title shown while choosing another destination. The picked place becomes the new destination, the previous one becomes a stop. */
+"route_add_destination" = "Ongeza marudio";
+
+/* Keep it short: PlacePage button, search field hint and full-screen map point picker title shown while choosing a new intermediate stop of a route. */
+"placepage_add_stop" = "Ongeza kituo";
 "error_enter_correct_name" = "Tafadhali, weka jina sahihi";
 "bookmark_lists" = "Orodha";
 
@@ -661,6 +687,9 @@
 "bookmarks_error_title_list_name_already_taken" = "Jina hili tayari limechukuliwa";
 "profile" = "Wasifu wa OpenStreetMap";
 "restore" = "Rejesha";
+
+/* Settings privacy group in settings screen */
+"privacy" = "Faragha";
 "privacy_policy" = "Sera ya faragha";
 "terms_of_use" = "Masharti ya matumizi";
 
@@ -672,6 +701,8 @@
 
 /* Map layers menu: toggle button for the satellite imagery layer */
 "button_layer_satellite" = "Setilaiti";
+
+/* Subway map layer button; also the spoken name of the subway (metro, underground) transport type, read by screen readers before a line number on transit line badges. */
 "button_layer_subway" = "Njia ya chini";
 "layers_title" = "Mitindo ya Ramani na Tabaka";
 
@@ -713,7 +744,25 @@
 "show_to_the_right" = "Onyesha upande wa kulia";
 "show_at_the_bottom" = "Onyesha chini";
 "enable_logging_warning_message" = "Chaguo huwasha data kwa madhumuni ya uchunguzi. Itakuwa muhimu kwa wafanyakazi wetu ambao wanatatua matatizo ya programu. Washa chaguo hili kwa maombi ya mhudumu wa Organic Maps tu.";
+
+/* Driving profile in routing options settings. */
+"routing_options_driving" = "Kwa gari";
+
+/* Cycling profile in routing options settings. */
+"routing_options_cycling" = "Kwa baiskeli";
+
+/* Walking profile in routing options settings; also the label of a walking leg in transit route details. */
+"routing_options_walking" = "Kwa miguu";
+
+/* Section heading for routing settings shared by every routing mode. */
+"routing_options_all_modes" = "Njia zote za usafiri";
 "driving_options_title" = "Machaguo ya njia";
+
+/* Routing setting that automatically reorders intermediate stops */
+"route_optimization" = "Uboreshaji wa njia";
+
+/* Explains that route optimization automatically reorders intermediate stops */
+"route_optimization_description" = "Hupanga upya vituo vya kati kiotomatiki ili kuunda njia yenye ufanisi zaidi.";
 
 /* Recommended length for CarPlay and Android Auto is around 25-27 characters */
 "avoid_tolls" = "Epuka barabara za ushuru";
@@ -723,11 +772,15 @@
 
 /* Recommended length for CarPlay and Android Auto is around 25-27 characters */
 "avoid_ferry" = "Epuka vivuko vya feri";
+
+/* Walking routing option to avoid paths mapped as difficult, expert, or hard to see. */
+"avoid_difficult_trails" = "Epuka njia ngumu za kutembea";
+
+/* Routing option to avoid stairs on walking and cycling routes */
+"avoid_steps" = "Epuka ngazi";
 "avoid_motorways" = "Epuka barabara";
 "unable_to_calc_alert_title" = "Haiwezi kukokotoa njia";
 "unable_to_calc_alert_subtitle" = "Bahati mbaya hatukuweza kupata njia labda kwa sababu ya machaguo msingi. Tafadhali badili mipangilio na jaribu tena";
-"define_to_avoid_btn" = "Fafanua njia za kuziepuka";
-"change_driving_options_btn" = "Machaguo ya njia yamewezeshwa";
 "toll_road" = "Barabara ya kulipia";
 "unpaved_road" = "Barabara ya vumbi";
 "ferry_crossing" = "Kivuko cha feri";
@@ -773,9 +826,6 @@
 /* Failed planning route message in navigation view */
 "routing_planning_error" = "Uratibu wa njia umeshindikana";
 
-/* Arrive routing message in navigation view */
-"routing_arrive" = "Uwasili katika %@";
-
 /* Text for routing::RouterResultCode::FileTooOld dialog. */
 "dialog_routing_download_and_update_maps" = "Pakua na sasisha ramani zote kando ya njia iliyotabiriwa ili kuhesabu njia.";
 "editor_done_dialog_1" = "Umeibadilisha ramani ya dunia! Usibaki nayo peke yako; waambie marafiki zako na mhariri pamoja.";
@@ -800,7 +850,6 @@
 "please_note" = "Tafadhali kumbuka";
 "migration_download_error_dialog" = "Hitilafu ya upakuaji";
 "editor_add_select_category" = "Chagua kategoria";
-"editor_add_select_category_popular_subtitle" = "Maarufu";
 "editor_add_select_category_all_subtitle" = "Kategoria Zote";
 "whatsnew_editor_message_1" = "Ongeza maeneo mapya kwenye ramani, na uhariri yale yaliyopo moja kwa moja kutoka kwenye programu.";
 "dialog_incorrect_feature_position" = "Badilisha eneo";
@@ -822,29 +871,18 @@
 "location_services_disabled_on_device_3" = "3. Chagua Huduma za Mahali";
 "location_services_disabled_on_device_4" = "4. Washa Huduma za Mahali";
 "location_services_disabled_on_device_additional_message" = "Au endelea kutumia Organic Maps bila Mahali";
-"book_button" = "Kitabu";
 "placepage_call_button" = "Piga simu";
 "placepage_bookmark_name_hint" = "Jina la alama ya ukurasa";
 "placepage_delete_bookmark_button" = "Futa alama ya ukurasa";
 "editor_edits_sent_message" = "Dokezo lako litatumwa kwa OpenStreetMap";
 "text_more_button" = "…zaidi";
 "refresh" = "Sasisha";
-
-/* iOS dialog for the case when recent track recording is on and the app comes back from background */
-"recent_track_background_dialog_title" = "Zima kurekodi njia yako uliyopita hivi karibuni?";
-"off_recent_track_background_button" = "Zima";
-
-/* For sharing via SMS and so on */
-"sharing_call_action_look" = "Angalia";
-"recent_track_background_dialog_message" = "Organic Maps inatumia eneo lako kwa nyuma ili kurekodi njia uliyopita hivi karibuni.";
 "general_settings" = "Mipangilio ya jumla";
 
 /* "traffic" as in road congestion */
 "traffic_update_app_message" = "Ili kuonyesha data za trafiki, programu lazima isasishwe.";
 "log_file_size" = "Ukubwa wa faili ya kumbukumbu: %@";
-"planning_route_remove_title" = "Vuta hapa ili kuondoa";
 "placepage_replace_stop" = "Badilisha Stop";
-"start_from_my_position" = "Anzia";
 
 /* For iOS message 'alert_reauth_message' should be splitted in two parts: message + link. Here's first part */
 "alert_reauth_message_ios" = "Tafadhali ingia kwenye OpenStreetMap ili kupakia kiotomatiki hariri zako zote za ramani. Pata maelezo zaidi";
@@ -864,15 +902,8 @@
 "popular_place" = "Maarufu";
 "hide_from_map" = "Ficha kwenye ramani";
 "tags_loading_error_subtitle" = "Kosa limetokea wakati wa kupakua vibandiko, tafadhali jaribu tena";
-
-/* Position of the name label on the map relative to the bookmark pin (on the right) */
-"right" = "Sahihi";
-
-/* Position of the name label on the map relative to the bookmark pin (at the bottom) */
-"bottom" = "Chini";
 "trip_start" = "Twende zetu";
 "pick_destination" = "Mahali";
-"follow_my_position" = "Weka kati tena";
 "search_results" = "Matokeo ya utafutaji";
 "then_turn" = "Kisha";
 "redirect_route_alert" = "Je, unataka kuunda upya njia?";
@@ -918,19 +949,26 @@
 "medicine" = "Dawa";
 "search_in_the_list" = "Tafuta kwenye orodha";
 "religious_places" = "Sehemu za ibada";
+
+/* Button that starts multi-selection in a bookmark list. */
+"select" = "Chagua";
+
+/* Action that selects every bookmark and track in a bookmark list. */
+"select_all" = "Chagua zote";
+
+/* Action that clears the multi-selection in a bookmark list. */
+"deselect_all" = "Ondoa uteuzi";
 "transit_not_found" = "Uabiri wa njia ya chini kwa chini katika mkoa huu haupatikani bado";
 "dialog_pedestrian_route_is_long_header" = "Njia ya chini kwa chini haipatikani";
 "dialog_pedestrian_route_is_long_message" = "Chagua nyota au alama ya mwisho karibu ya kituo cha njia ya chini kwa chini";
-"button_layer_isolines" = "Topografia";
-"isolines_activation_error_dialog" = "Kuamilisha na kutumia tabaka la nchi tafadhali sasisha au pakua ramani ya eneo hilo";
-"isolines_location_error_dialog" = "Mistari ya mwinuko bado haipatikani katika eneo hili";
+
+/* Layers menu: label of the 3D terrain layer button */
+"button_layer_terrain" = "Topografia ya 3D";
+"isolines_location_error_dialog" = "Sasisha eneo hili ili kuona mistari ya mwinuko";
 "elevation_profile_ascent" = "Upandaji";
 "elevation_profile_descent" = "Ushukaji";
 "elevation_profile_min_elevation" = "Min. mwinuko";
 "elevation_profile_max_elevation" = "Max. mwinuko";
-
-/* Displayed in the elevation profile chart while track recording has fewer than two points. */
-"elevation_profile_placeholder" = "Anza kusonga ili kuona wasifu wa mwinuko";
 "isolines_toast_zooms_1_10" = "Vuta karibu kutalii mistari ya kontua";
 "downloader_loading_ios" = "Inapakua";
 
@@ -995,11 +1033,14 @@
 "bookmarks_export" = "Hamisha Alamisho na Nyimbo zote";
 "drive_through" = "Kuendesha-kupitia";
 
+/* Accessibility text for the zoom-in button on the map and visible title for the CarPlay dashboard button. Keep it short. */
+"zoom_in" = "Vuta karibu";
+
+/* Accessibility text for the zoom-out button on the map and visible title for the CarPlay dashboard button. Keep it short. */
+"zoom_out" = "Vuta mbali";
+
 /* Restaurant or other food place's menu URL field in the Editor */
 "website_menu" = "Kiungo cha menyu";
-
-/* Title for the "Open in Another App" button on the PlacePage. */
-"open_in_app" = "Fungua Katika Programu Nyingine";
 
 /* To indicate if the place proposed self service… */
 "self_service" = "Kujihudumia";
@@ -1015,11 +1056,9 @@
 
 /* Message for the toast when saving the track recording is finished but nothing to save. */
 "track_recording_toast_nothing_to_save" = "Njia ni tupu - hakuna cha kuhifadhi";
-"edit_track" = "Hariri Njia";
-"elevation_profile_diff_level" = "Usawa mgumu";
-"elevation_profile_diff_level_easy" = "Rahisi";
-"elevation_profile_diff_level_moderate" = "Wastani";
-"elevation_profile_diff_level_hard" = "Ngumu";
+
+/* Title of the screen editing an imported polygon area (zone or region) of a bookmark list */
+"edit_area" = "Hariri Eneo";
 "downloader_updating_ios" = "Inasasisha";
 
 /* Autoupdate dialog on start */
@@ -1040,6 +1079,12 @@
 /* The track deletion confirmaion alert message. */
 "placepage_delete_track_confirmation_alert_message" = "Je, una uhakika unataka kufuta wimbo huu?";
 
+/* Confirmation alert title when deleting an ongoing track recording. */
+"placepage_delete_track_recording_confirmation_alert_title" = "Ungependa kufuta rekodi hii ya njia?";
+
+/* Button that dismisses the deletion alert and keeps the track recording running. */
+"continue_track_recording" = "Endelea kurekodi";
+
 /* Placeholder for track name input on track edit screen */
 "placepage_track_name_hint" = "Jina la njia";
 
@@ -1051,6 +1096,18 @@
 
 /* Text for the editing the Track's color button. */
 "change_color" = "Badilisha rangi";
+
+/* Text for the hiding track. */
+"hide_track" = "Ficha njia";
+
+/* Text for the showing track. */
+"show_track" = "Onyesha njia";
+
+/* Button or menu item that hides an imported polygon area (zone or region) of a bookmark list on the map */
+"hide_area" = "Ficha eneo";
+
+/* Button or menu item that shows a hidden imported polygon area (zone or region) of a bookmark list on the map */
+"show_area" = "Onyesha eneo";
 
 /* Main screen title "Map" displayed in the navigation back button's menu. */
 "map" = "Ramani";
@@ -1070,7 +1127,7 @@
 /* Message for the "iCloud is Disabled" alert. */
 "icloud_disabled_message" = "Tafadhali wezesha iCloud katika mipangilio ya kifaa chako ili kutumia kipengele hiki.";
 
-/* Title for the "Enable iCloud Syncronization" alert's "Enable" action button. */
+/* Action button that enables a disabled feature, such as iCloud synchronization or location services. */
 "enable" = "Wezesha";
 
 /* Title for the "Enable iCloud Syncronization" alert's "Backup" action button. */
@@ -1132,10 +1189,10 @@
 /* abbreviation for kilometers */
 "km" = "km";
 
-/* abbreviation for mile(s) */
+/* Short label for miles (length unit, 1 mi = 1609.344 m), placed after a number */
 "mi" = "mi";
 
-/* A unit of measure */
+/* Short label for feet (1 ft = 0.3048 m), after numbers; local abbreviations and uninflected unit names are allowed */
 "ft" = "ft";
 
 /* Toast text when the maps version should be updated to display the OSM hiking and cycling routes */
@@ -1167,3 +1224,60 @@
 
 /* Toast message shown when track colors are changed in category settings */
 "toast_tracks_color_changed" = "Rangi ya njia imebadilishwa";
+
+/* Accessibility label of the icon-only button beside the search field, shown while choosing or replacing a route point; it opens a full-screen map picker with a crosshair */
+"choose_on_map" = "Chagua kwenye ramani";
+
+/* Search field hint and full-screen map point picker title shown while choosing the starting point of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"choose_start_location" = "Kuanzia";
+
+/* Search field hint and full-screen map point picker title shown while choosing the destination of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"choose_destination" = "Marudio";
+
+/* Search field hint and full-screen map point picker title shown while replacing the already set starting point of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"change_start_location" = "Badilisha kuanzia";
+
+/* Search field hint and full-screen map point picker title shown while replacing the already set destination of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"change_destination" = "Badilisha marudio";
+
+/* Search field hint and full-screen map point picker title shown while replacing an already added intermediate stop of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"change_stop_along_route" = "Badilisha kituo";
+
+/* Toast shown when the user tries to add one more intermediate stop to a route that already holds the maximum allowed number */
+"routing_max_stops_reached" = "Idadi ya juu ya vituo imefikiwa";
+
+/* Toast shown when saving a planned route as a bookmark track fails */
+"routing_save_route_error" = "Imeshindikana kuhifadhi njia kama rekodi ya GPS";
+
+/* Hint under the title of the full-screen route point picker: a crosshair stays fixed in the centre of the screen while the user moves the map under it */
+"choose_point_on_map_hint" = "Sogeza na zuma ramani ili kuweka msalaba";
+
+/* Accessibility label for the button that reverses the complete planned route, including intermediate stops. */
+"reverse_route" = "Geuza mwelekeo wa njia";
+
+/* Error message in Editor when a user enters an invalid floor (level) of a place */
+"error_enter_correct_level" = "Weka nambari halali ya ghorofa";
+
+/* Hint for the floor (level) field in the place editor. In OpenStreetMap the ground floor is level 0, basements are negative */
+"editor_level" = "Ghorofa (ghorofa ya chini ni 0)";
+
+/* Start navigation along the selected track. */
+"navigate_track" = "Uelekezi";
+
+/* Route planner label for the selected entry point on an unnamed track. */
+"navigate_track_entry" = "Sehemu iliyochaguliwa";
+
+/* Destination when following a track backwards to the start of a section after a gap. */
+"navigate_track_section_start" = "Mwanzo wa sehemu";
+
+/* Destination when following a track forwards to the end of a section before a gap. */
+"navigate_track_section_finish" = "Mwisho wa sehemu";
+
+/* Track start point label. */
+"navigate_track_start" = "Mwanzo wa njia";
+
+/* Track finish point label. */
+"navigate_track_finish" = "Mwisho wa njia";
+
+/* Error when the selected connected track section has no geometry left in the requested direction. */
+"track_no_remaining_geometry" = "Hakuna njia iliyobaki katika mwelekeo huu. Chagua sehemu nyingine.";

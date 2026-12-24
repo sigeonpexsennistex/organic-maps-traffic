@@ -3,6 +3,7 @@
 #include "coding/parse_xml.hpp"
 #include "coding/reader.hpp"
 
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -85,6 +86,24 @@ private:
   Strings m_pops;
 };
 
+class ThrowingDispatcher : public Dispatcher
+{
+public:
+  bool Push(std::string push)
+  {
+    if (push == "throw")
+      throw std::runtime_error(push);
+    return Dispatcher::Push(std::move(push));
+  }
+
+  void Pop(std::string pop)
+  {
+    if (pop == "throwOnPop")
+      throw std::runtime_error(pop);
+    Dispatcher::Pop(std::move(pop));
+  }
+};
+
 template <typename D>
 void TestXML(std::string const & xmlStr, D & dispatcher)
 {
@@ -115,5 +134,84 @@ UNIT_TEST(XmlParser_LongTest)
                 "landscape", "relative", "offset"});
   d.TestPops({"anchor", "offset", "portrait", "ruler", "anchor", "relative", "portrait", "relative", "offset",
               "landscape", "compass", "root"});
+}
+
+// Parses xml until the dispatcher throws.
+void TestThrowingXML(std::string const & xml, ThrowingDispatcher & d)
+{
+  MemReader reader(xml.data(), xml.size());
+  ReaderSource<MemReader> source(reader);
+  SequenceAdapter adapter(source);
+  XMLSequenceParser parser(adapter, d);
+
+  TEST_THROW(parser.Read(), std::runtime_error, ());
+}
+
+UNIT_TEST(XmlParser_DispatcherExceptionOnPush)
+{
+  ThrowingDispatcher d;
+  TestThrowingXML("<root><throw/><next/></root>", d);
+
+  d.TestPushes({"root"});
+  d.TestPops({});
+}
+
+UNIT_TEST(XmlParser_DispatcherExceptionOnPop)
+{
+  ThrowingDispatcher d;
+  TestThrowingXML("<root><throwOnPop>text</throwOnPop><next/></root>", d);
+  d.TestPushes({"root", "throwOnPop"});
+  d.TestPops({});
+}
+
+class SkippingDispatcher
+{
+public:
+  void CharData(std::string const & text) { m_text += text; }
+  void AddAttr(char const *, char const *) {}
+  bool Push(std::string_view tag) { return tag != "skip"; }
+  void Pop(std::string_view) {}
+
+  std::string m_text;
+};
+
+UNIT_TEST(XmlParser_SkippedSubtreeCharData)
+{
+  std::string const xml = "<root>a<skip>b<inner>c</inner>d</skip>e</root>";
+  MemReader reader(xml.data(), xml.size());
+  ReaderSource<MemReader> source(reader);
+
+  SkippingDispatcher d;
+  TEST(ParseXML(source, d, true /* useCharData */), ());
+  TEST_EQUAL(d.m_text, "ae", ());
+}
+
+UNIT_TEST(XmlParser_EndOfInput)
+{
+  auto const testPops = [](std::string const & xml, Dispatcher::Strings const & pops)
+  {
+    MemReader reader(xml.data(), xml.size());
+    ReaderSource<MemReader> source(reader);
+    SequenceAdapter adapter(source);
+    Dispatcher d;
+    XMLSequenceParser parser(adapter, d);
+    while (parser.Read())
+      ;
+    TEST(!parser.Read(), ());
+    d.TestPops(pops);
+  };
+
+  // Expat defers a long token while the input is not final.
+  std::string xml = "<root><a k=\"" + std::string(40000, 'x') + "\"/><b/></root>";
+  testPops(xml, {"a", "b", "root"});
+
+  // An exact multiple of the buffer size is finalized by an empty read.
+  xml.append(3 * 16 * 1024 - xml.size(), '\n');
+  testPops(xml, {"a", "b", "root"});
+
+  // A document which is cut off is read up to its end.
+  testPops("<root><a/>", {"a"});
+  testPops("<root><a/><b k=\"", {"a"});
+  testPops("<root><a><![CDATA[text", {});
 }
 }  // namespace

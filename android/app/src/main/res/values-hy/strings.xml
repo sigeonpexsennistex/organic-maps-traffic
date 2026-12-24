@@ -15,7 +15,7 @@
     <string name="downloading">Ներբեռնում…</string>
     <!-- Choose measurement on first launch alert - choose metric system button -->
     <string name="kilometres">Կիլոմետրեր</string>
-    <!-- Choose measurement on first launch alert - choose imperial system button -->
+    <!-- Imperial measurement option: 1 mile = 1609.344 m; Swedish/Norwegian "mil" = 10 km -->
     <string name="miles">Մղոններ</string>
     <!-- Update maps later button text -->
     <string name="later">Ավելի ուշ</string>
@@ -120,7 +120,7 @@
     <string name="category_hotel">Հյուրանոց</string>
     <!-- Search category sight seeings and touristic attractions; any changes should be duplicated in categories.txt @category_tourism! -->
     <string name="category_tourism">Տեսարժան վայրեր</string>
-    <!-- Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! -->
+    <!-- Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! Also a bookmarks list group header when sorting by type. -->
     <string name="category_entertainment">Ժամանց</string>
     <!-- Search category for ATMs; any changes should be duplicated in categories.txt @category_atm! -->
     <string name="category_atm">Բանկոմատ</string>
@@ -142,7 +142,7 @@
     <string name="category_police">Ոստիկանություն</string>
     <!-- Search category for recycling; any changes should be duplicated in categories.txt @category_recycling! -->
     <string name="category_recycling">Վերամշակում</string>
-    <!-- Search category for water; any changes should be duplicated in categories.txt @category_water! also used to sort bookmarks by type -->
+    <!-- Search category for water; any changes should be duplicated in categories.txt @category_water! Also a bookmarks list group header when sorting by type. -->
     <string name="category_water">Ջուր</string>
     <!-- Search category for RV facilities; any changes should be duplicated in categories.txt @category_rv! -->
     <string name="category_rv">Քեմփինգներ</string>
@@ -171,16 +171,12 @@
     <string name="cant_change_this_setting">Ներեցեք, քարտեզների պահպանման կարգավորումները ներկայումս անջատված են:</string>
     <!-- Alert message that downloading is in progress. -->
     <string name="downloading_is_active">Քարտեզի ներբեռնումն ընթացքի մեջ է:</string>
-    <!-- Share my position using SMS, %1$@ contains om:// and %2$@ https://omaps.app link WITHOUT NAME. @NOTE non-ascii symbols in the link will result in max 70 characters SMS instead of 140. -->
-    <string name="my_position_share_sms">Տես իմ ընթացիկ դիրքը Organic Maps-ում: %1$s կամ %2$s Չունե՞ք օֆլայն քարտեզներ: Ներբեռնեք այստեղ՝ https://omaps.app/get</string>
-    <!-- Subject for emailed bookmark -->
-    <string name="bookmark_share_email_subject">Հեյ, տես իմ նշումը Organic Maps-ում:</string>
-    <!-- Subject for emailed position -->
-    <string name="my_position_share_email_subject">Հեյ, տես իմ ընթացիկ դիրքը Organic Maps քարտեզի վրա:</string>
-    <!-- Share my position using EMail, %1$@ is om:// and %2$@ is https://omaps.app link WITHOUT NAME -->
-    <string name="my_position_share_email">Ողջույն,\n\nԵս հիմա այստեղ եմ՝ %1$s: Սեղմեք այս հղմանը՝ %2$s կամ սրան՝ %3$s, տեղանքը քարտեզի վրա տեսնելու համար.\n\nՇնորհակալություն.</string>
     <!-- Share button text which opens menu with more buttons, like Message, EMail, Facebook etc. -->
     <string name="share">Կիսվել</string>
+    <!-- Email subject when sharing a place. %1$@ is the place name or address. -->
+    <string name="share_place_subject">%1$s Organic Maps-ում</string>
+    <!-- Email subject when sharing a place that has no name or address. -->
+    <string name="share_place_subject_default">Վայր Organic Maps-ում</string>
     <!-- Share by email button text, also used in editor and About. -->
     <string name="email">Էլ․ փոստ</string>
     <!-- Text for message when used successfully copied something -->
@@ -193,6 +189,10 @@
     <string name="osm_log_out_confirmation">Վստա՞հ եք, որ ցանկանում եք դուրս գալ ձեր OpenStreetMap հաշվից:</string>
     <!-- Title for tracks category in bookmarks manager -->
     <string name="tracks_title">Հետագծեր</string>
+    <!-- Title for the section of imported polygon areas (zones or regions) in a bookmark list -->
+    <string name="areas_title">Տարածքներ</string>
+    <!-- Placeholder for an imported polygon area without a name. -->
+    <string name="unnamed_area">Անուն չկա</string>
     <!-- Length of track in cell that describes route -->
     <string name="length">Երկարություն</string>
     <string name="share_my_location">Կիսվել իմ տեղադիրքով</string>
@@ -312,38 +312,6 @@
     <string name="enable_location_services">Խնդրում ենք միացնել տեղորոշման ծառայությունները</string>
     <string name="save">Պահպանել</string>
     <string name="create">ստեղծել</string>
-    <!-- red color -->
-    <string name="red">Կարմիր</string>
-    <!-- yellow color -->
-    <string name="yellow">Դեղին</string>
-    <!-- blue color -->
-    <string name="blue">Կապույտ</string>
-    <!-- green color -->
-    <string name="green">Կանաչ</string>
-    <!-- purple color -->
-    <string name="purple">Մանուշակագույն</string>
-    <!-- orange color -->
-    <string name="orange">Նարնջագույն</string>
-    <!-- brown color -->
-    <string name="brown">Շագանակագույն</string>
-    <!-- pink color -->
-    <string name="pink">Վարդագույն</string>
-    <!-- deep purple color -->
-    <string name="deep_purple">Մուգ մանուշակագույն</string>
-    <!-- light blue color -->
-    <string name="light_blue">Բաց կապույտ</string>
-    <!-- cyan color -->
-    <string name="cyan">Երկնագույն</string>
-    <!-- teal color -->
-    <string name="teal">Փիրուզագույն</string>
-    <!-- lime color -->
-    <string name="lime">Լայմ</string>
-    <!-- deep orange color -->
-    <string name="deep_orange">Մուգ նարնջագույն</string>
-    <!-- gray color -->
-    <string name="gray">Մոխրագույն</string>
-    <!-- blue gray color -->
-    <string name="blue_gray">Կապտամոխրագույն</string>
     <!-- Settings «Map» category: «Appearance» title -->
     <string name="pref_appearance_title">Արտաքին տեսք</string>
     <!-- Settings "Appearance" category: "Light" title, should be consistent with the pref_appearance_title translation. -->
@@ -379,6 +347,10 @@
     <!-- The message when user did not find anything in the search. -->
     <string name="search_not_found_query">Ներբեռնեք այն տարածաշրջանի քարտեզը, որտեղ որոնում եք կատարում, կամ փորձեք ավելացնել մոտակա քաղաքի/գյուղի անունը:</string>
     <string name="search_history_title">Որոնման պատմություն</string>
+    <!-- Tracks are recorded or imported GPS paths. -->
+    <string name="bookmarks_backup_title">Էջանիշների և հետագծերի պահուստավորում</string>
+    <!-- Tracks are recorded or imported GPS paths. -->
+    <string name="bookmarks_backup_description">Էջանիշները և հետագծերը կարող են ներառվել Android համակարգի պահուստային պատճեններում, եթե պահուստավորումը միացված է այս սարքում, և դրանք չեն գերազանցում դրա չափի սահմանաչափը։</string>
     <string name="search_history_text">Դիտեք ձեր վերջին որոնումները:</string>
     <string name="clear_search">Մաքրել որոնման պատմությունը</string>
     <!-- Place Page link to Wikipedia article (if map object has it). -->
@@ -413,20 +385,15 @@
     <string name="editor_example_values">Օրինակելի արժեքներ</string>
     <string name="editor_correct_mistake">Ուղղել սխալը</string>
     <string name="editor_add_select_location">Ընտրել վայրը</string>
-    <string name="editor_report_problem_desription_1">Խնդրում ենք մանրամասն նկարագրել խնդիրը, որպեսզի OpenStreetMap համայնքը կարողանա ուղղել այն:</string>
-    <string name="editor_report_problem_desription_2">Կամ արեք դա ինքներդ https://www.openstreetmap.org/ կայքում</string>
     <string name="editor_report_problem_send_button">Ուղարկել</string>
-    <string name="editor_report_problem_title">Խնդիր</string>
-    <string name="editor_report_problem_no_place_title">Այս վայրը գոյություն չունի</string>
-    <string name="editor_report_problem_under_construction_title">Փակ է վերանորոգման համար</string>
-    <string name="editor_report_problem_duplicate_place_title">Կրկնվող վայր</string>
     <string name="autodownload">Քարտեզների ավտոմատ ներբեռնում</string>
     <!-- Place Page opening hours text -->
     <string name="daily">Ամեն օր</string>
     <string name="twentyfour_seven">24/7</string>
     <string name="day_off_today">Այսօր փակ է</string>
     <string name="day_off">Փակ է</string>
-    <string name="today">Այսօր</string>
+    <string name="midnight">Կեսգիշեր</string>
+    <string name="noon">Կեսօր</string>
     <string name="opens_in">Բացվում է %s</string>
     <string name="closes_in">Փակվում է %s</string>
     <string name="closed">Փակ է</string>
@@ -458,8 +425,6 @@
     <string name="select_cuisine">Ընտրել խոհանոց</string>
     <!-- login text field -->
     <string name="email_or_username">Էլ․ փոստ կամ օգտանուն</string>
-    <string name="editor_add_phone">Ավելացնել հեռախոսահամար</string>
-    <string name="level">Հարկ</string>
     <!-- Building level -->
     <string name="level_value_generic">Հարկ՝ %s</string>
     <string name="downloader_delete_map_dialog">Քարտեզի հետ կջնջվեն նաև ձեր բոլոր խմբագրումները:</string>
@@ -469,7 +434,6 @@
     <string name="downloader_no_space_title">Բավականաչափ հիշողություն չկա</string>
     <!-- Message shown when there is not enough space to download maps -->
     <string name="downloader_no_space_message">Խնդրում ենք ջնջել ավելորդ տվյալները</string>
-    <string name="editor_login_error_dialog">Մուտքի սխալ։</string>
     <string name="editor_profile_changes">Ստուգված փոփոխություններ</string>
     <string name="editor_focus_map_on_location">Տեղաշարժեք քարտեզը՝ խաչը վայրի կամ կազմակերպության վրա տեղադրելու համար:</string>
     <string name="editor_edit_place_title">Խմբագրում</string>
@@ -478,8 +442,6 @@
     <!-- The second part of the editor_edit_place_name_hint to explain that name should be entered in a local language, see https://wiki.openstreetmap.org/wiki/Key:name -->
     <string name="editor_default_language_hint">Ինչպես գրված է տեղական լեզվով</string>
     <string name="editor_edit_place_category_title">Կատեգորիա</string>
-    <string name="detailed_problem_description">Խնդրի մանրամասն նկարագրություն</string>
-    <string name="editor_report_problem_other_title">Այլ խնդիր</string>
     <string name="placepage_add_business_button">Ավելացնել կազմակերպություն</string>
     <string name="message_invalid_feature_position">Այստեղ օբյեկտ չի կարող գտնվել</string>
     <!-- Text in About and OSM Login screens. First %@ is replaced by a local, human readable date. -->
@@ -516,13 +478,18 @@
     <string name="current_location_unknown_error_title">Ընթացիկ դիրքն անհայտ է:</string>
     <!-- abbreviation for kilometers per hour -->
     <string name="kilometers_per_hour">կմ/ժ</string>
+    <!-- Short label for miles per hour (1 mile = 1609.344 m), placed after a number; e.g. mph or mi/h -->
     <string name="miles_per_hour">մղ/ժ</string>
+    <!-- Short label for hours (time unit), placed after a number -->
     <string name="hour">ժ</string>
+    <!-- Short label for minutes (time unit), placed after a number -->
     <string name="minute">ր</string>
+    <!-- Short label for days (time unit), placed after a number -->
     <string name="day">օ</string>
+    <!-- Short label for seconds (time unit), placed after a number -->
     <string name="second">վ</string>
     <string name="placepage_more_button">Ավելին</string>
-    <!-- A disable button text in the explanation dialog that opens hotel details page on Kayak website. -->
+    <!-- Toolbar title of the Edit Bookmark screen. -->
     <string name="placepage_edit_bookmark_button">Խմբագրել էջանիշը</string>
     <string name="placepage_personal_notes_hint">Անձնական նշումներ (տեքստ կամ html)</string>
     <string name="editor_comment_hint">Մեկնաբանություն…</string>
@@ -551,7 +518,7 @@
     <string name="editor_share_to_all_dialog_message_1">Համոզվեք, որ չեք մուտքագրել որևէ անձնական կամ գաղտնի տվյալ:</string>
     <string name="editor_share_to_all_dialog_message_2">OpenStreetMap-ի խմբագիրները կստուգեն փոփոխությունները և հարցերի դեպքում կկապվեն ձեզ հետ:</string>
     <string name="navigation_stop_button">Դադար</string>
-    <!-- Shown as toast when starting the recent track recording -->
+    <!-- Shown while a track is being recorded: the start toast, the notification title and the home screen widget status. -->
     <string name="track_recording">Հետագծի ձայնագրում</string>
     <!-- For the first routing -->
     <string name="accept">Ընդունել</string>
@@ -566,11 +533,7 @@
     <string name="mobile_data_description">Բջջային ինտերնետն անհրաժեշտ է քարտեզի թարմացման ծանուցումների և խմբագրումների վերբեռնման համար:</string>
     <string name="mobile_data_option_never">Երբեք չօգտագործել</string>
     <string name="mobile_data_option_ask">Միշտ հարցնել</string>
-    <string name="traffic_update_maps_text">Երթևեկության տվյալները ցուցադրելու համար քարտեզները պետք է թարմացվեն:</string>
     <string name="big_font">Մեծացնել քարտեզի գրությունների չափսը</string>
-    <string name="traffic_update_app">Խնդրում ենք թարմացնել Organic Maps-ը</string>
-    <!-- "traffic" as in "road congestion" -->
-    <string name="traffic_data_unavailable">Երթևեկության տվյալները հասանելի չեն</string>
     <string name="enable_logging">Միացնել գրանցումը</string>
     <!-- Settings: "Send general feedback" button -->
     <string name="feedback_general">Ընդհանուր կարծիք</string>
@@ -579,12 +542,12 @@
     <string name="prefs_languages_information_off_link">Լրացուցիչ տեղեկությունների համար խնդրում ենք ծանոթանալ այս ուղեցույցին։</string>
     <string name="transliteration_title">Տառադարձել լատինատառի</string>
     <string name="learn_more">Իմանալ ավելին</string>
-    <string name="planning_route_manage_route">Կառավարել երթուղին</string>
-    <string name="button_plan">Պլանավորել</string>
     <string name="placepage_remove_stop">Հեռացնել կանգառը</string>
+    <!-- Keep it short: route planner button below the destination, PlacePage button, search field hint and full-screen map point picker title shown while choosing another destination. The picked place becomes the new destination, the previous one becomes a stop. -->
+    <string name="route_add_destination">Ավելացնել նպատակակետ</string>
+    <!-- Keep it short: PlacePage button, search field hint and full-screen map point picker title shown while choosing a new intermediate stop of a route. -->
     <string name="placepage_add_stop">Ավելացնել կանգառ</string>
     <string name="drag_to_reorder">Վերակարգավորել</string>
-    <string name="saved">Պահպանված է</string>
     <!-- Alert to ask user relogin to OpenStreetMap with OAuth2 flow after OAuth1 authentication is deprecated. -->
     <string name="alert_reauth_message">Խնդրում ենք մուտք գործել OpenStreetMap, որպեսզի Ձեր քարտեզի փոփոխությունները ավտոմատ վերբեռնվեն: Իմացեք ավելին <a href="https://github.com/organicmaps/organicmaps/issues/6144">այստեղ</a>:</string>
     <string name="dialog_error_storage_title">Հիշողության հասանելիության խնդիր</string>
@@ -611,6 +574,7 @@
     <string name="bookmarks_error_title_list_name_already_taken">Այս անունն արդեն զբաղված է</string>
     <string name="bookmarks_error_message_list_name_already_taken">Խնդրում ենք ընտրել այլ անուն</string>
     <string name="please_wait">Խնդրում ենք սպասել…</string>
+    <!-- Placeholder for phone input in editor UI -->
     <string name="phone_number">Հեռախոսահամար</string>
     <string name="profile">OpenStreetMap պրոֆիլ</string>
     <plurals name="bookmarks_detect_message">
@@ -618,6 +582,11 @@
         <item quantity="other">%d ֆայլ</item>
     </plurals>
     <string name="restore">Վերականգնել</string>
+    <!-- Number of imported polygon areas (zones or regions) saved in a bookmark list, not their surface size. -->
+    <plurals name="areas">
+        <item quantity="one">%d տարածք</item>
+        <item quantity="other">%d տարածք</item>
+    </plurals>
     <plurals name="tracks">
         <item quantity="one">%d երթուղի</item>
         <item quantity="other">%d երթուղի</item>
@@ -633,6 +602,7 @@
     <string name="button_layer_cycling">Հեծանվային</string>
     <!-- Map layers menu: toggle button for the satellite imagery layer -->
     <string name="button_layer_satellite">Արբանյակ</string>
+    <!-- Subway map layer button; also the spoken name of the subway (metro, underground) transport type, read by screen readers before a line number on transit line badges. -->
     <string name="button_layer_subway">Մետրո</string>
     <string name="layers_title">Քարտեզի ոճեր և շերտեր</string>
     <string name="bookmarks_empty_list_title">Այս ցուցակը դատարկ է</string>
@@ -667,21 +637,35 @@
     <!-- Settings/Bookmark Text Placement -->
     <string name="bookmarks_text_placement_title">Էջանիշների անունները քարտեզի վրա</string>
     <string name="bookmarks_text_placement_description">Եթե էջանիշները շատ են, քարտեզի վրա դրանց անունների ցուցադրումը կարող է դանդաղեցնել հավելվածը:</string>
-    <string name="show_to_the_right">Ցուցադրել աջից</string>
-    <string name="show_at_the_bottom">Ցուցադրել ներքևից</string>
+    <string name="show_to_the_right">Ցուցադրել աջ կողմում</string>
+    <string name="show_at_the_bottom">Ցուցադրել ներքևում</string>
     <string name="enable_logging_warning_message">Միացրեք այս ընտրանքը ժամանակավորապես՝ Ձեր խնդրի մասին մանրամասն ախտորոշիչ գրանցամատյանները գրանցելու և մեզ ձեռքով ուղարկելու համար՝ օգտագործելով «Զեկուցել սխալի մասին» Օգնության պատուհանում։ Գրանցամատյանները կարող են ներառել տեղադիրքի տվյալներ։</string>
+    <!-- Driving profile in routing options settings. -->
+    <string name="routing_options_driving">Մեքենայով</string>
+    <!-- Cycling profile in routing options settings. -->
+    <string name="routing_options_cycling">Հեծանվով</string>
+    <!-- Walking profile in routing options settings; also the label of a walking leg in transit route details. -->
+    <string name="routing_options_walking">Ոտքով</string>
+    <!-- Section heading for routing settings shared by every routing mode. -->
+    <string name="routing_options_all_modes">Տեղաշարժման բոլոր եղանակները</string>
     <string name="driving_options_title">Երթուղու ընտրանքներ</string>
+    <!-- Routing setting that automatically reorders intermediate stops -->
+    <string name="route_optimization">Երթուղու օպտիմալացում</string>
+    <!-- Explains that route optimization automatically reorders intermediate stops -->
+    <string name="route_optimization_description">Ավտոմատ վերադասավորում է միջանկյալ կանգառները՝ ավելի արդյունավետ երթուղի ստեղծելու համար։</string>
     <!-- Recommended length for CarPlay and Android Auto is around 25-27 characters -->
     <string name="avoid_tolls">Խուսափել վճարովի ճանապարհներից</string>
     <!-- Recommended length for CarPlay and Android Auto is around 25-27 characters -->
     <string name="avoid_unpaved">Խուսափել գրունտային ճանապարհներից</string>
     <!-- Recommended length for CarPlay and Android Auto is around 25-27 characters -->
     <string name="avoid_ferry">Խուսափել լաստանավերից</string>
+    <!-- Walking routing option to avoid paths mapped as difficult, expert, or hard to see. -->
+    <string name="avoid_difficult_trails">Խուսափել դժվարանցանելի արահետներից</string>
+    <!-- Routing option to avoid stairs on walking and cycling routes -->
+    <string name="avoid_steps">Խուսափել աստիճաններից</string>
     <string name="avoid_motorways">Խուսափել մայրուղիներից</string>
     <string name="unable_to_calc_alert_title">Հնարավոր չէ հաշվարկել երթուղին</string>
     <string name="unable_to_calc_alert_subtitle">Երթուղին չի գտնվել։ Սա կարող է պայմանավորված լինել երթուղու ընտրանքներով կամ OpenStreetMap-ի ոչ ամբողջական տվյալներով։ Խնդրում ենք փոխել երթուղու ընտրանքները և կրկին փորձել։</string>
-    <string name="define_to_avoid_btn">Սահմանել ճանապարհներ՝ խուսափելու համար</string>
-    <string name="change_driving_options_btn">Երթուղու ընտրանքները միացված են</string>
     <string name="toll_road">Վճարովի ճանապարհ</string>
     <string name="unpaved_road">Գրունտային ճանապարհ</string>
     <string name="ferry_crossing">Լաստանավային ուղի</string>
@@ -725,6 +709,10 @@
     <string name="moreyear_ago_sorttype">Ավելի քան մեկ տարի առաջ</string>
     <string name="near_me_sorttype">Իմ մոտակայքում</string>
     <string name="others_sorttype">Այլ</string>
+    <!-- Shown when Android refuses to start navigation; the route remains available for retry -->
+    <string name="navigation_start_error">Նավիգացիան չի կարող սկսվել։ Խնդրում ենք փորձել կրկին։</string>
+    <!-- Failed planning route message in navigation view -->
+    <string name="routing_planning_error">Երթուղու պլանավորումը ձախողվեց</string>
     <!-- Place Page opening hours text -->
     <string name="closed_now">Փակ է</string>
     <string name="opens_tomorrow_at">Բացվում է վաղը %s</string>
@@ -751,17 +739,21 @@
     <string name="medicine">Առողջապահություն</string>
     <string name="search_in_the_list">Փնտրել ցուցակում</string>
     <string name="religious_places">Կրոնական վայրեր</string>
+    <!-- Button that starts multi-selection in a bookmark list. -->
+    <string name="select">Ընտրել</string>
+    <!-- Action that selects every bookmark and track in a bookmark list. -->
+    <string name="select_all">Ընտրել բոլորը</string>
+    <!-- Action that clears the multi-selection in a bookmark list. -->
+    <string name="deselect_all">Չեղարկել ընտրությունը</string>
     <string name="select_list">Ընտրել ցուցակը</string>
-    <string name="button_layer_isolines">Հորիզոնականներ</string>
-    <string name="isolines_activation_error_dialog">Հորիզոնականների ակտիվացումը պահանջում է ներբեռնել այս տարածքի քարտեզի տվյալները</string>
-    <string name="isolines_location_error_dialog">Հորիզոնականները դեռ հասանելի չեն այս տարածքում</string>
+    <!-- Layers menu: label of the 3D terrain layer button -->
+    <string name="button_layer_terrain">3D ռելիեֆ</string>
+    <string name="isolines_location_error_dialog">Թարմացրեք այս տարածաշրջանը՝ հորիզոնականները տեսնելու համար</string>
     <string name="elevation_profile_ascent">Վերելք</string>
     <string name="elevation_profile_descent">Վայրէջք</string>
     <string name="elevation_profile_min_elevation">Նվազգ. բարձրություն</string>
     <string name="elevation_profile_max_elevation">Առավել. բարձրություն</string>
     <string name="elevation_profile_difficulty">Բարդություն</string>
-    <string name="elevation_profile_distance">Հեռ.՝</string>
-    <string name="elevation_profile_time">Ժամ.՝</string>
     <string name="isolines_toast_zooms_1_10">Մեծացրեք մասշտաբը՝ հորիզոնականները տեսնելու համար</string>
     <string name="downloader_loading_ios">Ներբեռնում</string>
     <string name="download_map_title">Ներբեռնել աշխարհի ընդհանուր քարտեզը</string>
@@ -845,15 +837,14 @@
     <string name="pref_tts_no_system_tts">Խոսքի սինթեզի կարգավորումներ չեն գտնվել, համոզվա՞ծ եք, որ ձեր սարքն ունի այդ հնարավորությունը։</string>
     <string name="drive_through">Դրայվ-ին</string>
     <string name="clear_the_search">Մաքրել որոնումը</string>
+    <!-- Accessibility text for the zoom-in button on the map and visible title for the CarPlay dashboard button. Keep it short. -->
     <string name="zoom_in">Մեծացնել</string>
-    <!-- Accessibility text for the zoom-out button on the map -->
+    <!-- Accessibility text for the zoom-out button on the map and visible title for the CarPlay dashboard button. Keep it short. -->
     <string name="zoom_out">Փոքրացնել</string>
     <!-- Restaurant or other food place's menu URL field in the Editor -->
     <string name="website_menu">Մենյուի հղում</string>
     <!-- Button in the Place Page which opens a restaurant or other food place's menu in a browser -->
     <string name="view_menu">Դիտել մենյուն</string>
-    <!-- Title for the "Open in Another App" button on the PlacePage. -->
-    <string name="open_in_app">Բացել այլ հավելվածում</string>
     <!-- To indicate if the place proposed self service… -->
     <string name="self_service">Ինքնասպասարկում</string>
     <string name="select_option">Ընտրել տարբերակ</string>
@@ -861,39 +852,55 @@
     <string name="outdoor_seating">Բացօթյա նստատեղեր</string>
     <!-- Disclaimer summary shown when Power Saving Mode is enabled -->
     <string name="power_save_dialog_summary">Առավել ճշգրիտ նավիգացիայի համար խորհուրդ ենք տալիս անջատել էներգախնայողության ռեժիմը հեռախոսի մարտկոցի կարգավորումներում։</string>
+    <!-- Title of the one-time Android dialog shown when starting track recording, warning that battery restrictions may interrupt it. -->
+    <string name="background_recording_warning_title">Հետագծի գրանցումը կարող է դադարել</string>
+    <!-- One-time warning when starting track recording on Android. "Never sleeping apps" is a Samsung setting. The Settings button opens Samsung's list when available, with fallbacks to Android battery optimization settings or general settings. -->
+    <string name="background_recording_warning_message">Էկրանն անջատված ժամանակ հետագծի գրանցման ընդհատումից խուսափելու համար Organic Maps-ը բացառեք մարտկոցի օպտիմալացումից։ Samsung սարքերում այն ավելացրեք «Երբեք չքնող հավելվածներ» ցանկում։</string>
     <!-- Prompt to start recording a track. -->
     <string name="start_track_recording">Գրանցել հետագիծը</string>
     <!-- Prompt for stopping a track recording. -->
     <string name="stop_track_recording">Կանգնեցնել հետագծի գրանցումը</string>
-    <!-- Title for the "Stop Without Saving" action for the alert when saving a track recording. -->
+    <!-- Subtitle of the place page of the track being recorded, and the name and title of the home screen widget. -->
     <string name="track_recording_title">Հետագծի գրանցում</string>
-    <!-- Title for the "Stop Without Saving" action for the alert when saving a track recording. -->
-    <string name="stop_without_saving">Կանգնեցնել առանց պահպանելու</string>
-    <!-- Title for the "Stop Without Saving" action for the alert when saving a track recording. -->
-    <string name="continue_recording">Շարունակել գրանցումը</string>
-    <!-- Title for the alert when saving a track recording. -->
-    <string name="track_recording_alert_title">Պահպանե՞լ Էջանիշներում և Հետագծերում։</string>
     <!-- Message for the toast when saving the track recording is finished but nothing to save. -->
     <string name="track_recording_toast_nothing_to_save">Հետագիծը դատարկ է՝ պահպանելու ոչինչ չկա</string>
     <!-- Error message when there are no File Manager apps installed to select a folder when importing Bookmarks and Tracks -->
     <string name="error_no_file_manager_app">Հնարավոր չէ ցուցադրել պանակի ընտրության պատուհանը, քանի որ սարքում չկա համապատասխան հավելված։ Խնդրում ենք տեղադրել ֆայլերի կառավարիչ և փորձել կրկին։</string>
     <string name="choose_color">Ընտրել գույն</string>
     <string name="edit_track">Խմբագրել հետագիծը</string>
+    <!-- Title of the screen editing an imported polygon area (zone or region) of a bookmark list -->
+    <string name="edit_area">Խմբագրել տարածքը</string>
     <string name="uri_open_location_failed">Տեղադիրքը բացող հավելված տեղադրված չէ</string>
-    <!-- preference string for using auto theme only in navigation mode -->
-    <string name="nav_auto">Ավտոմատ՝ նավիգացիայի ժամանակ</string>
     <!-- Setting option to sync the app's theme with the operating system's dark/light mode -->
     <string name="follow_system">Ինչպես համակարգում</string>
     <!-- Title of the bottom sheet when sharing the track -->
     <string name="share_track">Կիսվել հետագծով</string>
-    <!-- Title for the dialog when deleting a track with the track name passed in %@ -->
-    <string name="delete_track_dialog_title">Ջնջե՞լ %s</string>
+    <!-- Title for the dialog when deleting a track or an area with its name passed in %@ -->
+    <string name="delete_item_dialog_title">Ջնջե՞լ %s</string>
+    <!-- Bookmark list title in multi-selection mode. %d is the number of selected bookmarks, tracks and areas. -->
+    <plurals name="n_items_selected">
+        <item quantity="one">Ընտրված է %d</item>
+        <item quantity="other">Ընտրված է %d</item>
+    </plurals>
+    <!-- Title for the dialog when deleting several bookmarks, tracks and areas at once. %d is their number. -->
+    <plurals name="delete_n_items_dialog_title">
+        <item quantity="one">Ջնջե՞լ %d տարր</item>
+        <item quantity="other">Ջնջե՞լ %d տարր</item>
+    </plurals>
+    <!-- move track or bookmark from the list button text -->
+    <string name="move">Տեղափոխել</string>
+    <!-- Text for the editing the Track's color button. -->
+    <string name="change_color">Փոխել գույնը</string>
+    <!-- Button or menu item that hides an imported polygon area (zone or region) of a bookmark list on the map -->
+    <string name="hide_area">Թաքցնել տարածքը</string>
+    <!-- Button or menu item that shows a hidden imported polygon area (zone or region) of a bookmark list on the map -->
+    <string name="show_area">Ցուցադրել տարածքը</string>
+
+    <!-- SECTION: Uncategorized -->
+    <!-- Short label of the user's position marker on the elevation profile chart. Where a bare pronoun would be unnatural or gendered, a location noun ("My location") is preferred. -->
+    <string name="you">Դուք</string>
 
     <!-- SECTION: gps strings -->
-    <!-- Login to OSM button text -->
-    <string name="login_osm_credentials">Մուտք գաղտնաբառով</string>
-    <!-- Login to OSM button text -->
-    <string name="login_osm_browser">Մուտք գործել զննարկչի միջոցով</string>
     <!-- Editor section title that shows recently used categories (types of objects) when adding a place on the map -->
     <string name="editor_add_select_category_recent_subtitle">Վերջին օգտագործված</string>
     <!-- Toast message shown when bookmark colors are changed in category settings -->
@@ -916,4 +923,61 @@
     <string name="color_picker_grid">Ցանց</string>
     <!-- Accessibility label for the voice-search mic button in the search bar -->
     <string name="voice_search">Ձայնային որոնում</string>
+    <!-- Accessibility label of the icon-only button beside the search field, shown while choosing or replacing a route point; it opens a full-screen map picker with a crosshair -->
+    <string name="choose_on_map">Ընտրել քարտեզի վրա</string>
+    <!-- Search field hint and full-screen map point picker title shown while choosing the starting point of a route. Kept short because shortcut and voice-search buttons narrow the field -->
+    <string name="choose_start_location">Մեկնարկ</string>
+    <!-- Search field hint and full-screen map point picker title shown while choosing the destination of a route. Kept short because shortcut and voice-search buttons narrow the field -->
+    <string name="choose_destination">Նպատակակետ</string>
+    <!-- Search field hint and full-screen map point picker title shown while replacing the already set starting point of a route. Kept short because shortcut and voice-search buttons narrow the field -->
+    <string name="change_start_location">Փոխել մեկնարկը</string>
+    <!-- Search field hint and full-screen map point picker title shown while replacing the already set destination of a route. Kept short because shortcut and voice-search buttons narrow the field -->
+    <string name="change_destination">Փոխել նպատակակետը</string>
+    <!-- Search field hint and full-screen map point picker title shown while replacing an already added intermediate stop of a route. Kept short because shortcut and voice-search buttons narrow the field -->
+    <string name="change_stop_along_route">Փոխել կանգառը</string>
+    <!-- Toast shown when the user tries to add one more intermediate stop to a route that already holds the maximum allowed number -->
+    <string name="routing_max_stops_reached">Հասել եք կանգառների առավելագույն քանակին</string>
+    <!-- Toast shown when saving a planned route as a bookmark track fails -->
+    <string name="routing_save_route_error">Չհաջողվեց երթուղին պահպանել որպես հետագիծ</string>
+    <!-- Hint under the title of the full-screen route point picker: a crosshair stays fixed in the centre of the screen while the user moves the map under it -->
+    <string name="choose_point_on_map_hint">Շարժեք և մեծացրեք քարտեզը՝ խաչը տեղադրելու համար</string>
+    <!-- Track recording notification button: stops the recording and saves the recorded track. -->
+    <string name="track_recording_stop_and_save">Կանգնեցնել և պահպանել</string>
+    <!-- Track recording home screen widget button: opens the app to save or delete the recorded track. -->
+    <string name="track_recording_finish">Ավարտել</string>
+    <!-- Accessibility label for the button that reverses the complete planned route, including intermediate stops. -->
+    <string name="reverse_route">Շրջել երթուղին</string>
+    <!-- Title of the transit route details screen, shown when the user taps the public transport summary tile. -->
+    <string name="transit_details_title">Երթուղու մանրամասներ</string>
+    <!-- Heading for a user-added intermediate point (Add Stop) in the transit details breakdown (%1$d = its order in the route, starting at 1). -->
+    <string name="transit_waypoint_label">Կանգառ %1$d</string>
+    <!-- Number of stops ridden on a single transit line. -->
+    <plurals name="transit_stops_count">
+        <item quantity="one">%d կանգառ</item>
+        <item quantity="other">%d կանգառ</item>
+    </plurals>
+    <!-- Spoken name of the bus transport type, read by screen readers before a line number on transit line badges (route summary and details). -->
+    <string name="transit_type_bus">Ավտոբուս</string>
+    <!-- Spoken name of the train transport type, read by screen readers before a line number on transit line badges (route summary and details). -->
+    <string name="transit_type_train">Գնացք</string>
+    <!-- Spoken name of the tram (streetcar) transport type, read by screen readers before a line number on transit line badges (route summary and details). -->
+    <string name="transit_type_tram">Տրամվայ</string>
+    <!-- Error message in Editor when a user enters an invalid floor (level) of a place -->
+    <string name="error_enter_correct_level">Մուտքագրեք վավեր հարկի համարը</string>
+    <!-- Hint for the floor (level) field in the place editor. In OpenStreetMap the ground floor is level 0, basements are negative -->
+    <string name="editor_level">Հարկ (առաջին հարկը 0 է)</string>
+    <!-- Start navigation along the selected track. -->
+    <string name="navigate_track">Նավիգացիա</string>
+    <!-- Route planner label for the selected entry point on an unnamed track. -->
+    <string name="navigate_track_entry">Ընտրված կետ</string>
+    <!-- Destination when following a track backwards to the start of a section after a gap. -->
+    <string name="navigate_track_section_start">Հատվածի սկիզբ</string>
+    <!-- Destination when following a track forwards to the end of a section before a gap. -->
+    <string name="navigate_track_section_finish">Հատվածի վերջ</string>
+    <!-- Track start point label. -->
+    <string name="navigate_track_start">Հետագծի սկիզբ</string>
+    <!-- Track finish point label. -->
+    <string name="navigate_track_finish">Հետագծի ավարտ</string>
+    <!-- Error when the selected connected track section has no geometry left in the requested direction. -->
+    <string name="track_no_remaining_geometry">Այս ուղղությամբ հետագիծ չի մնացել։ Ընտրեք այլ կետ։</string>
 </resources>

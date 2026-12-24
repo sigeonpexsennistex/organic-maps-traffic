@@ -1,41 +1,39 @@
-- BARU! Perhitungan rute transportasi umum melalui kereta bawah tanah, kereta ringan, bus, dan trem
-- BARU! Rute alternatif: selain rute tercepat, aplikasi kini menampilkan rute terpendek
-- BARU! Peringatan rute berjalan kaki dan bersepeda mengenai anak tangga, gerbang, dan gerbang angkat di sepanjang jalan
-- BARU! Ketuk untuk memilih antara jejak dan rute yang tumpang tindih
-- BARU! Pilih warna apa pun untuk penanda
-- BARU! Dukungan untuk koordinat British National Grid (OS Grid), Irish Grid, dan Irish Transverse Mercator (ITM)
-- BARU! Dukungan aksesibilitas untuk Dynamic Type dan font besar
-- EKSPERIMENTAL: Aktifkan Citra Satelit di pengaturan Organic Maps dengan URL server ubin raster khusus
-- Gaya tabel yang lebih rapi di antarmuka pengguna
-- Ketik `?map-download-server:https://your-server.com/` di jendela pencarian untuk mengganti server unduhan peta Organic Maps. Ketik `?no-map-download-server` untuk menghapus penggantian tersebut.
-- Berbagai perbaikan bug dan peningkatan kinerja
+## Jalur & penanda
+• BARU! Ikuti jalur yang telah disimpan. Ketuk “Navigasi” dan pilih titik awal Anda di peta atau grafik ketinggian
+• Balikkan arah di perencana dan lihat kenaikan serta penurunan ketinggian untuk bagian jalur di depan
+• Ketuk rute pendakian atau bersepeda yang ditampilkan di peta untuk mengikutinya tanpa menyimpannya terlebih dahulu
+• Panah arah hanya muncul pada jalur atau lintasan yang dipilih
+• Seret di sepanjang grafik ketinggian untuk menjaga titik yang dipilih tetap terlihat di peta, bahkan pada jalur dan rute yang panjang
+• Masalah terkait jalur yang direkam telah diperbaiki
+• Jalur yang diimpor tetap mempertahankan bagian yang dapat digunakan meskipun cap waktu tidak lengkap
+• Saat Anda menandai tempat yang dibuka dari tautan geo, penanda tersebut akan mempertahankan nama khusus dari tautan tersebut
 
-## Data Peta
+## Perencanaan rute & navigasi
+• BARU! Rute jalan kaki menandai jalur pendakian yang sulit dan jalan setapak yang sulit dilihat. Ketuk peringatan untuk melihat seberapa panjang bagian tersebut, atau aktifkan “Hindari jalur pendakian yang sulit”
+• Aktifkan “Hindari tangga” saat berjalan kaki atau bersepeda. Pengendara sepeda juga dapat menghindari jalan yang tidak beraspal
+• Grafik ketinggian tetap terlihat saat aplikasi menghitung ulang rute berjalan kaki atau bersepeda
+• Rute yang disimpan sebagai KML atau dibagikan sebagai KMZ tetap mempertahankan preferensi rute yang digunakan untuk menghitungnya
+• Memperbaiki masalah crash saat beralih ke CarPlay dengan peta yang diperbesar sepenuhnya
+• Panduan akan berakhir jika Anda menghapus jalur yang sedang Anda ikuti atau daftar penanda yang berisi jalur tersebut
+• Perhitungan rute telah diperbaiki ketika rute dimulai atau diakhiri di tengah jalan dengan batas kecepatan bersyarat
+• Menghapus permintaan yang tidak perlu untuk memperbarui garis kontur saat mengemudi
 
-- Data OpenStreetMap diperbarui per 24 Juni
-- Data Wikipedia diperbarui per 20 Juni, termasuk artikel dalam bahasa Italia
+## Peta, pencarian & unduhan
+• Data OpenStreetMap per 2 Desember
+• Pencarian alamat yang ditingkatkan di AS dan Kanada. Pencarian menjadi lebih cepat di mana saja
+• Animasi peta yang lebih cepat
+• Masalah pengguliran peta di dekat kutub dan saat menggesek segera setelah gerakan mencubit telah diperbaiki
+• Saat Anda memilih sebuah jalur di wilayah yang belum Anda unduh, sebuah tombol akan memungkinkan Anda mengunduh peta tersebut
+• Jika unduhan tidak dapat dilanjutkan, aplikasi akan menjelaskan alasannya dan menawarkan untuk mengaktifkan data seluler jika diperlukan
+• Memperbaiki masalah crash yang dapat terjadi saat memperbarui atau menghapus peta
+• Jika server berhenti merespons selama pengunduhan peta, aplikasi akan segera mencoba server berikutnya
+• Nama yang telah disempurnakan untuk gondola, kursi gantung, dan lift lainnya dalam bahasa Persia, Arab, Rusia, dan Ukraina
 
-## Rendering & gaya peta
+## Tempat & pengeditan
+• Jam buka mingguan kini dimulai dari hari ini dan menampilkan rentang waktu terpisah untuk tempat-tempat yang tutup saat makan siang
+• Peta kini menampilkan nama-nama kompleks garasi
+• Nama tempat tetap terlihat di halaman detail setelah penanda diedit
+• Kolom “Tingkat” kini menjelaskan bahwa lantai dasar adalah 0
+• Telah diperbaiki masalah crash saat menambahkan lokasi yang memerlukan pengunduhan peta dan saat membuka menu setelah menutup Lapisan
 
-- Pola yang lebih menarik untuk area pantai, pasir, kerikil, batu telanjang, kebun buah, dan kebun anggur, serta arsiran untuk kawasan lindung dan lahan basah
-- Label teks melengkung yang lebih halus untuk jalan dan sungai
-- Sungai, aliran air, dan lahan basah memiliki kontras yang lebih tinggi dan lebih terlihat dalam mode gelap
-- Ikon baru dan yang telah ditingkatkan untuk pencarian kategori dan hasil pencarian di peta
-- Peningkatan pembentukan dan penampilan teks multibahasa
-
-## Jejak, bookmark, & rute
-
-- Peningkatan rendering HTML pada deskripsi bookmark dan jejak
-- Jejak GeoJSON kini menyimpan data ketinggian dan cap waktu saat diimpor dan diekspor
-- Memperbaiki crash setelah memindahkan jejak ke daftar lain
-- Situs web kini ditampilkan untuk situs warisan budaya
-- Nama operator kini ditampilkan untuk hasil pencarian yang tidak bernama. Misalnya, hasil pencarian tanpa nama ATM kini menampilkan nama banknya
-- Editor: memperbaiki teks deskripsi untuk gedung apartemen OpenStreetMap edits/changesets
-- Peningkatan deteksi HTML dalam deskripsi bookmark dan jejak
-- Rute ganda kini telah disaring
-
-## Terjemahan
-
-- Panduan suara langkah demi langkah dalam bahasa Kanton
-- Terjemahan bahasa Jerman dan Prancis telah diperbarui
-- Memperbaiki terjemahan panduan suara "onto street" yang salah untuk bahasa Mandarin, Serbia, dan Katalan
+Lihat catatan rilis terperinci di organicmaps.app/id/news

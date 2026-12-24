@@ -11,6 +11,8 @@ android {
   compileOptions {
     coreLibraryDesugaringEnabled = true
   }
+
+  testOptions.unitTests.includeAndroidResources = true
 }
 
 dependencies {
@@ -27,4 +29,9 @@ dependencies {
   coreLibraryDesugaring libs.android.tools.desugaring
 
   implementation libs.androidx.car.app
+
+  testImplementation libs.androidx.junit
+  testImplementation libs.mockito.core
+  testImplementation libs.robolectric
+  testImplementation libs.androidx.car.app.testing
 }

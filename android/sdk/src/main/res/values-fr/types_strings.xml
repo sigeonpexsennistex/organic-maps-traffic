@@ -9,6 +9,8 @@
     <string name="type.aerialway.cable_car">Téléphérique</string>
     <string name="type.aerialway.chair_lift">Télésiège</string>
     <string name="type.aerialway.drag_lift">Téléski</string>
+    <!-- A cable car for conveying goods, passengers are usually not allowed -->
+    <string name="type.aerialway.goods">Téléphérique à matériaux</string>
     <string name="type.aerialway.gondola">Télécabine</string>
     <string name="type.aerialway.mixed_lift">Téléporté mixte</string>
     <string name="type.aerialway.station">Remontées mécaniques</string>
@@ -160,6 +162,8 @@
     <string name="type.amenity.shelter">Abri</string>
     <!-- A weather shelter by the public transport stop. -->
     <string name="type.amenity.shelter.public_transport">Abri</string>
+    <!-- A civil defence shelter that protects people during air raids, missile or drone strikes. -->
+    <string name="type.amenity.shelter.bomb_shelter">Abri antiaérien</string>
     <!-- Compared to wilderness_hut its smaller and simpler, without a fireplace. -->
     <string name="type.amenity.shelter.basic_hut">Cabane de Bivouac</string>
     <!-- A traditional 3-walled shelter (one side open), suitable for overnight camping. -->
@@ -202,6 +206,7 @@
     <string name="type.barrier.city_wall">Mur de la ville</string>
     <string name="type.barrier.cycle_barrier">Barrière à vélos</string>
     <string name="type.waterway.ditch">Fossé de drainage</string>
+    <string name="type.waterway.ditch.intermittent">Fossé de drainage intermittent</string>
     <string name="type.natural.water.moat">Fossé</string>
     <string name="type.natural.water.wastewater">Bassin d\'eaux usées</string>
     <string name="type.barrier.entrance">Entrée</string>
@@ -387,154 +392,155 @@
     <!-- SECTION: Types: Roads -->
     <string name="type.highway">Autoroute</string>
     <string name="type.highway.bridleway">Chemin équestre</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.bridleway.bridge">Pont</string>
     <string name="type.highway.bridleway.permissive">Chemin équestre</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.bridleway.tunnel">Tunnel</string>
     <string name="type.highway.busway">Route réservée aux bus</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.busway.bridge">Pont</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.busway.tunnel">Tunnel</string>
     <string name="type.highway.bus_stop">Arrêt de bus</string>
     <string name="type.highway.construction">Route en construction</string>
     <string name="type.highway.cycleway">Piste cyclable</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.cycleway.bridge">Pont</string>
     <string name="type.highway.cycleway.permissive">Piste cyclable</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.cycleway.tunnel">Tunnel</string>
     <string name="type.highway.elevator">Ascenseur</string>
     <string name="type.highway.footway">Chemin</string>
     <string name="type.highway.footway.sidewalk">Trottoir</string>
     <string name="type.highway.footway.crossing">Passage pour piétons</string>
     <string name="type.highway.footway.area">Chemin</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.footway.bridge">Pont</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.footway.tunnel">Tunnel</string>
     <string name="type.highway.ford">Gué</string>
     <string name="type.highway.living_street">Zone de rencontre</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.living_street.bridge">Pont</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.living_street.tunnel">Tunnel</string>
     <string name="type.highway.motorway">Autoroute</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.motorway.bridge">Pont</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.motorway.tunnel">Tunnel</string>
     <string name="type.highway.motorway_junction">Sortie</string>
     <string name="type.highway.motorway_link">Bretelle d\'autoroute</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.motorway_link.bridge">Pont</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.motorway_link.tunnel">Tunnel</string>
     <string name="type.highway.path">Chemin</string>
     <!-- Hiking trail tagged as sac_scale=demanding_mountain_hiking (3 of 6) or trail_visibility=bad. -->
-    <string name="type.highway.path.difficult">Sentier difficile ou peu visibl</string>
+    <string name="type.highway.path.difficult">Sentier difficile ou peu visible</string>
     <!-- Hiking trail tagged as sac_scale=alpine_hiking (4+ of 6) or trail_visibility=horrible or more extreme. -->
-    <string name="type.highway.path.expert">Sentier très difficile ou indiscernabl</string>
+    <string name="type.highway.path.expert">Sentier très difficile ou indiscernable</string>
     <string name="type.highway.path.bicycle">Chemin</string>
     <string name="type.highway.footway.bicycle">Chemin</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.path.bridge">Pont</string>
     <string name="type.highway.path.horse">Chemin</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.path.tunnel">Tunnel</string>
     <string name="type.highway.pedestrian">Rue piétonne</string>
     <string name="type.highway.pedestrian.area">Rue piétonne</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.pedestrian.bridge">Pont</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.pedestrian.tunnel">Tunnel</string>
-    <string name="type.highway.platform">Quai de transport en commun</string>
+    <!-- Short label for a place where passengers wait for, board or leave public transport (bus, tram, train, metro, ferry, taxi, aerialway). Also used for highway=platform; keep the label generic. A raised platform may be absent. Do not translate as a software platform or a theatre stage. -->
+    <string name="type.highway.platform">Quai</string>
     <string name="type.highway.primary">Rue</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.primary.bridge">Pont</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.primary.tunnel">Tunnel</string>
     <string name="type.highway.primary_link">Rue</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.primary_link.bridge">Pont</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.primary_link.tunnel">Tunnel</string>
     <string name="type.highway.raceway">Circuit</string>
     <string name="type.highway.residential">Rue</string>
     <string name="type.highway.residential.area">Rue</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.residential.bridge">Pont</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.residential.tunnel">Tunnel</string>
     <string name="type.highway.rest_area">Aire de repos</string>
     <string name="type.highway.road">Rue</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.road.bridge">Pont</string>
     <!-- A bridge structure outline. -->
     <string name="type.man_made.bridge">Pont</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.road.tunnel">Tunnel</string>
     <string name="type.highway.secondary">Rue</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.secondary.bridge">Pont</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.secondary.tunnel">Tunnel</string>
     <string name="type.highway.secondary_link">Rue</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.secondary_link.bridge">Pont</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.secondary_link.tunnel">Tunnel</string>
     <string name="type.highway.service">Rue</string>
     <string name="type.highway.service.area">Rue</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.service.bridge">Pont</string>
     <string name="type.highway.service.driveway">Rue</string>
     <string name="type.highway.service.parking_aisle">Allée</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.service.tunnel">Tunnel</string>
     <string name="type.highway.services">Aire de service</string>
     <string name="type.highway.speed_camera">Radar de vitesse</string>
     <string name="type.highway.steps">Escaliers</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.steps.bridge">Pont</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.steps.tunnel">Tunnel</string>
     <string name="type.highway.ladder">Échelle</string>
     <string name="type.highway.tertiary">Rue</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.tertiary.bridge">Pont</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.tertiary.tunnel">Tunnel</string>
     <string name="type.highway.tertiary_link">Rue</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.tertiary_link.bridge">Pont</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.tertiary_link.tunnel">Tunnel</string>
     <string name="type.highway.track">Piste</string>
     <string name="type.highway.track.area">Piste</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.track.bridge">Pont</string>
     <string name="type.highway.track.grade1">Piste</string>
     <string name="type.highway.track.no.access">Piste</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.track.tunnel">Tunnel</string>
     <string name="type.highway.traffic_signals">Feux de circulation</string>
     <string name="type.highway.trunk">Voie rapide</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.trunk.bridge">Pont</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.trunk.tunnel">Tunnel</string>
     <string name="type.highway.trunk_link">Voie rapide</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.trunk_link.bridge">Pont</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.trunk_link.tunnel">Tunnel</string>
     <string name="type.highway.unclassified">Rue</string>
     <string name="type.highway.unclassified.area">Rue</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.unclassified.bridge">Pont</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.unclassified.tunnel">Tunnel</string>
     <string name="type.area_highway.cycleway">Piste cyclable</string>
     <string name="type.area_highway.footway">Chemin</string>
@@ -605,7 +611,8 @@
     <string name="type.junction.roundabout">Rond-point</string>
     <string name="type.landuse">Utilisation du sol</string>
     <string name="type.landuse.allotments">Jardins familiaux</string>
-    <string name="type.landuse.basin">Réservoir</string>
+    <string name="type.landuse.basin">Bassin</string>
+    <string name="type.landuse.basin.intermittent">Bassin intermittent</string>
     <string name="type.landuse.brownfield">Friche industrielle</string>
     <!-- In most (European) countries, сemeteries are usually independent of places of worship (e.g. military cemeteries), while grave yards are usually the yard of a place of worship. -->
     <string name="type.landuse.cemetery">Cimetière</string>
@@ -636,7 +643,6 @@
     <string name="type.landuse.quarry">Carrières</string>
     <string name="type.landuse.railway">Installations ferroviaires</string>
     <string name="type.landuse.recreation_ground">Aire de jeux</string>
-    <string name="type.landuse.reservoir">Bassin de retenue</string>
     <string name="type.landuse.residential">Zone résidentielle</string>
     <string name="type.landuse.retail">Zone commerciale</string>
     <string name="type.landuse.salt_pond">Marais salants</string>
@@ -658,6 +664,7 @@
     <string name="type.leisure.ice_rink">Patinoire</string>
     <string name="type.leisure.marina">Port de plaisance</string>
     <string name="type.leisure.nature_reserve">Réserve naturelle</string>
+    <string name="type.leisure.bird_hide">Observatoire ornithologique</string>
     <string name="type.leisure.outdoor_seating">Sièges extérieurs</string>
     <string name="type.leisure.firepit">Aire de pique-nique</string>
     <string name="type.leisure.park">Parc</string>
@@ -692,6 +699,8 @@
     <string name="type.man_made.pier">Jetée</string>
     <string name="type.man_made.pipeline">Canalisation</string>
     <string name="type.man_made.pipeline.overground">Canalisation aérienne</string>
+    <!-- A covered water storage reservoir, usually for drinking water -->
+    <string name="type.man_made.reservoir_covered">Réservoir couvert</string>
     <string name="type.man_made.silo">Silo</string>
     <string name="type.man_made.storage_tank">Réservoir</string>
     <string name="type.man_made.surveillance">Caméra de surveillance</string>
@@ -710,6 +719,8 @@
     <string name="type.man_made.water_tower">Château d\'eau</string>
     <string name="type.man_made.water_well">Puits à eau</string>
     <string name="type.man_made.water_well.drinking_water_no">Puits à eau</string>
+    <!-- A facility that treats and supplies drinking water -->
+    <string name="type.man_made.water_works">Usine d\'eau potable</string>
     <string name="type.man_made.windmill">Moulin à vent</string>
     <string name="type.man_made.works">Ouvrages industriels</string>
     <string name="type.military">Armée</string>
@@ -742,12 +753,15 @@
     <string name="type.natural.water.lock">Écluse</string>
     <string name="type.natural.water.pond">Étang</string>
     <string name="type.natural.water.reservoir">Réservoir</string>
-    <string name="type.natural.water.basin">Réservoir</string>
+    <string name="type.natural.water.basin">Bassin</string>
     <string name="type.natural.water.river">Rivière</string>
+    <string name="type.natural.water.intermittent">Étendue d\'eau intermittente</string>
     <string name="type.natural.land">Terrain</string>
     <string name="type.natural.meadow">Prairie</string>
     <string name="type.natural.orchard">Verger</string>
     <string name="type.natural.peak">Sommet</string>
+    <string name="type.natural.hill">Colline</string>
+    <string name="type.natural.arch">Arche rocheuse</string>
     <string name="type.natural.saddle">Col de montagne</string>
     <string name="type.natural.rock">Rocher</string>
     <string name="type.natural.scrub">Fourré</string>
@@ -839,7 +853,8 @@
     <string name="type.psurface.unpaved_bad">psurface-unpaved_bad</string>
     <string name="type.psurface.unpaved_good">psurface-unpaved_good</string>
     <string name="type.public_transport">Transport en commun</string>
-    <string name="type.public_transport.platform">Quai de transport en commun</string>
+    <!-- Short label for a place where passengers wait for, board or leave public transport (bus, tram, train, metro, ferry, taxi, aerialway). Also used for highway=platform; keep the label generic. A raised platform may be absent. Do not translate as a software platform or a theatre stage. -->
+    <string name="type.public_transport.platform">Quai</string>
     <string name="type.railway">Chemin de fer</string>
     <string name="type.railway.abandoned">Chemin de fer abandonné</string>
     <string name="type.railway.abandoned.bridge">Chemin de fer abandonné</string>
@@ -1196,6 +1211,8 @@
     <string name="type.shop.greengrocer">Primeur</string>
     <string name="type.shop.grocery">Épicerie</string>
     <string name="type.shop.hairdresser">Coiffeur</string>
+    <!-- Traditional men's haircuts and beard trimming -->
+    <string name="type.shop.hairdresser.barber">Barbier</string>
     <string name="type.shop.hardware">Quincaillerie</string>
     <string name="type.shop.health_food">Magasin d\'alimentation diététique</string>
     <string name="type.shop.hearing_aids">Magasin d\'appareils auditifs</string>
@@ -1319,6 +1336,7 @@
     <string name="type.sport.rugby_union">Rugby à XV</string>
     <string name="type.sport.running">Course à pied</string>
     <string name="type.sport.softball">Softball</string>
+    <string name="type.sport.pilates">Pilates</string>
     <string name="type.tourism">Tourisme</string>
     <string name="type.tourism.aquarium">Aquarium</string>
     <!-- Typically serviced, staff is present and food is available (compared to wilderness_hut). -->
@@ -1372,22 +1390,25 @@
     <string name="type.waterway">Voie navigable</string>
     <string name="type.waterway.access_point">Point d\'accès à la voie d\'eau</string>
     <string name="type.waterway.canal">Canal</string>
+    <string name="type.waterway.canal.intermittent">Canal intermittent</string>
     <string name="type.waterway.canal.tunnel">Tunnel du canal</string>
     <string name="type.waterway.fish_pass">Échelle à poissons</string>
+    <string name="type.waterway.fish_pass.intermittent">Échelle à poissons intermittente</string>
     <string name="type.waterway.dam">Barrage</string>
     <string name="type.barrier.ditch">Fossé</string>
     <string name="type.natural.water.ditch">Fossé de drainage</string>
     <string name="type.waterway.ditch.tunnel">Drain</string>
     <string name="type.waterway.dock">Cale</string>
-    <string name="type.waterway.drain">Vidange</string>
-    <string name="type.natural.water.drain">Vidange</string>
+    <string name="type.waterway.drain">Canal de drainage</string>
+    <string name="type.waterway.drain.intermittent">Canal de drainage intermittent</string>
+    <string name="type.natural.water.drain">Canal de drainage</string>
     <string name="type.waterway.drain.tunnel">Drain</string>
     <string name="type.waterway.lock_gate">Porte d\'écluse</string>
     <string name="type.waterway.river">Rivière</string>
+    <string name="type.waterway.river.intermittent">Rivière intermittente</string>
     <string name="type.waterway.river.tunnel">Rivière</string>
     <string name="type.waterway.stream">Ruisseau</string>
-    <string name="type.waterway.stream.ephemeral">Ruisseau</string>
-    <string name="type.waterway.stream.intermittent">Ruisseau</string>
+    <string name="type.waterway.stream.intermittent">Ruisseau intermittent</string>
     <string name="type.waterway.stream.tunnel">Ruisseau</string>
     <string name="type.waterway.waterfall">Cascade</string>
     <string name="type.waterway.weir">Seuil</string>
@@ -1429,6 +1450,7 @@
     <string name="type.self_service.no">Pas en libre-service</string>
     <!-- https://wiki.openstreetmap.org/wiki/Key:social_facility -->
     <string name="type.amenity.social_facility">Établissement de services sociaux</string>
+    <string name="type.amenity.stage">Scène</string>
     <!-- https://wiki.openstreetmap.org/wiki/Tag:emergency=emergency_ward_entrance -->
     <string name="type.emergency.emergency_ward_entrance">Entrée du service des urgences</string>
     <!-- https://wiki.openstreetmap.org/wiki/Tag:amenity=dojo -->
@@ -1458,6 +1480,8 @@
     <string name="type.man_made.monitoring_station.weather">Station de surveillance météorologique</string>
     <string name="type.amenity.student_accommodation">Logement étudiant</string>
     <string name="type.craft.watchmaker">Horloger</string>
+    <!-- A workshop that makes and installs windows -->
+    <string name="type.craft.window_construction">Fabrication de fenêtres</string>
     <string name="type.xmas_feature.market">Marché de Noël</string>
     <string name="type.xmas_feature.tree">Arbre de Noël</string>
     <string name="type.amenity.hookah_lounge">Bar à chicha</string>

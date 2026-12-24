@@ -9,7 +9,7 @@ on:
         type: string
 
 env:
-  JAVA_HOME: /usr/lib/jvm/temurin-17-jdk-amd64  # Java 17 is required for Android Gradle 8 plugin
+  JAVA_HOME: /usr/lib/jvm/temurin-21-jdk-amd64  # Java 21 is required by Android Gradle plugin lint
 
 jobs:
   android-sdk-release:
@@ -36,20 +36,21 @@ jobs:
           test -n "${{ inputs.tag }}"
           test "$(git tag --points-at HEAD)" = "${{ inputs.tag }}"
 
-      - name: Cache Boost submodule
-        uses: ./.github/actions/cache-boost
-
       - name: Parallel submodules checkout
         shell: bash
         run: git submodule update --depth 1 --init --recursive --jobs=$(($(nproc) * 20))
 
-      - name: Configure repository
-        shell: bash
-        run: ./configure.sh
-
       - name: Set up SDK
         shell: bash
         run: echo "sdk.dir=$ANDROID_SDK_ROOT" > android/local.properties
+
+      - name: Verify native libraries in the AAR are stripped
+        shell: bash
+        working-directory: android
+        run: |
+          # AGP must strip native debug symbols before publishing to Maven Central.
+          ./gradlew :sdk:bundleReleaseAar
+          bash ../.github/scripts/check-sdk-aar.sh sdk/build/outputs/aar/sdk-release.aar
 
       - name: Build and deploy the Android SDK to Maven Central
         shell: bash

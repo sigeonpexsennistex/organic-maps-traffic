@@ -5,7 +5,6 @@
 #include "indexer/feature.hpp"
 #include "indexer/feature_utils.hpp"
 #include "indexer/feature_visibility.hpp"
-#include "indexer/map_style_reader.hpp"
 #include "indexer/scales.hpp"
 
 #include "drape/hatching_decl.hpp"
@@ -57,7 +56,12 @@ std::string_view IsHatchingTerritoryChecker::GetHatch(feature::TypesHolder const
 }
 
 IsAreaPatternChecker::Stipple::Stipple()
-  : ftypes::BaseCheckerEx({{"natural", "beach"}, {"natural", "desert"}})  // natural=sand is a beach subtype
+  : ftypes::BaseCheckerEx({{"natural", "beach"},  // natural=sand is a beach subtype
+                           {"natural", "desert"}})
+{}
+
+IsAreaPatternChecker::IntermittentWater::IntermittentWater()
+  : ftypes::BaseCheckerEx({{"natural", "water", "intermittent"}, {"landuse", "basin", "intermittent"}})
 {}
 
 IsAreaPatternChecker::Speckle::Speckle() : ftypes::BaseCheckerEx({{"natural", "scree"}, {"natural", "bare_rock"}}) {}
@@ -66,7 +70,7 @@ IsAreaPatternChecker::Grid::Grid() : ftypes::BaseCheckerEx({{"landuse", "orchard
 
 std::string_view IsAreaPatternChecker::GetPattern(uint32_t type) const
 {
-  if (m_stipple(type))
+  if (m_stipple(type) || IsIntermittentWater(type))
     return dp::kStipplePattern;
   if (m_speckle(type))
     return dp::kSpecklePattern;
@@ -151,9 +155,9 @@ void CaptionDescription::Init(FeatureType & f, int8_t deviceLang, int zoomLevel,
   }
 }
 
-void Stylist::ProcessKey(FeatureType & f, drule::Key const & key)
+void Stylist::ProcessKey(FeatureType & f, drule::Key const & key, drule::RulesHolder const & rules)
 {
-  drule::BaseRule const * const dRule = m_rulesHolder.Find(key);
+  drule::BaseRule const * const dRule = rules.Find(key);
 #ifdef DEBUG
   using feature::GeomType;
   auto const geomType = f.GetGeomType();
@@ -206,16 +210,13 @@ void Stylist::ProcessKey(FeatureType & f, drule::Key const & key)
   }
 }
 
-Stylist::Stylist(FeatureType & f, uint8_t zoomLevel, int8_t deviceLang, bool forceOutdoorStyle)
-  : m_rulesHolder(forceOutdoorStyle ? drule::GetOutdoorRules() : drule::GetCurrentRules())
+Stylist::Stylist(FeatureType & f, uint8_t zoomLevel, int8_t deviceLang, MapStyle style)
 {
-  auto const style = GetStyleReader().GetCurrentStyle();
-  ASSERT(classificator::IsStyleLoaded(
-             forceOutdoorStyle ? (MapStyleIsDark(style) ? MapStyleOutdoorsDark : MapStyleOutdoorsLight) : style),
-         ("Drawing rules for the current style are not loaded", style, forceOutdoorStyle));
+  ASSERT(classificator::IsStyleLoaded(style), ("Drawing rules for the style are not loaded", style));
+  auto const & rules = drule::GetRules(style);
 
   feature::TypesHolder const types(f);
-  Classificator const & cl = forceOutdoorStyle ? GetOutdoorClassif() : classif();
+  Classificator const & cl = classif(style);
 
   uint32_t mainOverlayType = 0;
   if (types.Size() == 1)
@@ -237,6 +238,11 @@ Stylist::Stylist(FeatureType & f, uint8_t zoomLevel, int8_t deviceLang, bool for
   }
 
   auto const & hatchingChecker = IsHatchingTerritoryChecker::Instance();
+  auto const & areaPatternChecker = IsAreaPatternChecker::Instance();
+  // BG-top style groups give intermittent water drawing priority 20, permanent water 40, and
+  // ditch/drain/wastewater 50. A 25-point selection boost places intermittent water between the latter
+  // two without changing its drawing depth.
+  int constexpr kIntermittentWaterSelectionBoost = 25;
   auto const geomType = types.GetGeomType();
 
   drule::KeysT keys;
@@ -248,6 +254,10 @@ Stylist::Stylist(FeatureType & f, uint8_t zoomLevel, int8_t deviceLang, bool for
 
     for (auto & k : typeKeys)
     {
+      // The intermittent fill wins on the same feature, while separate permanent-water polygons draw above it.
+      if (types.Size() > 1 && k.m_type == drule::area && areaPatternChecker.IsIntermittentWater(t))
+        k.m_priority += kIntermittentWaterSelectionBoost;
+
       // Take overlay drules from the main type only.
       if (t == mainOverlayType || (k.m_type != drule::caption && k.m_type != drule::symbol &&
                                    k.m_type != drule::shield && k.m_type != drule::pathtext))
@@ -259,7 +269,7 @@ Stylist::Stylist(FeatureType & f, uint8_t zoomLevel, int8_t deviceLang, bool for
     }
   }
 
-  feature::FilterRulesByRuntimeSelector(f, zoomLevel, m_rulesHolder, keys);
+  feature::FilterRulesByRuntimeSelector(f, zoomLevel, rules, keys);
 
   if (keys.empty())
     return;
@@ -268,7 +278,7 @@ Stylist::Stylist(FeatureType & f, uint8_t zoomLevel, int8_t deviceLang, bool for
   drule::MakeUnique(keys);
 
   for (auto const & key : keys)
-    ProcessKey(f, key);
+    ProcessKey(f, key, rules);
 
   if (m_captionRule || m_pathtextRule)
   {
@@ -311,7 +321,7 @@ Stylist::Stylist(FeatureType & f, uint8_t zoomLevel, int8_t deviceLang, bool for
             ASSERT(addressKeys.size() == 1 && addressKeys[0].m_type == drule::caption,
                    ("building-address should contain a caption drule only"));
             ASSERT(m_houseNumberRule == nullptr, ());
-            m_houseNumberRule = m_rulesHolder.Find(addressKeys[0])->GetCaption();
+            m_houseNumberRule = rules.Find(addressKeys[0])->GetCaption();
           }
         }
       }

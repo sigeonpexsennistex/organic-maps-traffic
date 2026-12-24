@@ -16,7 +16,7 @@
 /* Choose measurement on first launch alert - choose metric system button */
 "kilometres" = "ק\"מ";
 
-/* Choose measurement on first launch alert - choose imperial system button */
+/* Imperial measurement option: 1 mile = 1609.344 m; Swedish/Norwegian "mil" = 10 km */
 "miles" = "מייל";
 
 /* Update maps later button text */
@@ -45,9 +45,6 @@
 "close" = "סגור";
 "download" = "הורדה";
 
-/* REMOVE THIS STRING AFTER REFACTORING */
-"continue_button" = "המשך";
-
 /* "Add new bookmark list" dialog title */
 "add_new_set" = "הוסף רשימה חדשה";
 
@@ -59,6 +56,9 @@
 
 /* "Bookmarks and Tracks" dialog title. Also used in iPhone home screen quick actions. */
 "bookmarks_and_tracks" = "סימניות ומסלולים";
+
+/* Add bookmark dialog - bookmark name */
+"name" = "שם";
 
 /* Editor title above street and house number, duplicates [type.building.address] in types_strings.txt */
 "address" = "כתובת";
@@ -115,7 +115,7 @@
 /* Search category sight seeings and touristic attractions; any changes should be duplicated in categories.txt @category_tourism! */
 "category_tourism" = "נקודות עיניין";
 
-/* Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! */
+/* Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! Also a bookmarks list group header when sorting by type. */
 "category_entertainment" = "בידור";
 
 /* Search category for ATMs; any changes should be duplicated in categories.txt @category_atm! */
@@ -148,7 +148,7 @@
 /* Search category for recycling; any changes should be duplicated in categories.txt @category_recycling! */
 "category_recycling" = "מיחזור";
 
-/* Search category for water; any changes should be duplicated in categories.txt @category_water! also used to sort bookmarks by type */
+/* Search category for water; any changes should be duplicated in categories.txt @category_water! Also a bookmarks list group header when sorting by type. */
 "category_water" = "מים";
 
 /* Search category for RV facilities; any changes should be duplicated in categories.txt @category_rv! */
@@ -174,11 +174,23 @@
 /* Warning message when doing search around current position */
 "unknown_current_position" = "מיקומך לא אותר עדיין";
 
-/* Subject for emailed bookmark */
-"bookmark_share_email_subject" = "היי, בדוק את הסיכה שלי במפה של Organic Maps!";
+/* Text shown before a shared "my position" link, and the email subject when sharing the current location. */
+"share_my_position" = "אני כאן ב-Organic Maps";
 
-/* Subject for emailed position */
-"my_position_share_email_subject" = "היי, בדקו את המיקום הנוכחי שלי במפה של Organic Maps!";
+/* Email subject when sharing a place. %1$@ is the place name or address. */
+"share_place_subject" = "%1$@ ב-Organic Maps";
+
+/* Email subject when sharing a place that has no name or address. */
+"share_place_subject_default" = "מקום ב-Organic Maps";
+
+/* Shared email link text; opens the shared place in Organic Maps or in a web browser. */
+"share_open_in_om_or_browser" = "פתיחה ב-Organic Maps או בדפדפן";
+
+/* Shared email link text; leads to the Organic Maps download page. */
+"share_get_om" = "קבלו את Organic Maps";
+
+/* Title for the "Open in Another App" button on the PlacePage; also shared email link text: opens the shared place in another (geo:) maps app. */
+"open_in_app" = "פתח באפליקציה אחרת";
 
 /* Share by email button text, also used in editor and About. */
 "email" = "דוא\"ל";
@@ -192,9 +204,16 @@
 /* Title for tracks category in bookmarks manager */
 "tracks_title" = "מסלולים";
 
+/* Title for the section of imported polygon areas (zones or regions) in a bookmark list */
+"areas_title" = "אזורים";
+
+/* Placeholder for an imported polygon area without a name. */
+"unnamed_area" = "ללא שם";
+
 /* Length of track in cell that describes route */
 "length" = "אורך";
 "share_my_location" = "שיתוף מיקום שלי";
+"prefs_group_network" = "רשת";
 "prefs_group_route" = "ניווט";
 
 /* Setting name which enables or disables zoom buttons on the map screen. */
@@ -251,8 +270,14 @@
 /* Settings «Navigation» category: «Voice language» footer */
 "pref_tts_download_voices_description" = "כדי להוריד קול באיכות גבוהה יותר, פתח את אפליקציית ההגדרות ועבור אל נגישות → VoiceOver → דיבור → קול.";
 
-/* Settings «Route» category: «Test Voice Directions» title */
-"pref_tts_test_voice_title" = "בדיקת הנחיות קוליות (TTS, טקסט לדיבור)";
+/* Header above Apple's group of novelty text-to-speech voices (Bells, Bubbles, Zarvox...), shown after the regional voice sections and Eloquence group. Use Apple's term for this group from Settings > Accessibility > VoiceOver > Speech. */
+"pref_tts_voice_group_novelty" = "Novelty";
+
+/* Accessibility label of the button that plays a sample of a text-to-speech voice. */
+"pref_tts_voice_preview_play" = "Play sample";
+
+/* Accessibility label of the button that stops the sample of a text-to-speech voice being played. */
+"pref_tts_voice_preview_stop" = "Stop sample";
 "pref_map_auto_zoom" = "זום אוטומטי";
 "placepage_distance" = "מרחק";
 "search_show_on_map" = "הראה במפה";
@@ -373,9 +398,6 @@
 /* blue gray color */
 "blue_gray" = "כחול אפרפר";
 
-/* place preview title */
-"info" = "מידע";
-
 /* Prints version number in About dialog */
 "version" = "Organic Maps גרסה: %@";
 
@@ -387,9 +409,6 @@
 
 /* Settings "Appearance" category: "Dark" title, should be consistent with the pref_appearance_title translation. */
 "pref_appearance_dark" = "כהה";
-
-/* Title for "Other" section in TTS settings. */
-"pref_tts_other_section_title" = "אחר";
 
 /* Tex label above the Donate button */
 "donate_description" = "העניקו במתנה מפות חינמיות וללא פרסומות למיליוני משתמשים!";
@@ -408,9 +427,6 @@
 
 /* Alert title */
 "email_error_title" = "שגיאה בשליחת דוא\"ל";
-
-/* Settings item title */
-"pref_calibration_title" = "כיול המצפן";
 
 /* Downloaded maps category */
 "downloader_available_maps" = "מפות זמינות";
@@ -509,6 +525,8 @@
 "twentyfour_seven" = "24/7";
 "day_off_today" = "סגור היום";
 "day_off" = "סגור";
+"midnight" = "חצות";
+"noon" = "צהריים";
 "today" = "היום";
 "opens_in" = "נפתח עוד %@";
 "closes_in" = "נסגר עוד %@";
@@ -535,7 +553,6 @@
 
 /* login text field */
 "email_or_username" = "דוא\"ל או שם משתמש";
-"level" = "קומה";
 "downloader_delete_map_dialog" = "כל העריכות שלך במפה יימחקו יחד עם המפה.";
 "downloader_update_maps" = "עדכן מפות";
 "downloader_search_field_hint" = "חפש מפה";
@@ -586,15 +603,22 @@
 
 /* abbreviation for kilometers per hour */
 "kilometers_per_hour" = "קמ״ש";
-"miles_per_hour" = "מייל לשעה";
-"hour" = "ש׳";
-"minute" = "ד׳";
-"day" = "י";
-"second" = "ש׳׳";
-"placepage_more_button" = "עוד";
 
-/* A disable button text in the explanation dialog that opens hotel details page on Kayak website. */
-"placepage_edit_bookmark_button" = "ערוך סימניה";
+/* Short label for miles per hour (1 mile = 1609.344 m), placed after a number; e.g. mph or mi/h */
+"miles_per_hour" = "מייל לשעה";
+
+/* Short label for hours (time unit), placed after a number */
+"hour" = "שע׳";
+
+/* Short label for minutes (time unit), placed after a number */
+"minute" = "דק׳";
+
+/* Short label for days (time unit), placed after a number */
+"day" = "י׳";
+
+/* Short label for seconds (time unit), placed after a number */
+"second" = "שנ׳";
+"placepage_more_button" = "עוד";
 "placepage_personal_notes_hint" = "הערות אישיות (טקסט או HTML)";
 "editor_comment_hint" = "תגובה…";
 "editor_reset_edits_message" = "למחוק את כל השינויים המקומיים?";
@@ -639,11 +663,13 @@
 "traffic_data_unavailable" = "מידע על עומס תנועה לא זמין.";
 "enable_logging" = "הפעל logging";
 "transliteration_title" = "תעתיק לאותיות לטיניות";
-"planning_route_manage_route" = "ניהול מסלול";
-"button_plan" = "תכנון";
 "placepage_remove_stop" = "הסר עצירה";
-"placepage_add_stop" = "הוסף עצירה";
-"saved" = "נשמר";
+
+/* Keep it short: route planner button below the destination, PlacePage button, search field hint and full-screen map point picker title shown while choosing another destination. The picked place becomes the new destination, the previous one becomes a stop. */
+"route_add_destination" = "הוספת יעד";
+
+/* Keep it short: PlacePage button, search field hint and full-screen map point picker title shown while choosing a new intermediate stop of a route. */
+"placepage_add_stop" = "הוספת עצירה";
 "error_enter_correct_name" = "נא להזין שם תקין";
 "bookmark_lists" = "רשימות";
 
@@ -661,6 +687,9 @@
 "bookmarks_error_title_list_name_already_taken" = "השם הזה כבר תפוס";
 "profile" = "פרופיל OpenStreetMap";
 "restore" = "שחזור";
+
+/* Settings privacy group in settings screen */
+"privacy" = "פרטיות";
 "privacy_policy" = "מדיניות פרטיות";
 "terms_of_use" = "תנאי שימוש";
 
@@ -672,6 +701,8 @@
 
 /* Map layers menu: toggle button for the satellite imagery layer */
 "button_layer_satellite" = "לוויין";
+
+/* Subway map layer button; also the spoken name of the subway (metro, underground) transport type, read by screen readers before a line number on transit line badges. */
 "button_layer_subway" = "רכבת תחתית";
 "layers_title" = "סגנונות ושכבות מפה";
 
@@ -713,7 +744,25 @@
 "show_to_the_right" = "הצג מימין";
 "show_at_the_bottom" = "הצג בתחתית";
 "enable_logging_warning_message" = "הפעל אפשרות זו כדי לתעד ובאופן ידני לשלוח אלינו פרטים דיאגנוסטיים על הבעיה שלך בעזרת הכפתור \"דווח על באג\" בתפריט עזרה. הפרטים עשויים לכלול מידע על מיקום.";
+
+/* Driving profile in routing options settings. */
+"routing_options_driving" = "נהיגה";
+
+/* Cycling profile in routing options settings. */
+"routing_options_cycling" = "רכיבה על אופניים";
+
+/* Walking profile in routing options settings; also the label of a walking leg in transit route details. */
+"routing_options_walking" = "הליכה";
+
+/* Section heading for routing settings shared by every routing mode. */
+"routing_options_all_modes" = "כל אמצעי התחבורה";
 "driving_options_title" = "אפשרויות מסלול";
+
+/* Routing setting that automatically reorders intermediate stops */
+"route_optimization" = "מיטוב המסלול";
+
+/* Explains that route optimization automatically reorders intermediate stops */
+"route_optimization_description" = "מסדר מחדש באופן אוטומטי את תחנות הביניים כדי ליצור מסלול יעיל יותר.";
 
 /* Recommended length for CarPlay and Android Auto is around 25-27 characters */
 "avoid_tolls" = "הימנע מכבישי אגרה";
@@ -723,11 +772,15 @@
 
 /* Recommended length for CarPlay and Android Auto is around 25-27 characters */
 "avoid_ferry" = "הימנע ממעבורות";
+
+/* Walking routing option to avoid paths mapped as difficult, expert, or hard to see. */
+"avoid_difficult_trails" = "הימנע משבילים קשים";
+
+/* Routing option to avoid stairs on walking and cycling routes */
+"avoid_steps" = "הימנע ממדרגות";
 "avoid_motorways" = "הימנע מכבישים מהירים";
 "unable_to_calc_alert_title" = "לא ניתן לחשב מסלול";
 "unable_to_calc_alert_subtitle" = "לא נמצא מסלול. ייתכן כי זה נגרם מאפשרויות המסלול שלך או ממידע לא שלם של OpenStreetMap. נא לשנות אפשרויות מסלול ולנסות שנית.";
-"define_to_avoid_btn" = "הגדר כבישים להימנע מהם";
-"change_driving_options_btn" = "אפשרויות מסלול מופעלות";
 "toll_road" = "כביש אגרה";
 "unpaved_road" = "דרך לא סלולה";
 "ferry_crossing" = "מעבורת";
@@ -773,9 +826,6 @@
 /* Failed planning route message in navigation view */
 "routing_planning_error" = "תכנון המסלול נכשל";
 
-/* Arrive routing message in navigation view */
-"routing_arrive" = "שעת הגעה: %@";
-
 /* Text for routing::RouterResultCode::FileTooOld dialog. */
 "dialog_routing_download_and_update_maps" = "הורד ועדכן את כל המפות בדרך כדי לחשב מסלול.";
 "editor_done_dialog_1" = "שינית את מפת העולם! זה לא חייב להיות סוד, אפשר לספר לחברים ולערוך אותה ביחד.";
@@ -800,7 +850,6 @@
 "please_note" = "לתשומת לבך";
 "migration_download_error_dialog" = "שגיאת הורדה";
 "editor_add_select_category" = "בחר קטגוריה";
-"editor_add_select_category_popular_subtitle" = "פופולארי";
 "editor_add_select_category_all_subtitle" = "כל הקטגוריות";
 "whatsnew_editor_message_1" = "הוספת מקומות חדשים למפה, ועריכת מקומות קיימים ישירות מהאפליקציה.";
 "dialog_incorrect_feature_position" = "שנה מיקום";
@@ -822,29 +871,18 @@
 "location_services_disabled_on_device_3" = "3. בחר שירותי מיקום";
 "location_services_disabled_on_device_4" = "4. הפעל את שירותי המיקום";
 "location_services_disabled_on_device_additional_message" = "או המשך להשתמש ב-Organic Maps ללא מיקום";
-"book_button" = "הזמנה";
 "placepage_call_button" = "התקשר";
 "placepage_bookmark_name_hint" = "שם סימניה";
 "placepage_delete_bookmark_button" = "מחק סימניה";
 "editor_edits_sent_message" = "ההערה שלך תישלח אל OpenStreetMap";
 "text_more_button" = "…עוד";
 "refresh" = "עדכן";
-
-/* iOS dialog for the case when recent track recording is on and the app comes back from background */
-"recent_track_background_dialog_title" = "להשבית הקלטה של המסלול האחרון שלך?";
-"off_recent_track_background_button" = "השבת";
-
-/* For sharing via SMS and so on */
-"sharing_call_action_look" = "בדקו";
-"recent_track_background_dialog_message" = "האפליקצייה Organic Maps משתמשת במיקום שלך ברקע כדי להקליט את המסלול האחרון שלך.";
 "general_settings" = "הגדרות כלליות";
 
 /* "traffic" as in road congestion */
 "traffic_update_app_message" = "כדי להציג מידע על עומס תנועה, יש לעדכן את האפליקצייה.";
 "log_file_size" = "גודל קובץ יומן: %@";
-"planning_route_remove_title" = "גרור לכאן כדי להסיר";
 "placepage_replace_stop" = "החלף תחנה";
-"start_from_my_position" = "התחל מ-";
 
 /* For iOS message 'alert_reauth_message' should be splitted in two parts: message + link. Here's first part */
 "alert_reauth_message_ios" = "התחבר ל-OpenStreetMap כדי להעלות אוטומטית את כל עריכות המפה שלך. למידע נוסף";
@@ -864,15 +902,8 @@
 "popular_place" = "פופולארי";
 "hide_from_map" = "הסתר מהמפה";
 "tags_loading_error_subtitle" = "אירעה שגיאה בטעינת התגיות, נא לנסות שנית";
-
-/* Position of the name label on the map relative to the bookmark pin (on the right) */
-"right" = "ימין";
-
-/* Position of the name label on the map relative to the bookmark pin (at the bottom) */
-"bottom" = "תחתית";
 "trip_start" = "נצא לדרך";
 "pick_destination" = "יעד";
-"follow_my_position" = "מרכוז";
 "search_results" = "תוצאות חיפוש";
 "then_turn" = "אז";
 "redirect_route_alert" = "האם ברצונך לבנות את המסלול מחדש?";
@@ -918,19 +949,26 @@
 "medicine" = "רפואה";
 "search_in_the_list" = "חפש ברשימה";
 "religious_places" = "מקומות דת";
+
+/* Button that starts multi-selection in a bookmark list. */
+"select" = "בחר";
+
+/* Action that selects every bookmark and track in a bookmark list. */
+"select_all" = "בחר הכול";
+
+/* Action that clears the multi-selection in a bookmark list. */
+"deselect_all" = "בטל בחירה";
 "transit_not_found" = "ניווט ברכבת תחתית עוד לא זמין באזור זה";
 "dialog_pedestrian_route_is_long_header" = "מסלול רכבת תחתית לא נמצא";
 "dialog_pedestrian_route_is_long_message" = "נא לבחור נקודת התחלה או סוף קרובה יותר לתחנת רכבת תחתית";
-"button_layer_isolines" = "קווי מתאר";
-"isolines_activation_error_dialog" = "כדי להפעיל קווי מתאר יש להוריד את המפה לאזור זה";
-"isolines_location_error_dialog" = "קווי מתאר עוד לא זמינים לאזור זה";
+
+/* Layers menu: label of the 3D terrain layer button */
+"button_layer_terrain" = "תבליט בתלת-מימד";
+"isolines_location_error_dialog" = "עדכן את האזור הזה כדי לראות קווי מתאר";
 "elevation_profile_ascent" = "עלייה";
 "elevation_profile_descent" = "ירידה";
 "elevation_profile_min_elevation" = "מינ' גובה";
 "elevation_profile_max_elevation" = "מקס' גובה";
-
-/* Displayed in the elevation profile chart while track recording has fewer than two points. */
-"elevation_profile_placeholder" = "התחילו לנוע כדי לראות את פרופיל הגובה";
 "isolines_toast_zooms_1_10" = "התקרב כדי לחקור קווי מתאר";
 "downloader_loading_ios" = "מוריד";
 
@@ -995,11 +1033,14 @@
 "bookmarks_export" = "ייצא את כל הסימניות והרצועות";
 "drive_through" = "דרייב ת'רו";
 
+/* Accessibility text for the zoom-in button on the map and visible title for the CarPlay dashboard button. Keep it short. */
+"zoom_in" = "להתקרב";
+
+/* Accessibility text for the zoom-out button on the map and visible title for the CarPlay dashboard button. Keep it short. */
+"zoom_out" = "להתרחק";
+
 /* Restaurant or other food place's menu URL field in the Editor */
 "website_menu" = "קישור לתפריט";
-
-/* Title for the "Open in Another App" button on the PlacePage. */
-"open_in_app" = "פתח באפליקציה אחרת";
 
 /* To indicate if the place proposed self service… */
 "self_service" = "שירות עצמי";
@@ -1015,11 +1056,9 @@
 
 /* Message for the toast when saving the track recording is finished but nothing to save. */
 "track_recording_toast_nothing_to_save" = "המסלול ריק - אין מה לשמור";
-"edit_track" = "עריכת מסלול";
-"elevation_profile_diff_level" = "רמת קושי";
-"elevation_profile_diff_level_easy" = "קל";
-"elevation_profile_diff_level_moderate" = "מתון";
-"elevation_profile_diff_level_hard" = "קשה";
+
+/* Title of the screen editing an imported polygon area (zone or region) of a bookmark list */
+"edit_area" = "עריכת אזור";
 "downloader_updating_ios" = "מעדכן";
 
 /* Autoupdate dialog on start */
@@ -1040,6 +1079,12 @@
 /* The track deletion confirmaion alert message. */
 "placepage_delete_track_confirmation_alert_message" = "האם אתה בטוח שברצונך למחוק את הרצועה הזו?";
 
+/* Confirmation alert title when deleting an ongoing track recording. */
+"placepage_delete_track_recording_confirmation_alert_title" = "למחוק את הקלטת המסלול הזו?";
+
+/* Button that dismisses the deletion alert and keeps the track recording running. */
+"continue_track_recording" = "המשך הקלטה";
+
 /* Placeholder for track name input on track edit screen */
 "placepage_track_name_hint" = "שם המסלול";
 
@@ -1051,6 +1096,18 @@
 
 /* Text for the editing the Track's color button. */
 "change_color" = "שנה צבע";
+
+/* Text for the hiding track. */
+"hide_track" = "הסתר מסלול";
+
+/* Text for the showing track. */
+"show_track" = "הצג מסלול";
+
+/* Button or menu item that hides an imported polygon area (zone or region) of a bookmark list on the map */
+"hide_area" = "הסתר אזור";
+
+/* Button or menu item that shows a hidden imported polygon area (zone or region) of a bookmark list on the map */
+"show_area" = "הצג אזור";
 
 /* Main screen title "Map" displayed in the navigation back button's menu. */
 "map" = "מפה";
@@ -1070,8 +1127,8 @@
 /* Message for the "iCloud is Disabled" alert. */
 "icloud_disabled_message" = "אנא הפעל את iCloud בהגדרות המכשיר שלך כדי להשתמש בתכונה זו.";
 
-/* Title for the "Enable iCloud Syncronization" alert's "Enable" action button. */
-"enable" = "לְאַפשֵׁר";
+/* Action button that enables a disabled feature, such as iCloud synchronization or location services. */
+"enable" = "הפעל";
 
 /* Title for the "Enable iCloud Syncronization" alert's "Backup" action button. */
 "backup" = "גיבוי";
@@ -1132,11 +1189,11 @@
 /* abbreviation for kilometers */
 "km" = "ק״מ";
 
-/* abbreviation for mile(s) */
+/* Short label for miles (length unit, 1 mi = 1609.344 m), placed after a number */
 "mi" = "מייל";
 
-/* A unit of measure */
-"ft" = "רגל";
+/* Short label for feet (1 ft = 0.3048 m), after numbers; local abbreviations and uninflected unit names are allowed */
+"ft" = "ft";
 
 /* Toast text when the maps version should be updated to display the OSM hiking and cycling routes */
 "routes_update_maps_text" = "כדי להציג מסלולים, יש לעדכן את המפות.";
@@ -1167,3 +1224,60 @@
 
 /* Toast message shown when track colors are changed in category settings */
 "toast_tracks_color_changed" = "צבע המסלולים שונה";
+
+/* Accessibility label of the icon-only button beside the search field, shown while choosing or replacing a route point; it opens a full-screen map picker with a crosshair */
+"choose_on_map" = "בחר במפה";
+
+/* Search field hint and full-screen map point picker title shown while choosing the starting point of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"choose_start_location" = "נקודת התחלה";
+
+/* Search field hint and full-screen map point picker title shown while choosing the destination of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"choose_destination" = "יעד";
+
+/* Search field hint and full-screen map point picker title shown while replacing the already set starting point of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"change_start_location" = "שינוי ההתחלה";
+
+/* Search field hint and full-screen map point picker title shown while replacing the already set destination of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"change_destination" = "שינוי היעד";
+
+/* Search field hint and full-screen map point picker title shown while replacing an already added intermediate stop of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"change_stop_along_route" = "שינוי העצירה";
+
+/* Toast shown when the user tries to add one more intermediate stop to a route that already holds the maximum allowed number */
+"routing_max_stops_reached" = "המספר המרבי של העצירות הושג";
+
+/* Toast shown when saving a planned route as a bookmark track fails */
+"routing_save_route_error" = "לא ניתן לשמור את הנתיב כמסלול";
+
+/* Hint under the title of the full-screen route point picker: a crosshair stays fixed in the centre of the screen while the user moves the map under it */
+"choose_point_on_map_hint" = "הזז את המפה ושנה את רמת הזום כדי למקם את הצלב";
+
+/* Accessibility label for the button that reverses the complete planned route, including intermediate stops. */
+"reverse_route" = "הפוך את המסלול";
+
+/* Error message in Editor when a user enters an invalid floor (level) of a place */
+"error_enter_correct_level" = "הזן מספר קומה תקין";
+
+/* Hint for the floor (level) field in the place editor. In OpenStreetMap the ground floor is level 0, basements are negative */
+"editor_level" = "קומה (קומת הקרקע היא 0)";
+
+/* Start navigation along the selected track. */
+"navigate_track" = "ניווט";
+
+/* Route planner label for the selected entry point on an unnamed track. */
+"navigate_track_entry" = "נקודה שנבחרה";
+
+/* Destination when following a track backwards to the start of a section after a gap. */
+"navigate_track_section_start" = "תחילת המקטע";
+
+/* Destination when following a track forwards to the end of a section before a gap. */
+"navigate_track_section_finish" = "סוף המקטע";
+
+/* Track start point label. */
+"navigate_track_start" = "תחילת המסלול";
+
+/* Track finish point label. */
+"navigate_track_finish" = "סוף המסלול";
+
+/* Error when the selected connected track section has no geometry left in the requested direction. */
+"track_no_remaining_geometry" = "לא נותר מסלול בכיוון הזה. יש לבחור נקודה אחרת.";

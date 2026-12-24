@@ -4,7 +4,7 @@
 #include "app/organicmaps/sdk/bookmarks/data/Metadata.hpp"
 #include "app/organicmaps/sdk/bookmarks/data/Track.hpp"
 #include "app/organicmaps/sdk/core/jni_helper.hpp"
-#include "app/organicmaps/sdk/routing/RoutePointInfo.hpp"
+#include "app/organicmaps/sdk/routing/RoutingJni.hpp"
 
 #include "map/elevation_info.hpp"
 #include "map/place_page_info.hpp"
@@ -72,13 +72,15 @@ jobject CreateMapObject(JNIEnv * env, place_page::Info const & info, int mapObje
   return mapObject;
 }
 
-jobject CreateMapObject(JNIEnv * env, place_page::Info const & info)
+static jobject CreateMapObjectImpl(JNIEnv * env, place_page::Info const & info)
 {
-  jni::TScopedLocalObjectArrayRef jrawTypes(env, jni::ToJavaStringArray(env, info.GetRawTypes()));
+  using namespace jni;
 
-  jni::TScopedLocalRef routingPointInfo(env, nullptr);
+  TScopedLocalObjectArrayRef jrawTypes(env, ToJavaStringArray(env, info.GetRawTypes()));
+
+  TScopedLocalRef routingPointInfo(env, nullptr);
   if (info.IsRoutePoint())
-    routingPointInfo.reset(CreateRoutePointInfo(env, info));
+    routingPointInfo.reset(routing_jni::CreateRoutePointInfo(env, info));
 
   if (info.IsBookmark())
     return CreateBookmark(env, info, jrawTypes, routingPointInfo);
@@ -105,4 +107,14 @@ jobject CreateMapObject(JNIEnv * env, place_page::Info const & info)
 
   return CreateMapObject(env, info, kPoi, ll.m_lat, ll.m_lon, true /* parseMeta */, false /* parseApi */,
                          routingPointInfo.get(), jrawTypes.get());
+}
+
+jobject CreateMapObject(JNIEnv * env, place_page::Info const & info)
+{
+  jobject const mapObject = CreateMapObjectImpl(env, info);
+  static jfieldID const previewSubtitleId = env->GetFieldID(g_mapObjectClazz, "mPreviewSubtitle", "Ljava/lang/String;");
+  jni::TScopedLocalRef const previewSubtitle(env,
+                                             jni::ToJavaStringWithSupplementalCharsFix(env, info.GetPreviewSubtitle()));
+  env->SetObjectField(mapObject, previewSubtitleId, previewSubtitle.get());
+  return mapObject;
 }

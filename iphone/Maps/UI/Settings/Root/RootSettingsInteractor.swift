@@ -125,7 +125,6 @@ final class RootSettingsInteractor {
                       bookmarksTextPlacement: settings.bookmarksTextPlacement(),
                       largeFontSize: settings.largeFontSize(),
                       transliteration: settings.transliteration(),
-                      compassCalibrationEnabled: settings.compassCalibrationEnabled(),
                       theme: settings.theme(),
                       iCloudSynchronizationEnabled: settings.iCLoudSynchronizationEnabled(),
                       iCloudSynchronizationState: iCloudSynchronizationState,
@@ -155,8 +154,6 @@ final class RootSettingsInteractor {
       settings.setLargeFontSize(enabled)
     case .transliteration:
       settings.setTransliteration(enabled)
-    case .compassCalibration:
-      settings.setCompassCalibrationEnabled(enabled)
     case .iCloud:
       settings.setICLoudSynchronizationEnabled(enabled)
     case .logging:
@@ -211,7 +208,7 @@ extension RootSettingsInteractor: SettingsViewControllerInteractor {
       loadSettings()
     case .willAppear:
       reloadSettings()
-    case .didAppear:
+    case .didAppear, .didRequestHighlight:
       highlightInAppFeature()
     case .didSelect(let setting):
       select(setting)
@@ -227,6 +224,10 @@ extension RootSettingsInteractor: SettingsViewControllerInteractor {
   }
 
   private func select(_ setting: RootSettings) {
+    if setting == .routingOptions {
+      presenter?.presentRoutingProfiles()
+      return
+    }
     if setting == .buildings3D, !isBuildings3DEditable {
       set(setting, enabled: false)
       return

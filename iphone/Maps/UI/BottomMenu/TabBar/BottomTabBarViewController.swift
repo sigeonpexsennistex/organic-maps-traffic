@@ -32,12 +32,8 @@ class BottomTabBarViewController: UIViewController {
     presenter.viewWillAppear()
   }
 
-  func updateAboutButtonIcon(isCrowdfunding: Bool) {
-    if isCrowdfunding {
-      helpButton.setImage(UIImage(resource: .icCrowdfunding), for: .normal)
-      return
-    }
-    helpButton.setImage(UIImage(resource: Settings.isNY() ? .icChristmasTree : .logo), for: .normal)
+  func updateAboutButtonIcon(_ icon: ImageResource) {
+    helpButton.setImage(UIImage(resource: icon), for: .normal)
     updateBadge()
   }
 
@@ -77,7 +73,7 @@ class BottomTabBarViewController: UIViewController {
                           height: avaliableArea.height)
     let alpha: CGFloat = isHidden ? 0 : 1
     if animated {
-      UIView.animate(withDuration: kDefaultAnimationDuration,
+      UIView.animate(withDuration: AppConstants.defaultAnimationDuration,
                      delay: 0,
                      options: [.beginFromCurrentState],
                      animations: {

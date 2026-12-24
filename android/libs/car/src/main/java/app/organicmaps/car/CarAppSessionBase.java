@@ -2,6 +2,7 @@ package app.organicmaps.car;
 
 import android.content.Intent;
 import android.content.res.Configuration;
+import android.location.Location;
 import androidx.annotation.CallSuper;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -10,13 +11,18 @@ import androidx.car.app.ScreenManager;
 import androidx.car.app.Session;
 import androidx.car.app.SessionInfo;
 import androidx.lifecycle.DefaultLifecycleObserver;
+import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.LifecycleOwner;
+import app.organicmaps.car.screens.ErrorScreen;
 import app.organicmaps.car.screens.NavigationScreen;
 import app.organicmaps.car.screens.PlaceScreen;
 import app.organicmaps.car.screens.download.DownloadMapsScreen;
 import app.organicmaps.car.util.CurrentCountryChangedListener;
+import app.organicmaps.car.util.IntentUtils;
 import app.organicmaps.car.util.ThemeUtils;
+import app.organicmaps.car.util.UserActionRequired;
 import app.organicmaps.sdk.Framework;
+import app.organicmaps.sdk.MapsReadiness;
 import app.organicmaps.sdk.OrganicMaps;
 import app.organicmaps.sdk.PlacePageActivationListener;
 import app.organicmaps.sdk.bookmarks.data.MapObject;
@@ -25,11 +31,16 @@ import app.organicmaps.sdk.car.renderer.Renderer;
 import app.organicmaps.sdk.car.renderer.RendererFactory;
 import app.organicmaps.sdk.car.screens.BaseMapScreen;
 import app.organicmaps.sdk.display.DisplayManager;
+import app.organicmaps.sdk.location.LocationListener;
 import app.organicmaps.sdk.location.LocationState;
 import app.organicmaps.sdk.location.LocationUtils;
 import app.organicmaps.sdk.routing.RoutingController;
+import app.organicmaps.sdk.util.StringUtils;
 import app.organicmaps.sdk.util.log.Logger;
 import app.organicmaps.sdk.widget.placepage.PlacePageData;
+import java.util.ArrayDeque;
+import java.util.Objects;
+import java.util.Queue;
 
 public abstract class CarAppSessionBase
     extends Session implements DefaultLifecycleObserver, LocationState.ModeChangeListener, PlacePageActivationListener
@@ -39,8 +50,10 @@ public abstract class CarAppSessionBase
 
   @NonNull
   protected final OrganicMaps mOrganicMapsContext;
-  @Nullable
+  @NonNull
   protected final SessionInfo mSessionInfo;
+  @NonNull
+  protected final DisplayManager mDisplayManager;
   protected final boolean mIsDebug;
   @NonNull
   protected final ScreenManager mScreenManager;
@@ -52,19 +65,39 @@ public abstract class CarAppSessionBase
   @SuppressWarnings("NotNullFieldNotInitialized")
   @NonNull
   protected CarSensorsManager mSensorsManager;
-  @Nullable
-  protected DisplayManager mDisplayManager;
 
-  public CarAppSessionBase(@NonNull OrganicMaps organicMapsContext, @Nullable SessionInfo sessionInfo, boolean isDebug)
+  @NonNull
+  private final LocationListener mSpeedLocationListener = this::updateSpeed;
+  private boolean mSpeedLimitSignTypeInitialized;
+  @NonNull
+  private final MapsReadiness mMapsReadiness;
+  private final Queue<Intent> mPendingIntents = new ArrayDeque<>();
+  @Nullable
+  private MapObject mPendingPlace;
+  @NonNull
+  private final Runnable mCarDisplayWhenReady = this::onCarDisplayReady;
+  @NonNull
+  private final Runnable mIntentWhenReady = this::processPendingIntents;
+  @NonNull
+  private final Runnable mPlaceWhenReady = this::showPendingPlace;
+  @NonNull
+  private final RoutingController.NavigationStateListener mNavigationStateListener =
+      active -> onNavigationStateChanged();
+
+  public CarAppSessionBase(@NonNull OrganicMaps organicMapsContext, @NonNull DisplayManager displayManager,
+                           @NonNull SessionInfo sessionInfo, boolean isDebug)
   {
     mOrganicMapsContext = organicMapsContext;
+    mMapsReadiness = organicMapsContext.getMapsReadiness();
     mSessionInfo = sessionInfo;
+    mDisplayManager = displayManager;
     mIsDebug = isDebug;
     mScreenManager = getCarContext().getCarService(ScreenManager.class);
     mCurrentCountryChangedListener = new CurrentCountryChangedListener();
     getLifecycle().addObserver(this);
   }
 
+  @CallSuper
   @Override
   public void onCreate(@NonNull LifecycleOwner owner)
   {
@@ -73,56 +106,87 @@ public abstract class CarAppSessionBase
         RendererFactory.create(getCarContext(), mDisplayManager, mOrganicMapsContext.getLocationHelper(), owner);
     mSensorsManager = new CarSensorsManager(getCarContext(), mOrganicMapsContext.getSensorHelper(),
                                             mOrganicMapsContext.getLocationHelper());
+    RoutingController.get().addNavigationStateListener(mNavigationStateListener);
   }
 
+  @CallSuper
+  @Override
+  public void onDestroy(@NonNull LifecycleOwner owner)
+  {
+    RoutingController.get().removeNavigationStateListener(mNavigationStateListener);
+  }
+
+  @CallSuper
   @Override
   public void onCarConfigurationChanged(@NonNull Configuration newConfiguration)
   {
     Logger.d(TAG, "New configuration: " + newConfiguration);
-
-    if (mSurfaceRenderer.isRenderingActive())
-    {
-      ThemeUtils.update(getCarContext());
-      mScreenManager.getTop().invalidate();
-    }
+    if (mDisplayManager.isCarDisplayUsed())
+      ThemeUtils.update(getCarContext(), mSurfaceRenderer.isRenderingActive());
   }
 
   @NonNull
   @Override
-  public Screen onCreateScreen(@NonNull Intent intent)
+  public final Screen onCreateScreen(@NonNull Intent intent)
   {
     Logger.d(TAG);
 
     Logger.i(TAG, "Session info: " + mSessionInfo);
     Logger.i(TAG, "API Level: " + getCarContext().getCarAppApiLevel());
-    if (mSessionInfo != null)
-      Logger.i(TAG, "Supported templates: " + mSessionInfo.getSupportedTemplates(getCarContext().getCarAppApiLevel()));
+    Logger.i(TAG, "Supported templates: " + mSessionInfo.getSupportedTemplates(getCarContext().getCarAppApiLevel()));
     Logger.i(TAG, "Host info: " + getCarContext().getHostInfo());
     Logger.i(TAG, "Car configuration: " + getCarContext().getResources().getConfiguration());
 
     return prepareScreens();
   }
 
+  @Override
+  public final void onNewIntent(@NonNull Intent intent)
+  {
+    Logger.d(TAG, intent.toString());
+    mPendingIntents.add(intent);
+    if (isStarted())
+      mMapsReadiness.runWhenReady(mIntentWhenReady);
+  }
+
+  private void processPendingIntents()
+  {
+    // Preserve host delivery order, including intents received while stopped or maps are loading.
+    while (isStarted() && !mPendingIntents.isEmpty())
+    {
+      final Intent intent = mPendingIntents.remove();
+      IntentUtils.processIntent(getCarContext(), mOrganicMapsContext, mSurfaceRenderer, mDisplayManager, intent);
+    }
+  }
+
   @CallSuper
   @Override
   public void onStart(@NonNull LifecycleOwner owner)
   {
+    // A display handoff can call onStart() while the car host has stopped the Session.
+    if (!isStarted())
+      return;
+
     Logger.d(TAG);
-    if (isCarScreenUsed())
+    mSpeedLimitSignTypeInitialized = false;
+    updateSpeed(mOrganicMapsContext.getLocationHelper().getSavedLocation());
+    mOrganicMapsContext.getLocationHelper().addListener(mSpeedLocationListener);
+    if (mDisplayManager.isCarDisplayUsed())
     {
       LocationState.nativeSetListener(this);
       Framework.nativePlacePageActivationListener(this);
-      mCurrentCountryChangedListener.onStart(getCarContext(), mOrganicMapsContext);
     }
 
     if (LocationUtils.checkFineLocationPermission(getCarContext()))
       mSensorsManager.onStart();
 
-    if (isCarScreenUsed())
+    if (mDisplayManager.isCarDisplayUsed())
     {
-      ThemeUtils.update(getCarContext());
-      onRestoreRoute();
+      ThemeUtils.update(getCarContext(), mSurfaceRenderer.isRenderingActive());
+      mMapsReadiness.runWhenReady(mCarDisplayWhenReady);
     }
+    if (!mPendingIntents.isEmpty())
+      mMapsReadiness.runWhenReady(mIntentWhenReady);
   }
 
   @CallSuper
@@ -130,10 +194,18 @@ public abstract class CarAppSessionBase
   public void onStop(@NonNull LifecycleOwner owner)
   {
     Logger.d(TAG);
+    mMapsReadiness.cancel(mCarDisplayWhenReady);
+    // A display handoff keeps the host Session started, so its queued intents still run once maps load.
+    if (!isStarted())
+      mMapsReadiness.cancel(mIntentWhenReady);
+    mMapsReadiness.cancel(mPlaceWhenReady);
+    mPendingPlace = null;
+
+    mOrganicMapsContext.getLocationHelper().removeListener(mSpeedLocationListener);
 
     mSensorsManager.onStop();
 
-    if (isCarScreenUsed())
+    if (mDisplayManager.isCarDisplayUsed())
     {
       LocationState.nativeRemoveListener();
       Framework.nativeRemovePlacePageActivationListener(this);
@@ -142,12 +214,45 @@ public abstract class CarAppSessionBase
     mCurrentCountryChangedListener.onStop();
   }
 
+  private void onCarDisplayReady()
+  {
+    if (!canShowCarScreen())
+      return;
+
+    // Downloaded regions look missing to the download prompt until maps are registered.
+    mCurrentCountryChangedListener.onStart(getCarContext(), mOrganicMapsContext);
+    onRestoreRoute();
+  }
+
+  private boolean isStarted()
+  {
+    return getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.STARTED);
+  }
+
+  private boolean canShowCarScreen()
+  {
+    // Display ownership can change before the handoff callback runs.
+    return isStarted() && mDisplayManager.isCarDisplayUsed();
+  }
+
+  @NonNull
   protected abstract Screen prepareScreens();
 
-  protected abstract boolean isCarScreenUsed();
+  private void updateSpeed(@Nullable Location location)
+  {
+    if (location != null && !mSpeedLimitSignTypeInitialized)
+    {
+      mSurfaceRenderer.setSpeedLimitSignType(
+          Framework.nativeGetSpeedLimitSignType(location.getLatitude(), location.getLongitude()));
+      mSpeedLimitSignTypeInitialized = true;
+    }
+    mSurfaceRenderer.setCurrentSpeed(
+        StringUtils.nativeFormatSpeed(location != null && location.hasSpeed() ? location.getSpeed() : 0),
+        StringUtils.nativeGetLocalizedSpeedUnits());
+  }
 
   @Override
-  public void onMyPositionModeChanged(int newMode)
+  public final void onMyPositionModeChanged(int newMode)
   {
     final Screen screen = mScreenManager.getTop();
     if (screen instanceof BaseMapScreen)
@@ -155,16 +260,28 @@ public abstract class CarAppSessionBase
   }
 
   @Override
-  public void onPlacePageActivated(@NonNull PlacePageData data)
+  public final void onPlacePageActivated(@NonNull PlacePageData data)
   {
-    // TODO: How maps downloading can trigger place page activation?
+    if (!canShowCarScreen())
+      return;
+    mPendingPlace = (MapObject) data;
+    mMapsReadiness.runWhenReady(mPlaceWhenReady);
+  }
+
+  private void showPendingPlace()
+  {
+    final MapObject mapObject = Objects.requireNonNull(mPendingPlace);
+    mPendingPlace = null;
+    if (!canShowCarScreen())
+      return;
+    // A place queued during startup can be delivered while a download prompt is visible.
     if (DownloadMapsScreen.MARKER.equals(mScreenManager.getTop().getMarker()))
       return;
 
-    final MapObject mapObject = (MapObject) data;
-    // Don't display the PlaceScreen for 'MY_POSITION' or during navigation
+    // Don't display the PlaceScreen for 'MY_POSITION', during navigation or while the phone follows a track
     // TODO (AndrewShkrob): Implement the 'Add stop' functionality
-    if (mapObject.isMyPosition() || RoutingController.get().isNavigating())
+    final RoutingController routing = RoutingController.get();
+    if (mapObject.isMyPosition() || routing.isNavigating() || routing.isFollowingTrack())
     {
       Framework.nativeDeactivatePopup();
       return;
@@ -178,11 +295,14 @@ public abstract class CarAppSessionBase
   }
 
   @Override
-  public void onPlacePageDeactivated()
+  public final void onPlacePageDeactivated()
   {
-    // The function is called when we close the PlaceScreen or when we enter the navigation mode.
-    // We only need to handle the first case.
-    if (!(mScreenManager.getTop() instanceof PlaceScreen))
+    mPendingPlace = null;
+    mMapsReadiness.cancel(mPlaceWhenReady);
+    // Selection also closes while a route is planned (e.g. late after a refused navigation start);
+    // the plan's PlaceScreen stays until Back or cancellation.
+    if (!canShowCarScreen() || !(mScreenManager.getTop() instanceof PlaceScreen)
+        || RoutingController.get().isPlanning())
       return;
 
     // Do NOT cancel routing here. This callback fires synchronously from the C++ tap handler
@@ -193,22 +313,50 @@ public abstract class CarAppSessionBase
     mScreenManager.popToRoot();
   }
 
+  // A phone track preview has no car screen attached to the routing controller, so entering navigation
+  // and returning to the preview are presented from here. cancel() notifies while the core still follows
+  // the track; the attached NavigationScreen closes itself in onNavigationCancelled().
+  private void onNavigationStateChanged()
+  {
+    final RoutingController routing = RoutingController.get();
+    if (canShowCarScreen())
+    {
+      if (routing.isFollowingTrack() && (routing.isNavigating() || routing.isPlanning()))
+        onRestoreRoute();
+    }
+    else if (!mDisplayManager.isCarDisplayUsed() && !routing.isNavigating())
+    {
+      // After Continue on phone the car guidance below the placeholder no longer gets routing callbacks.
+      // Removing it keeps the placeholder on top and ends the guidance on the car displays.
+      final Screen navigationScreen = findNavigationScreen();
+      if (navigationScreen != null)
+        navigationScreen.finish();
+    }
+  }
+
+  // A route that waited for a required setup screen is shown once that screen has closed.
+  protected final void onRequiredSetupFinished()
+  {
+    if (canShowCarScreen() && mMapsReadiness.isReady())
+      onRestoreRoute();
+  }
+
   private void onRestoreRoute()
   {
+    // A required setup screen, e.g. the location permission request, is not dropped for a route.
+    if (hasRequiredSetupScreen())
+      return;
+
     final RoutingController routingController = RoutingController.get();
-    final boolean isNavigating = routingController.isNavigating();
-    final boolean hasNavigatingScreen = hasNavigationScreenInStack();
-
-    if (!isNavigating && hasNavigatingScreen)
-      mScreenManager.popToRoot();
-
-    if (isNavigating && routingController.getLastRouterType() == PlaceScreen.ROUTER && hasNavigatingScreen)
+    if (routingController.isVehicleNavigation())
     {
-      mScreenManager.popTo(NavigationScreen.MARKER);
+      showNavigationScreen();
       return;
     }
 
-    if (routingController.isPlanning() || isNavigating || routingController.hasSavedRoute())
+    // Track previews and non-car navigation stay on the phone.
+    if (!routingController.isFollowingTrack() && !routingController.isNavigating()
+        && (routingController.isPlanning() || routingController.hasSavedRoute()))
     {
       final PlaceScreen placeScreen = new PlaceScreen.Builder(getCarContext(), mOrganicMapsContext, mSurfaceRenderer)
                                           .setMapObject(routingController.getEndPoint())
@@ -217,13 +365,49 @@ public abstract class CarAppSessionBase
       mScreenManager.popToRoot();
       mScreenManager.push(placeScreen);
     }
+    // Other route screens are stale; download and settings screens stay.
+    else
+      finishRouteScreens();
   }
 
-  private boolean hasNavigationScreenInStack()
+  private void showNavigationScreen()
+  {
+    // Pops to the root when there is no navigation screen to reuse.
+    mScreenManager.popTo(NavigationScreen.MARKER);
+    if (mScreenManager.getTop() instanceof NavigationScreen)
+      return;
+    mScreenManager.push(new NavigationScreen.Builder(getCarContext(), mOrganicMapsContext, mSurfaceRenderer)
+                            .setDebugMode(mIsDebug)
+                            .build());
+  }
+
+  @Nullable
+  private Screen findNavigationScreen()
   {
     for (final Screen screen : mScreenManager.getScreenStack())
     {
       if (NavigationScreen.MARKER.equals(screen.getMarker()))
+        return screen;
+    }
+    return null;
+  }
+
+  private void finishRouteScreens()
+  {
+    for (final Screen screen : mScreenManager.getScreenStack())
+    {
+      if (screen instanceof PlaceScreen || NavigationScreen.MARKER.equals(screen.getMarker()))
+        screen.finish();
+    }
+  }
+
+  // Only the permission request reports its end through onRequiredSetupFinished(); an error screen does not,
+  // and a denied permission keeps its request screen below the error.
+  private boolean hasRequiredSetupScreen()
+  {
+    for (final Screen screen : mScreenManager.getScreenStack())
+    {
+      if (screen instanceof UserActionRequired && !(screen instanceof ErrorScreen))
         return true;
     }
     return false;

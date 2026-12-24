@@ -39,18 +39,26 @@ GpsTracker & GpsTracker::Instance()
 }
 
 GpsTracker::GpsTracker() : m_enabled(GetSettingsIsEnabled()), m_track(GetFilePath(), std::make_unique<GpsTrackFilter>())
-{}
-
-void GpsTracker::SetEnabled(bool enabled)
 {
-  if (enabled == m_enabled)
+  if (m_enabled)
+    m_track.Start();
+}
+
+void GpsTracker::Start()
+{
+  if (m_enabled)
     return;
 
-  SetSettingsIsEnabled(enabled);
-  m_enabled = enabled;
+  SetSettingsIsEnabled(true);
+  m_track.Start();
+  m_enabled = true;
+}
 
-  if (enabled)
-    m_track.Clear();
+size_t GpsTracker::Stop()
+{
+  if (m_enabled.exchange(false))
+    SetSettingsIsEnabled(false);
+  return m_track.Finalize();
 }
 
 void GpsTracker::Clear()
@@ -61,11 +69,6 @@ void GpsTracker::Clear()
 bool GpsTracker::IsEnabled() const
 {
   return m_enabled;
-}
-
-bool GpsTracker::IsEmpty() const
-{
-  return m_track.IsEmpty();
 }
 
 TrackStatistics GpsTracker::GetTrackStatistics()
@@ -86,6 +89,11 @@ void GpsTracker::Connect(TGpsTrackDiffCallback const & fn)
 void GpsTracker::Disconnect()
 {
   m_track.SetCallback(nullptr);
+}
+
+void GpsTracker::SetStatisticsCallback(GpsTrack::TGpsTrackStatisticsCallback const & fn)
+{
+  m_track.SetStatisticsCallback(fn);
 }
 
 void GpsTracker::OnLocationUpdated(location::GpsInfo const & info)

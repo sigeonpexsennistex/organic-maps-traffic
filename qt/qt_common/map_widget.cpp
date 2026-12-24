@@ -1,5 +1,6 @@
 #include "qt/qt_common/map_widget.hpp"
 
+#include "qt/qt_common/frame_blit.hpp"
 #include "qt/qt_common/helpers.hpp"
 #include "qt/qt_common/scale_slider.hpp"
 
@@ -11,12 +12,11 @@
 
 #include "base/assert.hpp"
 
+#include <algorithm>
+#include <cmath>
 #include <functional>
 #include <string>
 
-#include <QOpenGLBuffer>
-#include <QOpenGLShaderProgram>
-#include <QOpenGLVertexArrayObject>
 #include <QTouchEvent>
 
 #include <QtGui/QAction>
@@ -71,6 +71,7 @@ void MapWidget::BindHotkeys(QWidget & parent)
       {Qt::Key_Left, SLOT(MoveLeft())},
       {Qt::Key_Up, SLOT(MoveUp())},
       {Qt::Key_Down, SLOT(MoveDown())},
+
       {Qt::ALT | Qt::Key_Equal, SLOT(ScalePlusLight())},
       {Qt::ALT | Qt::Key_Plus, SLOT(ScalePlusLight())},
       {Qt::ALT | Qt::Key_Minus, SLOT(ScaleMinusLight())},
@@ -78,6 +79,16 @@ void MapWidget::BindHotkeys(QWidget & parent)
       {Qt::ALT | Qt::Key_Left, SLOT(MoveLeftSmooth())},
       {Qt::ALT | Qt::Key_Up, SLOT(MoveUpSmooth())},
       {Qt::ALT | Qt::Key_Down, SLOT(MoveDownSmooth())},
+
+      // The terrain hillshade light (see Framework::SetTerrainLight);
+      // plain ALT + arrows are the smooth moves above.
+      {Qt::ALT | Qt::SHIFT | Qt::Key_Right, SLOT(LightRotateCW())},
+      {Qt::ALT | Qt::SHIFT | Qt::Key_Left, SLOT(LightRotateCCW())},
+      {Qt::ALT | Qt::SHIFT | Qt::Key_Up, SLOT(LightHigher())},
+      {Qt::ALT | Qt::SHIFT | Qt::Key_Down, SLOT(LightLower())},
+      {Qt::ALT | Qt::SHIFT | Qt::Key_Period, SLOT(ShadowHarder())},
+      {Qt::ALT | Qt::SHIFT | Qt::Key_Comma, SLOT(ShadowSofter())},
+
 #ifdef ENABLE_AA_SWITCH
       {Qt::ALT | Qt::Key_A, SLOT(AntialiasingOn())},
       {Qt::ALT | Qt::Key_S, SLOT(AntialiasingOff())},
@@ -141,6 +152,49 @@ void MapWidget::ScalePlusLight()
 void MapWidget::ScaleMinusLight()
 {
   m_framework.Scale(Framework::SCALE_MIN_LIGHT, true);
+}
+
+void MapWidget::ApplyTerrainLight()
+{
+  LOG(LINFO, ("Terrain light: azimuth", m_lightAzimuthDeg, "altitude", m_lightAltitudeDeg, "gamma", m_shadowGamma));
+  m_framework.SetTerrainLight(m_lightAzimuthDeg, m_lightAltitudeDeg, m_shadowGamma);
+}
+
+void MapWidget::LightRotateCW()
+{
+  m_lightAzimuthDeg = std::fmod(m_lightAzimuthDeg + 15.0, 360.0);
+  ApplyTerrainLight();
+}
+
+void MapWidget::LightRotateCCW()
+{
+  m_lightAzimuthDeg = std::fmod(m_lightAzimuthDeg - 15.0 + 360.0, 360.0);
+  ApplyTerrainLight();
+}
+
+void MapWidget::LightHigher()
+{
+  m_lightAltitudeDeg = std::min(85.0, m_lightAltitudeDeg + 5.0);
+  ApplyTerrainLight();
+}
+
+void MapWidget::LightLower()
+{
+  m_lightAltitudeDeg = std::max(5.0, m_lightAltitudeDeg - 5.0);
+  ApplyTerrainLight();
+}
+
+void MapWidget::ShadowHarder()
+{
+  // A lower gamma lifts the gentle slopes harder; 1 is the plain linear response.
+  m_shadowGamma = std::max(0.2, m_shadowGamma - 0.05);
+  ApplyTerrainLight();
+}
+
+void MapWidget::ShadowSofter()
+{
+  m_shadowGamma = std::min(1.0, m_shadowGamma + 0.05);
+  ApplyTerrainLight();
 }
 
 void MapWidget::MoveRight()
@@ -268,45 +322,6 @@ void MapWidget::UpdateScaleControl()
   m_slider->SetPosWithBlockedSignals(m_framework.GetDrawScale());
 }
 
-void MapWidget::Build()
-{
-  std::string_view vertexSrc;
-  std::string_view fragmentSrc;
-#if defined(OMIM_OS_LINUX)
-  vertexSrc = ":common/shaders/gles_300.vsh.glsl";
-  fragmentSrc = ":common/shaders/gles_300.fsh.glsl";
-#else
-  vertexSrc = ":common/shaders/gl_150.vsh.glsl";
-  fragmentSrc = ":common/shaders/gl_150.fsh.glsl";
-#endif
-
-  m_program = std::make_unique<QOpenGLShaderProgram>(this);
-  m_program->addShaderFromSourceFile(QOpenGLShader::Vertex, vertexSrc.data());
-  m_program->addShaderFromSourceFile(QOpenGLShader::Fragment, fragmentSrc.data());
-  m_program->link();
-
-  m_vao = std::make_unique<QOpenGLVertexArrayObject>(this);
-  m_vao->create();
-  m_vao->bind();
-
-  m_vbo = std::make_unique<QOpenGLBuffer>(QOpenGLBuffer::VertexBuffer);
-  m_vbo->setUsagePattern(QOpenGLBuffer::StaticDraw);
-  m_vbo->create();
-  m_vbo->bind();
-
-  QVector4D vertices[4] = {QVector4D(-1.0, 1.0, 0.0, 1.0), QVector4D(1.0, 1.0, 1.0, 1.0),
-                           QVector4D(-1.0, -1.0, 0.0, 0.0), QVector4D(1.0, -1.0, 1.0, 0.0)};
-  m_vbo->allocate(static_cast<void *>(vertices), sizeof(vertices));
-  QOpenGLFunctions * f = QOpenGLContext::currentContext()->functions();
-  // 0-index of the buffer is linked to "a_position" attribute in vertex shader.
-  // Introduced in https://github.com/organicmaps/organicmaps/pull/9814
-  f->glEnableVertexAttribArray(0);
-  f->glVertexAttribPointer(0, 4, GL_FLOAT, GL_FALSE, sizeof(QVector4D), nullptr);
-
-  m_program->release();
-  m_vao->release();
-}
-
 namespace
 {
 search::ReverseGeocoder::Address GetFeatureAddressInfo(Framework const & framework, FeatureType & ft)
@@ -412,6 +427,7 @@ void MapWidget::initializeGL()
   }
 #endif
 
+  m_frameBlit = std::make_unique<FrameBlit>();
   m_contextFactory.reset(new QtOGLContextFactory(context()));
 
   emit BeforeEngineCreation();
@@ -425,36 +441,7 @@ void MapWidget::initializeGL()
 
 void MapWidget::paintGL()
 {
-  if (m_program == nullptr)
-    Build();
-
-  if (m_contextFactory->AcquireFrame())
-  {
-    m_vao->bind();
-    m_program->bind();
-
-    QOpenGLFunctions * funcs = context()->functions();
-    funcs->glActiveTexture(GL_TEXTURE0);
-    GLuint const image = m_contextFactory->GetTextureHandle();
-    funcs->glBindTexture(GL_TEXTURE_2D, image);
-
-    int const samplerLocation = m_program->uniformLocation("u_sampler");
-    m_program->setUniformValue(samplerLocation, 0);
-
-    QRectF const & texRect = m_contextFactory->GetTexRect();
-    QVector2D const samplerSize(texRect.width(), texRect.height());
-
-    int const samplerSizeLocation = m_program->uniformLocation("u_samplerSize");
-    m_program->setUniformValue(samplerSizeLocation, samplerSize);
-
-    funcs->glClearColor(0.0, 0.0, 0.0, 1.0);
-    funcs->glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
-    funcs->glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
-
-    m_program->release();
-    m_vao->release();
-  }
+  m_frameBlit->Draw(m_contextFactory->AcquireFrameTexture());
 }
 
 void MapWidget::resizeGL(int width, int height)

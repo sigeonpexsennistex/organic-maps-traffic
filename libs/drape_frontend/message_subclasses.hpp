@@ -35,14 +35,44 @@
 #include "geometry/triangle2d.hpp"
 
 #include <condition_variable>
+#include <cstdint>
 #include <functional>
 #include <map>
+#include <memory>
 #include <mutex>
 #include <optional>
 #include <vector>
 
 namespace df
 {
+#ifdef SCENARIO_ENABLE
+struct ScenarioViewportRequest;
+
+class ScenarioViewportMessage : public Message
+{
+public:
+  ScenarioViewportMessage(std::shared_ptr<ScenarioViewportRequest> request, bool fence, uint64_t revision = 0,
+                          bool afterReads = false)
+    : m_request(std::move(request))
+    , m_fence(fence)
+    , m_revision(revision)
+    , m_afterReads(afterReads)
+  {}
+
+  Type GetType() const override { return Type::ScenarioViewport; }
+  std::shared_ptr<ScenarioViewportRequest> const & GetRequest() const { return m_request; }
+  bool IsFence() const { return m_fence; }
+  uint64_t GetRevision() const { return m_revision; }
+  bool IsAfterReads() const { return m_afterReads; }
+
+private:
+  std::shared_ptr<ScenarioViewportRequest> m_request;
+  bool m_fence;
+  uint64_t m_revision;
+  bool m_afterReads;
+};
+#endif
+
 class BaseBlockingMessage : public Message
 {
 public:
@@ -231,27 +261,28 @@ private:
 class UpdateUserMarksMessage : public Message
 {
 public:
-  UpdateUserMarksMessage(drape_ptr<IDCollections> && justCreatedIds, drape_ptr<IDCollections> && removedIds,
+  UpdateUserMarksMessage(drape_ptr<IDCollections> && removedIds,
                          drape_ptr<UserMarksRenderCollection> && marksRenderParams,
-                         drape_ptr<UserLinesRenderCollection> && linesRenderParams)
-    : m_justCreatedIds(std::move(justCreatedIds))
-    , m_removedIds(std::move(removedIds))
+                         drape_ptr<UserLinesRenderCollection> && linesRenderParams,
+                         drape_ptr<UserAreasRenderCollection> && areasRenderParams)
+    : m_removedIds(std::move(removedIds))
     , m_marksRenderParams(std::move(marksRenderParams))
     , m_linesRenderParams(std::move(linesRenderParams))
+    , m_areasRenderParams(std::move(areasRenderParams))
   {}
 
   Type GetType() const override { return Type::UpdateUserMarks; }
 
   drape_ptr<UserMarksRenderCollection> AcceptMarkRenderParams() { return std::move(m_marksRenderParams); }
   drape_ptr<UserLinesRenderCollection> AcceptLineRenderParams() { return std::move(m_linesRenderParams); }
+  drape_ptr<UserAreasRenderCollection> AcceptAreaRenderParams() { return std::move(m_areasRenderParams); }
   drape_ptr<IDCollections> AcceptRemovedIds() { return std::move(m_removedIds); }
-  drape_ptr<IDCollections> AcceptJustCreatedIds() { return std::move(m_justCreatedIds); }
 
 private:
-  drape_ptr<IDCollections> m_justCreatedIds;
   drape_ptr<IDCollections> m_removedIds;
   drape_ptr<UserMarksRenderCollection> m_marksRenderParams;
   drape_ptr<UserLinesRenderCollection> m_linesRenderParams;
+  drape_ptr<UserAreasRenderCollection> m_areasRenderParams;
 };
 
 class UpdateUserMarkGroupMessage : public Message
@@ -384,10 +415,11 @@ class SetAddNewPlaceModeMessage : public Message
 {
 public:
   SetAddNewPlaceModeMessage(bool enable, std::vector<m2::TriangleD> && boundArea, bool enableKineticScroll,
-                            m2::PointD const * optionalPosition)
+                            m2::PointD const * optionalPosition, bool shouldChangeViewport)
     : m_enable(enable)
     , m_boundArea(std::move(boundArea))
     , m_enableKineticScroll(enableKineticScroll)
+    , m_shouldChangeViewport(shouldChangeViewport)
   {
     if (optionalPosition)
       m_position = *optionalPosition;
@@ -398,12 +430,14 @@ public:
   std::vector<m2::TriangleD> && AcceptBoundArea() { return std::move(m_boundArea); }
   bool IsEnabled() const { return m_enable; }
   bool IsKineticScrollEnabled() const { return m_enableKineticScroll; }
+  bool ShouldChangeViewport() const { return m_shouldChangeViewport; }
   auto const & GetOptionalPosition() const { return m_position; }
 
 private:
   bool m_enable;
   std::vector<m2::TriangleD> m_boundArea;
   bool m_enableKineticScroll;
+  bool m_shouldChangeViewport;
   std::optional<m2::PointD> m_position;
 };
 
@@ -506,23 +540,23 @@ public:
   explicit SelectObjectMessage(DismissTag, bool restoreViewport)
     : m_selected(SelectionShape::OBJECT_EMPTY)
     , m_glbPoint(m2::PointD::Zero())
-    , m_isAnim(false)
     , m_isDismiss(true)
     , m_isGeometrySelectionAllowed(false)
-    , m_isSelectionShapeVisible(false)
+    , m_animateSelection(false)
+    , m_keepInView(false)
     , m_restoreViewport(restoreViewport)
   {}
 
   SelectObjectMessage(SelectionShape::ESelectedObject selectedObject, m2::PointD const & glbPoint,
-                      FeatureID const & featureID, bool isAnim, bool isGeometrySelectionAllowed,
-                      bool isSelectionShapeVisible)
+                      FeatureID const & featureID, bool isGeometrySelectionAllowed, bool animateSelection,
+                      bool keepInView)
     : m_selected(selectedObject)
     , m_glbPoint(glbPoint)
     , m_featureID(featureID)
-    , m_isAnim(isAnim)
     , m_isDismiss(false)
     , m_isGeometrySelectionAllowed(isGeometrySelectionAllowed)
-    , m_isSelectionShapeVisible(isSelectionShapeVisible)
+    , m_animateSelection(animateSelection)
+    , m_keepInView(keepInView)
     , m_restoreViewport(false)
   {}
 
@@ -532,20 +566,20 @@ public:
   m2::PointD const & GetPosition() const { return m_glbPoint; }
   SelectionShape::ESelectedObject GetSelectedObject() const { return m_selected; }
   FeatureID const & GetFeatureID() const { return m_featureID; }
-  bool IsAnim() const { return m_isAnim; }
   bool IsDismiss() const { return m_isDismiss; }
   bool IsGeometrySelectionAllowed() const { return m_isGeometrySelectionAllowed; }
-  bool IsSelectionShapeVisible() const { return m_isSelectionShapeVisible; }
+  bool ShouldAnimateSelection() const { return m_animateSelection; }
+  bool ShouldKeepInView() const { return m_keepInView; }
   bool ShouldRestoreViewport() const { return m_restoreViewport; }
 
 private:
   SelectionShape::ESelectedObject m_selected;
   m2::PointD m_glbPoint;
   FeatureID m_featureID;
-  bool m_isAnim;
   bool m_isDismiss;
   bool m_isGeometrySelectionAllowed;
-  bool m_isSelectionShapeVisible;
+  bool m_animateSelection;
+  bool m_keepInView;
   bool m_restoreViewport;
 };
 
@@ -917,6 +951,30 @@ public:
 
 private:
   int8_t const m_mapLangIndex;
+};
+
+// The terrain hillshade light (see MapProgramParams::m_terrainLightDir): azimuth
+// degrees clockwise from north TOWARDS the light, altitude degrees above the horizon,
+// and the shadow gamma (the gentle slopes lift, 1 = linear).
+class SetTerrainLightMessage : public Message
+{
+public:
+  SetTerrainLightMessage(double azimuthDeg, double altitudeDeg, double shadowGamma)
+    : m_azimuthDeg(azimuthDeg)
+    , m_altitudeDeg(altitudeDeg)
+    , m_shadowGamma(shadowGamma)
+  {}
+
+  Type GetType() const override { return Type::SetTerrainLight; }
+
+  double AzimuthDeg() const { return m_azimuthDeg; }
+  double AltitudeDeg() const { return m_altitudeDeg; }
+  double ShadowGamma() const { return m_shadowGamma; }
+
+private:
+  double const m_azimuthDeg;
+  double const m_altitudeDeg;
+  double const m_shadowGamma;
 };
 
 class EnablePerspectiveMessage : public Message
@@ -1461,9 +1519,10 @@ private:
 class AddTileBackgroundImageMessage : public Message
 {
 public:
-  AddTileBackgroundImageMessage(std::string const & uid, uint32_t width, uint32_t height, dp::TextureFormat format,
-                                dp::BackgroundMode mode, std::vector<uint8_t> && bytes)
-    : m_uid(uid)
+  AddTileBackgroundImageMessage(df::TileKey const & tileKey, std::string const & uid, uint32_t width, uint32_t height,
+                                dp::TextureFormat format, dp::BackgroundMode mode, std::vector<uint8_t> && bytes)
+    : m_tileKey(tileKey)
+    , m_uid(uid)
     , m_width(width)
     , m_height(height)
     , m_format(format)
@@ -1473,6 +1532,7 @@ public:
 
   Type GetType() const override { return Type::AddTileBackgroundImage; }
 
+  df::TileKey const & GetTileKey() const { return m_tileKey; }
   std::string const & GetUid() const { return m_uid; }
   uint32_t GetWidth() const { return m_width; }
   uint32_t GetHeight() const { return m_height; }
@@ -1481,6 +1541,7 @@ public:
   std::vector<uint8_t> & GetBytes() { return m_bytes; }
 
 private:
+  df::TileKey m_tileKey;
   std::string m_uid;
   uint32_t m_width;
   uint32_t m_height;
@@ -1492,12 +1553,10 @@ private:
 class SetTileBackgroundDataMessage : public Message
 {
 public:
-  SetTileBackgroundDataMessage(df::TileKey const & tileKey, std::string const & imageUid, m2::RectF const & rect,
-                               dp::BackgroundMode mode)
+  SetTileBackgroundDataMessage(df::TileKey const & tileKey, std::string const & imageUid, m2::RectF const & rect)
     : m_tileKey(tileKey)
     , m_imageUid(imageUid)
     , m_rect(rect)
-    , m_mode(mode)
   {}
 
   Type GetType() const override { return Type::SetTileBackgroundData; }
@@ -1505,13 +1564,11 @@ public:
   df::TileKey const & GetTileKey() const { return m_tileKey; }
   std::string const & GetImageUid() const { return m_imageUid; }
   m2::RectF const & GetRect() const { return m_rect; }
-  dp::BackgroundMode GetMode() const { return m_mode; }
 
 private:
   df::TileKey m_tileKey;
   std::string m_imageUid;
   m2::RectF m_rect;
-  dp::BackgroundMode m_mode;
 };
 
 class EnableTomTomTrafficMessage : public Message
@@ -1567,21 +1624,23 @@ private:
 class AssignTileBackgroundImageMessage : public Message
 {
 public:
-  AssignTileBackgroundImageMessage(ref_ptr<dp::GraphicsContext> context, std::string const & uid,
-                                   ref_ptr<dp::TexturePool> texturePool, dp::TexturePool::TextureId textureId,
-                                   dp::BackgroundMode mode)
+  AssignTileBackgroundImageMessage(ref_ptr<dp::GraphicsContext> context, df::TileKey const & tileKey,
+                                   std::string const & uid, ref_ptr<dp::TexturePool> texturePool,
+                                   dp::TexturePool::TextureId textureId, dp::BackgroundMode mode)
     : m_context(context)
+    , m_tileKey(tileKey)
     , m_uid(uid)
     , m_texturePool(texturePool)
     , m_textureId(textureId)
     , m_mode(mode)
   {}
 
-  AssignTileBackgroundImageMessage(ref_ptr<dp::GraphicsContext> context, std::string const & uid,
-                                   ref_ptr<dp::TexturePool> texturePool, dp::TexturePool::TextureId textureId,
-                                   dp::BackgroundMode mode, std::vector<uint8_t> && bytes, uint32_t width,
-                                   uint32_t height)
+  AssignTileBackgroundImageMessage(ref_ptr<dp::GraphicsContext> context, df::TileKey const & tileKey,
+                                   std::string const & uid, ref_ptr<dp::TexturePool> texturePool,
+                                   dp::TexturePool::TextureId textureId, dp::BackgroundMode mode,
+                                   std::vector<uint8_t> && bytes, uint32_t width, uint32_t height)
     : m_context(context)
+    , m_tileKey(tileKey)
     , m_uid(uid)
     , m_texturePool(texturePool)
     , m_textureId(textureId)
@@ -1604,6 +1663,7 @@ public:
   uint32_t GetWidth() const { return m_width; }
   uint32_t GetHeight() const { return m_height; }
 
+  df::TileKey const & GetTileKey() const { return m_tileKey; }
   std::string const & GetUid() const { return m_uid; }
   ref_ptr<dp::TexturePool> GetTexturePool() const { return m_texturePool; }
   dp::TexturePool::TextureId GetTextureId() const { return m_textureId; }
@@ -1618,6 +1678,7 @@ public:
 
 private:
   ref_ptr<dp::GraphicsContext> m_context;
+  df::TileKey m_tileKey;
   std::string m_uid;
   ref_ptr<dp::TexturePool> m_texturePool;
   dp::TexturePool::TextureId m_textureId;

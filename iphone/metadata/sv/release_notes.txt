@@ -1,41 +1,39 @@
-- NYTT! Ruttplanering för kollektivtrafik med tunnelbana, spårvagn, buss och trådbuss
-- NYTT! Alternativa rutter: utöver den snabbaste rutten visar appen nu även den kortaste rutten
-- NYTT! Varningar för gång- och cykelrutter om trappsteg, grindar och lyftgrindar längs vägen
-- NYTT! Tryck för att välja mellan överlappande spår och rutter
-- NYTT! Välj valfri färg för bokmärken
-- NYTT! Stöd för koordinaterna British National Grid (OS Grid), Irish Grid och Irish Transverse Mercator (ITM)
-- NYTT! Tillgänglighetsstöd för Dynamic Type och stora teckensnitt
-- EXPERIMENTELLT: Aktivera satellitbilder i Organic Maps-inställningarna med en anpassad URL till en rastertileserver
-- Renare tabellformatering i användargränssnittet
-- Skriv `?map-download-server:https://your-server.com/` i sökfältet för att åsidosätta kartnedladdningsservrarna för Organic Maps. Skriv `?no-map-download-server` för att ta bort åsidosättningen.
-- Olika buggfixar och prestandaförbättringar
+## Spår och bokmärken
+• NYTT! Följ ett sparat spår. Tryck på ”Navigera” och välj din startpunkt på kartan eller höjddiagrammet
+• Vänd riktningen i planeraren och se höjdökningen och höjdförlusten för den kommande sträckan
+• Tryck på en kartlagd vandrings- eller cykelrutt för att följa den utan att spara den först
+• Riktningspilar visas bara på det valda spåret eller den valda leden
+• Dra längs höjddiagrammet för att hålla den valda punkten synlig på kartan, även på långa spår och rutter
+• Problem med inspelade spår har åtgärdats
+• Importerade spår behåller användbara avsnitt även när tidsstämplarna är ofullständiga
+• När du bokmärker en plats som öppnats från en geolänk behåller bokmärket det anpassade namnet från länken
 
-## Kartdata
+## Ruttplanering och navigering
+• NYTT! Vandringsrutter markerar svåra stigar och vägar som är svåra att se. Tryck på en varning för att se hur lång sträckan är, eller aktivera ”Undvik svåra stigar”
+• Aktivera ”Undvik trappor” när du går eller cyklar. Cyklister kan också undvika oasfalterade vägar
+• Höjddiagrammet förblir synligt medan appen beräknar om en vandrings- eller cykelrutt
+• Rutter som sparats som KML eller delats som KMZ behåller de ruttinställningar som använts för att beräkna dem
+• Åtgärdat ett kraschat när man byter till CarPlay med kartan helt inzoomad
+• Vägledningen avslutas om du raderar spåret du följer eller bokmärkeslistan som innehåller det
+• Korrigerade ruttberäkningar när en rutt börjar eller slutar mitt på en väg med villkorlig hastighetsbegränsning
+• En onödig uppmaning att uppdatera konturlinjerna under körning har tagits bort
 
-- OpenStreetMap-data uppdaterade per den 24 juni
-- Wikipedia-data uppdaterade per den 20 juni, inklusive artiklar på italienska
+## Karta, sökning och nedladdningar
+• OpenStreetMap-data per den 2 december
+• Förbättrad adresssökning i USA och Kanada. Sökningen går snabbare överallt
+• Snabbare kartanimationer
+• Korrigering av kartrullning nära polerna och vid svepning direkt efter en nypgest
+• När du väljer ett spår i en region som du inte har laddat ner kan du ladda ner kartan med hjälp av en knapp
+• Om en nedladdning inte kan startas om förklarar appen varför och erbjuder att aktivera mobildata vid behov
+• Ett kraschfel som kunde uppstå vid uppdatering eller radering av en karta har åtgärdats
+• Om en server slutar svara under en kartnedladdning försöker appen med nästa server tidigare
+• Förbättrade namn för gondoler, stolliftar och andra liftar på persiska, arabiska, ryska och ukrainska
 
-## Kartvisning och stilar
+## Platser och redigering
+• Veckans öppettider börjar nu med idag och visar separata tidsintervall för platser som stänger för lunch
+• Kartan visar nu namn på garageområden
+• Platsens namn syns fortfarande i platsinformationen efter att du har redigerat ett bokmärke
+• Fältet ”Våningsplan” förklarar nu att bottenvåningen är 0
+• Krascher vid tillägg av en plats som kräver nedladdning av karta och vid öppning av menyn efter stängning av Lager har åtgärdats
 
-- Snyggare mönster för stränder, sand, grus, bar klippa, fruktträdgårdar och vingårdar, samt skuggning för skyddade områden och våtmarker
-- Mjukare, böjda textetiketter för vägar och floder
-- Floder, vattendrag och våtmarker har högre kontrast och syns bättre i mörkt läge
-- Nya och förbättrade ikoner för kategorisökning och sökresultat på kartan
-- Förbättrad formatering och återgivning av flerspråkig text
-
-## Spår, bokmärken och rutter
-
-- Förbättrad HTML-rendering av beskrivningar av bokmärken och spår
-- GeoJSON-spår behåller nu höjddata och tidsstämplar vid import och export
-- Åtgärdat ett kraschat efter att en rutt flyttats till en annan lista
-- Webbplatser visas nu för kulturarvslokaler
-- Operatörsnamn visas nu för namnlösa sökresultat. Till exempel visar ett namnlöst ATM nu sin bank
-- Redaktör: korrigerade beskrivningstexten för flerbostadshus OpenStreetMap redigeringar/ändringsuppsättningar
-- Förbättrad HTML-detektering i beskrivningar av bokmärken och spår
-- Dubbletter av rutter filtreras nu bort
-
-## Översättningar
-
-- Röstvägledning steg för steg på kantonesiska
-- Uppdaterade översättningar till tyska och franska
-- Korrigering av felaktiga översättningar av röstvägledningen "onto street" för kinesiska, serbiska och katalanska
+Se de detaljerade releaseanteckningarna på organicmaps.app/sv/news

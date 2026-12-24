@@ -1,41 +1,39 @@
-- ÚJ! Tömegközlekedési útvonaltervezés metróval, villamossal, busszal és villamossal
-- ÚJ! Alternatív útvonalak: a leggyorsabb útvonal mellett az alkalmazás mostantól a legrövidebb útvonalat is megjeleníti
-- ÚJ! Gyalogos és kerékpáros útvonalakhoz kapcsolódó figyelmeztetések az út mentén található lépcsőkről, kapukról és emelőkapukról
-- ÚJ! Érintéssel válasszon az egymást átfedő útvonalak és útvonalak között
-- ÚJ! Bármilyen szín kiválasztható a könyvjelzőkhöz
-- ÚJ! Támogatás az British National Grid (OS Grid), Irish Grid és Irish Transverse Mercator (ITM) koordinátákhoz
-- ÚJ! Akadálymentesítési támogatás az Dynamic Type és a nagy betűméretű betűk számára
-- KÍSÉRLETI: Engedélyezze a műholdas képeket az Organic Maps beállításokban egy egyéni raszterkocka-szerver URL-jével
-- Tisztább táblázati stílus a felhasználói felületen
-- Írja be az `?map-download-server:https://your-server.com/` szót a keresőablakba az Organic Maps térképletöltő szerverek felülírásához. Írja be az `?no-map-download-server` szót a felülírás visszavonásához.
-- Különféle hibajavítások és teljesítményjavítások
+## Nyomvonalak és könyvjelzők
+• ÚJ! Kövessen egy mentett nyomvonalat. Érintse meg a „Navigáció” gombot, és válassza ki a kiindulási pontját a térképen vagy a magassági ábrán
+• Fordítsa meg az irányt a tervezőben, és tekintse meg az előtte lévő szakasz magasságnyereségét és -veszteségét
+• Érintse meg a térképen megjelenő túra- vagy kerékpáros útvonalat, hogy kövesse azt anélkül, hogy előbb elmentené
+• Az iránynyilak csak a kiválasztott nyomvonalon vagy túraútvonalon jelennek meg
+• Húzza az emelkedési diagramot, hogy a kiválasztott pont a térképen látható maradjon, még hosszú nyomvonalak és útvonalak esetén is
+• A rögzített nyomvonalakkal kapcsolatos problémák kijavítása
+• Az importált nyomvonalak akkor is megőrzik a használható szakaszokat, ha az időbélyegek hiányosak
+• Ha egy földrajzi linkről megnyitott helyet jelöl meg könyvjelzővel, a könyvjelző megtartja a linkből származó egyéni nevet
 
-## Térképadatok
+## Útvonaltervezés és navigáció
+• ÚJ! A gyalogos útvonalak jelzik a nehezen észrevehető, nehéz ösvényeket és utakat. Érintse meg a figyelmeztetést, hogy megnézze, milyen hosszú az adott szakasz, vagy kapcsolja be a „Nehéz túraösvények elkerülése” funkciót
+• Gyaloglás vagy kerékpározás közben kapcsolja be a „Lépcsők elkerülése” funkciót. A kerékpárosok elkerülhetik a burkolatlan utakat is
+• A magassági diagram látható marad, amíg az alkalmazás újraszámolja a gyalogos vagy kerékpáros útvonalat
+• A KML formátumban mentett vagy KMZ formátumban megosztott útvonalak megőrzik a kiszámításukhoz használt útvonaltervezési beállításokat
+• Kijavítottuk azt a hibát, amely a térkép teljes nagyításakor a CarPlay-re való átváltáskor összeomlást okozott
+• A navigáció véget ér, ha törli a követett nyomvonalat vagy azt tartalmazó könyvjelzőlistát
+• Kijavítottuk az útvonal-számításokat, amikor az útvonal egy feltételes sebességkorlátozású út mentén félúton kezdődik vagy végződik
+• Eltávolítottuk a vezetés közbeni magassági vonalak frissítésére vonatkozó felesleges felhívást
 
-- OpenStreetMap adatok frissítve: június 24.
-- Az Wikipedia adatok frissültek június 20-án, beleértve az olasz nyelvű cikkeket is
+## Térkép, keresés és letöltések
+• OpenStreetMap-adatok december 2-i állapot szerint
+• Továbbfejlesztett címkeresés az Egyesült Államokban és Kanadában. A keresés mindenhol gyorsabb
+• Gyorsabb térképanimációk
+• Javítva lett a térkép görgetése a sarkok közelében, valamint akkor, amikor közvetlenül egy összecsípő mozdulat után csúsztatnak
+• Ha olyan régióban választ ki egy nyomvonalat, amelyet még nem töltött le, egy gomb segítségével letöltheti a térképet
+• Ha a letöltés nem indítható újra, az alkalmazás megmagyarázza az okát, és szükség esetén felajánlja a mobiladat-kapcsolat engedélyezését
+• Kijavítottuk azt a programleállást, amely a térkép frissítésekor vagy törlésekor előfordulhatott
+• Ha a térkép letöltése közben egy szerver nem válaszol, az alkalmazás hamarabb megpróbálja a következő szervert
+• Javítottuk a kabinos és ülőliftek, valamint más felvonók perzsa, arab, orosz és ukrán elnevezését
 
-## Térkép megjelenítése és stílusok
+## Helyek és szerkesztés
+• A heti nyitvatartási idő mostantól a mai naptól kezdődik, és külön időtartományokat jelenít meg azoknál a helyeknél, amelyek ebédszünetre zárnak
+• A térkép most már megjeleníti a parkolóházak nevét
+• A könyvjelző szerkesztése után a hely neve látható marad az adatlapon
+• A „Szint” mező most már azt jelzi, hogy a földszint 0
+• Kijavítottuk az összeomlásokat, amikor olyan helyet adtak hozzá, amelyhez térképletöltés szükséges, valamint amikor a Rétegek bezárása után megnyitották a menüt
 
-- Szebb kinézetű mintázatok a strandok, homok, kavicsos lejtők, csupasz sziklák, gyümölcsösök és szőlőültetvények területein, valamint a védett területek és a vizes élőhelyek árnyékolásához
-- Simaabb, ívelt szövegcímkék az utak és folyók esetében
-- A folyók, patakok és vizes élőhelyek kontrasztja nagyobb, így sötét módban jobban láthatók
-- Új és továbbfejlesztett ikonok a kategóriakereséshez és a térképen megjelenő keresési eredményekhez
-- Többnyelvű szövegformázás és megjelenítés javítása
-
-## Útvonalak, könyvjelzők és útvonalak
-
-- Javított HTML megjelenítés a könyvjelzők és útvonalak leírásainál
-- Az GeoJSON útvonalak mostantól megőrzik a magassági adatokat és az időbélyegeket importáláskor és exportáláskor is
-- Javítva lett az alkalmazás összeomlása, amely egy útvonal másik listába való áthelyezése után jelentkezett
-- A műemlékhelyeknél mostantól megjelennek a weboldalak
-- A névtelen keresési eredményeknél mostantól megjelennek a szolgáltatók nevei. Például a névtelen ATM mostantól megjeleníti a bankját
-- Szerkesztő: kijavította a lakóházra vonatkozó leírási szöveget OpenStreetMap szerkesztések/változáskészletek
-- Javított HTML felismerés a könyvjelzők és útvonalak leírásaiban
-- Az ismétlődő útvonalakat mostantól kiszűri a rendszer
-
-## Fordítások
-
-- Kantoni nyelvű, lépésről lépésre történő hangos útmutatás
-- Frissített német és francia fordítások
-- Javítva lettek a kínai, szerb és katalán nyelvű "onto street" hangos útmutatások hibás fordításai
+Részletes kiadási megjegyzések az organicmaps.app/hu/news oldalon

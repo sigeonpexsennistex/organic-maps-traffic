@@ -1,41 +1,39 @@
-- MỚI! Tính năng lập lộ trình giao thông công cộng bằng tàu điện ngầm, tàu điện nhẹ, xe buýt và xe điện
-- MỚI! Lộ trình thay thế: ngoài lộ trình nhanh nhất, ứng dụng giờ đây còn hiển thị lộ trình ngắn nhất
-- MỚI! Cảnh báo trên lộ trình đi bộ và đạp xe về số bước, cổng và cổng nâng dọc đường
-- MỚI! Nhấn để chọn giữa các lộ trình và tuyến đường chồng chéo
-- MỚI! Chọn bất kỳ màu nào cho dấu trang
-- MỚI! Hỗ trợ tọa độ British National Grid (OS Grid), Irish Grid và Irish Transverse Mercator (ITM)
-- MỚI! Hỗ trợ khả năng truy cập cho Dynamic Type và phông chữ lớn
-- THỬ NGHIỆM: Bật tính năng Hình ảnh vệ tinh trong cài đặt Organic Maps bằng URL máy chủ ô raster tùy chỉnh
-- Cải thiện kiểu dáng bảng trong giao diện người dùng
-- Nhập `?map-download-server:https://your-server.com/` vào cửa sổ tìm kiếm để ghi đè các máy chủ tải xuống bản đồ Organic Maps. Nhập `?no-map-download-server` để hủy ghi đè.
-- Sửa nhiều lỗi và cải thiện hiệu suất
+## Dấu vết & điểm đánh dấu
+• MỚI! Theo dõi một đường đi đã lưu. Nhấn vào “Dẫn đường” và chọn điểm xuất phát trên bản đồ hoặc biểu đồ độ cao
+• Đảo ngược hướng trong công cụ lập kế hoạch và xem độ cao tăng và giảm cho đoạn đường phía trước
+• Nhấn vào một tuyến đường đi bộ hoặc đạp xe trên bản đồ để đi theo tuyến đó mà không cần lưu lại trước
+• Các mũi tên chỉ hướng chỉ xuất hiện trên đường đi hoặc lối mòn đã chọn
+• Kéo dọc theo biểu đồ độ cao để giữ điểm đã chọn trong tầm nhìn trên bản đồ, ngay cả trên các đường đi và tuyến đường dài
+• Đã khắc phục các sự cố liên quan đến các đường đi đã ghi lại
+• Các đường đi được nhập vào vẫn giữ được các đoạn có thể sử dụng ngay cả khi dấu thời gian không đầy đủ
+• Khi bạn đánh dấu một địa điểm được mở từ liên kết địa lý, dấu trang sẽ giữ nguyên tên tùy chỉnh từ liên kết đó
 
-## Dữ liệu bản đồ
+## Lập lộ trình & điều hướng
+• MỚI! Các tuyến đường đi bộ đánh dấu những con đường mòn khó đi và những lối đi khó nhận biết. Nhấn vào cảnh báo để xem đoạn đường đó dài bao nhiêu, hoặc bật “Tránh đường mòn khó đi”
+• Bật “Tránh bậc thang” khi đi bộ hoặc đạp xe. Người đi xe đạp cũng có thể tránh các con đường chưa được trải nhựa
+• Biểu đồ độ cao vẫn hiển thị trong khi ứng dụng tính toán lại tuyến đường đi bộ hoặc đạp xe
+• Các tuyến đường được lưu dưới dạng KML hoặc chia sẻ dưới dạng KMZ sẽ giữ nguyên các tùy chọn định tuyến được sử dụng để tính toán chúng
+• Đã khắc phục lỗi ứng dụng bị treo khi chuyển sang CarPlay trong khi bản đồ đang được phóng to tối đa
+• Hướng dẫn sẽ kết thúc nếu bạn xóa dấu vết mà bạn đang theo dõi hoặc danh sách điểm đánh dấu chứa dấu vết đó
+• Đã sửa lỗi tính toán tuyến đường khi tuyến đường bắt đầu hoặc kết thúc ở giữa một đoạn đường có giới hạn tốc độ có điều kiện
+• Đã loại bỏ lời nhắc không cần thiết về việc cập nhật đường đồng mức trong khi lái xe
 
-- Dữ liệu OpenStreetMap được cập nhật tính đến ngày 24 tháng 6
-- Dữ liệu Wikipedia được cập nhật tính đến ngày 20 tháng 6, bao gồm các bài viết bằng tiếng Ý
+## Bản đồ, tìm kiếm & tải xuống
+• Dữ liệu OpenStreetMap tính đến ngày 2 tháng 12
+• Cải thiện tính năng tìm kiếm địa chỉ tại Mỹ và Canada. Tốc độ tìm kiếm nhanh hơn ở mọi nơi
+• Hiệu ứng chuyển động bản đồ nhanh hơn
+• Đã khắc phục lỗi cuộn bản đồ gần các cực và khi vuốt ngay sau thao tác thu nhỏ bằng hai ngón tay
+• Khi bạn chọn một đường đi trong một khu vực mà bạn chưa tải xuống, một nút sẽ cho phép bạn tải xuống bản đồ
+• Nếu quá trình tải xuống không thể tiếp tục, ứng dụng sẽ giải thích lý do và đề xuất bật dữ liệu di động khi cần thiết
+• Đã khắc phục lỗi gây treo ứng dụng có thể xảy ra khi cập nhật hoặc xóa bản đồ
+• Nếu máy chủ ngừng phản hồi trong quá trình tải bản đồ, ứng dụng sẽ thử kết nối với máy chủ tiếp theo sớm hơn
+• Cải thiện tên gọi cho các loại cáp treo, ghế treo và các phương tiện nâng khác bằng tiếng Ba Tư, tiếng Ả Rập, tiếng Nga và tiếng Ukraina
 
-## Hiển thị bản đồ & kiểu dáng
+## Địa điểm & chỉnh sửa
+• Giờ mở cửa hàng tuần hiện bắt đầu từ hôm nay và hiển thị các khoảng thời gian riêng biệt cho các địa điểm đóng cửa vào giờ ăn trưa
+• Bản đồ hiện hiển thị tên của các khu phức hợp gara
+• Tên địa điểm vẫn hiển thị trong phần thông tin sau khi bạn chỉnh sửa dấu trang
+• Trường “Tầng” hiện giải thích rằng tầng trệt là 0
+• Đã khắc phục lỗi treo ứng dụng khi thêm một địa điểm cần tải bản đồ và khi mở menu sau khi đóng Layers
 
-- Các mẫu họa tiết đẹp hơn cho các khu vực bãi biển, cát, đá vụn, đá trần, vườn cây ăn quả và vườn nho, cùng với các khu vực được bảo vệ và vùng đất ngập nước
-- Các nhãn văn bản cong mượt mà hơn cho đường bộ và sông ngòi
-- Các con sông, suối và vùng đất ngập nước có độ tương phản cao hơn và dễ nhìn thấy hơn trong chế độ tối
-- Biểu tượng mới và được cải tiến cho tính năng tìm kiếm theo danh mục và kết quả tìm kiếm trên bản đồ
-- Cải thiện việc định dạng và hiển thị văn bản đa ngôn ngữ
-
-## Lộ trình, dấu trang & tuyến đường
-
-- Cải thiện cách hiển thị HTML cho mô tả dấu trang và đường đi
-- Các bản ghi GeoJSON hiện giữ nguyên độ cao và dấu thời gian khi nhập và xuất
-- Đã khắc phục sự cố ứng dụng bị treo sau khi di chuyển một đường đi sang danh sách khác
-- Các trang web hiện được hiển thị cho các di tích lịch sử
-- Tên nhà cung cấp dịch vụ hiện được hiển thị cho các kết quả tìm kiếm không có tên. Ví dụ: một kết quả không có tên ATM hiện hiển thị tên ngân hàng của nó
-- Biên tập viên: đã sửa lại văn bản mô tả cho các bản sửa đổi/bộ thay đổi liên quan đến tòa nhà chung cư OpenStreetMap
-- Cải thiện khả năng phát hiện HTML trong mô tả dấu trang và đường đi
-- Các lộ trình trùng lặp hiện đã được lọc bỏ
-
-## Bản dịch
-
-- Hướng dẫn bằng giọng nói từng chặng bằng tiếng Quảng Đông
-- Cập nhật bản dịch tiếng Đức và tiếng Pháp
-- Đã sửa lỗi dịch sai hướng dẫn bằng giọng nói "onto street" cho các ngôn ngữ Trung Quốc, Serbia và Catalan
+Ghi chú phát hành đầy đủ tại organicmaps.app/news

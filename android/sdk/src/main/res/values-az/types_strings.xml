@@ -9,6 +9,8 @@
     <string name="type.aerialway.cable_car">Teleferik</string>
     <string name="type.aerialway.chair_lift">Kreslo lifti</string>
     <string name="type.aerialway.drag_lift">Bügel lifti</string>
+    <!-- A cable car for conveying goods, passengers are usually not allowed -->
+    <string name="type.aerialway.goods">Yük teleferiki</string>
     <string name="type.aerialway.gondola">Qondol</string>
     <string name="type.aerialway.mixed_lift">Teleferik</string>
     <string name="type.aerialway.station">Hava yolu stansiyası</string>
@@ -154,6 +156,8 @@
     <string name="type.amenity.shelter">Sığınacaq</string>
     <!-- A weather shelter by the public transport stop. -->
     <string name="type.amenity.shelter.public_transport">Sığınacaq</string>
+    <!-- A civil defence shelter that protects people during air raids, missile or drone strikes. -->
+    <string name="type.amenity.shelter.bomb_shelter">Bomba sığınacağı</string>
     <!-- Compared to wilderness_hut its smaller and simpler, without a fireplace. -->
     <string name="type.amenity.shelter.basic_hut">Bivouac Daxması</string>
     <string name="type.amenity.public_bath">Hamam</string>
@@ -185,7 +189,8 @@
     <string name="type.barrier.chain">Zəncir</string>
     <string name="type.barrier.city_wall">Şəhər Divarı</string>
     <string name="type.barrier.cycle_barrier">Velosiped maneəsi</string>
-    <string name="type.waterway.ditch">Drenaj çuxuru</string>
+    <string name="type.waterway.ditch">Drenaj xəndəyi</string>
+    <string name="type.waterway.ditch.intermittent">Müvəqqəti drenaj xəndəyi</string>
     <string name="type.natural.water.moat">Xəndək</string>
     <string name="type.natural.water.wastewater">Tullantı su</string>
     <string name="type.barrier.entrance">Giriş</string>
@@ -365,49 +370,49 @@
     <!-- SECTION: Types: Roads -->
     <string name="type.highway">Avtomobil yolu</string>
     <string name="type.highway.bridleway">Atlı yolu</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.bridleway.bridge">Körpü</string>
     <string name="type.highway.bridleway.permissive">Atlı yolu</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.bridleway.tunnel">Tunel</string>
     <string name="type.highway.busway">Şəxsi avtobus marşrutu</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.busway.bridge">Körpü</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.busway.tunnel">Tunel</string>
     <string name="type.highway.bus_stop">Avtobus dayanacağı</string>
     <string name="type.highway.construction">Tikili Yol</string>
     <string name="type.highway.cycleway">Velosiped yolu</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.cycleway.bridge">Körpü</string>
     <string name="type.highway.cycleway.permissive">Velosiped yolu</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.cycleway.tunnel">Tunel</string>
     <string name="type.highway.elevator">Lift</string>
     <string name="type.highway.footway">Səki</string>
     <string name="type.highway.footway.sidewalk">Səki</string>
     <string name="type.highway.footway.crossing">Piyada keçidi</string>
     <string name="type.highway.footway.area">Piyada ərazisi</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.footway.bridge">Körpü</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.footway.tunnel">Tunel</string>
     <string name="type.highway.ford">Keçid</string>
     <string name="type.highway.living_street">Küçə</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.living_street.bridge">Körpü</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.living_street.tunnel">Tunel</string>
     <string name="type.highway.motorway">Avtomobil yolu</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.motorway.bridge">Körpü</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.motorway.tunnel">Tunel</string>
     <string name="type.highway.motorway_junction">Çıx</string>
     <string name="type.highway.motorway_link">Magistral yol enişi</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.motorway_link.bridge">Körpü</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.motorway_link.tunnel">Tunel</string>
     <string name="type.highway.path">Yol</string>
     <!-- Hiking trail tagged as sac_scale=demanding_mountain_hiking (3 of 6) or trail_visibility=bad. -->
@@ -416,102 +421,103 @@
     <string name="type.highway.path.expert">Çox çətin və ya fərqlənməyən cığır</string>
     <string name="type.highway.path.bicycle">Velosiped və Gəzinti Yolu</string>
     <string name="type.highway.footway.bicycle">Velosiped və Gəzinti Yolu</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.path.bridge">Körpü</string>
     <string name="type.highway.path.horse">Atlı yolu</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.path.tunnel">Tunel</string>
     <string name="type.highway.pedestrian">Piyadalar üçün küçə</string>
     <string name="type.highway.pedestrian.area">Piyada ərazisi</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.pedestrian.bridge">Körpü</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.pedestrian.tunnel">Tunel</string>
-    <string name="type.highway.platform">Platforma</string>
+    <!-- Short label for a place where passengers wait for, board or leave public transport (bus, tram, train, metro, ferry, taxi, aerialway). Also used for highway=platform; keep the label generic. A raised platform may be absent. Do not translate as a software platform or a theatre stage. -->
+    <string name="type.highway.platform">Minib-düşmə yeri</string>
     <string name="type.highway.primary">Əsas yol</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.primary.bridge">Körpü</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.primary.tunnel">Tunel</string>
     <string name="type.highway.primary_link">Əsas yol</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.primary_link.bridge">Körpü</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.primary_link.tunnel">Tunel</string>
     <string name="type.highway.raceway">Yarış yolu</string>
     <string name="type.highway.residential">Küçə</string>
     <string name="type.highway.residential.area">Küçə</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.residential.bridge">Körpü</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.residential.tunnel">Tunel</string>
     <string name="type.highway.rest_area">İstirahət zonası</string>
     <string name="type.highway.road">Yol</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.road.bridge">Körpü</string>
     <!-- A bridge structure outline. -->
     <string name="type.man_made.bridge">Körpü</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.road.tunnel">Tunel</string>
     <string name="type.highway.secondary">Yan yol</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.secondary.bridge">Körpü</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.secondary.tunnel">Tunel</string>
     <string name="type.highway.secondary_link">Yan yol</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.secondary_link.bridge">Körpü</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.secondary_link.tunnel">Tunel</string>
     <string name="type.highway.service">Xidmət Yolu</string>
     <string name="type.highway.service.area">Xidmət Yolu</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.service.bridge">Körpü</string>
     <string name="type.highway.service.driveway">Xidmət Yolu</string>
     <string name="type.highway.service.parking_aisle">Park dəhlizi</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.service.tunnel">Tunel</string>
     <string name="type.highway.services">Xidmət Sahəsi</string>
     <string name="type.highway.speed_camera">Sürət kamerası</string>
     <string name="type.highway.steps">Pilləkənlər</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.steps.bridge">Körpü</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.steps.tunnel">Tunel</string>
     <string name="type.highway.tertiary">Üçüncü yol</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.tertiary.bridge">Körpü</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.tertiary.tunnel">Tunel</string>
     <string name="type.highway.tertiary_link">Üçüncü yol enişi</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.tertiary_link.bridge">Körpü</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.tertiary_link.tunnel">Tunel</string>
     <string name="type.highway.track">Uçuş zolağı</string>
     <string name="type.highway.track.area">Uçuş zolağı</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.track.bridge">Körpü</string>
     <string name="type.highway.track.grade1">Uçuş zolağı</string>
     <string name="type.highway.track.no.access">Uçuş zolağı</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.track.tunnel">Tunel</string>
     <string name="type.highway.traffic_signals">İşıqfor</string>
     <string name="type.highway.trunk">Dövlət şossesi</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.trunk.bridge">Körpü</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.trunk.tunnel">Tunel</string>
     <string name="type.highway.trunk_link">Dövlət şossesi</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.trunk_link.bridge">Körpü</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.trunk_link.tunnel">Tunel</string>
     <string name="type.highway.unclassified">Yan yol</string>
     <string name="type.highway.unclassified.area">Yan yol</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.unclassified.bridge">Körpü</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.unclassified.tunnel">Tunel</string>
     <string name="type.area_highway.cycleway">Velosiped yolu</string>
     <string name="type.area_highway.footway">Səki</string>
@@ -583,6 +589,7 @@
     <string name="type.landuse">Torpaqdan istifadə</string>
     <string name="type.landuse.allotments">Ayrılmalar</string>
     <string name="type.landuse.basin">Hövzə</string>
+    <string name="type.landuse.basin.intermittent">Müvəqqəti hövzə</string>
     <string name="type.landuse.brownfield">Tərk edilmiş Sənaye Zonası</string>
     <!-- In most (European) countries, сemeteries are usually independent of places of worship (e.g. military cemeteries), while grave yards are usually the yard of a place of worship. -->
     <string name="type.landuse.cemetery">Məzarlıq</string>
@@ -612,7 +619,6 @@
     <string name="type.landuse.quarry">Daş çuxuru</string>
     <string name="type.landuse.railway">Dəmir yolu binası</string>
     <string name="type.landuse.recreation_ground">İstirahət zonası</string>
-    <string name="type.landuse.reservoir">Bu</string>
     <string name="type.landuse.residential">Yaşayış sahəsi</string>
     <string name="type.landuse.retail">Pərakəndə satış sahəsi</string>
     <string name="type.landuse.salt_pond">Üzgüçülük hovuzu</string>
@@ -631,6 +637,7 @@
     <string name="type.leisure.ice_rink">Buz Meydançası</string>
     <string name="type.leisure.marina">Liman</string>
     <string name="type.leisure.nature_reserve">Təbii qoruq</string>
+    <string name="type.leisure.bird_hide">Quş müşahidə sığınacağı</string>
     <string name="type.leisure.outdoor_seating">Açıq oturma</string>
     <string name="type.leisure.park">Park</string>
     <string name="type.leisure.park.no.access">Park</string>
@@ -663,6 +670,8 @@
     <string name="type.man_made.pier">Dok</string>
     <string name="type.man_made.pipeline">Boru</string>
     <string name="type.man_made.pipeline.overground">Yerüstü boru kəməri</string>
+    <!-- A covered water storage reservoir, usually for drinking water -->
+    <string name="type.man_made.reservoir_covered">Örtülü su anbarı</string>
     <string name="type.man_made.silo">Anbar</string>
     <string name="type.man_made.storage_tank">Saxlama tankı</string>
     <string name="type.man_made.surveillance">Təhlükəsizlik kamerası</string>
@@ -681,6 +690,8 @@
     <string name="type.man_made.water_tower">Su qalası</string>
     <string name="type.man_made.water_well">Su quyusu</string>
     <string name="type.man_made.water_well.drinking_water_no">Su quyusu</string>
+    <!-- A facility that treats and supplies drinking water -->
+    <string name="type.man_made.water_works">Su təmizləmə qurğusu</string>
     <string name="type.man_made.windmill">Yel dəyirmanı</string>
     <string name="type.man_made.works">Sənaye İşləri</string>
     <string name="type.military">Hərbi</string>
@@ -706,16 +717,19 @@
     <string name="type.natural.grassland">Campo</string>
     <string name="type.natural.heath">Buş</string>
     <string name="type.natural.hot_spring">Spa</string>
-    <string name="type.natural.water.lake">Məqsəd</string>
+    <string name="type.natural.water.lake">Göl</string>
     <string name="type.natural.water.lock">Kilid otağı</string>
     <string name="type.natural.water.pond">Gölməçə</string>
     <string name="type.natural.water.reservoir">Su anbarı</string>
     <string name="type.natural.water.basin">Hövzə</string>
     <string name="type.natural.water.river">Çay</string>
+    <string name="type.natural.water.intermittent">Müvəqqəti su hövzəsi</string>
     <string name="type.natural.land">Torpaq</string>
     <string name="type.natural.meadow">Çəmən</string>
     <string name="type.natural.orchard">Meyvə bağı</string>
     <string name="type.natural.peak">Pik</string>
+    <string name="type.natural.hill">Təpə</string>
+    <string name="type.natural.arch">Daş qövs</string>
     <string name="type.natural.saddle">Dağ yəhəri</string>
     <string name="type.natural.rock">Qaya</string>
     <string name="type.natural.scrub">Kollar</string>
@@ -726,7 +740,7 @@
     <string name="type.natural.vineyard">Bond</string>
     <string name="type.natural.volcano">Vulkan</string>
     <string name="type.natural.volcano.active">Fəal vulkan</string>
-    <string name="type.natural.water">Su təchizatı</string>
+    <string name="type.natural.water">Su hövzəsi</string>
     <string name="type.natural.wetland">Bataqlıq</string>
     <string name="type.natural.wetland.bog">Bataqlıq</string>
     <string name="type.natural.wetland.marsh">Bataqlıq</string>
@@ -796,7 +810,8 @@
     <!-- A tower or pylon carrying high voltage electricity cables. -->
     <string name="type.power.tower">Elektrik qülləsi</string>
     <string name="type.public_transport">İctimai nəqliyyat</string>
-    <string name="type.public_transport.platform">Platforma</string>
+    <!-- Short label for a place where passengers wait for, board or leave public transport (bus, tram, train, metro, ferry, taxi, aerialway). Also used for highway=platform; keep the label generic. A raised platform may be absent. Do not translate as a software platform or a theatre stage. -->
+    <string name="type.public_transport.platform">Minib-düşmə yeri</string>
     <string name="type.railway">Dəmir yolu</string>
     <string name="type.railway.abandoned">Tərk edilmiş dəmir yolu</string>
     <string name="type.railway.abandoned.bridge">Tərk edilmiş dəmir yolu</string>
@@ -1150,6 +1165,8 @@
     <string name="type.shop.greengrocer">Tərəvəzçi</string>
     <string name="type.shop.grocery">Bazar</string>
     <string name="type.shop.hairdresser">Bərbər</string>
+    <!-- Traditional men's haircuts and beard trimming -->
+    <string name="type.shop.hairdresser.barber">Bərbərxana</string>
     <string name="type.shop.hardware">Hardware mağazası</string>
     <string name="type.shop.health_food">Sağlamlıq Qida Dükanı</string>
     <string name="type.shop.hearing_aids">Eşitmə yardımı mağazası</string>
@@ -1273,6 +1290,7 @@
     <string name="type.sport.rugby_union">Reqbi ittifaqı</string>
     <string name="type.sport.running">Qaçış</string>
     <string name="type.sport.softball">Softbol</string>
+    <string name="type.sport.pilates">Pilates</string>
     <string name="type.tourism">Turizm</string>
     <string name="type.tourism.aquarium">Akvarium</string>
     <!-- Typically serviced, staff is present and food is available (compared to wilderness_hut). -->
@@ -1323,23 +1341,26 @@
     <string name="type.waterway">Su yolu</string>
     <string name="type.waterway.access_point">Su yolu giriş nöqtəsi</string>
     <string name="type.waterway.canal">Kanal</string>
+    <string name="type.waterway.canal.intermittent">Müvəqqəti kanal</string>
     <string name="type.waterway.canal.tunnel">Kanal</string>
     <string name="type.waterway.fish_pass">Balıq keçidi</string>
+    <string name="type.waterway.fish_pass.intermittent">Müvəqqəti balıq keçidi</string>
     <string name="type.waterway.dam">Baraj</string>
     <string name="type.barrier.ditch">Xəndək</string>
-    <string name="type.natural.water.ditch">Drenaj çuxuru</string>
+    <string name="type.natural.water.ditch">Drenaj xəndəyi</string>
     <string name="type.waterway.ditch.tunnel">Su kəməri</string>
     <string name="type.waterway.dock">Dok</string>
-    <string name="type.waterway.drain">Kanalizasiya</string>
-    <string name="type.natural.water.drain">Kanalizasiya</string>
+    <string name="type.waterway.drain">Drenaj kanalı</string>
+    <string name="type.waterway.drain.intermittent">Müvəqqəti drenaj kanalı</string>
+    <string name="type.natural.water.drain">Drenaj kanalı</string>
     <string name="type.waterway.drain.tunnel">Su kəməri</string>
     <string name="type.waterway.lock_gate">Ekklüzyon örtüyü</string>
     <string name="type.waterway.river">Çay</string>
+    <string name="type.waterway.river.intermittent">Müvəqqəti çay</string>
     <string name="type.waterway.river.tunnel">Çay</string>
-    <string name="type.waterway.stream">Çay</string>
-    <string name="type.waterway.stream.ephemeral">Çay</string>
-    <string name="type.waterway.stream.intermittent">Çay</string>
-    <string name="type.waterway.stream.tunnel">Çay</string>
+    <string name="type.waterway.stream">Kiçik çay</string>
+    <string name="type.waterway.stream.intermittent">Müvəqqəti kiçik çay</string>
+    <string name="type.waterway.stream.tunnel">Kiçik çay</string>
     <string name="type.waterway.waterfall">Şəlalə</string>
     <string name="type.waterway.weir">Su bəndi</string>
     <string name="type.wheelchair">Əlil arabası</string>
@@ -1366,6 +1387,7 @@
     <string name="type.self_service.no">Özünə xidmət yoxdur</string>
     <!-- https://wiki.openstreetmap.org/wiki/Key:social_facility -->
     <string name="type.amenity.social_facility">Sosial obyekt</string>
+    <string name="type.amenity.stage">Səhnə</string>
     <!-- https://wiki.openstreetmap.org/wiki/Tag:emergency=emergency_ward_entrance -->
     <string name="type.emergency.emergency_ward_entrance">Təcili yardım şöbəsinin girişi</string>
     <!-- https://wiki.openstreetmap.org/wiki/Tag:amenity=dojo -->
@@ -1375,6 +1397,8 @@
     <string name="type.railway.miniature">Miniatür dəmir yolu</string>
     <string name="type.amenity.kneipp_water_cure">Kneipp suyu müalicəsi</string>
     <string name="type.area_highway.traffic_island">Trafik adası</string>
+    <!-- A workshop that makes and installs windows -->
+    <string name="type.craft.window_construction">Pəncərə istehsalı</string>
     <string name="type.xmas_feature.market">Milad bazarı</string>
     <string name="type.xmas_feature.tree">Milad ağacı</string>
 </resources>

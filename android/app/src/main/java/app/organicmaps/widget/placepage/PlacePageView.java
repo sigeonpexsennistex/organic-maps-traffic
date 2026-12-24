@@ -27,14 +27,12 @@ import android.widget.PopupWindow;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
 import androidx.activity.result.ActivityResultLauncher;
-import androidx.annotation.ColorInt;
 import androidx.annotation.IdRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentFactory;
 import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
@@ -42,14 +40,11 @@ import app.organicmaps.MwmActivity;
 import app.organicmaps.MwmApplication;
 import app.organicmaps.R;
 import app.organicmaps.bookmarks.BookmarksSharingHelper;
-import app.organicmaps.bookmarks.ChooseBookmarkCategoryFragment;
 import app.organicmaps.downloader.DownloaderStatusIcon;
 import app.organicmaps.downloader.MapManagerHelper;
 import app.organicmaps.sdk.Framework;
 import app.organicmaps.sdk.bookmarks.data.Bookmark;
-import app.organicmaps.sdk.bookmarks.data.BookmarkCategory;
 import app.organicmaps.sdk.bookmarks.data.BookmarkManager;
-import app.organicmaps.sdk.bookmarks.data.BookmarkSharingResult;
 import app.organicmaps.sdk.bookmarks.data.DistanceAndAzimut;
 import app.organicmaps.sdk.bookmarks.data.FileType;
 import app.organicmaps.sdk.bookmarks.data.Icon;
@@ -72,12 +67,12 @@ import app.organicmaps.sdk.widget.placepage.RouteInfo;
 import app.organicmaps.util.SharingUtils;
 import app.organicmaps.util.UiUtils;
 import app.organicmaps.util.Utils;
+import app.organicmaps.util.bottomsheet.ExportMenuItems;
 import app.organicmaps.util.bottomsheet.MenuBottomSheetFragment;
 import app.organicmaps.util.bottomsheet.MenuBottomSheetItem;
 import app.organicmaps.utils.Graphics;
 import app.organicmaps.widget.ArrowPopup;
 import app.organicmaps.widget.ArrowView;
-import app.organicmaps.widget.colorpicker.ColorPickerFragment;
 import app.organicmaps.widget.placepage.sections.PlacePageLinksFragment;
 import app.organicmaps.widget.placepage.sections.PlacePageNotesFragment;
 import app.organicmaps.widget.placepage.sections.PlacePageOpeningHoursFragment;
@@ -91,11 +86,9 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 
-public class PlacePageView extends Fragment
-    implements View.OnClickListener, View.OnLongClickListener, LocationListener, SensorListener, Observer<MapObject>,
-               ChooseBookmarkCategoryFragment.Listener, MenuBottomSheetFragment.MenuBottomSheetInterface,
-               BookmarkManager.BookmarksSharingListener, ColorPickerFragment.OnColorChangeListener
-
+public class PlacePageView extends Fragment implements View.OnClickListener, View.OnLongClickListener, LocationListener,
+                                                       SensorListener, Observer<MapObject>,
+                                                       MenuBottomSheetFragment.MenuBottomSheetInterface
 {
   private static final String PREF_COORDINATES_FORMAT = "coordinates_format";
   private static final String PREF_DID_SHOW_TRACK_CANDIDATES_EDU = "tip_track_selector_popup";
@@ -170,7 +163,6 @@ public class PlacePageView extends Fragment
   private View mOsmDescriptionContainer;
   private TextView mTvOsmDescription;
   private MaterialButton mShareButton;
-  private MaterialButton closeButton;
 
   @Nullable
   private Observer<String> mTrackRecordingObserver;
@@ -201,10 +193,16 @@ public class PlacePageView extends Fragment
     }
 
     @Override
-    public void onProgress(String countryId, long localSize, long remoteSize)
+    public void onProgress(String countryId, MapManager.Progress progress)
     {
+      if (progress.getTotalBytes() == 0)
+        return;
+
       if (mCurrentCountry != null && mCurrentCountry.id.equals(countryId))
-        updateDownloader();
+      {
+        mCurrentCountry.updateProgress(progress);
+        updateDownloader(mCurrentCountry);
+      }
     }
   };
   private PlacePageViewListener mPlacePageViewListener;
@@ -263,8 +261,8 @@ public class PlacePageView extends Fragment
     Fragment parentFragment = getParentFragment();
     mPlacePageViewListener = (PlacePageViewListener) parentFragment;
 
-    getChildFragmentManager().setFragmentResultListener(EditBookmarkFragment.REQUEST_KEY, getViewLifecycleOwner(),
-                                                        (key, result) -> handleEditBookmarkResult(result));
+    requireActivity().getSupportFragmentManager().setFragmentResultListener(
+        EditBookmarkFragment.REQUEST_KEY, getViewLifecycleOwner(), (key, result) -> handleEditBookmarkResult(result));
 
     mFrame = view;
     mFrame.setOnClickListener((v) -> mPlacePageViewListener.onPlacePageRequestToggleState());
@@ -315,7 +313,7 @@ public class PlacePageView extends Fragment
     mShareButton = mPreview.findViewById(R.id.share_button);
     mShareButton.setOnClickListener(this::shareClickListener);
 
-    closeButton = mPreview.findViewById(R.id.close_button);
+    final MaterialButton closeButton = mPreview.findViewById(R.id.close_button);
     closeButton.setOnClickListener((v) -> mPlacePageViewListener.onPlacePageRequestClose());
 
     RelativeLayout address = mFrame.findViewById(R.id.ll__place_name);
@@ -386,7 +384,6 @@ public class PlacePageView extends Fragment
   {
     super.onStart();
     mViewModel.getMapObject().observe(requireActivity(), this);
-    BookmarkManager.INSTANCE.addSharingListener(this);
     MwmApplication.from(requireContext()).getLocationHelper().addListener(this);
     MwmApplication.from(requireContext()).getSensorHelper().addListener(this);
   }
@@ -406,7 +403,6 @@ public class PlacePageView extends Fragment
     }
     mEducationalPopupScheduled = false;
     mViewModel.getMapObject().removeObserver(this);
-    BookmarkManager.INSTANCE.removeSharingListener(this);
     MwmApplication.from(requireContext()).getLocationHelper().removeListener(this);
     MwmApplication.from(requireContext()).getSensorHelper().removeListener(this);
     detachCountry();
@@ -414,9 +410,10 @@ public class PlacePageView extends Fragment
 
   private void setCurrentCountry()
   {
-    if (mCurrentCountry != null)
-      return;
     String country = MapManager.nativeGetSelectedCountry();
+    if (mCurrentCountry != null && mCurrentCountry.id.equals(country))
+      return;
+    detachCountry();
     if (country != null && !RoutingController.get().isNavigating())
       attachCountry(country);
   }
@@ -511,7 +508,7 @@ public class PlacePageView extends Fragment
 
   private void setTextAndColorizeSubtitle()
   {
-    String text = mMapObject.getSubtitle();
+    String text = mMapObject.getPreviewSubtitle();
     UiUtils.setTextAndHideIfEmpty(mTvSubtitle, text);
     if (!TextUtils.isEmpty(text))
     {
@@ -531,7 +528,6 @@ public class PlacePageView extends Fragment
 
   private void refreshPreview()
   {
-    UiUtils.hideIf(mMapObject.isTrackRecording(), closeButton);
     UiUtils.setTextAndHideIfEmpty(mTvTitle, mMapObject.getTitle());
     UiUtils.setTextAndHideIfEmpty(mTvSecondaryTitle, mMapObject.getSecondaryTitle());
     if (mToolbar != null)
@@ -605,126 +601,66 @@ public class PlacePageView extends Fragment
 
   void showColorDialog()
   {
+    // The picker can remain open when navigation closes this Place Page.
+    final FragmentManager fm = requireActivity().getSupportFragmentManager();
     if (mMapObject.isTrack())
     {
       final Track track = (Track) mMapObject;
-      ColorPickerFragment.show(getChildFragmentManager(), track.getColor());
+      PlacePageController.showColorPicker(fm, track.getTrackId(), true, track.getColor());
     }
     else if (mMapObject.isBookmark())
     {
       final Bookmark bookmark = (Bookmark) mMapObject;
-      ColorPickerFragment.show(getChildFragmentManager(), bookmark.getIcon().argb());
-    }
-  }
-
-  @Override
-  public void onColorSet(@ColorInt int color)
-  {
-    if (mMapObject == null)
-      return;
-    if (mMapObject.isTrack())
-    {
-      final Track track = (Track) mMapObject;
-      if (track.getColor() == color)
-        return;
-      track.setColor(color);
-      Drawable circle =
-          Graphics.drawCircle(color, R.dimen.place_page_icon_background_size, requireContext().getResources());
-      mColorIcon.setImageDrawable(circle);
-    }
-    else if (mMapObject.isBookmark())
-    {
-      final Bookmark bookmark = (Bookmark) mMapObject;
-      if (bookmark.getIcon().argb() == color)
-        return;
-      bookmark.setIconColor(color);
-      Drawable circle =
-          Graphics.drawCircleAndImage(color, R.dimen.place_page_icon_background_size, bookmark.getIcon().getResId(),
-                                      R.dimen.place_page_icon_size, requireContext());
-      mColorIcon.setImageDrawable(circle);
+      PlacePageController.showColorPicker(fm, bookmark.getBookmarkId(), false, bookmark.getIcon().argb());
     }
   }
 
   private void showCategoryList()
   {
-    final Bundle args = new Bundle();
-    final List<BookmarkCategory> categories = BookmarkManager.INSTANCE.getCategories();
-    final FragmentManager manager = getChildFragmentManager();
-    String className = ChooseBookmarkCategoryFragment.class.getName();
-    final FragmentFactory factory = manager.getFragmentFactory();
-    final ChooseBookmarkCategoryFragment frag =
-        (ChooseBookmarkCategoryFragment) factory.instantiate(getContext().getClassLoader(), className);
-    if (mMapObject.isTrack())
-    {
-      Track track = (Track) mMapObject;
-      BookmarkCategory currentCategory = BookmarkManager.INSTANCE.getCategoryById(track.getCategoryId());
-      final int index = categories.indexOf(currentCategory);
-      args.putInt(ChooseBookmarkCategoryFragment.CATEGORY_POSITION, index);
-      frag.setArguments(args);
-      frag.show(manager, null);
-    }
-    else if (mMapObject.isBookmark())
-    {
-      Bookmark bookmark = (Bookmark) mMapObject;
-      BookmarkCategory currentCategory = BookmarkManager.INSTANCE.getCategoryById(bookmark.getCategoryId());
-      final int index = categories.indexOf(currentCategory);
-      args.putInt(ChooseBookmarkCategoryFragment.CATEGORY_POSITION, index);
-      frag.setArguments(args);
-      frag.show(manager, null);
-    }
-  }
-
-  @Override
-  public void onCategoryChanged(@NonNull BookmarkCategory newCategory)
-  {
-    if (mMapObject.isTrack())
-    {
-      Track track = (Track) mMapObject;
-      BookmarkCategory previousCategory = BookmarkManager.INSTANCE.getCategoryById(track.getCategoryId());
-      if (previousCategory == newCategory)
-        return;
-      track.setCategoryId(newCategory.getId());
-      mTvCategory.setText(newCategory.getName());
-      track.setCategoryId(newCategory.getId());
-    }
-    else if (mMapObject.isBookmark())
-    {
-      Bookmark bookmark = (Bookmark) mMapObject;
-      BookmarkCategory previousCategory = BookmarkManager.INSTANCE.getCategoryById(bookmark.getCategoryId());
-      if (previousCategory == newCategory)
-        return;
-      mTvCategory.setText(newCategory.getName());
-      bookmark.setCategoryId(newCategory.getId());
-    }
+    // The chooser and its new-list dialog can remain open when navigation closes this Place Page.
+    final FragmentManager fm = requireActivity().getSupportFragmentManager();
+    if (mMapObject instanceof Track track)
+      PlacePageController.showCategoryPicker(fm, track.getTrackId(), true, track.getCategoryId());
+    else if (mMapObject instanceof Bookmark bookmark)
+      PlacePageController.showCategoryPicker(fm, bookmark.getBookmarkId(), false, bookmark.getCategoryId());
   }
 
   void showBookmarkEditFragment()
   {
+    final FragmentManager fm = requireActivity().getSupportFragmentManager();
     if (mMapObject.isTrack())
     {
       Track track = (Track) mMapObject;
-      EditBookmarkFragment.editTrack(track.getCategoryId(), track.getTrackId(), getChildFragmentManager());
+      EditBookmarkFragment.editTrack(track.getCategoryId(), track.getTrackId(), fm);
     }
     else if (mMapObject.isBookmark())
     {
       Bookmark bookmark = (Bookmark) mMapObject;
-      EditBookmarkFragment.editBookmark(bookmark.getCategoryId(), bookmark.getBookmarkId(), getChildFragmentManager());
+      EditBookmarkFragment.editBookmark(bookmark.getCategoryId(), bookmark.getBookmarkId(), fm);
     }
   }
 
   private void handleEditBookmarkResult(@NonNull Bundle result)
   {
+    if (mMapObject == null || !(mMapObject.isTrack() || mMapObject.isBookmark()))
+      return;
+
+    // The editor outlives the card, so a pending result may describe another object.
+    final boolean isTrack = mMapObject.isTrack();
+    final long currentId = isTrack ? ((Track) mMapObject).getTrackId() : ((Bookmark) mMapObject).getBookmarkId();
+    if (isTrack != result.getBoolean(EditBookmarkFragment.RESULT_TARGET_IS_TRACK)
+        || currentId != result.getLong(EditBookmarkFragment.RESULT_TARGET_ID))
+      return;
+
     final String action = result.getString(EditBookmarkFragment.RESULT_ACTION);
     if (EditBookmarkFragment.ACTION_DELETED.equals(action))
-    {
       mPlacePageViewListener.onPlacePageRequestClose();
-    }
-    else if (EditBookmarkFragment.ACTION_SAVED.equals(action) && mMapObject != null)
+    else if (EditBookmarkFragment.ACTION_SAVED.equals(action))
     {
-      if (mMapObject.isTrack())
+      if (isTrack)
         BookmarkManager.INSTANCE.updateTrackPlacePage();
-      else if (mMapObject.isBookmark())
-        BookmarkManager.INSTANCE.updateBookmarkPlacePage(result.getLong(EditBookmarkFragment.RESULT_SAVED_ID));
+      else
+        BookmarkManager.INSTANCE.updateBookmarkPlacePage(currentId);
     }
   }
 
@@ -1117,13 +1053,17 @@ public class PlacePageView extends Fragment
     if (isInvalidDownloaderStatus(country.status))
     {
       if (mStorageCallbackSlot != 0)
-        UiThread.runLater(this::detachCountry);
+        UiThread.runLater(() -> {
+          if (mCurrentCountry == country && isInvalidDownloaderStatus(country.status))
+            detachCountry();
+        });
       return;
     }
 
     mDownloaderIcon.update(country);
 
-    StringBuilder sb = new StringBuilder(StringUtils.getFileSizeString(requireContext(), country.totalSize));
+    StringBuilder sb =
+        new StringBuilder(StringUtils.getFileSizeString(requireContext(), country.getDisplaySize(false)));
     if (country.isExpandable())
       sb.append(StringUtils.formatUsingUsLocale(
           "  •  %s: %d", requireContext().getString(R.string.downloader_status_maps), country.totalChildCount));
@@ -1152,7 +1092,7 @@ public class PlacePageView extends Fragment
 
     mDownloaderIcon
         .setOnIconClickListener((v) -> MapManagerHelper.warn3gAndDownload(requireActivity(), mCurrentCountry.id, null))
-        .setOnCancelClickListener((v) -> MapManager.nativeCancel(mCurrentCountry.id));
+        .setOnCancelClickListener((v) -> MapManager.cancel(mCurrentCountry.id));
     mDownloaderIcon.show(true);
     UiUtils.show(mDownloaderInfo);
     updateDownloader(mCurrentCountry);
@@ -1176,10 +1116,13 @@ public class PlacePageView extends Fragment
   {
     if (mapObject == null)
       return;
-    // Starting the download will fire this callback but the object will be the same
-    // Detaching the country in that case will crash the app
-    if (!mapObject.sameAs(mMapObject))
-      detachCountry();
+    // A null mMapObject is the first delivery after recreation: the activity-scoped view model,
+    // or the core replaying the selection, hands back the object the sheet was opened for, so the
+    // restored sheet is kept. A later switch (e.g. a geo: intent) is real and closes the sheet;
+    // one that coincides with the recreation is indistinguishable here, hence the instanceof
+    // guard in onShareTrackSelected.
+    if (mMapObject != null && !mapObject.sameAs(mMapObject))
+      dismissTrackShareMenu();
     setCurrentCountry();
 
     mMapObject = mapObject;
@@ -1231,18 +1174,28 @@ public class PlacePageView extends Fragment
   {
     if (mMapObject.isTrackRecording())
       return;
-    if (mMapObject.isTrack())
+    if (mMapObject instanceof Track)
     {
       MenuBottomSheetFragment.newInstance(TRACK_SHARE_MENU_ID, getString(R.string.share_track))
           .show(getChildFragmentManager(), TRACK_SHARE_MENU_ID);
     }
     else
-      SharingUtils.shareMapObject(requireContext(), mMapObject);
+      SharingUtils.shareCurrentPlace(requireContext());
   }
 
-  private void onShareTrackSelected(long trackId, FileType fileType)
+  private void dismissTrackShareMenu()
   {
-    BookmarksSharingHelper.INSTANCE.prepareTrackForSharing(requireActivity(), trackId, fileType);
+    final Fragment fragment = getChildFragmentManager().findFragmentByTag(TRACK_SHARE_MENU_ID);
+    if (fragment instanceof MenuBottomSheetFragment sheet)
+      sheet.dismissAllowingStateLoss();
+  }
+
+  private void onShareTrackSelected(FileType fileType)
+  {
+    if (!(mMapObject instanceof Track track))
+      return;
+    BookmarksSharingHelper.INSTANCE.prepareTrackForSharing(requireActivity(), shareLauncher, track.getTrackId(),
+                                                           fileType);
   }
 
   @Nullable
@@ -1251,28 +1204,9 @@ public class PlacePageView extends Fragment
   {
     return switch (id)
     {
-      case TRACK_SHARE_MENU_ID -> getTrackShareMenuItems();
+      case TRACK_SHARE_MENU_ID -> ExportMenuItems.create(this::onShareTrackSelected);
       default -> null;
     };
-  }
-
-  public ArrayList<MenuBottomSheetItem> getTrackShareMenuItems()
-  {
-    Track track = (Track) mMapObject;
-    ArrayList<MenuBottomSheetItem> items = new ArrayList<>();
-    items.add(new MenuBottomSheetItem(R.string.export_file, R.drawable.ic_file_kmz,
-                                      () -> onShareTrackSelected(track.getTrackId(), FileType.Kml)));
-    items.add(new MenuBottomSheetItem(R.string.export_file_gpx, R.drawable.ic_file_gpx,
-                                      () -> onShareTrackSelected(track.getTrackId(), FileType.Gpx)));
-    items.add(new MenuBottomSheetItem(R.string.export_file_geojson, R.drawable.ic_file_geojson,
-                                      () -> onShareTrackSelected(track.getTrackId(), FileType.GeoJson)));
-    return items;
-  }
-
-  @Override
-  public void onPreparedFileForSharing(@NonNull BookmarkSharingResult result)
-  {
-    BookmarksSharingHelper.INSTANCE.onPreparedFileForSharing(requireActivity(), shareLauncher, result);
   }
 
   public interface PlacePageViewListener

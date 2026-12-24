@@ -41,7 +41,8 @@ enum class RouterType
 };
 
 std::string ToString(RouterType type);
-RouterType FromString(std::string const & str);
+/// Returns the fallback for unknown identifiers.
+RouterType FromString(std::string const & str, RouterType fallback = RouterType::Vehicle);
 std::string DebugPrint(RouterType type);
 
 class IRouter
@@ -64,20 +65,26 @@ public:
   /// @param checkpoints start, finish and intermediate points
   /// @param startDirection start direction for routers with high cost of the turnarounds
   /// @param adjust adjust route to the previous one if possible
+  /// @param needAlternatives compute alternative routes besides the main one
   /// @param delegate callback functions and cancellation flag
   /// @param result populated with one or more alternative routes (as RouteBase) when successful;
   ///               callers consume the active alternative via result.GetActive()
   /// @return ResultCode error code or NoError if at least one route was produced
   /// @see Cancellable
   virtual RouterResultCode CalculateRoute(Checkpoints const & checkpoints, m2::PointD const & startDirection,
-                                          bool adjust, RouterDelegate const & delegate, RoutesResult & result) = 0;
+                                          bool adjust, bool needAlternatives, RouterDelegate const & delegate,
+                                          RoutesResult & result) = 0;
+
+  /// Whether traffic updates can affect this router's geometry or timing.
+  /// Fixed for its lifetime and safe to query during route calculation.
+  virtual bool IsTrafficSensitive() const { return true; }
 
   virtual bool FindClosestProjectionToRoad(m2::PointD const & point, m2::PointD const & direction, double radius,
                                            EdgeProj & proj) = 0;
 
   /// Swap the saved last-route state with the alternative's saved state. Called when the user
-  /// picks an alternative variant so a subsequent AdjustRoute (off-route rebuild) adjusts to
-  /// the selected route rather than the original primary. Default: no-op.
+  /// picks an alternative variant so subsequent adjustments and full rebuilds (off-route rebuilds)
+  /// keep the selected variant rather than the original primary. Default: no-op.
   virtual void SwapAltRouteToActive() {}
 };
 

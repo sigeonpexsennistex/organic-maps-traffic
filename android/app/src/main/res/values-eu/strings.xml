@@ -15,7 +15,7 @@
     <string name="downloading">Deskargatzen…</string>
     <!-- Choose measurement on first launch alert - choose metric system button -->
     <string name="kilometres">Kilometro</string>
-    <!-- Choose measurement on first launch alert - choose imperial system button -->
+    <!-- Imperial measurement option: 1 mile = 1609.344 m; Swedish/Norwegian "mil" = 10 km -->
     <string name="miles">Miliak</string>
     <!-- Update maps later button text -->
     <string name="later">Geroago</string>
@@ -99,7 +99,7 @@
     <!-- Measurement units title in settings activity -->
     <string name="measurement_units">Neurketa unitateak</string>
     <!-- Detailed description of Measurement Units settings button -->
-    <string name="measurement_units_summary">Aukeratu mila eta kilometroen artean</string>
+    <string name="measurement_units_summary">Aukeratu miliak edo kilometroak</string>
 
     <!-- SECTION: Search categories -->
     <!-- Search category for cafes, bars, restaurants; any changes should be duplicated in categories.txt @category_eat! -->
@@ -120,7 +120,7 @@
     <string name="category_hotel">Hotela</string>
     <!-- Search category sight seeings and touristic attractions; any changes should be duplicated in categories.txt @category_tourism! -->
     <string name="category_tourism">Turismoa</string>
-    <!-- Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! -->
+    <!-- Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! Also a bookmarks list group header when sorting by type. -->
     <string name="category_entertainment">Entretenimendua</string>
     <!-- Search category for ATMs; any changes should be duplicated in categories.txt @category_atm! -->
     <string name="category_atm">Kutxazain automatikoa</string>
@@ -142,7 +142,7 @@
     <string name="category_police">Polizia</string>
     <!-- Search category for recycling; any changes should be duplicated in categories.txt @category_recycling! -->
     <string name="category_recycling">Birziklapena</string>
-    <!-- Search category for water; any changes should be duplicated in categories.txt @category_water! also used to sort bookmarks by type -->
+    <!-- Search category for water; any changes should be duplicated in categories.txt @category_water! Also a bookmarks list group header when sorting by type. -->
     <string name="category_water">Ura</string>
     <!-- Search category for RV facilities; any changes should be duplicated in categories.txt @category_rv! -->
     <string name="category_rv">Karabanak</string>
@@ -171,16 +171,12 @@
     <string name="cant_change_this_setting">Barkatu, mapa biltegiratzeko ezarpena desgaituta dago.</string>
     <!-- Alert message that downloading is in progress. -->
     <string name="downloading_is_active">Mapak deskargatzen ari dira.</string>
-    <!-- Share my position using SMS, %1$@ contains om:// and %2$@ https://omaps.app link WITHOUT NAME. @NOTE non-ascii symbols in the link will result in max 70 characters SMS instead of 140. -->
-    <string name="my_position_share_sms">Ikusi nire uneko kokapena Organic Maps-en! %1$s edo %2$s Ez al duzu lineaz kanpoko maparik? Deskargatu hemendik: https://omaps.app/get</string>
-    <!-- Subject for emailed bookmark -->
-    <string name="bookmark_share_email_subject">Begiratu nire markagailua Organic Maps-en!</string>
-    <!-- Subject for emailed position -->
-    <string name="my_position_share_email_subject">Ikusi nire uneko kokapena Organic Maps mapan!</string>
-    <!-- Share my position using EMail, %1$@ is om:// and %2$@ is https://omaps.app link WITHOUT NAME -->
-    <string name="my_position_share_email">Kaixo:\n\nOrain hemen nago: %1$s. Egin klik esteka honetan %2$s edo %3$s honetan mapan ikusteko.\n\nEskerrik asko.</string>
     <!-- Share button text which opens menu with more buttons, like Message, EMail, Facebook etc. -->
     <string name="share">Partekatu</string>
+    <!-- Email subject when sharing a place. %1$@ is the place name or address. -->
+    <string name="share_place_subject">%1$s Organic Maps-en</string>
+    <!-- Email subject when sharing a place that has no name or address. -->
+    <string name="share_place_subject_default">Leku bat Organic Maps-en</string>
     <!-- Share by email button text, also used in editor and About. -->
     <string name="email">Posta elektronikoa</string>
     <!-- Text for message when used successfully copied something -->
@@ -193,6 +189,10 @@
     <string name="osm_log_out_confirmation">Ziur zure OpenStreetMap kontutik saioa amaitu nahi duzula?</string>
     <!-- Title for tracks category in bookmarks manager -->
     <string name="tracks_title">Arrastoak</string>
+    <!-- Title for the section of imported polygon areas (zones or regions) in a bookmark list -->
+    <string name="areas_title">Eremuak</string>
+    <!-- Placeholder for an imported polygon area without a name. -->
+    <string name="unnamed_area">Izenik gabe</string>
     <!-- Length of track in cell that describes route -->
     <string name="length">Luzera</string>
     <string name="share_my_location">Partekatu nire kokapena</string>
@@ -312,38 +312,6 @@
     <string name="enable_location_services">Mesedez, aktibatu kokapen zerbitzuak</string>
     <string name="save">Gorde</string>
     <string name="create">sortu</string>
-    <!-- red color -->
-    <string name="red">Gorria</string>
-    <!-- yellow color -->
-    <string name="yellow">Horia</string>
-    <!-- blue color -->
-    <string name="blue">Urdina</string>
-    <!-- green color -->
-    <string name="green">Berdea</string>
-    <!-- purple color -->
-    <string name="purple">Morea</string>
-    <!-- orange color -->
-    <string name="orange">Laranja</string>
-    <!-- brown color -->
-    <string name="brown">Marroia</string>
-    <!-- pink color -->
-    <string name="pink">Arrosa</string>
-    <!-- deep purple color -->
-    <string name="deep_purple">More iluna</string>
-    <!-- light blue color -->
-    <string name="light_blue">Urdin argia</string>
-    <!-- cyan color -->
-    <string name="cyan">Ziana</string>
-    <!-- teal color -->
-    <string name="teal">Berde urdinxka</string>
-    <!-- lime color -->
-    <string name="lime">Lima</string>
-    <!-- deep orange color -->
-    <string name="deep_orange">Laranja iluna</string>
-    <!-- gray color -->
-    <string name="gray">Grisa</string>
-    <!-- blue gray color -->
-    <string name="blue_gray">Gris urdinxka</string>
     <!-- Settings «Map» category: «Appearance» title -->
     <string name="pref_appearance_title">Itxura</string>
     <!-- Settings "Appearance" category: "Light" title, should be consistent with the pref_appearance_title translation. -->
@@ -379,6 +347,10 @@
     <!-- The message when user did not find anything in the search. -->
     <string name="search_not_found_query">Deskargatu bilatzen ari zaren eskualdea edo saiatu inguruko herri/hiri izena gehitzen.</string>
     <string name="search_history_title">Bilaketa historia</string>
+    <!-- Tracks are recorded or imported GPS paths. -->
+    <string name="bookmarks_backup_title">Markagailuen eta arrastoen babeskopia</string>
+    <!-- Tracks are recorded or imported GPS paths. -->
+    <string name="bookmarks_backup_description">Markagailuak eta arrastoak Android sistemaren babeskopietan sar daitezke, babeskopiak gailu honetan gaituta badaude eta haren tamaina-muga gainditzen ez badute.</string>
     <string name="search_history_text">Ikusi azken bilaketak.</string>
     <string name="clear_search">Garbitu bilaketa historia</string>
     <!-- Place Page link to Wikipedia article (if map object has it). -->
@@ -413,20 +385,15 @@
     <string name="editor_example_values">Adibide balioak</string>
     <string name="editor_correct_mistake">Konpondu akatsa</string>
     <string name="editor_add_select_location">Hautatu kokapena</string>
-    <string name="editor_report_problem_desription_1">Mesedez, deskribatu arazoa xehetasunez, OpenStreetMap komunitateak akatsa konpondu dezan.</string>
-    <string name="editor_report_problem_desription_2">Edo zuk zeuk egin hemen https://www.openstreetmap.org/ helbidean</string>
     <string name="editor_report_problem_send_button">Bidali</string>
-    <string name="editor_report_problem_title">Arazoa</string>
-    <string name="editor_report_problem_no_place_title">Tokia ez da existitzen</string>
-    <string name="editor_report_problem_under_construction_title">Mantentze lanetarako itxita</string>
-    <string name="editor_report_problem_duplicate_place_title">Toki bikoiztua</string>
     <string name="autodownload">Deskarga automatikoa</string>
     <!-- Place Page opening hours text -->
     <string name="daily">Egunero</string>
     <string name="twentyfour_seven">24/7</string>
     <string name="day_off_today">Gaur atseden eguna</string>
     <string name="day_off">Itxita</string>
-    <string name="today">Gaur</string>
+    <string name="midnight">Gauerdia</string>
+    <string name="noon">Eguerdia</string>
     <string name="opens_in">%s barru irekiko da</string>
     <string name="closes_in">%s barru itxiko da</string>
     <string name="closed">Itxita</string>
@@ -458,8 +425,6 @@
     <string name="select_cuisine">Aukeratu sukaldea</string>
     <!-- login text field -->
     <string name="email_or_username">Posta elektronikoa edo erabiltzailea</string>
-    <string name="editor_add_phone">Gehitu telefonoa</string>
-    <string name="level">Solairua</string>
     <!-- Building level -->
     <string name="level_value_generic">Maila: %s</string>
     <string name="downloader_delete_map_dialog">Mapan egin dituzun aldaketa guztiak maparekin batera ezabatuko dira.</string>
@@ -469,7 +434,6 @@
     <string name="downloader_no_space_title">Leku nahikorik ez</string>
     <!-- Message shown when there is not enough space to download maps -->
     <string name="downloader_no_space_message">Ezabatu beharrezkoak ez diren datuak</string>
-    <string name="editor_login_error_dialog">Saioa hasteko errorea.</string>
     <string name="editor_profile_changes">Egiaztatutako aldaketak</string>
     <string name="editor_focus_map_on_location">Arrastatu mapa gurutzea tokiaren edo negozioaren kokalekuan kokatzeko.</string>
     <string name="editor_edit_place_title">Editatzen</string>
@@ -478,8 +442,6 @@
     <!-- The second part of the editor_edit_place_name_hint to explain that name should be entered in a local language, see https://wiki.openstreetmap.org/wiki/Key:name -->
     <string name="editor_default_language_hint">Bertako hizkuntzan idatzita dagoenez</string>
     <string name="editor_edit_place_category_title">Kategoria</string>
-    <string name="detailed_problem_description">Arazoaren deskribapen zehatza</string>
-    <string name="editor_report_problem_other_title">Beste arazo bat</string>
     <string name="placepage_add_business_button">Gehitu aktibitatea</string>
     <string name="message_invalid_feature_position">Hemen ezin da objekturik jarri</string>
     <!-- Text in About and OSM Login screens. First %@ is replaced by a local, human readable date. -->
@@ -516,13 +478,18 @@
     <string name="current_location_unknown_error_title">Uneko kokapena ezezaguna da.</string>
     <!-- abbreviation for kilometers per hour -->
     <string name="kilometers_per_hour">km/h</string>
+    <!-- Short label for miles per hour (1 mile = 1609.344 m), placed after a number; e.g. mph or mi/h -->
     <string name="miles_per_hour">mph</string>
+    <!-- Short label for hours (time unit), placed after a number -->
     <string name="hour">h</string>
+    <!-- Short label for minutes (time unit), placed after a number -->
     <string name="minute">min</string>
+    <!-- Short label for days (time unit), placed after a number -->
     <string name="day">e</string>
+    <!-- Short label for seconds (time unit), placed after a number -->
     <string name="second">s</string>
     <string name="placepage_more_button">Gehiago</string>
-    <!-- A disable button text in the explanation dialog that opens hotel details page on Kayak website. -->
+    <!-- Toolbar title of the Edit Bookmark screen. -->
     <string name="placepage_edit_bookmark_button">Editatu markagailua</string>
     <string name="placepage_personal_notes_hint">Ohar pertsonalak (testua edo html)</string>
     <string name="editor_comment_hint">Iruzkina…</string>
@@ -551,7 +518,7 @@
     <string name="editor_share_to_all_dialog_message_1">Ziurtatu ez duzula datu pertsonalik sartu.</string>
     <string name="editor_share_to_all_dialog_message_2">OpenStreetMap editoreek aldaketak egiaztatuko dituzte eta zurekin harremanetan jarriko dira zalantzaren bat izanez gero.</string>
     <string name="navigation_stop_button">Gelditu</string>
-    <!-- Shown as toast when starting the recent track recording -->
+    <!-- Shown while a track is being recorded: the start toast, the notification title and the home screen widget status. -->
     <string name="track_recording">Arrastoa grabatzen</string>
     <!-- For the first routing -->
     <string name="accept">Onartu</string>
@@ -566,11 +533,7 @@
     <string name="mobile_data_description">Internet mugikorra behar da tokiei buruzko informazio zehatza bistaratzeko, hala nola argazkiak, prezioak eta iritziak.</string>
     <string name="mobile_data_option_never">Ez erabili inoiz</string>
     <string name="mobile_data_option_ask">Galdetu beti</string>
-    <string name="traffic_update_maps_text">Trafiko datuak bistaratzeko, mapak eguneratu behar dira.</string>
     <string name="big_font">Handitu letra tamaina mapan</string>
-    <string name="traffic_update_app">Eguneratu Organic Maps</string>
-    <!-- "traffic" as in "road congestion" -->
-    <string name="traffic_data_unavailable">Trafiko datuak ez daude eskuragarri</string>
     <string name="enable_logging">Historia gaitu</string>
     <!-- Settings: "Send general feedback" button -->
     <string name="feedback_general">Iritzi orokorra</string>
@@ -579,12 +542,12 @@
     <string name="prefs_languages_information_off_link">Informazio gehiago lortzeko, ikusi gida hau.</string>
     <string name="transliteration_title">Latinezko transliterazioa</string>
     <string name="learn_more">Irakurri gehiago</string>
-    <string name="planning_route_manage_route">Kudeatu ibilbidea</string>
-    <string name="button_plan">Planifikatu</string>
     <string name="placepage_remove_stop">Kendu geltokia</string>
-    <string name="placepage_add_stop">Gehitu geltokia</string>
+    <!-- Keep it short: route planner button below the destination, PlacePage button, search field hint and full-screen map point picker title shown while choosing another destination. The picked place becomes the new destination, the previous one becomes a stop. -->
+    <string name="route_add_destination">Gehitu helmuga</string>
+    <!-- Keep it short: PlacePage button, search field hint and full-screen map point picker title shown while choosing a new intermediate stop of a route. -->
+    <string name="placepage_add_stop">Gehitu geldialdia</string>
     <string name="drag_to_reorder">Berrantolatu</string>
-    <string name="saved">Gordeta</string>
     <!-- Alert to ask user relogin to OpenStreetMap with OAuth2 flow after OAuth1 authentication is deprecated. -->
     <string name="alert_reauth_message">Hasi saioa OpenStreetMap-en zure mapen aldaketa guztiak automatikoki kargatzeko. Lortu informazio gehiago <a href="https://github.com/organicmaps/organicmaps/issues/6144">hemen</a>.</string>
     <string name="dialog_error_storage_title">Biltegiratze sarbidearen arazoa</string>
@@ -611,6 +574,7 @@
     <string name="bookmarks_error_title_list_name_already_taken">Izen hau dagoeneko hartua da</string>
     <string name="bookmarks_error_message_list_name_already_taken">Aukeratu beste izen bat</string>
     <string name="please_wait">Itxaron mesedez…</string>
+    <!-- Placeholder for phone input in editor UI -->
     <string name="phone_number">Telefono zenbakia</string>
     <string name="profile">OpenStreetMap profila</string>
     <plurals name="bookmarks_detect_message">
@@ -618,6 +582,11 @@
         <item quantity="other">%d fitxategi aurkitu dira. Elkarrizketaren ondoren ikusiko dituzu.</item>
     </plurals>
     <string name="restore">Berreskuratu</string>
+    <!-- Number of imported polygon areas (zones or regions) saved in a bookmark list, not their surface size. -->
+    <plurals name="areas">
+        <item quantity="one">%d eremu</item>
+        <item quantity="other">%d eremu</item>
+    </plurals>
     <plurals name="tracks">
         <item quantity="one">%d arrasto</item>
         <item quantity="other">%d arrastos</item>
@@ -633,6 +602,7 @@
     <string name="button_layer_cycling">Txirrindularitza</string>
     <!-- Map layers menu: toggle button for the satellite imagery layer -->
     <string name="button_layer_satellite">Satelitea</string>
+    <!-- Subway map layer button; also the spoken name of the subway (metro, underground) transport type, read by screen readers before a line number on transit line badges. -->
     <string name="button_layer_subway">Metroa</string>
     <string name="layers_title">Maparen estiloak eta geruzak</string>
     <string name="bookmarks_empty_list_title">Zerrenda hau hutsik dago</string>
@@ -670,18 +640,32 @@
     <string name="show_to_the_right">Erakutsi eskuinean</string>
     <string name="show_at_the_bottom">Erakutsi behean</string>
     <string name="enable_logging_warning_message">Aukera hau diagnostiko helburua duten erregistro ekintzetarako gaituta dago. Honek gure taldeari aplikazioarekin arazoak identifikatzen laguntzen dio. Gaitu aukera Organic Maps laguntzari eskatuta soilik.</string>
+    <!-- Driving profile in routing options settings. -->
+    <string name="routing_options_driving">Autoz</string>
+    <!-- Cycling profile in routing options settings. -->
+    <string name="routing_options_cycling">Bizikletaz</string>
+    <!-- Walking profile in routing options settings; also the label of a walking leg in transit route details. -->
+    <string name="routing_options_walking">Oinez</string>
+    <!-- Section heading for routing settings shared by every routing mode. -->
+    <string name="routing_options_all_modes">Garraiobide guztiak</string>
     <string name="driving_options_title">Bideratzeko aukerak</string>
+    <!-- Routing setting that automatically reorders intermediate stops -->
+    <string name="route_optimization">Ibilbidearen optimizazioa</string>
+    <!-- Explains that route optimization automatically reorders intermediate stops -->
+    <string name="route_optimization_description">Tarteko geldialdiak automatikoki berrantolatzen ditu ibilbide eraginkorragoa sortzeko.</string>
     <!-- Recommended length for CarPlay and Android Auto is around 25-27 characters -->
     <string name="avoid_tolls">Bidesariak saihestea</string>
     <!-- Recommended length for CarPlay and Android Auto is around 25-27 characters -->
     <string name="avoid_unpaved">Asfaltatu gabeko saihestea</string>
     <!-- Recommended length for CarPlay and Android Auto is around 25-27 characters -->
     <string name="avoid_ferry">Ferriak saihestea</string>
+    <!-- Walking routing option to avoid paths mapped as difficult, expert, or hard to see. -->
+    <string name="avoid_difficult_trails">Saihestu bidezidor zailak</string>
+    <!-- Routing option to avoid stairs on walking and cycling routes -->
+    <string name="avoid_steps">Eskailerak saihestea</string>
     <string name="avoid_motorways">Autobideak saihestea</string>
     <string name="unable_to_calc_alert_title">Ezin da ibilbidea proposatu</string>
     <string name="unable_to_calc_alert_subtitle">Zoritxarrez, ezin izan dugu aukeratutako aukerekin ibilbiderik proposatu. Aldatu ezarpenak eta saiatu berriro.</string>
-    <string name="define_to_avoid_btn">Zehaztu saihestu beharreko bideak</string>
-    <string name="change_driving_options_btn">Bideratze aukerak gaituta</string>
     <string name="toll_road">Ordainpeko errepidea</string>
     <string name="unpaved_road">Asfaltatu gabeko errepidea</string>
     <string name="ferry_crossing">Ferry zeharkaldia</string>
@@ -725,6 +709,10 @@
     <string name="moreyear_ago_sorttype">Duela urtebete baino gehiago</string>
     <string name="near_me_sorttype">Nigandik gertu</string>
     <string name="others_sorttype">Beste batzuk</string>
+    <!-- Shown when Android refuses to start navigation; the route remains available for retry -->
+    <string name="navigation_start_error">Ezinezkoa da nabigazioa hastea. Mesedez, saiatu berriro.</string>
+    <!-- Failed planning route message in navigation view -->
+    <string name="routing_planning_error">Ibilbidea planifikatzeko errorea</string>
     <!-- Place Page opening hours text -->
     <string name="closed_now">Orain itxita</string>
     <string name="opens_tomorrow_at">Bihar %sean irekiko da</string>
@@ -751,17 +739,21 @@
     <string name="medicine">Medikuntza</string>
     <string name="search_in_the_list">Bilatu zerrendan</string>
     <string name="religious_places">Erlijio guneak</string>
+    <!-- Button that starts multi-selection in a bookmark list. -->
+    <string name="select">Hautatu</string>
+    <!-- Action that selects every bookmark and track in a bookmark list. -->
+    <string name="select_all">Hautatu dena</string>
+    <!-- Action that clears the multi-selection in a bookmark list. -->
+    <string name="deselect_all">Kendu hautapena</string>
     <string name="select_list">Hautatu zerrenda</string>
-    <string name="button_layer_isolines">Sestra kurbak</string>
-    <string name="isolines_activation_error_dialog">Sestra kurbak erabiltzeko, eguneratu edo deskargatu nahi duzun eremuko mapa</string>
-    <string name="isolines_location_error_dialog">Erliebearen altitudea oraindik ez dago eskuragarri eskualde honetan</string>
+    <!-- Layers menu: label of the 3D terrain layer button -->
+    <string name="button_layer_terrain">3D erliebea</string>
+    <string name="isolines_location_error_dialog">Eguneratu eskualde hau sestra-kurbak ikusteko</string>
     <string name="elevation_profile_ascent">Maldan gora</string>
     <string name="elevation_profile_descent">Maldan behera</string>
     <string name="elevation_profile_min_elevation">Altitude min</string>
     <string name="elevation_profile_max_elevation">Altitude max</string>
     <string name="elevation_profile_difficulty">Zailtasuna</string>
-    <string name="elevation_profile_distance">Distantzia:</string>
-    <string name="elevation_profile_time">Denbora:</string>
     <string name="isolines_toast_zooms_1_10">Handitu mapa sestra kurbak ikusteko</string>
     <string name="downloader_loading_ios">Deskargatzen</string>
     <string name="download_map_title">Deskargatu munduko aurrebista mapa</string>
@@ -845,15 +837,14 @@
     <string name="pref_tts_no_system_tts">Ahots-sintesiaren ezarpenak ez dira aurkitu. Ziur zure gailuak onartzen duela?</string>
     <string name="drive_through">Autoz hartzeko</string>
     <string name="clear_the_search">Garbitu bilaketa</string>
+    <!-- Accessibility text for the zoom-in button on the map and visible title for the CarPlay dashboard button. Keep it short. -->
     <string name="zoom_in">Handitu</string>
-    <!-- Accessibility text for the zoom-out button on the map -->
+    <!-- Accessibility text for the zoom-out button on the map and visible title for the CarPlay dashboard button. Keep it short. -->
     <string name="zoom_out">Txikiagotu</string>
     <!-- Restaurant or other food place's menu URL field in the Editor -->
     <string name="website_menu">Menuaren esteka</string>
     <!-- Button in the Place Page which opens a restaurant or other food place's menu in a browser -->
     <string name="view_menu">Ikusi menua</string>
-    <!-- Title for the "Open in Another App" button on the PlacePage. -->
-    <string name="open_in_app">Ireki beste aplikazio batean</string>
     <!-- To indicate if the place proposed self service… -->
     <string name="self_service">Autozerbitzu</string>
     <string name="select_option">Hautatu aukera</string>
@@ -861,39 +852,59 @@
     <string name="outdoor_seating">Kanpoko eserlekuak</string>
     <!-- Disclaimer summary shown when Power Saving Mode is enabled -->
     <string name="power_save_dialog_summary">Nabigazio zehatzena lortzeko, telefonoaren bateriaren ezarpenetan energia aurrezteko modua desgaitzea gomendatzen dugu.</string>
+    <!-- Title of the one-time Android dialog shown when starting track recording, warning that battery restrictions may interrupt it. -->
+    <string name="background_recording_warning_title">Arrastoaren grabaketa eten daiteke</string>
+    <!-- One-time warning when starting track recording on Android. "Never sleeping apps" is a Samsung setting. The Settings button opens Samsung's list when available, with fallbacks to Android battery optimization settings or general settings. -->
+    <string name="background_recording_warning_message">Pantaila itzalita dagoenean arrastoaren grabaketa eten ez dadin, salbuetsi Organic Maps bateriaren optimizaziotik. Samsung gailuetan, gehitu aplikazioa «Inoiz lo moduan sartzen ez diren aplikazioak» zerrendara.</string>
     <!-- Prompt to start recording a track. -->
     <string name="start_track_recording">Grabatu arrastoa</string>
     <!-- Prompt for stopping a track recording. -->
     <string name="stop_track_recording">Gelditu arrastoaren grabaketa</string>
-    <!-- Title for the "Stop Without Saving" action for the alert when saving a track recording. -->
+    <!-- Subtitle of the place page of the track being recorded, and the name and title of the home screen widget. -->
     <string name="track_recording_title">Ibilbidearen grabaketa</string>
-    <!-- Title for the "Stop Without Saving" action for the alert when saving a track recording. -->
-    <string name="stop_without_saving">Gelditu gorde gabe</string>
-    <!-- Title for the "Stop Without Saving" action for the alert when saving a track recording. -->
-    <string name="continue_recording">Jarraitu grabatzen</string>
-    <!-- Title for the alert when saving a track recording. -->
-    <string name="track_recording_alert_title">Markagailu eta arrastoetan gorde nahi duzu?</string>
     <!-- Message for the toast when saving the track recording is finished but nothing to save. -->
     <string name="track_recording_toast_nothing_to_save">Arrastoa hutsik dago; ez dago ezer gordetzeko</string>
     <!-- Error message when there are no File Manager apps installed to select a folder when importing Bookmarks and Tracks -->
     <string name="error_no_file_manager_app">Ezin da karpeta hautatzeko elkarrizketa-koadroa erakutsi zure gailuan ez dagoelako aplikazio egokirik instalatuta. Instalatu fitxategi-kudeatzaile aplikazio bat eta saiatu berriro.</string>
     <string name="choose_color">Aukeratu kolorea</string>
     <string name="edit_track">Editatu arrastoa</string>
+    <!-- Title of the screen editing an imported polygon area (zone or region) of a bookmark list -->
+    <string name="edit_area">Editatu eremua</string>
     <string name="uri_open_location_failed">Ez dago kokapena ireki dezakeen aplikaziorik instalatuta</string>
-    <!-- preference string for using auto theme only in navigation mode -->
-    <string name="nav_auto">Nabigazioan automatikoa</string>
     <!-- Setting option to sync the app's theme with the operating system's dark/light mode -->
     <string name="follow_system">Jarraitu sistemari</string>
     <!-- Title of the bottom sheet when sharing the track -->
     <string name="share_track">Partekatu arrastoa</string>
-    <!-- Title for the dialog when deleting a track with the track name passed in %@ -->
-    <string name="delete_track_dialog_title">Ezabatu %s?</string>
+    <!-- Title for the dialog when deleting a track or an area with its name passed in %@ -->
+    <string name="delete_item_dialog_title">Ezabatu %s?</string>
+    <!-- Bookmark list title in multi-selection mode. %d is the number of selected bookmarks, tracks and areas. -->
+    <plurals name="n_items_selected">
+        <item quantity="one">%d hautatuta</item>
+        <item quantity="other">%d hautatuta</item>
+    </plurals>
+    <!-- Title for the dialog when deleting several bookmarks, tracks and areas at once. %d is their number. -->
+    <plurals name="delete_n_items_dialog_title">
+        <item quantity="one">Ezabatu %d elementu?</item>
+        <item quantity="other">Ezabatu %d elementu?</item>
+    </plurals>
+    <!-- move track or bookmark from the list button text -->
+    <string name="move">Mugitu</string>
+    <!-- Text for the editing the Track's color button. -->
+    <string name="change_color">Kolorea aldatu</string>
+    <!-- Text for the hiding track. -->
+    <string name="hide_track">Ezkutatu arrastoa</string>
+    <!-- Text for the showing track. -->
+    <string name="show_track">Erakutsi arrastoa</string>
+    <!-- Button or menu item that hides an imported polygon area (zone or region) of a bookmark list on the map -->
+    <string name="hide_area">Ezkutatu eremua</string>
+    <!-- Button or menu item that shows a hidden imported polygon area (zone or region) of a bookmark list on the map -->
+    <string name="show_area">Erakutsi eremua</string>
+
+    <!-- SECTION: Uncategorized -->
+    <!-- Short label of the user's position marker on the elevation profile chart. Where a bare pronoun would be unnatural or gendered, a location noun ("My location") is preferred. -->
+    <string name="you">Zu</string>
 
     <!-- SECTION: gps strings -->
-    <!-- Login to OSM button text -->
-    <string name="login_osm_credentials">Sartu pasahitzarekin</string>
-    <!-- Login to OSM button text -->
-    <string name="login_osm_browser">arakatzailea erabiliz saioa hasi</string>
     <!-- Editor section title that shows recently used categories (types of objects) when adding a place on the map -->
     <string name="editor_add_select_category_recent_subtitle">Orain dela gutxi erabilitakoa</string>
     <!-- Toast message shown when bookmark colors are changed in category settings -->
@@ -916,4 +927,61 @@
     <string name="color_picker_grid">Sarea</string>
     <!-- Accessibility label for the voice-search mic button in the search bar -->
     <string name="voice_search">Ahots-bilaketa</string>
+    <!-- Accessibility label of the icon-only button beside the search field, shown while choosing or replacing a route point; it opens a full-screen map picker with a crosshair -->
+    <string name="choose_on_map">Aukeratu mapan</string>
+    <!-- Search field hint and full-screen map point picker title shown while choosing the starting point of a route. Kept short because shortcut and voice-search buttons narrow the field -->
+    <string name="choose_start_location">Abiapuntua</string>
+    <!-- Search field hint and full-screen map point picker title shown while choosing the destination of a route. Kept short because shortcut and voice-search buttons narrow the field -->
+    <string name="choose_destination">Helmuga</string>
+    <!-- Search field hint and full-screen map point picker title shown while replacing the already set starting point of a route. Kept short because shortcut and voice-search buttons narrow the field -->
+    <string name="change_start_location">Aldatu abiapuntua</string>
+    <!-- Search field hint and full-screen map point picker title shown while replacing the already set destination of a route. Kept short because shortcut and voice-search buttons narrow the field -->
+    <string name="change_destination">Aldatu helmuga</string>
+    <!-- Search field hint and full-screen map point picker title shown while replacing an already added intermediate stop of a route. Kept short because shortcut and voice-search buttons narrow the field -->
+    <string name="change_stop_along_route">Aldatu geldialdia</string>
+    <!-- Toast shown when the user tries to add one more intermediate stop to a route that already holds the maximum allowed number -->
+    <string name="routing_max_stops_reached">Geldialdien kopuru maximoa lortu da</string>
+    <!-- Toast shown when saving a planned route as a bookmark track fails -->
+    <string name="routing_save_route_error">Ezin izan da ibilbidea arrasto gisa gorde</string>
+    <!-- Hint under the title of the full-screen route point picker: a crosshair stays fixed in the centre of the screen while the user moves the map under it -->
+    <string name="choose_point_on_map_hint">Mugitu eta handitu mapa gurutzea kokatzeko</string>
+    <!-- Track recording notification button: stops the recording and saves the recorded track. -->
+    <string name="track_recording_stop_and_save">Gelditu eta gorde</string>
+    <!-- Track recording home screen widget button: opens the app to save or delete the recorded track. -->
+    <string name="track_recording_finish">Amaitu</string>
+    <!-- Accessibility label for the button that reverses the complete planned route, including intermediate stops. -->
+    <string name="reverse_route">Ibilbidea alderantzikatu</string>
+    <!-- Title of the transit route details screen, shown when the user taps the public transport summary tile. -->
+    <string name="transit_details_title">Bidaiaren xehetasunak</string>
+    <!-- Heading for a user-added intermediate point (Add Stop) in the transit details breakdown (%1$d = its order in the route, starting at 1). -->
+    <string name="transit_waypoint_label">Geltokia %1$d</string>
+    <!-- Number of stops ridden on a single transit line. -->
+    <plurals name="transit_stops_count">
+        <item quantity="one">%d geltoki</item>
+        <item quantity="other">%d geltoki</item>
+    </plurals>
+    <!-- Spoken name of the bus transport type, read by screen readers before a line number on transit line badges (route summary and details). -->
+    <string name="transit_type_bus">Autobusa</string>
+    <!-- Spoken name of the train transport type, read by screen readers before a line number on transit line badges (route summary and details). -->
+    <string name="transit_type_train">Trena</string>
+    <!-- Spoken name of the tram (streetcar) transport type, read by screen readers before a line number on transit line badges (route summary and details). -->
+    <string name="transit_type_tram">Tranbia</string>
+    <!-- Error message in Editor when a user enters an invalid floor (level) of a place -->
+    <string name="error_enter_correct_level">Sartu solairu zenbaki baliozkoa</string>
+    <!-- Hint for the floor (level) field in the place editor. In OpenStreetMap the ground floor is level 0, basements are negative -->
+    <string name="editor_level">Solairua (beheko solairua 0 da)</string>
+    <!-- Start navigation along the selected track. -->
+    <string name="navigate_track">Nabigatu</string>
+    <!-- Route planner label for the selected entry point on an unnamed track. -->
+    <string name="navigate_track_entry">Hautatutako puntua</string>
+    <!-- Destination when following a track backwards to the start of a section after a gap. -->
+    <string name="navigate_track_section_start">Tartearen hasiera</string>
+    <!-- Destination when following a track forwards to the end of a section before a gap. -->
+    <string name="navigate_track_section_finish">Tartearen amaiera</string>
+    <!-- Track start point label. -->
+    <string name="navigate_track_start">Arrastoaren hasiera</string>
+    <!-- Track finish point label. -->
+    <string name="navigate_track_finish">Arrastoaren amaiera</string>
+    <!-- Error when the selected connected track section has no geometry left in the requested direction. -->
+    <string name="track_no_remaining_geometry">Ez da arrastorik geratzen norabide honetan. Hautatu beste puntu bat.</string>
 </resources>

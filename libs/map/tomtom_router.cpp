@@ -480,7 +480,8 @@ bool ParseTomTomRoutes(std::string_view response, std::vector<TomTomRouteData> &
   return !routes.empty();
 }
 
-std::string MakeRouteUrl(routing::Checkpoints const & checkpoints, std::string const & apiKey)
+std::string MakeRouteUrl(routing::Checkpoints const & checkpoints, std::string const & apiKey,
+                         bool needAlternatives)
 {
   std::ostringstream url;
   url.precision(8);
@@ -498,9 +499,10 @@ std::string MakeRouteUrl(routing::Checkpoints const & checkpoints, std::string c
   // fewer when no useful alternative exists. Progress supplies cumulative travel times along the
   // geometry for an accurate ETA without an additional API request.
   url << "/json?traffic=true&sectionType=traffic&routeType=fastest&travelMode=car"
-         "&instructionsType=text&language=en-US&extendedRouteRepresentation=travelTime"
-         "&maxAlternatives=2&alternativeType=anyRoute&key="
-      << apiKey;
+         "&instructionsType=text&language=en-US&extendedRouteRepresentation=travelTime";
+  if (needAlternatives)
+    url << "&maxAlternatives=2&alternativeType=anyRoute";
+  url << "&key=" << apiKey;
   return url.str();
 }
 
@@ -585,7 +587,8 @@ routing::Route MakeRoute(std::vector<m2::PointD> const & points,
 TomTomRouter::TomTomRouter(std::vector<std::string> keys) : m_keys(std::move(keys)) {}
 
 routing::RouterResultCode TomTomRouter::CalculateRoute(routing::Checkpoints const & checkpoints, m2::PointD const &,
-                                                        bool, routing::RouterDelegate const & delegate,
+                                                        bool, bool needAlternatives,
+                                                        routing::RouterDelegate const & delegate,
                                                         routing::RoutesResult & result)
 {
   if (delegate.IsCancelled() || m_keys.empty() || checkpoints.GetPoints().size() != 2)
@@ -605,7 +608,7 @@ routing::RouterResultCode TomTomRouter::CalculateRoute(routing::Checkpoints cons
       break;
     tried[*index] = true;
 
-    platform::HttpClient request(MakeRouteUrl(checkpoints, m_keys[*index]));
+    platform::HttpClient request(MakeRouteUrl(checkpoints, m_keys[*index], needAlternatives));
     request.SetTimeout(kRouteRequestTimeoutSec);
     request.RunHttpRequest();
     if (delegate.IsCancelled())

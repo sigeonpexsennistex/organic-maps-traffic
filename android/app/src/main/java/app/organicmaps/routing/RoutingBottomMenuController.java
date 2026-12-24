@@ -17,6 +17,7 @@ import android.text.style.StyleSpan;
 import android.text.style.TypefaceSpan;
 import android.view.View;
 import android.widget.TextView;
+import android.widget.Toast;
 import androidx.annotation.IdRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -26,9 +27,10 @@ import app.organicmaps.MwmActivity;
 import app.organicmaps.R;
 import app.organicmaps.sdk.Framework;
 import app.organicmaps.sdk.bookmarks.data.DistanceAndAzimut;
+import app.organicmaps.sdk.routing.FollowTrackResult;
+import app.organicmaps.sdk.routing.FollowedTrackInfo;
 import app.organicmaps.sdk.routing.RouteAltitudeData;
 import app.organicmaps.sdk.routing.RouteMarkData;
-import app.organicmaps.sdk.routing.RouteMarkType;
 import app.organicmaps.sdk.routing.RoutingController;
 import app.organicmaps.sdk.routing.RoutingInfo;
 import app.organicmaps.sdk.routing.TransitRouteInfo;
@@ -55,7 +57,6 @@ final class RoutingBottomMenuController
 
   private static final String STATE_ALTITUDE_CHART_SHOWN = "altitude_chart_shown";
   private static final String STATE_ERROR = "error";
-  // Dimming applied to the save button once the route has been saved (it stays disabled until rebuilt).
   private static final float SAVE_BUTTON_DISABLED_ALPHA = 0.5f;
 
   @NonNull
@@ -89,6 +90,7 @@ final class RoutingBottomMenuController
   private final DotDividerItemDecoration mTransitViewDecorator;
   @NonNull
   private final TransitStepAdapter mTransitAdapter;
+  // Compact leg-badge strip; tapping it (or the summary row above) opens the full-screen per-leg details.
   @NonNull
   private final RecyclerView mTransitRecyclerView;
   @NonNull
@@ -159,13 +161,20 @@ final class RoutingBottomMenuController
       @Override
       public void onElevationPointSelected(double distanceMeters)
       {
-        Framework.nativeRouteSetElevationActivePoint(distanceMeters);
+        Framework.nativeRouteSetElevationActivePoint(distanceMeters, true /* keepInView */);
       }
 
       @Override
       public void onElevationPointDeselected()
       {
         Framework.nativeRouteRemoveElevationActivePoint();
+      }
+
+      @Override
+      public void onElevationSelectionFinished(double distanceMeters)
+      {
+        if (RoutingController.get().isFollowingTrack())
+          updateFollowedTrackEntry(distanceMeters);
       }
     });
     mTime = time;
@@ -191,7 +200,12 @@ final class RoutingBottomMenuController
               final RoutingController controller = RoutingController.get();
               if (controller.getStartPoint() == null || controller.getEndPoint() == null)
                 return;
-              controller.waitForPoiPick(RouteMarkType.Intermediate);
+              if (Framework.nativeIsRoutePointsLimitReached())
+              {
+                ((MwmActivity) mContext).onStopPointLimitReached();
+                return;
+              }
+              controller.waitForPoiPickToAppend();
               openSearchForRoutePick();
             }
             @Override
@@ -215,6 +229,9 @@ final class RoutingBottomMenuController
     mTransitRecyclerView.setNestedScrollingEnabled(false);
     mTransitRecyclerView.addItemDecoration(mTransitViewDecorator);
     mTransitRecyclerView.setAdapter(mTransitAdapter);
+    // Clickable only for public transport; ruler routes reuse the tile without per-leg details.
+    mTransitTime.setOnClickListener(v -> TransitDetailsActivity.start(mContext));
+    mTransitTime.setClickable(false);
   }
 
   private void openSearchForRoutePick()
@@ -237,19 +254,22 @@ final class RoutingBottomMenuController
   {
     UiUtils.hide(mError, mAltitudeChart, mTimeElevationLine);
 
-    if (!RoutingController.get().isVehicleRouterType() && !RoutingController.get().isRulerRouterType())
+    final RoutingController controller = RoutingController.get();
+    // A followed track keeps its altitudes with every profile.
+    if (controller.isFollowingTrack() || (!controller.isVehicleRouterType() && !controller.isRulerRouterType()))
       showRouteAltitudeChart();
     showRoutingDetails();
     UiUtils.show(mAltitudeChartFrame);
-    updateSaveButton();
     notifyVisibilityChanged();
     refreshManageRoute();
   }
 
-  // Reflect the current route's saved state on the save button, consistently across every route-details view.
-  private void updateSaveButton()
+  void updateSaveButton()
   {
-    setSaveButtonEnabled(!RoutingController.get().isRouteSaved());
+    // A followed track has no editable route points for SaveRoute().
+    final RoutingController controller = RoutingController.get();
+    UiUtils.showIf(!controller.isFollowingTrack(), mSaveButton);
+    setSaveButtonEnabled(controller.isBuilt() && !controller.isRouteSaved());
   }
 
   // Keeps the enabled flag and the dimming in sync so a saved (disabled) button is always restored on rebuild.
@@ -275,21 +295,20 @@ final class RoutingBottomMenuController
   void showTransitInfo(@NonNull TransitRouteInfo info)
   {
     refreshManageRoute();
-    updateSaveButton();
-    View transit_time = mAltitudeChartFrame.findViewById(R.id.transit_time);
     hideAltitudeChartAndRoutingDetails();
     UiUtils.hide(mError, mTimeElevationLine, mTimeVehicle);
     setStartState(StartState.DISABLED);
-    UiUtils.show(transit_time, mTransitRecyclerView);
-    mTransitAdapter.setItems(info.getTransitSteps());
 
-    TextView totalTimeView = mAltitudeChartFrame.findViewById(R.id.total_time);
-    totalTimeView.setText(Utils.formatRoutingTime(mContext, info.getTotalTime(), R.dimen.text_size_routing_number));
-    View dotView = mAltitudeChartFrame.findViewById(R.id.dot);
-    View pedestrianIcon = mAltitudeChartFrame.findViewById(R.id.pedestrian_icon);
-    TextView distanceView = mAltitudeChartFrame.findViewById(R.id.total_distance);
-    UiUtils.showIf(info.getTotalPedestrianTimeInSec() > 0, dotView, pedestrianIcon, distanceView);
-    distanceView.setText(info.getTotalPedestrianDistance() + " " + info.getTotalPedestrianDistanceUnits());
+    // The whole tile is one tap target that opens the details: total duration, walking distance, leg strip.
+    mTransitAdapter.setItems(info.getTransitSteps());
+    ((TextView) mTransitTime.findViewById(R.id.total_time))
+        .setText(StringUtils.nativeFormatRoutingDuration(info.getTotalTime()));
+    TextView walkView = mTransitTime.findViewById(R.id.total_walk_distance);
+    UiUtils.showIf(info.getTotalPedestrianTimeInSec() > 0, walkView, mTransitTime.findViewById(R.id.pedestrian_icon));
+    walkView.setText(info.getTotalPedestrianDistance() + " " + info.getTotalPedestrianDistanceUnits());
+    mTransitTime.setClickable(true);
+    UiUtils.show(mTransitTime, mTransitRecyclerView, mTransitTime.findViewById(R.id.transit_topline));
+
     notifyVisibilityChanged();
   }
 
@@ -297,18 +316,23 @@ final class RoutingBottomMenuController
   void showRulerInfo(@NonNull RouteMarkData[] points, Distance totalLength)
   {
     refreshManageRoute();
-    updateSaveButton();
-    UiUtils.hide(mError, mTimeVehicle, mTransitTime, mTimeElevationLine, mAltitudeChart);
+    UiUtils.hide(mError, mTimeVehicle, mTimeElevationLine, mAltitudeChart);
     setStartState(StartState.DISABLED);
     hideAltitudeChartAndRoutingDetails();
-    UiUtils.show(mAltitudeChartFrame, mTransitRecyclerView, mTimeRuler);
+    UiUtils.show(mAltitudeChartFrame, mTimeRuler);
+
+    // The tile is shared with public transport routing, but a straight-line ruler route has no per-leg
+    // details, so make it inert and hide the summary top line. Only the (waypoint) strip is meaningful.
+    mTransitTime.setClickable(false);
+    UiUtils.hide(mTransitTime.findViewById(R.id.transit_topline));
+
     if (points.length > 2)
     {
-      UiUtils.show(mTransitRecyclerView);
+      UiUtils.show(mTransitTime, mTransitRecyclerView);
       mTransitAdapter.setItems(pointsToRulerSteps(points));
     }
     else
-      UiUtils.hide(mTransitRecyclerView); // Show only distance between start and finish
+      UiUtils.hide(mTransitTime, mTransitRecyclerView); // Show only distance between start and finish
     mTimeRuler.setText(mContext.getString(R.string.placepage_distance) + ": " + totalLength.mDistanceStr + " "
                        + totalLength.getUnitsStr(mContext));
     notifyVisibilityChanged();
@@ -412,6 +436,8 @@ final class RoutingBottomMenuController
       UiUtils.hide(mAltitudeChart, mTimeElevationLine);
       return;
     }
+    // Every pick on a track chart rebuilds the route, which resets the zoom, so a track preview offers none.
+    mRouteElevationChartController.setZoomEnabled(!RoutingController.get().isFollowingTrack());
     mRouteElevationChartController.setData(data);
     final int formatResId =
         StringUtils.isRtl() ? R.string.route_ascent_descent_format_rtl : R.string.route_ascent_descent_format_ltr;
@@ -419,6 +445,37 @@ final class RoutingBottomMenuController
     final String descent = Framework.nativeFormatAltitude(data.getTotalDescent());
     mAltitudeDifference.setText(mContext.getString(formatResId, ascent, descent));
     UiUtils.show(mAltitudeDifference, mAltitudeChart);
+    restoreElevationActivePoint();
+  }
+
+  // A track preview selects the point the track is entered at. A closing place page deselects the map marker, so it is
+  // set again whenever the panel is shown.
+  void restoreElevationActivePoint()
+  {
+    if (!UiUtils.isVisible(mAltitudeChart))
+      return;
+    final FollowedTrackInfo track = RoutingController.get().getFollowedTrackInfo();
+    final double distance;
+    if (track != null && !mRouteElevationChartController.isUserSelecting())
+    {
+      // Keep the exact entry for the map because the chart highlight uses a float.
+      distance = track.getEntryDistanceMeters();
+      mRouteElevationChartController.select(distance);
+    }
+    else
+      distance = mRouteElevationChartController.getSelectedDistance();
+    if (!Double.isNaN(distance))
+      Framework.nativeRouteSetElevationActivePoint(distance, false /* keepInView */);
+  }
+
+  private void updateFollowedTrackEntry(double distanceMeters)
+  {
+    final FollowTrackResult result = RoutingController.get().updateFollowedTrackEntryAt(distanceMeters);
+    if (result == FollowTrackResult.Ok)
+      return;
+    Utils.showFollowTrackError(mContext, result);
+    // A rejected point keeps the preview's entry: move the marker back onto it.
+    restoreElevationActivePoint();
   }
 
   private void showRoutingDetails()
@@ -431,7 +488,9 @@ final class RoutingBottomMenuController
     }
 
     Spanned spanned = makeSpannedRoutingDetails(mContext, rinfo);
-    if (RoutingController.get().isVehicleRouterType())
+    // The elevation line carries the time next to the chart's ascent/descent; a route without elevation data, such as
+    // a car route, uses the standalone line.
+    if (!UiUtils.isVisible(mAltitudeChart))
     {
       hideAltitudeChartAndRoutingDetails();
       UiUtils.show(mTimeVehicle);
@@ -445,7 +504,7 @@ final class RoutingBottomMenuController
 
     if (mArrival != null)
     {
-      String arrivalTime = Utils.formatArrivalTime(rinfo.totalTimeInSeconds);
+      String arrivalTime = Utils.formatArrivalTime(mContext, rinfo.totalTimeInSeconds);
       mArrival.setText(arrivalTime);
     }
   }
@@ -454,8 +513,7 @@ final class RoutingBottomMenuController
   private static Spanned makeSpannedRoutingDetails(@NonNull Context context, @NonNull RoutingInfo routingInfo)
 
   {
-    CharSequence time =
-        Utils.formatRoutingTime(context, routingInfo.totalTimeInSeconds, R.dimen.text_size_routing_number);
+    String time = StringUtils.nativeFormatRoutingDuration(routingInfo.totalTimeInSeconds);
 
     SpannableStringBuilder builder = new SpannableStringBuilder();
     initTimeBuilderSequence(context, time, builder);
@@ -518,7 +576,11 @@ final class RoutingBottomMenuController
     // Clear elevation preview marker before saving.
     mRouteElevationChartController.clearSelection();
     Framework.nativeRouteRemoveElevationActivePoint();
-    Framework.nativeSaveRoute();
+    if (!Framework.nativeSaveRoute())
+    {
+      Toast.makeText(mContext, R.string.routing_save_route_error, Toast.LENGTH_SHORT).show();
+      return;
+    }
     RoutingController.get().setRouteSaved();
     setSaveButtonEnabled(false);
   }

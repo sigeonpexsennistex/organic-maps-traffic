@@ -1,41 +1,39 @@
-- YENİ! Metro, hafif raylı sistem, otobüs ve tramvay ile toplu taşıma rota hesaplama
-- YENİ! Alternatif rotalar: Uygulama artık en hızlı rotaya ek olarak en kısa rotayı da gösteriyor
-- YENİ! Yol boyunca karşılaşılan basamaklar, kapılar ve kaldırmalı kapılarla ilgili yürüyüş ve bisiklet rotası uyarıları
-- YENİ! Dokunarak üst üste binen rotalar ve güzergâhlar arasında seçim yapın
-- YENİ! Yer imleri için istediğiniz rengi seçin
-- YENİ! British National Grid (OS Grid), Irish Grid ve Irish Transverse Mercator (ITM) koordinatları için destek
-- YENİ! Dynamic Type ve büyük yazı tipleri için erişilebilirlik desteği
-- DENEME AŞAMASINDA: Organic Maps ayarlarında özel bir raster döşeme sunucusu URL'si kullanarak Uydu Görüntülerini etkinleştirin
-- Kullanıcı arayüzünde daha temiz tablo stili
-- Arama penceresine `?map-download-server:https://your-server.com/` yazarak Organic Maps harita indirme sunucularını geçersiz kılın. Geçersiz kılmayı kaldırmak için `?no-map-download-server` yazın.
-- Çeşitli hata düzeltmeleri ve performans iyileştirmeleri
+## İzler ve yer imleri
+• YENİ! Kaydedilmiş bir izi takip edin. “Navigasyon”e dokunun ve harita veya yükseklik grafiği üzerinde başlangıç noktanızı seçin
+• Planlayıcıda yönü tersine çevirin ve önünüzdeki bölüm için yükseklik kazancını ve kaybını görün
+• Haritada gösterilen bir yürüyüş veya bisiklet rotasına dokunarak, önce kaydetmeden rotayı takip edebilirsiniz
+• Yön okları yalnızca seçilen iz veya patikada görünür
+• Uzun izler ve rotalarda bile seçilen noktayı haritada görünür tutmak için yükseklik grafiği üzerinde sürükleyin
+• Kaydedilmiş izlerle ilgili sorunlar giderildi
+• İçe aktarılan izler, zaman damgaları eksik olsa bile kullanılabilir bölümlerini korur
+• Bir coğrafi bağlantıdan açılan bir yeri yer imlerine eklediğinizde, yer imi bağlantıdaki özel adı korur
 
-## Harita Verileri
+## Rota Oluşturma ve Navigasyon
+• YENİ! Yürüyüş rotaları, zorlu parkurları ve görülmesi zor yolları işaretler. Bir uyarıya dokunarak bölümün uzunluğunu görebilir veya “Zorlu patikalardan kaçın” özelliğini etkinleştirebilirsiniz
+• Yürürken veya bisiklet sürerken “Merdivenlerden kaçın” seçeneğini etkinleştirin. Bisikletçiler ayrıca asfaltlanmamış yollardan da kaçınabilirler
+• Uygulama bir yürüyüş veya bisiklet rotasını yeniden hesaplarken yükseklik grafiği görünür kalır
+• KML olarak kaydedilen veya KMZ olarak paylaşılan rotalar, hesaplanırken kullanılan rota tercihlerini korur
+• Harita tamamen yakınlaştırılmışken CarPlay’e geçildiğinde meydana gelen çökme sorunu giderildi
+• Takip ettiğiniz izi veya bu izi içeren yer imi listesini silerseniz rehberlik sona erer
+• Koşullu hız sınırı olan bir yolun ortasında başlayan veya biten rotaların hesaplamaları düzeltildi
+• Sürüş sırasında kontur çizgilerini güncellemeye yönelik gereksiz bir uyarı kaldırıldı
 
-- OpenStreetMap verileri 24 Haziran itibarıyla güncellenmiştir
-- Wikipedia verileri 20 Haziran itibarıyla güncellenmiştir; İtalyanca makaleler de dahil edilmiştir
+## Harita, arama ve indirmeler
+• Aralık ayı itibarıyla OpenStreetMap verileri
+• ABD ve Kanada’da adres araması iyileştirildi. Arama her yerde daha hızlıdır
+• Daha hızlı harita animasyonları
+• Kutupların yakınında ve sıkıştırma hareketinden hemen sonra kaydırma yapıldığında harita kaydırma sorunu düzeltildi
+• İndirmediğiniz bir bölgedeki bir izi seçtiğinizde, bir düğme aracılığıyla haritayı indirebilirsiniz
+• İndirme işlemi yeniden başlatılamazsa, uygulama bunun nedenini açıklar ve gerektiğinde mobil veriyi etkinleştirmeyi önerir
+• Haritayı güncellerken veya silerken meydana gelebilen bir çökme sorunu giderildi
+• Harita indirilirken bir sunucu yanıt vermemeye başlarsa, uygulama bir sonraki sunucuyu daha erken dener
+• Farsça, Arapça, Rusça ve Ukraynaca dillerinde gondol, telesiyej ve diğer teleferiklerin isimleri iyileştirildi
 
-## Harita görüntüleme ve stilleri
+## Yerler ve düzenleme
+• Haftalık çalışma saatleri artık bugünden başlıyor ve öğle arasında kapanan mekanlar için ayrı zaman aralıkları gösteriliyor
+• Harita artık otopark komplekslerinin adlarını gösteriyor
+• Bir yer imini düzenledikten sonra yerin adı ayrıntılar bölümünde görünür kalır
+• “Kat” alanı artık zemin katın 0 olduğunu açıklamaktadır
+• Harita indirilmesi gereken bir yer eklenirken ve Katmanlar kapatıldıktan sonra menü açıldığında meydana gelen çökmeler düzeltildi
 
-- Plaj, kum, çakıl, çıplak kaya, meyve bahçesi ve bağ alanları için daha estetik desenler; ayrıca koruma alanı ve sulak alanlar için tarama desenleri
-- Yollar ve nehirler için daha yumuşak kavisli metin etiketleri
-- Nehirler, akarsular ve sulak alanlar, karanlık modda daha yüksek kontrasta sahip ve daha belirgindir
-- Harita üzerinde kategori araması ve arama sonuçları için yeni ve geliştirilmiş simgeler
-- Çok dilli metin biçimlendirme ve görüntüleme iyileştirildi
-
-## Rotalar, yer imleri ve güzergâhlar
-
-- Yer imi ve rota açıklamalarının HTML işlenmesinde iyileştirme
-- GeoJSON rotaları artık içe ve dışa aktarım sırasında rakım ve zaman damgalarını koruyor
-- Bir rotayı başka bir listeye taşıdıktan sonra meydana gelen çökme sorunu giderildi
-- Artık tarihi miras alanları için web siteleri gösterilmektedir
-- Artık isimsiz arama sonuçlarında operatör adları gösterilmektedir. Örneğin, isimsiz bir ATM artık ait olduğu bankayı göstermektedir
-- Editör: apartman binası OpenStreetMap düzenlemeleri/değişiklik kümeleri için açıklama metni düzeltildi
-- Yer imi ve rota açıklamalarında HTML algılaması iyileştirildi
-- Artık yinelenen rotalar filtrelenerek çıkarılmaktadır
-
-## Çeviriler
-
-- Kantonca adım adım sesli rehberlik
-- Almanca ve Fransızca çeviriler güncellendi
-- Çince, Sırpça ve Katalanca dillerinde "onto street" sesli rehberlik çevirilerindeki hatalar düzeltildi
+Ayrıntılı sürüm notlarını organicmaps.app/tr/news adresinde inceleyin

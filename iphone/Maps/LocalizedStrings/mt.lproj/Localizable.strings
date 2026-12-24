@@ -16,7 +16,7 @@
 /* Choose measurement on first launch alert - choose metric system button */
 "kilometres" = "Kilometri";
 
-/* Choose measurement on first launch alert - choose imperial system button */
+/* Imperial measurement option: 1 mile = 1609.344 m; Swedish/Norwegian "mil" = 10 km */
 "miles" = "Mili";
 
 /* Update maps later button text */
@@ -45,9 +45,6 @@
 "close" = "Ġħalaq";
 "download" = "Niżżel";
 
-/* REMOVE THIS STRING AFTER REFACTORING */
-"continue_button" = "Kompli";
-
 /* "Add new bookmark list" dialog title */
 "add_new_set" = "Żid lista ġdida";
 
@@ -59,6 +56,9 @@
 
 /* "Bookmarks and Tracks" dialog title. Also used in iPhone home screen quick actions. */
 "bookmarks_and_tracks" = "Werrejja u Korsiji";
+
+/* Add bookmark dialog - bookmark name */
+"name" = "Isem";
 
 /* Editor title above street and house number, duplicates [type.building.address] in types_strings.txt */
 "address" = "Indirizz";
@@ -115,7 +115,7 @@
 /* Search category sight seeings and touristic attractions; any changes should be duplicated in categories.txt @category_tourism! */
 "category_tourism" = "Siti";
 
-/* Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! */
+/* Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! Also a bookmarks list group header when sorting by type. */
 "category_entertainment" = "Divertiment";
 
 /* Search category for ATMs; any changes should be duplicated in categories.txt @category_atm! */
@@ -148,7 +148,7 @@
 /* Search category for recycling; any changes should be duplicated in categories.txt @category_recycling! */
 "category_recycling" = "Riċiklaġġ";
 
-/* Search category for water; any changes should be duplicated in categories.txt @category_water! also used to sort bookmarks by type */
+/* Search category for water; any changes should be duplicated in categories.txt @category_water! Also a bookmarks list group header when sorting by type. */
 "category_water" = "Ilma";
 
 /* Search category for RV facilities; any changes should be duplicated in categories.txt @category_rv! */
@@ -174,11 +174,23 @@
 /* Warning message when doing search around current position */
 "unknown_current_position" = "Il-lokażżjoni tiegħek mhuwiex determinat s'issa";
 
-/* Subject for emailed bookmark */
-"bookmark_share_email_subject" = "Merħba, ara il-pin tiegħi fuq Organic Maps!";
+/* Text shown before a shared "my position" link, and the email subject when sharing the current location. */
+"share_my_position" = "Jien hawn fuq Organic Maps";
 
-/* Subject for emailed position */
-"my_position_share_email_subject" = "Merħba, ara il-lokażżjoni kurrenti tiegħi fuq il-mappa ta'Organic Maps!";
+/* Email subject when sharing a place. %1$@ is the place name or address. */
+"share_place_subject" = "%1$@ fuq Organic Maps";
+
+/* Email subject when sharing a place that has no name or address. */
+"share_place_subject_default" = "Post fuq Organic Maps";
+
+/* Shared email link text; opens the shared place in Organic Maps or in a web browser. */
+"share_open_in_om_or_browser" = "Iftaħ f'Organic Maps jew fil-browser";
+
+/* Shared email link text; leads to the Organic Maps download page. */
+"share_get_om" = "Ikseb Organic Maps";
+
+/* Title for the "Open in Another App" button on the PlacePage; also shared email link text: opens the shared place in another (geo:) maps app. */
+"open_in_app" = "Iftaħ f’ Applikazzjoni Oħra";
 
 /* Share by email button text, also used in editor and About. */
 "email" = "E-mejl";
@@ -192,9 +204,16 @@
 /* Title for tracks category in bookmarks manager */
 "tracks_title" = "Korsa";
 
+/* Title for the section of imported polygon areas (zones or regions) in a bookmark list */
+"areas_title" = "Żoni";
+
+/* Placeholder for an imported polygon area without a name. */
+"unnamed_area" = "L-ebda isem";
+
 /* Length of track in cell that describes route */
 "length" = "Tul";
 "share_my_location" = "Ixxerja l-post tiegħi";
+"prefs_group_network" = "Netwerk";
 "prefs_group_route" = "Navigazzjoni";
 
 /* Setting name which enables or disables zoom buttons on the map screen. */
@@ -251,8 +270,14 @@
 /* Settings «Navigation» category: «Voice language» footer */
 "pref_tts_download_voices_description" = "Biex tniżżel vuċi ta' kwalità ogħla, iftaħ l-app Settings u mur Aċċessibbiltà → VoiceOver → Diskors → Vuċi.";
 
-/* Settings «Route» category: «Test Voice Directions» title */
-"pref_tts_test_voice_title" = "Ittestja id-Direzzjonijiet tal-vuċi (TTS, Test għad-diskors)";
+/* Header above Apple's group of novelty text-to-speech voices (Bells, Bubbles, Zarvox...), shown after the regional voice sections and Eloquence group. Use Apple's term for this group from Settings > Accessibility > VoiceOver > Speech. */
+"pref_tts_voice_group_novelty" = "Novelty";
+
+/* Accessibility label of the button that plays a sample of a text-to-speech voice. */
+"pref_tts_voice_preview_play" = "Play sample";
+
+/* Accessibility label of the button that stops the sample of a text-to-speech voice being played. */
+"pref_tts_voice_preview_stop" = "Stop sample";
 "pref_map_auto_zoom" = "Iżżumja awtomatikament";
 "placepage_distance" = "Distanza";
 "search_show_on_map" = "Uri fuq il-mappa";
@@ -373,9 +398,6 @@
 /* blue gray color */
 "blue_gray" = "Blu Griż";
 
-/* place preview title */
-"info" = "Informazzjoni";
-
 /* Prints version number in About dialog */
 "version" = "Verżjoni ta' Organic Maps: %@";
 
@@ -387,9 +409,6 @@
 
 /* Settings "Appearance" category: "Dark" title, should be consistent with the pref_appearance_title translation. */
 "pref_appearance_dark" = "Skur";
-
-/* Title for "Other" section in TTS settings. */
-"pref_tts_other_section_title" = "Oħrajn";
 
 /* Tex label above the Donate button */
 "donate_description" = "Agħti mapep b'xejn u bla reklami lil miljuni ta' utenti!";
@@ -408,9 +427,6 @@
 
 /* Alert title */
 "email_error_title" = "Żball meta bgħatt e-mejl";
-
-/* Settings item title */
-"pref_calibration_title" = "Kalibrazzjoni tal-boxxla";
 
 /* Downloaded maps category */
 "downloader_available_maps" = "Disponibbli";
@@ -509,6 +525,8 @@
 "twentyfour_seven" = "24/7";
 "day_off_today" = "Magħluq illum";
 "day_off" = "Magħluq";
+"midnight" = "Nofsillejl";
+"noon" = "Nofsinhar";
 "today" = "Illum";
 "opens_in" = "Jiftaħ f’ %@";
 "closes_in" = "Jagħlaq f’ %@";
@@ -535,7 +553,6 @@
 
 /* login text field */
 "email_or_username" = "E-mejl jew isem l-utent";
-"level" = "Livell";
 "downloader_delete_map_dialog" = "L-editti kollha tal-mappa tiegħek se jitħassru mal-mappa.";
 "downloader_update_maps" = "Aġġorna l-Mapep";
 "downloader_search_field_hint" = "Sib mappa";
@@ -586,15 +603,22 @@
 
 /* abbreviation for kilometers per hour */
 "kilometers_per_hour" = "km/h";
+
+/* Short label for miles per hour (1 mile = 1609.344 m), placed after a number; e.g. mph or mi/h */
 "miles_per_hour" = "mph";
+
+/* Short label for hours (time unit), placed after a number */
 "hour" = "h";
+
+/* Short label for minutes (time unit), placed after a number */
 "minute" = "min";
+
+/* Short label for days (time unit), placed after a number */
 "day" = "d";
+
+/* Short label for seconds (time unit), placed after a number */
 "second" = "s";
 "placepage_more_button" = "Aktar";
-
-/* A disable button text in the explanation dialog that opens hotel details page on Kayak website. */
-"placepage_edit_bookmark_button" = "Editja l-Bookmark";
 "placepage_personal_notes_hint" = "Noti personali (kitba jew html)";
 "editor_comment_hint" = "Kumment…";
 "editor_reset_edits_message" = "Armi l-bidliet lokali kollha?";
@@ -639,11 +663,13 @@
 "traffic_data_unavailable" = "L-Informazzjoni dwar it-traffiku mhijiex disponibbli";
 "enable_logging" = "Attiva l-illoggjar";
 "transliteration_title" = "Jittraduċi ruħu fl-alfabett Latin";
-"planning_route_manage_route" = "Immaniġġja r-Rotta";
-"button_plan" = "Pjan";
 "placepage_remove_stop" = "Neħħi l-Waqfa";
-"placepage_add_stop" = "Żid Waqfa";
-"saved" = "Salvat";
+
+/* Keep it short: route planner button below the destination, PlacePage button, search field hint and full-screen map point picker title shown while choosing another destination. The picked place becomes the new destination, the previous one becomes a stop. */
+"route_add_destination" = "Żid destinazzjoni";
+
+/* Keep it short: PlacePage button, search field hint and full-screen map point picker title shown while choosing a new intermediate stop of a route. */
+"placepage_add_stop" = "Żid waqfa";
 "error_enter_correct_name" = "Daħħal isem korrett";
 "bookmark_lists" = "Listi";
 
@@ -661,6 +687,9 @@
 "bookmarks_error_title_list_name_already_taken" = "Dan l-isem diġa meħud";
 "profile" = "Profil ta’ OpenStreetMap";
 "restore" = "Irrestawra";
+
+/* Settings privacy group in settings screen */
+"privacy" = "Privatezza";
 "privacy_policy" = "Politika dwar il-privatezza";
 "terms_of_use" = "Termini tal-użu";
 
@@ -672,6 +701,8 @@
 
 /* Map layers menu: toggle button for the satellite imagery layer */
 "button_layer_satellite" = "Satellita";
+
+/* Subway map layer button; also the spoken name of the subway (metro, underground) transport type, read by screen readers before a line number on transit line badges. */
 "button_layer_subway" = "Metro";
 "layers_title" = "Stili u Saffi tal-Mapep";
 
@@ -713,7 +744,25 @@
 "show_to_the_right" = "Uri fuq il-lemin";
 "show_at_the_bottom" = "Uri fil-qiegħ";
 "enable_logging_warning_message" = "Attiva din l-għażla biex tirrekordja u tibgħat manwalment dijanjostiċi dettaljati dwar il-kwistjoni tiegħek lilna billi tuża “Irrapporta problemi” fid-djalogu għajnuna. Ir-reġistri jistgħu jinkludu informazzjoni dwar il-post.";
+
+/* Driving profile in routing options settings. */
+"routing_options_driving" = "Bil-karozza";
+
+/* Cycling profile in routing options settings. */
+"routing_options_cycling" = "Bir-rota";
+
+/* Walking profile in routing options settings; also the label of a walking leg in transit route details. */
+"routing_options_walking" = "Bil-mixi";
+
+/* Section heading for routing settings shared by every routing mode. */
+"routing_options_all_modes" = "Il-modi kollha tal-ivvjaġġar";
 "driving_options_title" = "Għażliet tar-rotta";
+
+/* Routing setting that automatically reorders intermediate stops */
+"route_optimization" = "Ottimizzazzjoni tar-rotta";
+
+/* Explains that route optimization automatically reorders intermediate stops */
+"route_optimization_description" = "Tirranġa mill-ġdid il-waqfiet intermedji awtomatikament biex toħloq rotta aktar effiċjenti.";
 
 /* Recommended length for CarPlay and Android Auto is around 25-27 characters */
 "avoid_tolls" = "Evita ħlasijiet għall-użu tat-triq";
@@ -723,11 +772,15 @@
 
 /* Recommended length for CarPlay and Android Auto is around 25-27 characters */
 "avoid_ferry" = "Evita l-laneċ";
+
+/* Walking routing option to avoid paths mapped as difficult, expert, or hard to see. */
+"avoid_difficult_trails" = "Evita l-mogħdijiet diffiċli";
+
+/* Routing option to avoid stairs on walking and cycling routes */
+"avoid_steps" = "Evita t-taraġ";
 "avoid_motorways" = "Evita l-passaġġi ħielsa";
 "unable_to_calc_alert_title" = "Ir-rotta ma' tistax tiġi kalkulata";
 "unable_to_calc_alert_subtitle" = "Ma setgħetx tinstab rotta. Dan jista’ jkun ikkawżat mill-għażliet tar-rotta tiegħek jew mil-informazzjoni mhux kompluta ta’ OpenStreetMap. Ibdel l-għażliet tar-rotta tiegħek u erġa ’pprova.";
-"define_to_avoid_btn" = "Iddefinixxi t-toroq li tixtieq tevita";
-"change_driving_options_btn" = "Għażliet tar-rotta attivati";
 "toll_road" = "Triq għall-pedaġġ";
 "unpaved_road" = "Triq mhux pavimentata";
 "ferry_crossing" = "Qsim bil-lanċa";
@@ -773,9 +826,6 @@
 /* Failed planning route message in navigation view */
 "routing_planning_error" = "L-Ippjanar tar-rotta ma rnexxiex";
 
-/* Arrive routing message in navigation view */
-"routing_arrive" = "Wasla fil-%@";
-
 /* Text for routing::RouterResultCode::FileTooOld dialog. */
 "dialog_routing_download_and_update_maps" = "Niżżel u aġġorna l-mappa kollha tul il-mogħdija proġettata biex tikkalkula r-rotta.";
 "editor_done_dialog_1" = "Biddilt il-mappa tad-dinja! Iżżommhiex għalik innifsek; għid lil sħabek u editjawha flimkien.";
@@ -800,7 +850,6 @@
 "please_note" = "Jekk jogħġbok innota";
 "migration_download_error_dialog" = "Żball fit-tniżżil";
 "editor_add_select_category" = "Agħżel kategorija";
-"editor_add_select_category_popular_subtitle" = "Popolari";
 "editor_add_select_category_all_subtitle" = "Kategoriji kollha";
 "whatsnew_editor_message_1" = "Żid postijiet ġodda mal-mappa, u editja dawk eżistenti direttament mill-app.";
 "dialog_incorrect_feature_position" = "Biddel il-post";
@@ -822,29 +871,18 @@
 "location_services_disabled_on_device_3" = "3. Agħżel Servizzi tal-Post";
 "location_services_disabled_on_device_4" = "4. Ixgħel is-Servizzi tal-Post";
 "location_services_disabled_on_device_additional_message" = "Jew kompli tuża Organic Maps mingħajr il-pożizzjoni";
-"book_button" = "Ktieb";
 "placepage_call_button" = "Sejħa";
 "placepage_bookmark_name_hint" = "Isem tal-marka tal-paġna";
 "placepage_delete_bookmark_button" = "Ħassar il-marka tal-paġna";
 "editor_edits_sent_message" = "In-nota tiegħek se tintbagħat lil OpenStreetMap";
 "text_more_button" = "…aktar";
 "refresh" = "Aġġornament";
-
-/* iOS dialog for the case when recent track recording is on and the app comes back from background */
-"recent_track_background_dialog_title" = "Tiddiżattiva r-reġistrazzjoni tar-rotta li għadek kemm għaddejtha?";
-"off_recent_track_background_button" = "Diżattiva";
-
-/* For sharing via SMS and so on */
-"sharing_call_action_look" = "Ħares";
-"recent_track_background_dialog_message" = "Organic Maps tuża l-lokazzjoni tiegħek fil-isfond biex tirreġistra r-rotta li għadek kemm għaddejt minnha.";
 "general_settings" = "Is-settings ġenerali";
 
 /* "traffic" as in road congestion */
 "traffic_update_app_message" = "Biex turi d-dejta tat-traffiku, l-applikazzjoni trid tiġi aġġornata.";
 "log_file_size" = "Daqs tal-fajl tal-log: %@";
-"planning_route_remove_title" = "Iġbed hawn biex tneħħi";
 "placepage_replace_stop" = "Biddel Waqaf";
-"start_from_my_position" = "Ibda minn";
 
 /* For iOS message 'alert_reauth_message' should be splitted in two parts: message + link. Here's first part */
 "alert_reauth_message_ios" = "Jekk jogħġbok idħol f'OpenStreetMap biex ittella' awtomatikament il-bidliet kollha tal-mappa tiegħek. Tgħallem aktar";
@@ -864,15 +902,8 @@
 "popular_place" = "Popolari";
 "hide_from_map" = "Aħbi mill-mappa";
 "tags_loading_error_subtitle" = "Seħħ żball waqt it-tagħbija tat-tikketti, jekk jogħġbok ipprova mill-ġdid";
-
-/* Position of the name label on the map relative to the bookmark pin (on the right) */
-"right" = "Lemin";
-
-/* Position of the name label on the map relative to the bookmark pin (at the bottom) */
-"bottom" = "Qiegħ";
 "trip_start" = "Ejja mmorru";
 "pick_destination" = "Destinazzjoni";
-"follow_my_position" = "Irriċentra";
 "search_results" = "Riżultati tat-tfittxija";
 "then_turn" = "Imbagħad";
 "redirect_route_alert" = "Trid terġa' tibni r-rotta?";
@@ -918,19 +949,26 @@
 "medicine" = "Mediċina";
 "search_in_the_list" = "Fittex fil-lista";
 "religious_places" = "Postijiet reliġjużi";
+
+/* Button that starts multi-selection in a bookmark list. */
+"select" = "Agħżel";
+
+/* Action that selects every bookmark and track in a bookmark list. */
+"select_all" = "Agħżel kollox";
+
+/* Action that clears the multi-selection in a bookmark list. */
+"deselect_all" = "Neħħi l-għażla";
 "transit_not_found" = "In-navigazzjoni tas-subway f’ dan ir-reġjun għadha mhix disponibbli";
 "dialog_pedestrian_route_is_long_header" = "Ma nstabet l-ebda rotta tas-subway";
 "dialog_pedestrian_route_is_long_message" = "Agħżel punt tal-bidu jew tat-tmiem eqreb lejn stazzjon tas-subway";
-"button_layer_isolines" = "Linji tal-Contour";
-"isolines_activation_error_dialog" = "L-attivazzjoni tal-linji tal-contour teħtieġ it-tniżżil tad-dejta tal-mappa għal din iż-żona";
-"isolines_location_error_dialog" = "Il-linji tal-Contour għadhom mhumiex disponibbli f ’din iż-żona";
+
+/* Layers menu: label of the 3D terrain layer button */
+"button_layer_terrain" = "Terren 3D";
+"isolines_location_error_dialog" = "Aġġorna din iż-żona biex tara l-linji tal-kontorn";
 "elevation_profile_ascent" = "Tlugħ";
 "elevation_profile_descent" = "Inżul";
 "elevation_profile_min_elevation" = "Elevazzjoni minima";
 "elevation_profile_max_elevation" = "Elevazzjoni massima";
-
-/* Displayed in the elevation profile chart while track recording has fewer than two points. */
-"elevation_profile_placeholder" = "Ibda ċċaqlaq biex tara l-profil tal-elevazzjoni";
 "isolines_toast_zooms_1_10" = "Iżżumja ’l ġewwa biex tesplora l-isolines";
 "downloader_loading_ios" = "Tniżżil";
 
@@ -995,11 +1033,14 @@
 "bookmarks_export" = "Esporta l-bookmarks u l-korsiji kollha";
 "drive_through" = "Drive-through";
 
+/* Accessibility text for the zoom-in button on the map and visible title for the CarPlay dashboard button. Keep it short. */
+"zoom_in" = "Iżżumja ’l ġewwa";
+
+/* Accessibility text for the zoom-out button on the map and visible title for the CarPlay dashboard button. Keep it short. */
+"zoom_out" = "Iżżumja ’l barra";
+
 /* Restaurant or other food place's menu URL field in the Editor */
 "website_menu" = "Link tal-menu";
-
-/* Title for the "Open in Another App" button on the PlacePage. */
-"open_in_app" = "Iftaħ f’ Applikazzjoni Oħra";
 
 /* To indicate if the place proposed self service… */
 "self_service" = "Self-service";
@@ -1015,11 +1056,9 @@
 
 /* Message for the toast when saving the track recording is finished but nothing to save. */
 "track_recording_toast_nothing_to_save" = "Il-Korsija hija vojta - xejn x’ tissejvja";
-"edit_track" = "Editja l-Korsija";
-"elevation_profile_diff_level" = "Livell ta' diffikultà";
-"elevation_profile_diff_level_easy" = "Faċli";
-"elevation_profile_diff_level_moderate" = "Moderata";
-"elevation_profile_diff_level_hard" = "Ċast";
+
+/* Title of the screen editing an imported polygon area (zone or region) of a bookmark list */
+"edit_area" = "Editja ż-Żona";
 "downloader_updating_ios" = "Qed taġġorna";
 
 /* Autoupdate dialog on start */
@@ -1040,6 +1079,12 @@
 /* The track deletion confirmaion alert message. */
 "placepage_delete_track_confirmation_alert_message" = "Inti ċert li trid tħassar din il-mogħdija?";
 
+/* Confirmation alert title when deleting an ongoing track recording. */
+"placepage_delete_track_recording_confirmation_alert_title" = "Tħassar din ir-reġistrazzjoni tat-traċċa?";
+
+/* Button that dismisses the deletion alert and keeps the track recording running. */
+"continue_track_recording" = "Kompli tirreġistra";
+
 /* Placeholder for track name input on track edit screen */
 "placepage_track_name_hint" = "Isem tal-korsa";
 
@@ -1051,6 +1096,18 @@
 
 /* Text for the editing the Track's color button. */
 "change_color" = "Biddel il-kulur";
+
+/* Text for the hiding track. */
+"hide_track" = "Hide track";
+
+/* Text for the showing track. */
+"show_track" = "Show track";
+
+/* Button or menu item that hides an imported polygon area (zone or region) of a bookmark list on the map */
+"hide_area" = "Aħbi ż-żona";
+
+/* Button or menu item that shows a hidden imported polygon area (zone or region) of a bookmark list on the map */
+"show_area" = "Uri ż-żona";
 
 /* Main screen title "Map" displayed in the navigation back button's menu. */
 "map" = "Mappa";
@@ -1070,7 +1127,7 @@
 /* Message for the "iCloud is Disabled" alert. */
 "icloud_disabled_message" = "Jekk jogħġbok,attiva l-iCloud fl-issettjar tal-apparat tiegħek biex tuża din il-karatteristika.";
 
-/* Title for the "Enable iCloud Syncronization" alert's "Enable" action button. */
+/* Action button that enables a disabled feature, such as iCloud synchronization or location services. */
 "enable" = "Attiva";
 
 /* Title for the "Enable iCloud Syncronization" alert's "Backup" action button. */
@@ -1132,10 +1189,10 @@
 /* abbreviation for kilometers */
 "km" = "km";
 
-/* abbreviation for mile(s) */
+/* Short label for miles (length unit, 1 mi = 1609.344 m), placed after a number */
 "mi" = "mi";
 
-/* A unit of measure */
+/* Short label for feet (1 ft = 0.3048 m), after numbers; local abbreviations and uninflected unit names are allowed */
 "ft" = "ft";
 
 /* Toast text when the maps version should be updated to display the OSM hiking and cycling routes */
@@ -1167,3 +1224,60 @@
 
 /* Toast message shown when track colors are changed in category settings */
 "toast_tracks_color_changed" = "Il-kulur tat-tracks inbidel";
+
+/* Accessibility label of the icon-only button beside the search field, shown while choosing or replacing a route point; it opens a full-screen map picker with a crosshair */
+"choose_on_map" = "Agħżel fuq il-mappa";
+
+/* Search field hint and full-screen map point picker title shown while choosing the starting point of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"choose_start_location" = "Punt tal-bidu";
+
+/* Search field hint and full-screen map point picker title shown while choosing the destination of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"choose_destination" = "Destinazzjoni";
+
+/* Search field hint and full-screen map point picker title shown while replacing the already set starting point of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"change_start_location" = "Biddel il-bidu";
+
+/* Search field hint and full-screen map point picker title shown while replacing the already set destination of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"change_destination" = "Biddel id-destinazzjoni";
+
+/* Search field hint and full-screen map point picker title shown while replacing an already added intermediate stop of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"change_stop_along_route" = "Biddel il-waqfa";
+
+/* Toast shown when the user tries to add one more intermediate stop to a route that already holds the maximum allowed number */
+"routing_max_stops_reached" = "Inkiseb in-numru massimu ta' waqfiet";
+
+/* Toast shown when saving a planned route as a bookmark track fails */
+"routing_save_route_error" = "Ir-rotta ma setgħetx tiġi ssejvjata bħala traċċa";
+
+/* Hint under the title of the full-screen route point picker: a crosshair stays fixed in the centre of the screen while the user moves the map under it */
+"choose_point_on_map_hint" = "Mexxi u kabbar il-mappa biex tqiegħed is-salib";
+
+/* Accessibility label for the button that reverses the complete planned route, including intermediate stops. */
+"reverse_route" = "Aqleb ir-rotta";
+
+/* Error message in Editor when a user enters an invalid floor (level) of a place */
+"error_enter_correct_level" = "Daħħal numru ta’ sular validu";
+
+/* Hint for the floor (level) field in the place editor. In OpenStreetMap the ground floor is level 0, basements are negative */
+"editor_level" = "Sular (il-pjan terran huwa 0)";
+
+/* Start navigation along the selected track. */
+"navigate_track" = "Innaviga";
+
+/* Route planner label for the selected entry point on an unnamed track. */
+"navigate_track_entry" = "Punt magħżul";
+
+/* Destination when following a track backwards to the start of a section after a gap. */
+"navigate_track_section_start" = "Bidu tas-sezzjoni";
+
+/* Destination when following a track forwards to the end of a section before a gap. */
+"navigate_track_section_finish" = "Tmiem tas-sezzjoni";
+
+/* Track start point label. */
+"navigate_track_start" = "Bidu tat-traċċa";
+
+/* Track finish point label. */
+"navigate_track_finish" = "Tmiem tat-traċċa";
+
+/* Error when the selected connected track section has no geometry left in the requested direction. */
+"track_no_remaining_geometry" = "Ma fadal l-ebda traċċa f'din id-direzzjoni. Agħżel punt ieħor.";

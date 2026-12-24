@@ -16,8 +16,8 @@
 /* Choose measurement on first launch alert - choose metric system button */
 "kilometres" = "Kilometer";
 
-/* Choose measurement on first launch alert - choose imperial system button */
-"miles" = "Mil";
+/* Imperial measurement option: 1 mile = 1609.344 m; Swedish/Norwegian "mil" = 10 km */
+"miles" = "Engelske mil";
 
 /* Update maps later button text */
 "later" = "Senere";
@@ -45,9 +45,6 @@
 "close" = "Luk";
 "download" = "Hent";
 
-/* REMOVE THIS STRING AFTER REFACTORING */
-"continue_button" = "Fortsæt";
-
 /* "Add new bookmark list" dialog title */
 "add_new_set" = "Tilføj en ny liste";
 
@@ -59,6 +56,9 @@
 
 /* "Bookmarks and Tracks" dialog title. Also used in iPhone home screen quick actions. */
 "bookmarks_and_tracks" = "Bogmærker og spor";
+
+/* Add bookmark dialog - bookmark name */
+"name" = "Navn";
 
 /* Editor title above street and house number, duplicates [type.building.address] in types_strings.txt */
 "address" = "Adresse";
@@ -115,7 +115,7 @@
 /* Search category sight seeings and touristic attractions; any changes should be duplicated in categories.txt @category_tourism! */
 "category_tourism" = "Seværdigheder";
 
-/* Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! */
+/* Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! Also a bookmarks list group header when sorting by type. */
 "category_entertainment" = "Underholdning";
 
 /* Search category for ATMs; any changes should be duplicated in categories.txt @category_atm! */
@@ -148,7 +148,7 @@
 /* Search category for recycling; any changes should be duplicated in categories.txt @category_recycling! */
 "category_recycling" = "Recirkulering";
 
-/* Search category for water; any changes should be duplicated in categories.txt @category_water! also used to sort bookmarks by type */
+/* Search category for water; any changes should be duplicated in categories.txt @category_water! Also a bookmarks list group header when sorting by type. */
 "category_water" = "Vand";
 
 /* Search category for RV facilities; any changes should be duplicated in categories.txt @category_rv! */
@@ -174,11 +174,23 @@
 /* Warning message when doing search around current position */
 "unknown_current_position" = "Din placering er ikke blevet bestemt endnu";
 
-/* Subject for emailed bookmark */
-"bookmark_share_email_subject" = "Hey, tjek min knappenål på Organic Maps!";
+/* Text shown before a shared "my position" link, and the email subject when sharing the current location. */
+"share_my_position" = "Jeg er her på Organic Maps";
 
-/* Subject for emailed position */
-"my_position_share_email_subject" = "Hey, tjek min nuværende placering på Organic Maps-kortet!";
+/* Email subject when sharing a place. %1$@ is the place name or address. */
+"share_place_subject" = "%1$@ på Organic Maps";
+
+/* Email subject when sharing a place that has no name or address. */
+"share_place_subject_default" = "Et sted på Organic Maps";
+
+/* Shared email link text; opens the shared place in Organic Maps or in a web browser. */
+"share_open_in_om_or_browser" = "Åbn i Organic Maps eller i en browser";
+
+/* Shared email link text; leads to the Organic Maps download page. */
+"share_get_om" = "Hent Organic Maps";
+
+/* Title for the "Open in Another App" button on the PlacePage; also shared email link text: opens the shared place in another (geo:) maps app. */
+"open_in_app" = "Åbn i en anden app";
 
 /* Share by email button text, also used in editor and About. */
 "email" = "E-mail";
@@ -192,9 +204,16 @@
 /* Title for tracks category in bookmarks manager */
 "tracks_title" = "Spor";
 
+/* Title for the section of imported polygon areas (zones or regions) in a bookmark list */
+"areas_title" = "Områder";
+
+/* Placeholder for an imported polygon area without a name. */
+"unnamed_area" = "Intet navn";
+
 /* Length of track in cell that describes route */
 "length" = "Længde";
 "share_my_location" = "Del min placering";
+"prefs_group_network" = "Netværk";
 "prefs_group_route" = "Navigation";
 
 /* Setting name which enables or disables zoom buttons on the map screen. */
@@ -251,8 +270,14 @@
 /* Settings «Navigation» category: «Voice language» footer */
 "pref_tts_download_voices_description" = "For at hente en stemme i højere kvalitet skal du åbne appen Indstillinger og gå til Tilgængelighed → VoiceOver → Tale → Stemme.";
 
-/* Settings «Route» category: «Test Voice Directions» title */
-"pref_tts_test_voice_title" = "Test stemmeanvisninger (TTS, Text-To-Speech)";
+/* Header above Apple's group of novelty text-to-speech voices (Bells, Bubbles, Zarvox...), shown after the regional voice sections and Eloquence group. Use Apple's term for this group from Settings > Accessibility > VoiceOver > Speech. */
+"pref_tts_voice_group_novelty" = "Novelty";
+
+/* Accessibility label of the button that plays a sample of a text-to-speech voice. */
+"pref_tts_voice_preview_play" = "Play sample";
+
+/* Accessibility label of the button that stops the sample of a text-to-speech voice being played. */
+"pref_tts_voice_preview_stop" = "Stop sample";
 "pref_map_auto_zoom" = "Auto-zoom";
 "placepage_distance" = "Afstand";
 "search_show_on_map" = "Vis på kort";
@@ -373,9 +398,6 @@
 /* blue gray color */
 "blue_gray" = "Blågrå";
 
-/* place preview title */
-"info" = "Info";
-
 /* Prints version number in About dialog */
 "version" = "Organic Maps version: %@";
 
@@ -387,9 +409,6 @@
 
 /* Settings "Appearance" category: "Dark" title, should be consistent with the pref_appearance_title translation. */
 "pref_appearance_dark" = "Mørk";
-
-/* Title for "Other" section in TTS settings. */
-"pref_tts_other_section_title" = "Andet";
 
 /* Tex label above the Donate button */
 "donate_description" = "Giv gratis kort uden reklamer til millioner af brugere!";
@@ -408,9 +427,6 @@
 
 /* Alert title */
 "email_error_title" = "Mailforsendelsesfejl";
-
-/* Settings item title */
-"pref_calibration_title" = "Kalibrering af kompas";
 
 /* Downloaded maps category */
 "downloader_available_maps" = "Tilgængelige";
@@ -509,6 +525,8 @@
 "twentyfour_seven" = "Døgnet rundt";
 "day_off_today" = "Lukket i dag";
 "day_off" = "Lukket";
+"midnight" = "Midnat";
+"noon" = "Middag";
 "today" = "I dag";
 "opens_in" = "Åbner om %@";
 "closes_in" = "Lukker om %@";
@@ -535,7 +553,6 @@
 
 /* login text field */
 "email_or_username" = "E-mail eller brugernavn";
-"level" = "Etage";
 "downloader_delete_map_dialog" = "Alle dine kortændringer vil blive slettet sammen med kortet.";
 "downloader_update_maps" = "Opdatér kort";
 "downloader_search_field_hint" = "Find kort";
@@ -586,15 +603,22 @@
 
 /* abbreviation for kilometers per hour */
 "kilometers_per_hour" = "km/t";
+
+/* Short label for miles per hour (1 mile = 1609.344 m), placed after a number; e.g. mph or mi/h */
 "miles_per_hour" = "mph";
-"hour" = "time";
+
+/* Short label for hours (time unit), placed after a number */
+"hour" = "t";
+
+/* Short label for minutes (time unit), placed after a number */
 "minute" = "min";
+
+/* Short label for days (time unit), placed after a number */
 "day" = "d";
+
+/* Short label for seconds (time unit), placed after a number */
 "second" = "s";
 "placepage_more_button" = "Mere";
-
-/* A disable button text in the explanation dialog that opens hotel details page on Kayak website. */
-"placepage_edit_bookmark_button" = "Rediger bogmærke";
 "placepage_personal_notes_hint" = "Personlige notater (tekst eller html)";
 "editor_comment_hint" = "Kommentar…";
 "editor_reset_edits_message" = "Kassér alle lokale ændringer?";
@@ -639,11 +663,13 @@
 "traffic_data_unavailable" = "Trafikdata er ikke tilgængelige";
 "enable_logging" = "Aktiver logføring";
 "transliteration_title" = "Translitterer til det latinske alfabet";
-"planning_route_manage_route" = "Administrer rute";
-"button_plan" = "Planlæg";
 "placepage_remove_stop" = "Fjern stop";
+
+/* Keep it short: route planner button below the destination, PlacePage button, search field hint and full-screen map point picker title shown while choosing another destination. The picked place becomes the new destination, the previous one becomes a stop. */
+"route_add_destination" = "Tilføj destination";
+
+/* Keep it short: PlacePage button, search field hint and full-screen map point picker title shown while choosing a new intermediate stop of a route. */
 "placepage_add_stop" = "Tilføj stop";
-"saved" = "Gemt";
 "error_enter_correct_name" = "Angiv et korrekt navn";
 "bookmark_lists" = "Lister";
 
@@ -661,6 +687,9 @@
 "bookmarks_error_title_list_name_already_taken" = "Dette navn er allerede taget";
 "profile" = "OpenStreetMap profil";
 "restore" = "Gendan";
+
+/* Settings privacy group in settings screen */
+"privacy" = "Privatliv";
 "privacy_policy" = "Privatlivspolitik";
 "terms_of_use" = "Vilkår for bruger";
 
@@ -672,6 +701,8 @@
 
 /* Map layers menu: toggle button for the satellite imagery layer */
 "button_layer_satellite" = "Satellit";
+
+/* Subway map layer button; also the spoken name of the subway (metro, underground) transport type, read by screen readers before a line number on transit line badges. */
 "button_layer_subway" = "Undergrundsbane";
 "layers_title" = "Kortstile og -lag";
 
@@ -713,7 +744,25 @@
 "show_to_the_right" = "Vis til højre";
 "show_at_the_bottom" = "Vis i bunden";
 "enable_logging_warning_message" = "Aktivér denne mulighed midlertidigt for at registrere og manuelt sende detaljerede diagnostiske logfiler om dit problem til os ved hjælp af \"Rapportér en fejl\" i Hjælp-dialogen. Logfiler kan indeholde placeringsoplysninger.";
+
+/* Driving profile in routing options settings. */
+"routing_options_driving" = "Kørsel";
+
+/* Cycling profile in routing options settings. */
+"routing_options_cycling" = "Cykling";
+
+/* Walking profile in routing options settings; also the label of a walking leg in transit route details. */
+"routing_options_walking" = "Gang";
+
+/* Section heading for routing settings shared by every routing mode. */
+"routing_options_all_modes" = "Alle transportformer";
 "driving_options_title" = "Indstillinger for ruteberegning";
+
+/* Routing setting that automatically reorders intermediate stops */
+"route_optimization" = "Ruteoptimering";
+
+/* Explains that route optimization automatically reorders intermediate stops */
+"route_optimization_description" = "Omarrangerer automatisk mellemstop for at oprette en mere effektiv rute.";
 
 /* Recommended length for CarPlay and Android Auto is around 25-27 characters */
 "avoid_tolls" = "Undgå betalingsveje";
@@ -723,11 +772,15 @@
 
 /* Recommended length for CarPlay and Android Auto is around 25-27 characters */
 "avoid_ferry" = "Undgå færger";
+
+/* Walking routing option to avoid paths mapped as difficult, expert, or hard to see. */
+"avoid_difficult_trails" = "Undgå krævende stier";
+
+/* Routing option to avoid stairs on walking and cycling routes */
+"avoid_steps" = "Undgå trapper";
 "avoid_motorways" = "Undgå motorveje";
 "unable_to_calc_alert_title" = "Kan ikke beregne rute";
 "unable_to_calc_alert_subtitle" = "Der kunne ikke findes en rute. Dette kan skyldes dine ruteindstillinger eller ufuldstændige OpenStreetMap-data. Ændr dine ruteindstillinger, og prøv igen.";
-"define_to_avoid_btn" = "Definer veje du vil undgå";
-"change_driving_options_btn" = "Indstillinger for ruteberegning aktiveret";
 "toll_road" = "Betalingsvej";
 "unpaved_road" = "Ikke-asfalteret vej";
 "ferry_crossing" = "Færgeoverfart";
@@ -773,9 +826,6 @@
 /* Failed planning route message in navigation view */
 "routing_planning_error" = "Ruteplanlægning mislykkedes";
 
-/* Arrive routing message in navigation view */
-"routing_arrive" = "Ankomst: %@";
-
 /* Text for routing::RouterResultCode::FileTooOld dialog. */
 "dialog_routing_download_and_update_maps" = "For at oprette en rute skal du hente og opdatere alle kort langs ruten.";
 "editor_done_dialog_1" = "Du har ændret verdenskortet. Lad andre det vide! Fortæl dine venner og redigér det sammen.";
@@ -800,7 +850,6 @@
 "please_note" = "Bemærk venligst";
 "migration_download_error_dialog" = "Fejl ved download";
 "editor_add_select_category" = "Vælg kategori";
-"editor_add_select_category_popular_subtitle" = "Populær";
 "editor_add_select_category_all_subtitle" = "Alle kategorier";
 "whatsnew_editor_message_1" = "Tilføj nye steder til kortet og redigér eksisterende direkte fra app'en.";
 "dialog_incorrect_feature_position" = "Skift lokation";
@@ -822,29 +871,18 @@
 "location_services_disabled_on_device_3" = "3. Vælg Placeringstjenester";
 "location_services_disabled_on_device_4" = "4. Slå placeringstjenester til";
 "location_services_disabled_on_device_additional_message" = "Eller fortsæt med at bruge Organic Maps uden placering";
-"book_button" = "Bog";
 "placepage_call_button" = "Ring";
 "placepage_bookmark_name_hint" = "Bogmærke";
 "placepage_delete_bookmark_button" = "Slet bogmærke";
 "editor_edits_sent_message" = "Din note vil blive sendt til OpenStreetMap";
 "text_more_button" = "…mere";
 "refresh" = "Opdater";
-
-/* iOS dialog for the case when recent track recording is on and the app comes back from background */
-"recent_track_background_dialog_title" = "Deaktiver optagelse af din nyligt tilbagelagte rute?";
-"off_recent_track_background_button" = "Deaktiver";
-
-/* For sharing via SMS and so on */
-"sharing_call_action_look" = "Tjek";
-"recent_track_background_dialog_message" = "Organic Maps anvender din placering i baggrunden til at gemme din nyligt tilbagelagte rute.";
 "general_settings" = "Generelle indstillinger";
 
 /* "traffic" as in road congestion */
 "traffic_update_app_message" = "Appen skal opdateres for at kunne vise trafikdata.";
 "log_file_size" = "Logfilens størrelse: %@";
-"planning_route_remove_title" = "Træk herhen for at fjerne";
 "placepage_replace_stop" = "Erstat stop";
-"start_from_my_position" = "Start fra";
 
 /* For iOS message 'alert_reauth_message' should be splitted in two parts: message + link. Here's first part */
 "alert_reauth_message_ios" = "Log ind på OpenStreetMap for automatisk at uploade alle dine kortredigeringer. Få mere at vide";
@@ -864,15 +902,8 @@
 "popular_place" = "Populær";
 "hide_from_map" = "Skjul på kort";
 "tags_loading_error_subtitle" = "Der skete en fejl under hentning af tags, prøv igen";
-
-/* Position of the name label on the map relative to the bookmark pin (on the right) */
-"right" = "Højre";
-
-/* Position of the name label on the map relative to the bookmark pin (at the bottom) */
-"bottom" = "Bund";
 "trip_start" = "Lad os komme i gang";
 "pick_destination" = "Destination";
-"follow_my_position" = "Centrer igen";
 "search_results" = "Søgeresultater";
 "then_turn" = "Derefter";
 "redirect_route_alert" = "Vil du genopbygge ruten igen?";
@@ -918,19 +949,26 @@
 "medicine" = "Medicin";
 "search_in_the_list" = "Søg i listen";
 "religious_places" = "Religiøse steder";
+
+/* Button that starts multi-selection in a bookmark list. */
+"select" = "Vælg";
+
+/* Action that selects every bookmark and track in a bookmark list. */
+"select_all" = "Vælg alle";
+
+/* Action that clears the multi-selection in a bookmark list. */
+"deselect_all" = "Fravælg alle";
 "transit_not_found" = "Metro-navigation er endnu ikke tilgængelig i denne region";
 "dialog_pedestrian_route_is_long_header" = "Ingen undergrundsrute fundet";
 "dialog_pedestrian_route_is_long_message" = "Vælg venligst et start- eller stoppunkt tættere på en metrostation";
-"button_layer_isolines" = "Konturlinjer";
-"isolines_activation_error_dialog" = "Aktivering af konturlinjer kræver download af kortdata for dette område";
-"isolines_location_error_dialog" = "Konturlinjer er endnu ikke tilgængelige i dette område";
+
+/* Layers menu: label of the 3D terrain layer button */
+"button_layer_terrain" = "3D-terræn";
+"isolines_location_error_dialog" = "Opdater dette område for at se konturlinjer";
 "elevation_profile_ascent" = "Stigning";
 "elevation_profile_descent" = "Nedstigning";
 "elevation_profile_min_elevation" = "Min. højde";
 "elevation_profile_max_elevation" = "Maks. højde";
-
-/* Displayed in the elevation profile chart while track recording has fewer than two points. */
-"elevation_profile_placeholder" = "Begynd at bevæge dig for at se højdeprofilen";
 "isolines_toast_zooms_1_10" = "Zoom ind for at udforske isolinjer";
 "downloader_loading_ios" = "Downloader";
 
@@ -995,11 +1033,14 @@
 "bookmarks_export" = "Eksporter alle bogmærker og spor";
 "drive_through" = "Gennemkørsel";
 
+/* Accessibility text for the zoom-in button on the map and visible title for the CarPlay dashboard button. Keep it short. */
+"zoom_in" = "Zoom ind";
+
+/* Accessibility text for the zoom-out button on the map and visible title for the CarPlay dashboard button. Keep it short. */
+"zoom_out" = "Zoom ud";
+
 /* Restaurant or other food place's menu URL field in the Editor */
 "website_menu" = "Link til menu";
-
-/* Title for the "Open in Another App" button on the PlacePage. */
-"open_in_app" = "Åbn i en anden app";
 
 /* To indicate if the place proposed self service… */
 "self_service" = "Selvbetjening";
@@ -1015,11 +1056,9 @@
 
 /* Message for the toast when saving the track recording is finished but nothing to save. */
 "track_recording_toast_nothing_to_save" = "Sporet er tomt - der er ikke noget at gemme";
-"edit_track" = "Rediger spor";
-"elevation_profile_diff_level" = "Sværhedsgrad";
-"elevation_profile_diff_level_easy" = "Let";
-"elevation_profile_diff_level_moderate" = "Middel";
-"elevation_profile_diff_level_hard" = "Svær";
+
+/* Title of the screen editing an imported polygon area (zone or region) of a bookmark list */
+"edit_area" = "Rediger område";
 "downloader_updating_ios" = "Opdaterer";
 
 /* Autoupdate dialog on start */
@@ -1040,6 +1079,12 @@
 /* The track deletion confirmaion alert message. */
 "placepage_delete_track_confirmation_alert_message" = "Er du sikker på, at du vil slette dette spor?";
 
+/* Confirmation alert title when deleting an ongoing track recording. */
+"placepage_delete_track_recording_confirmation_alert_title" = "Slet denne sporoptagelse?";
+
+/* Button that dismisses the deletion alert and keeps the track recording running. */
+"continue_track_recording" = "Fortsæt optagelsen";
+
 /* Placeholder for track name input on track edit screen */
 "placepage_track_name_hint" = "Spornavn";
 
@@ -1051,6 +1096,18 @@
 
 /* Text for the editing the Track's color button. */
 "change_color" = "Skift farve";
+
+/* Text for the hiding track. */
+"hide_track" = "Skjul spor";
+
+/* Text for the showing track. */
+"show_track" = "Vis spor";
+
+/* Button or menu item that hides an imported polygon area (zone or region) of a bookmark list on the map */
+"hide_area" = "Skjul område";
+
+/* Button or menu item that shows a hidden imported polygon area (zone or region) of a bookmark list on the map */
+"show_area" = "Vis område";
 
 /* Main screen title "Map" displayed in the navigation back button's menu. */
 "map" = "Kort";
@@ -1070,7 +1127,7 @@
 /* Message for the "iCloud is Disabled" alert. */
 "icloud_disabled_message" = "Aktivér iCloud i din enheds indstillinger for at bruge denne funktion.";
 
-/* Title for the "Enable iCloud Syncronization" alert's "Enable" action button. */
+/* Action button that enables a disabled feature, such as iCloud synchronization or location services. */
 "enable" = "Aktivér";
 
 /* Title for the "Enable iCloud Syncronization" alert's "Backup" action button. */
@@ -1132,10 +1189,10 @@
 /* abbreviation for kilometers */
 "km" = "km";
 
-/* abbreviation for mile(s) */
-"mi" = "mil";
+/* Short label for miles (length unit, 1 mi = 1609.344 m), placed after a number */
+"mi" = "mi";
 
-/* A unit of measure */
+/* Short label for feet (1 ft = 0.3048 m), after numbers; local abbreviations and uninflected unit names are allowed */
 "ft" = "fod";
 
 /* Toast text when the maps version should be updated to display the OSM hiking and cycling routes */
@@ -1167,3 +1224,60 @@
 
 /* Toast message shown when track colors are changed in category settings */
 "toast_tracks_color_changed" = "Sporfarve er ændret";
+
+/* Accessibility label of the icon-only button beside the search field, shown while choosing or replacing a route point; it opens a full-screen map picker with a crosshair */
+"choose_on_map" = "Vælg på kortet";
+
+/* Search field hint and full-screen map point picker title shown while choosing the starting point of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"choose_start_location" = "Startsted";
+
+/* Search field hint and full-screen map point picker title shown while choosing the destination of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"choose_destination" = "Destination";
+
+/* Search field hint and full-screen map point picker title shown while replacing the already set starting point of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"change_start_location" = "Skift startsted";
+
+/* Search field hint and full-screen map point picker title shown while replacing the already set destination of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"change_destination" = "Skift destination";
+
+/* Search field hint and full-screen map point picker title shown while replacing an already added intermediate stop of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"change_stop_along_route" = "Skift stop";
+
+/* Toast shown when the user tries to add one more intermediate stop to a route that already holds the maximum allowed number */
+"routing_max_stops_reached" = "Det maksimale antal stop er nået";
+
+/* Toast shown when saving a planned route as a bookmark track fails */
+"routing_save_route_error" = "Ruten kunne ikke gemmes som et spor";
+
+/* Hint under the title of the full-screen route point picker: a crosshair stays fixed in the centre of the screen while the user moves the map under it */
+"choose_point_on_map_hint" = "Flyt og zoom på kortet for at placere korset";
+
+/* Accessibility label for the button that reverses the complete planned route, including intermediate stops. */
+"reverse_route" = "Vend ruten om";
+
+/* Error message in Editor when a user enters an invalid floor (level) of a place */
+"error_enter_correct_level" = "Indtast et gyldigt etagenummer";
+
+/* Hint for the floor (level) field in the place editor. In OpenStreetMap the ground floor is level 0, basements are negative */
+"editor_level" = "Etage (stueetagen er 0)";
+
+/* Start navigation along the selected track. */
+"navigate_track" = "Naviger";
+
+/* Route planner label for the selected entry point on an unnamed track. */
+"navigate_track_entry" = "Valgt punkt";
+
+/* Destination when following a track backwards to the start of a section after a gap. */
+"navigate_track_section_start" = "Strækningens start";
+
+/* Destination when following a track forwards to the end of a section before a gap. */
+"navigate_track_section_finish" = "Strækningens slutning";
+
+/* Track start point label. */
+"navigate_track_start" = "Sporets start";
+
+/* Track finish point label. */
+"navigate_track_finish" = "Sporets slutning";
+
+/* Error when the selected connected track section has no geometry left in the requested direction. */
+"track_no_remaining_geometry" = "Der er intet spor tilbage i denne retning. Vælg et andet punkt.";

@@ -9,8 +9,11 @@ set(SRC
   fake_map_files_downloader.hpp
   helpers.cpp
   helpers.hpp
+  routing_helpers_tests.cpp
   simple_tree_test.cpp
+  storage_download_tests.cpp
   storage_tests.cpp
+  storage_terrain_tests.cpp
   task_runner.cpp
   task_runner.hpp
   test_map_files_downloader.cpp
@@ -22,6 +25,5 @@ omim_add_test(${PROJECT_NAME} ${SRC} REQUIRE_QT REQUIRE_SERVER)
 target_link_libraries(${PROJECT_NAME}
   PRIVATE
     platform_tests_support
-    generator_tests_support
     storage
 )

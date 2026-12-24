@@ -16,7 +16,7 @@
 /* Choose measurement on first launch alert - choose metric system button */
 "kilometres" = "Kilometers";
 
-/* Choose measurement on first launch alert - choose imperial system button */
+/* Imperial measurement option: 1 mile = 1609.344 m; Swedish/Norwegian "mil" = 10 km */
 "miles" = "Mijlen";
 
 /* Update maps later button text */
@@ -45,9 +45,6 @@
 "close" = "Sluit";
 "download" = "Downloaden";
 
-/* REMOVE THIS STRING AFTER REFACTORING */
-"continue_button" = "Ga verder";
-
 /* "Add new bookmark list" dialog title */
 "add_new_set" = "Voeg nieuwe groep toe";
 
@@ -59,6 +56,9 @@
 
 /* "Bookmarks and Tracks" dialog title. Also used in iPhone home screen quick actions. */
 "bookmarks_and_tracks" = "Bladwijzers en tracks";
+
+/* Add bookmark dialog - bookmark name */
+"name" = "Naam";
 
 /* Editor title above street and house number, duplicates [type.building.address] in types_strings.txt */
 "address" = "Adres";
@@ -115,7 +115,7 @@
 /* Search category sight seeings and touristic attractions; any changes should be duplicated in categories.txt @category_tourism! */
 "category_tourism" = "Bezienswaardigheden";
 
-/* Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! */
+/* Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! Also a bookmarks list group header when sorting by type. */
 "category_entertainment" = "Amusement";
 
 /* Search category for ATMs; any changes should be duplicated in categories.txt @category_atm! */
@@ -148,7 +148,7 @@
 /* Search category for recycling; any changes should be duplicated in categories.txt @category_recycling! */
 "category_recycling" = "Recycling";
 
-/* Search category for water; any changes should be duplicated in categories.txt @category_water! also used to sort bookmarks by type */
+/* Search category for water; any changes should be duplicated in categories.txt @category_water! Also a bookmarks list group header when sorting by type. */
 "category_water" = "Water";
 
 /* Search category for RV facilities; any changes should be duplicated in categories.txt @category_rv! */
@@ -174,11 +174,23 @@
 /* Warning message when doing search around current position */
 "unknown_current_position" = "Je locatie is nog niet vastgesteld";
 
-/* Subject for emailed bookmark */
-"bookmark_share_email_subject" = "Hey, bekijk mijn pin op Organic Maps!";
+/* Text shown before a shared "my position" link, and the email subject when sharing the current location. */
+"share_my_position" = "Ik ben hier op Organic Maps";
 
-/* Subject for emailed position */
-"my_position_share_email_subject" = "Hey, bekijk mijn huidige locatie op Organic Maps!";
+/* Email subject when sharing a place. %1$@ is the place name or address. */
+"share_place_subject" = "%1$@ op Organic Maps";
+
+/* Email subject when sharing a place that has no name or address. */
+"share_place_subject_default" = "Een plaats op Organic Maps";
+
+/* Shared email link text; opens the shared place in Organic Maps or in a web browser. */
+"share_open_in_om_or_browser" = "Openen in Organic Maps of in een browser";
+
+/* Shared email link text; leads to the Organic Maps download page. */
+"share_get_om" = "Download Organic Maps";
+
+/* Title for the "Open in Another App" button on the PlacePage; also shared email link text: opens the shared place in another (geo:) maps app. */
+"open_in_app" = "Openen in een andere applicatie";
 
 /* Share by email button text, also used in editor and About. */
 "email" = "E-mail";
@@ -192,9 +204,16 @@
 /* Title for tracks category in bookmarks manager */
 "tracks_title" = "Tracks";
 
+/* Title for the section of imported polygon areas (zones or regions) in a bookmark list */
+"areas_title" = "Gebieden";
+
+/* Placeholder for an imported polygon area without a name. */
+"unnamed_area" = "Geen naam";
+
 /* Length of track in cell that describes route */
 "length" = "Lengte";
 "share_my_location" = "Deel mijn locatie";
+"prefs_group_network" = "Netwerk";
 "prefs_group_route" = "Navigatie";
 
 /* Setting name which enables or disables zoom buttons on the map screen. */
@@ -251,8 +270,14 @@
 /* Settings «Navigation» category: «Voice language» footer */
 "pref_tts_download_voices_description" = "Open de app Instellingen en ga naar Toegankelijkheid → VoiceOver → Spraak → Stem om een stem van hogere kwaliteit te downloaden.";
 
-/* Settings «Route» category: «Test Voice Directions» title */
-"pref_tts_test_voice_title" = "Test gesproken aanwijzingen (TTS, Text-To-Speech)";
+/* Header above Apple's group of novelty text-to-speech voices (Bells, Bubbles, Zarvox...), shown after the regional voice sections and Eloquence group. Use Apple's term for this group from Settings > Accessibility > VoiceOver > Speech. */
+"pref_tts_voice_group_novelty" = "Novelty";
+
+/* Accessibility label of the button that plays a sample of a text-to-speech voice. */
+"pref_tts_voice_preview_play" = "Play sample";
+
+/* Accessibility label of the button that stops the sample of a text-to-speech voice being played. */
+"pref_tts_voice_preview_stop" = "Stop sample";
 "pref_map_auto_zoom" = "Automatisch zoomen";
 "placepage_distance" = "Afstand";
 "search_show_on_map" = "Bekijk op de kaart";
@@ -373,9 +398,6 @@
 /* blue gray color */
 "blue_gray" = "Grijsblauw";
 
-/* place preview title */
-"info" = "Info";
-
 /* Prints version number in About dialog */
 "version" = "Organic Maps versie: %@";
 
@@ -387,9 +409,6 @@
 
 /* Settings "Appearance" category: "Dark" title, should be consistent with the pref_appearance_title translation. */
 "pref_appearance_dark" = "Donker";
-
-/* Title for "Other" section in TTS settings. */
-"pref_tts_other_section_title" = "Andere";
 
 /* Tex label above the Donate button */
 "donate_description" = "Geef gratis kaarten zonder advertenties aan miljoenen gebruikers!";
@@ -408,9 +427,6 @@
 
 /* Alert title */
 "email_error_title" = "E-mail verzendfout";
-
-/* Settings item title */
-"pref_calibration_title" = "Kompaskalibratie";
 
 /* Downloaded maps category */
 "downloader_available_maps" = "Beschikbaar";
@@ -509,6 +525,8 @@
 "twentyfour_seven" = "24/7";
 "day_off_today" = "Vandaag gesloten";
 "day_off" = "Gesloten";
+"midnight" = "Middernacht";
+"noon" = "Middaguur";
 "today" = "Vandaag";
 "opens_in" = "Opent over %@";
 "closes_in" = "Sluit over %@";
@@ -535,7 +553,6 @@
 
 /* login text field */
 "email_or_username" = "E-mailadres of gebruikersnaam";
-"level" = "Verdieping";
 "downloader_delete_map_dialog" = "Alle wijzigingen aan de kaart zullen samen met de kaart worden verwijderd.";
 "downloader_update_maps" = "Update kaarten";
 "downloader_search_field_hint" = "Vind een kaart";
@@ -586,15 +603,22 @@
 
 /* abbreviation for kilometers per hour */
 "kilometers_per_hour" = "km/h";
+
+/* Short label for miles per hour (1 mile = 1609.344 m), placed after a number; e.g. mph or mi/h */
 "miles_per_hour" = "mph";
+
+/* Short label for hours (time unit), placed after a number */
 "hour" = "u";
+
+/* Short label for minutes (time unit), placed after a number */
 "minute" = "min";
+
+/* Short label for days (time unit), placed after a number */
 "day" = "d";
+
+/* Short label for seconds (time unit), placed after a number */
 "second" = "s";
 "placepage_more_button" = "Meer";
-
-/* A disable button text in the explanation dialog that opens hotel details page on Kayak website. */
-"placepage_edit_bookmark_button" = "Bewerk bladwijzer";
 "placepage_personal_notes_hint" = "Persoonlijke aantekeningen (tekst of html)";
 "editor_comment_hint" = "Reactie…";
 "editor_reset_edits_message" = "Alle lokale wijzigingen negeren?";
@@ -639,11 +663,13 @@
 "traffic_data_unavailable" = "Verkeersgegevens zijn niet beschikbaar";
 "enable_logging" = "Logboekregistratie inschakelen";
 "transliteration_title" = "Transliteratie in het Latijnse alfabet";
-"planning_route_manage_route" = "Beheer route";
-"button_plan" = "Plan";
 "placepage_remove_stop" = "Verwijder tussenstop";
-"placepage_add_stop" = "Voeg tussenstop toe";
-"saved" = "Opgeslagen";
+
+/* Keep it short: route planner button below the destination, PlacePage button, search field hint and full-screen map point picker title shown while choosing another destination. The picked place becomes the new destination, the previous one becomes a stop. */
+"route_add_destination" = "Bestemming toevoegen";
+
+/* Keep it short: PlacePage button, search field hint and full-screen map point picker title shown while choosing a new intermediate stop of a route. */
+"placepage_add_stop" = "Stop toevoegen";
 "error_enter_correct_name" = "Voer een geldige naam in";
 "bookmark_lists" = "Lijsten";
 
@@ -661,6 +687,9 @@
 "bookmarks_error_title_list_name_already_taken" = "Deze naam is al in gebruik";
 "profile" = "OpenStreetMap-profiel";
 "restore" = "Zet terug";
+
+/* Settings privacy group in settings screen */
+"privacy" = "Privacy";
 "privacy_policy" = "Privacybeleid";
 "terms_of_use" = "Gebruiksvoorwaarden";
 
@@ -672,6 +701,8 @@
 
 /* Map layers menu: toggle button for the satellite imagery layer */
 "button_layer_satellite" = "Satelliet";
+
+/* Subway map layer button; also the spoken name of the subway (metro, underground) transport type, read by screen readers before a line number on transit line badges. */
 "button_layer_subway" = "Metro";
 "layers_title" = "Kaartstijlen en -lagen";
 
@@ -713,7 +744,25 @@
 "show_to_the_right" = "Rechts weergeven";
 "show_at_the_bottom" = "Onderaan weergeven";
 "enable_logging_warning_message" = "Schakel deze optie tijdelijk in om gedetailleerde logboekregistraties omtrent jouw probleem op te slaan en te verzenden tijdens \" Rapporteer een probleem\" in het help menu. Schakel deze optie alleen in op verzoek van Organic Maps ondersteuning.";
+
+/* Driving profile in routing options settings. */
+"routing_options_driving" = "Auto";
+
+/* Cycling profile in routing options settings. */
+"routing_options_cycling" = "Fiets";
+
+/* Walking profile in routing options settings; also the label of a walking leg in transit route details. */
+"routing_options_walking" = "Lopen";
+
+/* Section heading for routing settings shared by every routing mode. */
+"routing_options_all_modes" = "Alle vervoerswijzen";
 "driving_options_title" = "Route instellingen";
+
+/* Routing setting that automatically reorders intermediate stops */
+"route_optimization" = "Routeoptimalisatie";
+
+/* Explains that route optimization automatically reorders intermediate stops */
+"route_optimization_description" = "Rangschikt tussenstops automatisch opnieuw om een efficiëntere route te maken.";
 
 /* Recommended length for CarPlay and Android Auto is around 25-27 characters */
 "avoid_tolls" = "Vermijd tolwegen";
@@ -723,11 +772,15 @@
 
 /* Recommended length for CarPlay and Android Auto is around 25-27 characters */
 "avoid_ferry" = "Vermijd veerboten";
+
+/* Walking routing option to avoid paths mapped as difficult, expert, or hard to see. */
+"avoid_difficult_trails" = "Vermijd moeilijke paden";
+
+/* Routing option to avoid stairs on walking and cycling routes */
+"avoid_steps" = "Vermijd trappen";
 "avoid_motorways" = "Vermijd snelwegen";
 "unable_to_calc_alert_title" = "Kan route niet berekenen";
 "unable_to_calc_alert_subtitle" = "Helaas konden we geen route berekenen. Dit kan komen door uw gekozen opties of door incomplete OpenStreetMap-data. Wijzig de instellingen en probeer het opnieuw.";
-"define_to_avoid_btn" = "Definieer wegen om te vermijden";
-"change_driving_options_btn" = "Route-instellingen ingeschakeld";
 "toll_road" = "Tolweg";
 "unpaved_road" = "Onverharde weg";
 "ferry_crossing" = "Veerbootverbinding";
@@ -773,9 +826,6 @@
 /* Failed planning route message in navigation view */
 "routing_planning_error" = "Routeberekening mislukt";
 
-/* Arrive routing message in navigation view */
-"routing_arrive" = "Aankomst: %@";
-
 /* Text for routing::RouterResultCode::FileTooOld dialog. */
 "dialog_routing_download_and_update_maps" = "Om een route te maken, download en update alle kaarten rondom de route.";
 "editor_done_dialog_1" = "Je hebt de wereldkaart gewijzigd. Verberg dit niet! Vertel het je vrienden en bewerk haar samen.";
@@ -800,7 +850,6 @@
 "please_note" = "Opgelet";
 "migration_download_error_dialog" = "Downloadfout";
 "editor_add_select_category" = "Selecteer categorie";
-"editor_add_select_category_popular_subtitle" = "Populair";
 "editor_add_select_category_all_subtitle" = "Alle categorieën";
 "whatsnew_editor_message_1" = "Voeg nieuwe plaatsen toe aan de kaart en bewerk de bestaande rechtstreeks vanuit de app.";
 "dialog_incorrect_feature_position" = "Wijzig locatie";
@@ -822,29 +871,18 @@
 "location_services_disabled_on_device_3" = "3. Selecteer Locatievoorzieningen";
 "location_services_disabled_on_device_4" = "4. Locatievoorzieningen inschakelen";
 "location_services_disabled_on_device_additional_message" = "Of blijf Organic Maps gebruiken zonder locatie";
-"book_button" = "Boek";
 "placepage_call_button" = "Bel";
 "placepage_bookmark_name_hint" = "Bladwijzernaam";
 "placepage_delete_bookmark_button" = "Verwijder bladwijzer";
 "editor_edits_sent_message" = "Je opmerking wordt verzonden naar OpenStreetMap";
 "text_more_button" = "…meer";
 "refresh" = "Update";
-
-/* iOS dialog for the case when recent track recording is on and the app comes back from background */
-"recent_track_background_dialog_title" = "Vastleggen van uw onlangs afgelegde route uitschakelen?";
-"off_recent_track_background_button" = "Schakel uit";
-
-/* For sharing via SMS and so on */
-"sharing_call_action_look" = "Bekijk";
-"recent_track_background_dialog_message" = "Organic Maps gebruikt uw geografische positie op de achtergrond om uw onlangs afgelegde route vast te leggen.";
 "general_settings" = "Algemene instellingen";
 
 /* "traffic" as in road congestion */
 "traffic_update_app_message" = "Om de verkeersgegevens weer te geven, moet de applicatie bijgewerkt worden.";
 "log_file_size" = "Grootte logbestand: %@";
-"planning_route_remove_title" = "Sleep hier om te verwijderen";
 "placepage_replace_stop" = "Vervang Stop";
-"start_from_my_position" = "Start vanaf";
 
 /* For iOS message 'alert_reauth_message' should be splitted in two parts: message + link. Here's first part */
 "alert_reauth_message_ios" = "Log in op OpenStreetMap om al je kaartbewerkingen automatisch te uploaden. Meer informatie";
@@ -864,15 +902,8 @@
 "popular_place" = "Populair";
 "hide_from_map" = "Verberg van de kaart";
 "tags_loading_error_subtitle" = "Er is een fout opgetreden tijdens het laden van tags, probeer het opnieuw";
-
-/* Position of the name label on the map relative to the bookmark pin (on the right) */
-"right" = "Rechts";
-
-/* Position of the name label on the map relative to the bookmark pin (at the bottom) */
-"bottom" = "Bodem";
 "trip_start" = "Laten we gaan";
 "pick_destination" = "Bestemming";
-"follow_my_position" = "Opnieuw centreren";
 "search_results" = "Zoekresultaten";
 "then_turn" = "Dan";
 "redirect_route_alert" = "Wilt u de route wijzigen?";
@@ -918,19 +949,26 @@
 "medicine" = "Geneeskunde";
 "search_in_the_list" = "Zoek in de lijst";
 "religious_places" = "Religieuze plaatsen";
+
+/* Button that starts multi-selection in a bookmark list. */
+"select" = "Selecteren";
+
+/* Action that selects every bookmark and track in a bookmark list. */
+"select_all" = "Alles selecteren";
+
+/* Action that clears the multi-selection in a bookmark list. */
+"deselect_all" = "Selectie opheffen";
 "transit_not_found" = "Metro-navigatie is nog niet beschikbaar in deze regio";
 "dialog_pedestrian_route_is_long_header" = "Geen metroroute gevonden";
 "dialog_pedestrian_route_is_long_message" = "Kies een begin- of eindpunt dichter bij het metrostation";
-"button_layer_isolines" = "Contourlijnen";
-"isolines_activation_error_dialog" = "Als u gebruik wilt maken van hoogtelijnen, moet u de kaart van het gewenste gebied bijwerken of downloaden";
-"isolines_location_error_dialog" = "Hoogtelijnen zijn nog niet beschikbaar in deze regio";
+
+/* Layers menu: label of the 3D terrain layer button */
+"button_layer_terrain" = "3D-terrein";
+"isolines_location_error_dialog" = "Werk deze regio bij om hoogtelijnen te zien";
 "elevation_profile_ascent" = "Stijging";
 "elevation_profile_descent" = "Daling";
 "elevation_profile_min_elevation" = "Min. hoogte";
 "elevation_profile_max_elevation" = "Max. hoogte";
-
-/* Displayed in the elevation profile chart while track recording has fewer than two points. */
-"elevation_profile_placeholder" = "Begin met bewegen om het hoogteprofiel te zien";
 "isolines_toast_zooms_1_10" = "Zoom in om hoogte/dal lijnen te bekijken";
 "downloader_loading_ios" = "Downloaden";
 
@@ -995,11 +1033,14 @@
 "bookmarks_export" = "Exporteer alle bladwijzers en tracks";
 "drive_through" = "Drive-through";
 
+/* Accessibility text for the zoom-in button on the map and visible title for the CarPlay dashboard button. Keep it short. */
+"zoom_in" = "Inzoomen";
+
+/* Accessibility text for the zoom-out button on the map and visible title for the CarPlay dashboard button. Keep it short. */
+"zoom_out" = "Uitzoomen";
+
 /* Restaurant or other food place's menu URL field in the Editor */
 "website_menu" = "Menulink";
-
-/* Title for the "Open in Another App" button on the PlacePage. */
-"open_in_app" = "Openen in een andere applicatie";
 
 /* To indicate if the place proposed self service… */
 "self_service" = "Zelfbediening";
@@ -1015,11 +1056,9 @@
 
 /* Message for the toast when saving the track recording is finished but nothing to save. */
 "track_recording_toast_nothing_to_save" = "Route is leeg - niets om op te slaan";
-"edit_track" = "Route bewerken";
-"elevation_profile_diff_level" = "Moeilijkheidsgraad";
-"elevation_profile_diff_level_easy" = "Gemakkelijk";
-"elevation_profile_diff_level_moderate" = "Middelmatig";
-"elevation_profile_diff_level_hard" = "Moeilijk";
+
+/* Title of the screen editing an imported polygon area (zone or region) of a bookmark list */
+"edit_area" = "Gebied bewerken";
 "downloader_updating_ios" = "Updaten";
 
 /* Autoupdate dialog on start */
@@ -1040,6 +1079,12 @@
 /* The track deletion confirmaion alert message. */
 "placepage_delete_track_confirmation_alert_message" = "Weet u zeker dat u deze track wilt verwijderen?";
 
+/* Confirmation alert title when deleting an ongoing track recording. */
+"placepage_delete_track_recording_confirmation_alert_title" = "Deze track-opname verwijderen?";
+
+/* Button that dismisses the deletion alert and keeps the track recording running. */
+"continue_track_recording" = "Opname voortzetten";
+
 /* Placeholder for track name input on track edit screen */
 "placepage_track_name_hint" = "Trajectnaam";
 
@@ -1051,6 +1096,18 @@
 
 /* Text for the editing the Track's color button. */
 "change_color" = "Verander kleur";
+
+/* Text for the hiding track. */
+"hide_track" = "Route verbergen";
+
+/* Text for the showing track. */
+"show_track" = "Route tonen";
+
+/* Button or menu item that hides an imported polygon area (zone or region) of a bookmark list on the map */
+"hide_area" = "Gebied verbergen";
+
+/* Button or menu item that shows a hidden imported polygon area (zone or region) of a bookmark list on the map */
+"show_area" = "Gebied tonen";
 
 /* Main screen title "Map" displayed in the navigation back button's menu. */
 "map" = "Kaart";
@@ -1070,7 +1127,7 @@
 /* Message for the "iCloud is Disabled" alert. */
 "icloud_disabled_message" = "Schakel iCloud in bij de instellingen van je apparaat om deze functie te gebruiken.";
 
-/* Title for the "Enable iCloud Syncronization" alert's "Enable" action button. */
+/* Action button that enables a disabled feature, such as iCloud synchronization or location services. */
 "enable" = "Schakel in";
 
 /* Title for the "Enable iCloud Syncronization" alert's "Backup" action button. */
@@ -1132,10 +1189,10 @@
 /* abbreviation for kilometers */
 "km" = "km";
 
-/* abbreviation for mile(s) */
+/* Short label for miles (length unit, 1 mi = 1609.344 m), placed after a number */
 "mi" = "mijl";
 
-/* A unit of measure */
+/* Short label for feet (1 ft = 0.3048 m), after numbers; local abbreviations and uninflected unit names are allowed */
 "ft" = "voet";
 
 /* Toast text when the maps version should be updated to display the OSM hiking and cycling routes */
@@ -1167,3 +1224,60 @@
 
 /* Toast message shown when track colors are changed in category settings */
 "toast_tracks_color_changed" = "Trackkleur gewijzigd";
+
+/* Accessibility label of the icon-only button beside the search field, shown while choosing or replacing a route point; it opens a full-screen map picker with a crosshair */
+"choose_on_map" = "Kies op de kaart";
+
+/* Search field hint and full-screen map point picker title shown while choosing the starting point of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"choose_start_location" = "Startpunt";
+
+/* Search field hint and full-screen map point picker title shown while choosing the destination of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"choose_destination" = "Bestemming";
+
+/* Search field hint and full-screen map point picker title shown while replacing the already set starting point of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"change_start_location" = "Startpunt wijzigen";
+
+/* Search field hint and full-screen map point picker title shown while replacing the already set destination of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"change_destination" = "Bestemming wijzigen";
+
+/* Search field hint and full-screen map point picker title shown while replacing an already added intermediate stop of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"change_stop_along_route" = "Stop wijzigen";
+
+/* Toast shown when the user tries to add one more intermediate stop to a route that already holds the maximum allowed number */
+"routing_max_stops_reached" = "Het maximale aantal stops is bereikt";
+
+/* Toast shown when saving a planned route as a bookmark track fails */
+"routing_save_route_error" = "De route kon niet als track worden opgeslagen";
+
+/* Hint under the title of the full-screen route point picker: a crosshair stays fixed in the centre of the screen while the user moves the map under it */
+"choose_point_on_map_hint" = "Verplaats en zoom in of uit op de kaart om het kruis te plaatsen";
+
+/* Accessibility label for the button that reverses the complete planned route, including intermediate stops. */
+"reverse_route" = "Route omkeren";
+
+/* Error message in Editor when a user enters an invalid floor (level) of a place */
+"error_enter_correct_level" = "Voer een geldig verdiepingsnummer in";
+
+/* Hint for the floor (level) field in the place editor. In OpenStreetMap the ground floor is level 0, basements are negative */
+"editor_level" = "Verdieping (begane grond is 0)";
+
+/* Start navigation along the selected track. */
+"navigate_track" = "Navigeren";
+
+/* Route planner label for the selected entry point on an unnamed track. */
+"navigate_track_entry" = "Geselecteerd punt";
+
+/* Destination when following a track backwards to the start of a section after a gap. */
+"navigate_track_section_start" = "Begin van het segment";
+
+/* Destination when following a track forwards to the end of a section before a gap. */
+"navigate_track_section_finish" = "Einde van het segment";
+
+/* Track start point label. */
+"navigate_track_start" = "Begin van track";
+
+/* Track finish point label. */
+"navigate_track_finish" = "Einde van track";
+
+/* Error when the selected connected track section has no geometry left in the requested direction. */
+"track_no_remaining_geometry" = "Er is in deze richting geen track meer over. Selecteer een ander punt.";

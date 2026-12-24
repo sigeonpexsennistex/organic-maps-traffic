@@ -1,9 +1,9 @@
-UUDET OMINAISUUDET:
-• Päivitetty haku- ja reitityskäyttöliittymä
-• Julkisen liikenteen reittihaku (bussi, raitiovaunu, metro, pikaraitiotie)
-• Vaihtoehtoiset nopeimmat ja lyhimmät reitit
-• Reittivaroitukset portaista, porteista ja nostoporteista
-• Valitse kirjanmerkkeihin mikä tahansa väri
-• Tuki koordinaateille UK OS Grid, Irish Grid ja ITM
-• Ota satelliittikuvat käyttöön Organic Maps-asetuksissa määrittämällä mukautetun rasterikuvapalvelimen URL-osoite
-…lisää osoitteessa omaps.org/news
+• Valitse alku kartalta tai korkeusprofiilista ja seuraa tallennettua jälkeä kumpaan suuntaan tahansa
+• Parempi osoitehaku Yhdysvalloissa ja Kanadassa. Nopeampi haku kaikkialla
+• OSM-tiedot 2. joulukuuta
+• Vältä portaita kävellen ja pyörällä sekä päällystämättömiä teitä pyörällä
+• Vaikeat polut näkyvät kävelyreitillä, joten voit välttää niitä
+• Parempi jäljen tallennus ja GPS-yhteyden palautus
+• Android Auto -korjauksia
+• Nopeammat ja sulavammat kartta-animaatiot
+Lue lisää: omaps.org/news

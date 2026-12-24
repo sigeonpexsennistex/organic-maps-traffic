@@ -2,6 +2,7 @@
 
 #include "indexer/drawing_rules.hpp"
 #include "indexer/ftypes_matcher.hpp"
+#include "indexer/map_style.hpp"
 #include "indexer/road_shields_parser.hpp"
 
 #include "base/buffer_vector.hpp"
@@ -40,9 +41,8 @@ private:
   uint32_t m_2levelDash;  // dash hatch
 };
 
-// Maps natural-surface area types to a solid-fill pattern key (analytic, single pass). Unlike hatching,
-// these modulate the surface colour in place (e.g. a darker speckle over sand) rather than overlaying a
-// transparent mask.
+// Maps area types to an analytic, single-pass fill pattern. The dots modulate the surface colour in place:
+// they darken light fills and lighten dark fills, while hatching uses a transparent overlay.
 class IsAreaPatternChecker
 {
   IsAreaPatternChecker() = default;
@@ -52,12 +52,17 @@ public:
 
   std::string_view GetPattern(uint32_t type) const;
   std::string_view GetPattern(feature::TypesHolder const & types) const;
+  bool IsIntermittentWater(uint32_t type) const { return m_intermittentWater(type); }
 
 private:
   struct Stipple : ftypes::BaseCheckerEx
   {
     Stipple();
   } m_stipple;  // beach (incl. sand subtype) / desert
+  struct IntermittentWater : ftypes::BaseCheckerEx
+  {
+    IntermittentWater();
+  } m_intermittentWater;
   struct Speckle : ftypes::BaseCheckerEx
   {
     Speckle();
@@ -114,12 +119,11 @@ public:
 
   CaptionDescription m_captionDescriptor;
 
-  Stylist(FeatureType & f, uint8_t zoomLevel, int8_t deviceLang, bool forceOutdoorStyle);
+  // Use the caller's style snapshot for both rule keys and their holder.
+  Stylist(FeatureType & f, uint8_t zoomLevel, int8_t deviceLang, MapStyle style);
 
 private:
-  void ProcessKey(FeatureType & f, drule::Key const & key);
-
-  drule::RulesHolder const & m_rulesHolder;
+  void ProcessKey(FeatureType & f, drule::Key const & key, drule::RulesHolder const & rules);
 };
 
 }  // namespace df

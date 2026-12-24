@@ -2,6 +2,8 @@
 <resources>
 
     <!-- SECTION: Types -->
+    <!-- A cable car for conveying goods, passengers are usually not allowed -->
+    <string name="type.aerialway.goods">Kravas trošu ceļš</string>
     <string name="type.aeroway.aerodrome">Lidosta</string>
     <string name="type.aeroway.aerodrome.international">Starptautiskā lidosta</string>
     <string name="type.amenity.atm">Bankomāts</string>
@@ -30,6 +32,10 @@
     <string name="type.amenity.pub">Krogs</string>
 
     <!-- SECTION: Types: Recycling -->
+    <!-- A civil defence shelter that protects people during air raids, missile or drone strikes. -->
+    <string name="type.amenity.shelter.bomb_shelter">Bumbu patvertne</string>
+    <string name="type.waterway.ditch">Meliorācijas grāvis</string>
+    <string name="type.waterway.ditch.intermittent">Pagaidu meliorācijas grāvis</string>
     <string name="type.cuisine.shawarma">Šaurma</string>
     <string name="type.cuisine.uzbek">Uzbeku</string>
     <!-- A place where a lifeguard is on duty. -->
@@ -38,22 +44,33 @@
     <string name="type.emergency.mountain_rescue">Kalnu glābšanas stacija</string>
 
     <!-- SECTION: Types: Roads -->
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.busway.bridge">Tilts</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.busway.tunnel">Tunelis</string>
     <string name="type.highway.bus_stop">Pietura</string>
+    <!-- Short label for a place where passengers wait for, board or leave public transport (bus, tram, train, metro, ferry, taxi, aerialway). Also used for highway=platform; keep the label generic. A raised platform may be absent. Do not translate as a software platform or a theatre stage. -->
+    <string name="type.highway.platform">Perons</string>
 
     <!-- SECTION: Types: Historic -->
     <string name="type.man_made.ceremonial_gate">Ceremonijas vārti</string>
     <!-- Usually has no historic and sometimes no religious context. E.g. a mountain summit cross. -->
     <string name="type.man_made.cross">Krusts</string>
+    <string name="type.landuse.basin.intermittent">Pagaidu baseins</string>
+    <string name="type.leisure.bird_hide">Putnu vērošanas slēpnis</string>
     <string name="type.leisure.track">Skrejceļš</string>
     <string name="type.leisure.track.area">Skrejceļš</string>
+    <!-- A covered water storage reservoir, usually for drinking water -->
+    <string name="type.man_made.reservoir_covered">Segts ūdens rezervuārs</string>
     <!-- A deep hole drilled into the earth to extract oil or gas. -->
     <string name="type.man_made.petroleum_well">Naftas vai gāzes urbums</string>
     <!-- A tower/mast constructed to burn off excess gas. -->
     <string name="type.man_made.flare">Gāzes deglis</string>
+    <!-- A facility that treats and supplies drinking water -->
+    <string name="type.man_made.water_works">Ūdens attīrīšanas stacija</string>
+    <string name="type.natural.water.intermittent">Pagaidu ūdenstilpe</string>
+    <string name="type.natural.hill">Pakalns</string>
+    <string name="type.natural.arch">Akmeņu arka</string>
     <string name="type.natural.volcano.active">Aktīvais vulkāns</string>
     <!-- Named part of a city or town, bigger than place=neighbourhood and smaller than place=suburb (Wiki: https://wiki.openstreetmap.org/wiki/Tag:place%3Dquarter) -->
     <string name="type.place.quarter">Apkaime</string>
@@ -62,7 +79,11 @@
     <string name="type.place.sea">Jūra</string>
     <!-- Named part of a city or town, bigger than place=quarter (Wiki: https://wiki.openstreetmap.org/wiki/Tag:place%3Dsuburb) -->
     <string name="type.place.suburb">Pilsētas apgabals</string>
+    <!-- Short label for a place where passengers wait for, board or leave public transport (bus, tram, train, metro, ferry, taxi, aerialway). Also used for highway=platform; keep the label generic. A raised platform may be absent. Do not translate as a software platform or a theatre stage. -->
+    <string name="type.public_transport.platform">Perons</string>
     <string name="type.railway.disused.tunnel">Slēgts dzelzceļa tunelis</string>
+    <!-- Traditional men's haircuts and beard trimming -->
+    <string name="type.shop.hairdresser.barber">Bārddzinis</string>
     <string name="type.shop.hearing_aids">Dzirdes aparātu veikals</string>
     <string name="type.shop.leather">Ādas izstrādājumu veikals</string>
     <string name="type.shop.pasta">Makaronu veikals</string>
@@ -79,6 +100,7 @@
     <string name="type.sport.rugby_union">Regbijs-15</string>
     <string name="type.sport.running">Skriešana</string>
     <string name="type.sport.softball">Softbols</string>
+    <string name="type.sport.pilates">Pilates</string>
     <string name="type.attraction.amusement_ride">Atrakciju brauciens</string>
     <string name="type.attraction.carousel">Karuselis</string>
     <string name="type.attraction.historic">Vēsturiska atrakcija</string>
@@ -87,6 +109,21 @@
     <string name="type.roller_coaster.track">Amerikāņu kalniņi</string>
     <string name="type.attraction.water_slide">Ūdens slīdkalniņš</string>
     <string name="type.waterway.access_point">Piekļuves punkts pie ūdensceļiem</string>
+    <string name="type.waterway.canal">Kanāls</string>
+    <string name="type.waterway.canal.intermittent">Pagaidu kanāls</string>
+    <string name="type.waterway.fish_pass">Zivju ceļš</string>
+    <string name="type.waterway.fish_pass.intermittent">Pagaidu zivju ceļš</string>
+    <string name="type.natural.water.ditch">Meliorācijas grāvis</string>
+    <string name="type.waterway.drain">Notekgrāvis</string>
+    <string name="type.waterway.drain.intermittent">Pagaidu notekgrāvis</string>
+    <string name="type.natural.water.drain">Notekgrāvis</string>
+    <string name="type.waterway.river">Upe</string>
+    <string name="type.waterway.river.intermittent">Pagaidu upe</string>
+    <string name="type.waterway.river.tunnel">Upe</string>
+    <string name="type.waterway.stream">Strauts</string>
+    <string name="type.waterway.stream.intermittent">Pagaidu strauts</string>
+    <string name="type.waterway.stream.tunnel">Strauts</string>
+    <string name="type.amenity.stage">Skatuve</string>
     <string name="type.barrier.jersey_barrier">Bloks</string>
     <string name="type.barrier.debris">Gruveši</string>
     <string name="type.barrier.log">Baļķu barjera</string>
@@ -102,6 +139,8 @@
     <string name="type.man_made.monitoring_station.weather">Laikapstākļu monitoringa stacija</string>
     <string name="type.amenity.student_accommodation">Studentu izmitināšana</string>
     <string name="type.craft.watchmaker">Pulksteņmeistars</string>
+    <!-- A workshop that makes and installs windows -->
+    <string name="type.craft.window_construction">Logu ražošana</string>
     <string name="type.xmas_feature.market">Ziemassvētku tirdziņš</string>
     <string name="type.xmas_feature.tree">Ziemassvētku eglīte</string>
     <string name="type.amenity.hookah_lounge">Ūdenspīpes bārs</string>

@@ -15,8 +15,8 @@
     <string name="downloading">Henter…</string>
     <!-- Choose measurement on first launch alert - choose metric system button -->
     <string name="kilometres">Kilometer</string>
-    <!-- Choose measurement on first launch alert - choose imperial system button -->
-    <string name="miles">Mil</string>
+    <!-- Imperial measurement option: 1 mile = 1609.344 m; Swedish/Norwegian "mil" = 10 km -->
+    <string name="miles">Engelske mil</string>
     <!-- Update maps later button text -->
     <string name="later">Senere</string>
     <!-- View and button titles for accessibility. Also used in iPhone home screen quick actions. -->
@@ -99,7 +99,7 @@
     <!-- Measurement units title in settings activity -->
     <string name="measurement_units">Måleenheder</string>
     <!-- Detailed description of Measurement Units settings button -->
-    <string name="measurement_units_summary">Vælg mellem mil eller kilometer</string>
+    <string name="measurement_units_summary">Vælg mellem engelske mil og kilometer</string>
 
     <!-- SECTION: Search categories -->
     <!-- Search category for cafes, bars, restaurants; any changes should be duplicated in categories.txt @category_eat! -->
@@ -120,7 +120,7 @@
     <string name="category_hotel">Hotel</string>
     <!-- Search category sight seeings and touristic attractions; any changes should be duplicated in categories.txt @category_tourism! -->
     <string name="category_tourism">Seværdigheder</string>
-    <!-- Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! -->
+    <!-- Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! Also a bookmarks list group header when sorting by type. -->
     <string name="category_entertainment">Underholdning</string>
     <!-- Search category for ATMs; any changes should be duplicated in categories.txt @category_atm! -->
     <string name="category_atm">Hæveautomat</string>
@@ -142,7 +142,7 @@
     <string name="category_police">Politi</string>
     <!-- Search category for recycling; any changes should be duplicated in categories.txt @category_recycling! -->
     <string name="category_recycling">Recirkulering</string>
-    <!-- Search category for water; any changes should be duplicated in categories.txt @category_water! also used to sort bookmarks by type -->
+    <!-- Search category for water; any changes should be duplicated in categories.txt @category_water! Also a bookmarks list group header when sorting by type. -->
     <string name="category_water">Vand</string>
     <!-- Search category for RV facilities; any changes should be duplicated in categories.txt @category_rv! -->
     <string name="category_rv">Til RV</string>
@@ -171,16 +171,12 @@
     <string name="cant_change_this_setting">Beklager, indstillingerne for kortlagring er i øjeblikket deaktiveret.</string>
     <!-- Alert message that downloading is in progress. -->
     <string name="downloading_is_active">Download af kort er i gang nu.</string>
-    <!-- Share my position using SMS, %1$@ contains om:// and %2$@ https://omaps.app link WITHOUT NAME. @NOTE non-ascii symbols in the link will result in max 70 characters SMS instead of 140. -->
-    <string name="my_position_share_sms">Hey, tjek min nuværende placering på Organic Maps! %1$s eller %2$s. Har du ikke offline kort? Download her: https://omaps.app/get</string>
-    <!-- Subject for emailed bookmark -->
-    <string name="bookmark_share_email_subject">Hey, tjek min knappenål på Organic Maps!</string>
-    <!-- Subject for emailed position -->
-    <string name="my_position_share_email_subject">Hey, tjek min nuværende placering på Organic Maps-kortet!</string>
-    <!-- Share my position using EMail, %1$@ is om:// and %2$@ is https://omaps.app link WITHOUT NAME -->
-    <string name="my_position_share_email">Hej,\n\nJeg er her nu: %1$s. Tryk på dette link %2$s eller dette %3$s for at se stedet på kortet. \n\nTak.</string>
     <!-- Share button text which opens menu with more buttons, like Message, EMail, Facebook etc. -->
     <string name="share">Del</string>
+    <!-- Email subject when sharing a place. %1$@ is the place name or address. -->
+    <string name="share_place_subject">%1$s på Organic Maps</string>
+    <!-- Email subject when sharing a place that has no name or address. -->
+    <string name="share_place_subject_default">Et sted på Organic Maps</string>
     <!-- Share by email button text, also used in editor and About. -->
     <string name="email">E-mail</string>
     <!-- Text for message when used successfully copied something -->
@@ -193,6 +189,10 @@
     <string name="osm_log_out_confirmation">Er du sikker på, at du vil logge ud af din OpenStreetMap-konto?</string>
     <!-- Title for tracks category in bookmarks manager -->
     <string name="tracks_title">Spor</string>
+    <!-- Title for the section of imported polygon areas (zones or regions) in a bookmark list -->
+    <string name="areas_title">Områder</string>
+    <!-- Placeholder for an imported polygon area without a name. -->
+    <string name="unnamed_area">Intet navn</string>
     <!-- Length of track in cell that describes route -->
     <string name="length">Længde</string>
     <string name="share_my_location">Del min placering</string>
@@ -312,38 +312,6 @@
     <string name="enable_location_services">Aktiver venligst placeringstjenester</string>
     <string name="save">Gem</string>
     <string name="create">opret</string>
-    <!-- red color -->
-    <string name="red">Rød</string>
-    <!-- yellow color -->
-    <string name="yellow">Gul</string>
-    <!-- blue color -->
-    <string name="blue">Blå</string>
-    <!-- green color -->
-    <string name="green">Grøn</string>
-    <!-- purple color -->
-    <string name="purple">Lilla</string>
-    <!-- orange color -->
-    <string name="orange">Orange</string>
-    <!-- brown color -->
-    <string name="brown">Brun</string>
-    <!-- pink color -->
-    <string name="pink">Lyserød</string>
-    <!-- deep purple color -->
-    <string name="deep_purple">Mørkelilla</string>
-    <!-- light blue color -->
-    <string name="light_blue">Lyseblå</string>
-    <!-- cyan color -->
-    <string name="cyan">Cyan</string>
-    <!-- teal color -->
-    <string name="teal">Blågrøn</string>
-    <!-- lime color -->
-    <string name="lime">Kalk</string>
-    <!-- deep orange color -->
-    <string name="deep_orange">Dyb orange</string>
-    <!-- gray color -->
-    <string name="gray">Grå</string>
-    <!-- blue gray color -->
-    <string name="blue_gray">Blågrå</string>
     <!-- Settings «Map» category: «Appearance» title -->
     <string name="pref_appearance_title">Udseende</string>
     <!-- Settings "Appearance" category: "Light" title, should be consistent with the pref_appearance_title translation. -->
@@ -379,6 +347,10 @@
     <!-- The message when user did not find anything in the search. -->
     <string name="search_not_found_query">Download den region, hvor du søger i, eller prøv at tilføje et nærliggende bynavn.</string>
     <string name="search_history_title">Søgehistorik</string>
+    <!-- Tracks are recorded or imported GPS paths. -->
+    <string name="bookmarks_backup_title">Sikkerhedskopi af bogmærker og spor</string>
+    <!-- Tracks are recorded or imported GPS paths. -->
+    <string name="bookmarks_backup_description">Bogmærker og spor kan indgå i Androids systemsikkerhedskopier, når sikkerhedskopiering er slået til på denne enhed, og de ikke overskrider dens størrelsesgrænse.</string>
     <string name="search_history_text">Se dine seneste søgninger.</string>
     <string name="clear_search">Ryd søgehistorik</string>
     <!-- Place Page link to Wikipedia article (if map object has it). -->
@@ -413,20 +385,15 @@
     <string name="editor_example_values">Eksempelværdier</string>
     <string name="editor_correct_mistake">Ret fejl</string>
     <string name="editor_add_select_location">Vælg placering</string>
-    <string name="editor_report_problem_desription_1">Beskriv problemet i detaljer, så OpenStreetMap-fællesskabet kan løse fejlen.</string>
-    <string name="editor_report_problem_desription_2">Eller gør det selv på https://www.openstreetmap.org/</string>
     <string name="editor_report_problem_send_button">Send</string>
-    <string name="editor_report_problem_title">Problem</string>
-    <string name="editor_report_problem_no_place_title">Stedet findes ikke</string>
-    <string name="editor_report_problem_under_construction_title">Lukket for vedligeholdelse</string>
-    <string name="editor_report_problem_duplicate_place_title">Duplikeret sted</string>
     <string name="autodownload">Download kort automatisk</string>
     <!-- Place Page opening hours text -->
     <string name="daily">Daglig</string>
     <string name="twentyfour_seven">Døgnet rundt</string>
     <string name="day_off_today">Lukket i dag</string>
     <string name="day_off">Lukket</string>
-    <string name="today">I dag</string>
+    <string name="midnight">Midnat</string>
+    <string name="noon">Middag</string>
     <string name="opens_in">Åbner om %s</string>
     <string name="closes_in">Lukker om %s</string>
     <string name="closed">Lukket</string>
@@ -458,8 +425,6 @@
     <string name="select_cuisine">Vælg køkken</string>
     <!-- login text field -->
     <string name="email_or_username">E-mail eller brugernavn</string>
-    <string name="editor_add_phone">Tilføj telefon</string>
-    <string name="level">Etage</string>
     <!-- Building level -->
     <string name="level_value_generic">Etage: %s</string>
     <string name="downloader_delete_map_dialog">Alle dine kortændringer vil blive slettet sammen med kortet.</string>
@@ -469,7 +434,6 @@
     <string name="downloader_no_space_title">Ikke nok plads</string>
     <!-- Message shown when there is not enough space to download maps -->
     <string name="downloader_no_space_message">Slet unødvendig data</string>
-    <string name="editor_login_error_dialog">Login-fejl.</string>
     <string name="editor_profile_changes">Bekræftede ændringer</string>
     <string name="editor_focus_map_on_location">Træk i kortet for at placere korset på stedet eller virksomheden.</string>
     <string name="editor_edit_place_title">Redigerer</string>
@@ -478,8 +442,6 @@
     <!-- The second part of the editor_edit_place_name_hint to explain that name should be entered in a local language, see https://wiki.openstreetmap.org/wiki/Key:name -->
     <string name="editor_default_language_hint">Som det står skrevet på det lokale sprog</string>
     <string name="editor_edit_place_category_title">Kategori</string>
-    <string name="detailed_problem_description">Detaljeret beskrivelse af problemet</string>
-    <string name="editor_report_problem_other_title">Et andet problem</string>
     <string name="placepage_add_business_button">Tilføj virksomhed</string>
     <string name="message_invalid_feature_position">Et objekt kan ikke placeres her</string>
     <!-- Text in About and OSM Login screens. First %@ is replaced by a local, human readable date. -->
@@ -516,13 +478,18 @@
     <string name="current_location_unknown_error_title">Aktuel placering er ukendt.</string>
     <!-- abbreviation for kilometers per hour -->
     <string name="kilometers_per_hour">km/t</string>
+    <!-- Short label for miles per hour (1 mile = 1609.344 m), placed after a number; e.g. mph or mi/h -->
     <string name="miles_per_hour">mph</string>
-    <string name="hour">time</string>
+    <!-- Short label for hours (time unit), placed after a number -->
+    <string name="hour">t</string>
+    <!-- Short label for minutes (time unit), placed after a number -->
     <string name="minute">min</string>
+    <!-- Short label for days (time unit), placed after a number -->
     <string name="day">d</string>
+    <!-- Short label for seconds (time unit), placed after a number -->
     <string name="second">s</string>
     <string name="placepage_more_button">Mere</string>
-    <!-- A disable button text in the explanation dialog that opens hotel details page on Kayak website. -->
+    <!-- Toolbar title of the Edit Bookmark screen. -->
     <string name="placepage_edit_bookmark_button">Rediger bogmærke</string>
     <string name="placepage_personal_notes_hint">Personlige notater (tekst eller html)</string>
     <string name="editor_comment_hint">Kommentar…</string>
@@ -551,7 +518,7 @@
     <string name="editor_share_to_all_dialog_message_1">Sørg for at du ikke indtastede personlige oplysninger.</string>
     <string name="editor_share_to_all_dialog_message_2">OpenStreetMap-redaktører vil tjekke ændringerne og kontakte dig, hvis de har spørgsmål.</string>
     <string name="navigation_stop_button">Stop</string>
-    <!-- Shown as toast when starting the recent track recording -->
+    <!-- Shown while a track is being recorded: the start toast, the notification title and the home screen widget status. -->
     <string name="track_recording">Optager sporet</string>
     <!-- For the first routing -->
     <string name="accept">Accepter</string>
@@ -566,11 +533,7 @@
     <string name="mobile_data_description">Mobilt internet er nødvendigt for at få besked om kortopdateringer og uploade ændringer.</string>
     <string name="mobile_data_option_never">Brug aldrig</string>
     <string name="mobile_data_option_ask">Spørg altid</string>
-    <string name="traffic_update_maps_text">Kort skal opdateres for at vise trafikdata.</string>
     <string name="big_font">Forøg størrelsen på kortetiketter</string>
-    <string name="traffic_update_app">Opdater Organic Maps</string>
-    <!-- "traffic" as in "road congestion" -->
-    <string name="traffic_data_unavailable">Trafikdata er ikke tilgængelige</string>
     <string name="enable_logging">Aktiver logføring</string>
     <!-- Settings: "Send general feedback" button -->
     <string name="feedback_general">Generel feedback</string>
@@ -579,12 +542,12 @@
     <string name="prefs_languages_information_off_link">Se denne vejledning for flere oplysninger.</string>
     <string name="transliteration_title">Translitterer til det latinske alfabet</string>
     <string name="learn_more">Flere oplysninger</string>
-    <string name="planning_route_manage_route">Administrer rute</string>
-    <string name="button_plan">Planlæg</string>
     <string name="placepage_remove_stop">Fjern stop</string>
+    <!-- Keep it short: route planner button below the destination, PlacePage button, search field hint and full-screen map point picker title shown while choosing another destination. The picked place becomes the new destination, the previous one becomes a stop. -->
+    <string name="route_add_destination">Tilføj destination</string>
+    <!-- Keep it short: PlacePage button, search field hint and full-screen map point picker title shown while choosing a new intermediate stop of a route. -->
     <string name="placepage_add_stop">Tilføj stop</string>
     <string name="drag_to_reorder">Omordn</string>
-    <string name="saved">Gemt</string>
     <!-- Alert to ask user relogin to OpenStreetMap with OAuth2 flow after OAuth1 authentication is deprecated. -->
     <string name="alert_reauth_message">Log ind på OpenStreetMap for automatisk at uploade alle dine kortredigeringer. Få mere at vide <a href="https://github.com/organicmaps/organicmaps/issues/6144">her</a>.</string>
     <string name="dialog_error_storage_title">Problem med lageradgang</string>
@@ -611,6 +574,7 @@
     <string name="bookmarks_error_title_list_name_already_taken">Dette navn er allerede taget</string>
     <string name="bookmarks_error_message_list_name_already_taken">Vælg venligst et andet navn</string>
     <string name="please_wait">Vent venligst…</string>
+    <!-- Placeholder for phone input in editor UI -->
     <string name="phone_number">Telefonnummer</string>
     <string name="profile">OpenStreetMap profil</string>
     <plurals name="bookmarks_detect_message">
@@ -618,6 +582,11 @@
         <item quantity="other">%d filer blev fundet. Du vil se dem efter konvertering.</item>
     </plurals>
     <string name="restore">Gendan</string>
+    <!-- Number of imported polygon areas (zones or regions) saved in a bookmark list, not their surface size. -->
+    <plurals name="areas">
+        <item quantity="one">%d område</item>
+        <item quantity="other">%d områder</item>
+    </plurals>
     <plurals name="tracks">
         <item quantity="one">%d spor</item>
         <item quantity="other">%d spor</item>
@@ -633,6 +602,7 @@
     <string name="button_layer_cycling">Cykling</string>
     <!-- Map layers menu: toggle button for the satellite imagery layer -->
     <string name="button_layer_satellite">Satellit</string>
+    <!-- Subway map layer button; also the spoken name of the subway (metro, underground) transport type, read by screen readers before a line number on transit line badges. -->
     <string name="button_layer_subway">Undergrundsbane</string>
     <string name="layers_title">Kortstile og -lag</string>
     <string name="bookmarks_empty_list_title">Listen er tom</string>
@@ -670,18 +640,32 @@
     <string name="show_to_the_right">Vis til højre</string>
     <string name="show_at_the_bottom">Vis i bunden</string>
     <string name="enable_logging_warning_message">Aktivér denne mulighed midlertidigt for at registrere og manuelt sende detaljerede diagnostiske logfiler om dit problem til os ved hjælp af \"Rapportér en fejl\" i Hjælp-dialogen. Logfiler kan indeholde placeringsoplysninger.</string>
+    <!-- Driving profile in routing options settings. -->
+    <string name="routing_options_driving">Kørsel</string>
+    <!-- Cycling profile in routing options settings. -->
+    <string name="routing_options_cycling">Cykling</string>
+    <!-- Walking profile in routing options settings; also the label of a walking leg in transit route details. -->
+    <string name="routing_options_walking">Gang</string>
+    <!-- Section heading for routing settings shared by every routing mode. -->
+    <string name="routing_options_all_modes">Alle transportformer</string>
     <string name="driving_options_title">Indstillinger for ruteberegning</string>
+    <!-- Routing setting that automatically reorders intermediate stops -->
+    <string name="route_optimization">Ruteoptimering</string>
+    <!-- Explains that route optimization automatically reorders intermediate stops -->
+    <string name="route_optimization_description">Omarrangerer automatisk mellemstop for at oprette en mere effektiv rute.</string>
     <!-- Recommended length for CarPlay and Android Auto is around 25-27 characters -->
     <string name="avoid_tolls">Undgå betalingsveje</string>
     <!-- Recommended length for CarPlay and Android Auto is around 25-27 characters -->
     <string name="avoid_unpaved">Undgå ikke-asfalterede veje</string>
     <!-- Recommended length for CarPlay and Android Auto is around 25-27 characters -->
     <string name="avoid_ferry">Undgå færger</string>
+    <!-- Walking routing option to avoid paths mapped as difficult, expert, or hard to see. -->
+    <string name="avoid_difficult_trails">Undgå krævende stier</string>
+    <!-- Routing option to avoid stairs on walking and cycling routes -->
+    <string name="avoid_steps">Undgå trapper</string>
     <string name="avoid_motorways">Undgå motorveje</string>
     <string name="unable_to_calc_alert_title">Kan ikke beregne rute</string>
     <string name="unable_to_calc_alert_subtitle">Der kunne ikke findes en rute. Dette kan skyldes dine ruteindstillinger eller ufuldstændige OpenStreetMap-data. Ændr dine ruteindstillinger, og prøv igen.</string>
-    <string name="define_to_avoid_btn">Definer veje du vil undgå</string>
-    <string name="change_driving_options_btn">Indstillinger for ruteberegning aktiveret</string>
     <string name="toll_road">Betalingsvej</string>
     <string name="unpaved_road">Ikke-asfalteret vej</string>
     <string name="ferry_crossing">Færgeoverfart</string>
@@ -725,6 +709,10 @@
     <string name="moreyear_ago_sorttype">Mere end et år siden</string>
     <string name="near_me_sorttype">I nærheden</string>
     <string name="others_sorttype">Andre</string>
+    <!-- Shown when Android refuses to start navigation; the route remains available for retry -->
+    <string name="navigation_start_error">Det er ikke muligt at starte navigationen. Prøv igen.</string>
+    <!-- Failed planning route message in navigation view -->
+    <string name="routing_planning_error">Ruteplanlægning mislykkedes</string>
     <!-- Place Page opening hours text -->
     <string name="closed_now">Lukket nu</string>
     <string name="opens_tomorrow_at">Åbner i morgen kl. %s</string>
@@ -751,17 +739,21 @@
     <string name="medicine">Medicin</string>
     <string name="search_in_the_list">Søg i listen</string>
     <string name="religious_places">Religiøse steder</string>
+    <!-- Button that starts multi-selection in a bookmark list. -->
+    <string name="select">Vælg</string>
+    <!-- Action that selects every bookmark and track in a bookmark list. -->
+    <string name="select_all">Vælg alle</string>
+    <!-- Action that clears the multi-selection in a bookmark list. -->
+    <string name="deselect_all">Fravælg alle</string>
     <string name="select_list">Væg liste</string>
-    <string name="button_layer_isolines">Konturlinjer</string>
-    <string name="isolines_activation_error_dialog">Aktivering af konturlinjer kræver download af kortdata for dette område</string>
-    <string name="isolines_location_error_dialog">Konturlinjer er endnu ikke tilgængelige i dette område</string>
+    <!-- Layers menu: label of the 3D terrain layer button -->
+    <string name="button_layer_terrain">3D-terræn</string>
+    <string name="isolines_location_error_dialog">Opdater dette område for at se konturlinjer</string>
     <string name="elevation_profile_ascent">Stigning</string>
     <string name="elevation_profile_descent">Nedstigning</string>
     <string name="elevation_profile_min_elevation">Min. højde</string>
     <string name="elevation_profile_max_elevation">Maks. højde</string>
     <string name="elevation_profile_difficulty">Sværhedsgrad</string>
-    <string name="elevation_profile_distance">Afs.:</string>
-    <string name="elevation_profile_time">Tid:</string>
     <string name="isolines_toast_zooms_1_10">Zoom ind for at udforske isolinjer</string>
     <string name="downloader_loading_ios">Downloader</string>
     <string name="download_map_title">Download oversigtskortet over verden</string>
@@ -843,15 +835,14 @@
     <string name="pref_tts_no_system_tts">Indstillingerne for talesyntese blev ikke fundet, er du sikker på, at din enhed understøtter det?</string>
     <string name="drive_through">Gennemkørsel</string>
     <string name="clear_the_search">Ryd søgningen</string>
+    <!-- Accessibility text for the zoom-in button on the map and visible title for the CarPlay dashboard button. Keep it short. -->
     <string name="zoom_in">Zoom ind</string>
-    <!-- Accessibility text for the zoom-out button on the map -->
+    <!-- Accessibility text for the zoom-out button on the map and visible title for the CarPlay dashboard button. Keep it short. -->
     <string name="zoom_out">Zoom ud</string>
     <!-- Restaurant or other food place's menu URL field in the Editor -->
     <string name="website_menu">Link til menu</string>
     <!-- Button in the Place Page which opens a restaurant or other food place's menu in a browser -->
     <string name="view_menu">Vis menu</string>
-    <!-- Title for the "Open in Another App" button on the PlacePage. -->
-    <string name="open_in_app">Åbn i en anden app</string>
     <!-- To indicate if the place proposed self service… -->
     <string name="self_service">Selvbetjening</string>
     <string name="select_option">Vælg mulighed</string>
@@ -859,39 +850,59 @@
     <string name="outdoor_seating">Udendørs siddepladser</string>
     <!-- Disclaimer summary shown when Power Saving Mode is enabled -->
     <string name="power_save_dialog_summary">For at få den mest nøjagtige navigation anbefaler vi at deaktivere strømbesparende tilstand i telefonens batteriindstillinger.</string>
+    <!-- Title of the one-time Android dialog shown when starting track recording, warning that battery restrictions may interrupt it. -->
+    <string name="background_recording_warning_title">Sporoptagelsen kan blive afbrudt</string>
+    <!-- One-time warning when starting track recording on Android. "Never sleeping apps" is a Samsung setting. The Settings button opens Samsung's list when available, with fallbacks to Android battery optimization settings or general settings. -->
+    <string name="background_recording_warning_message">For at forhindre, at sporoptagelsen stopper, når skærmen er slukket, skal du undtage Organic Maps fra batterioptimering. På Samsung-enheder skal du føje den til listen »Apps, der aldrig går i dvale«.</string>
     <!-- Prompt to start recording a track. -->
     <string name="start_track_recording">Optag spor</string>
     <!-- Prompt for stopping a track recording. -->
     <string name="stop_track_recording">Stop optagelse af spor</string>
-    <!-- Title for the "Stop Without Saving" action for the alert when saving a track recording. -->
+    <!-- Subtitle of the place page of the track being recorded, and the name and title of the home screen widget. -->
     <string name="track_recording_title">Optagelse af rute</string>
-    <!-- Title for the "Stop Without Saving" action for the alert when saving a track recording. -->
-    <string name="stop_without_saving">Stop uden at gemme</string>
-    <!-- Title for the "Stop Without Saving" action for the alert when saving a track recording. -->
-    <string name="continue_recording">Fortsæt optagelse</string>
-    <!-- Title for the alert when saving a track recording. -->
-    <string name="track_recording_alert_title">Gem i bogmærker og spor?</string>
     <!-- Message for the toast when saving the track recording is finished but nothing to save. -->
     <string name="track_recording_toast_nothing_to_save">Sporet er tomt - der er ikke noget at gemme</string>
     <!-- Error message when there are no File Manager apps installed to select a folder when importing Bookmarks and Tracks -->
     <string name="error_no_file_manager_app">Kan ikke vise dialogboksen til valg af mappe, fordi der ikke er installeret en passende app på din enhed. Installer venligst en filhåndteringsapp, og prøv igen.</string>
     <string name="choose_color">Vælg farve</string>
     <string name="edit_track">Rediger spor</string>
+    <!-- Title of the screen editing an imported polygon area (zone or region) of a bookmark list -->
+    <string name="edit_area">Rediger område</string>
     <string name="uri_open_location_failed">Ingen app installeret, der kan åbne stedet</string>
-    <!-- preference string for using auto theme only in navigation mode -->
-    <string name="nav_auto">Auto ved navigation</string>
     <!-- Setting option to sync the app's theme with the operating system's dark/light mode -->
     <string name="follow_system">Følg systemet</string>
     <!-- Title of the bottom sheet when sharing the track -->
     <string name="share_track">Del spor</string>
-    <!-- Title for the dialog when deleting a track with the track name passed in %@ -->
-    <string name="delete_track_dialog_title">Slet %s?</string>
+    <!-- Title for the dialog when deleting a track or an area with its name passed in %@ -->
+    <string name="delete_item_dialog_title">Slet %s?</string>
+    <!-- Bookmark list title in multi-selection mode. %d is the number of selected bookmarks, tracks and areas. -->
+    <plurals name="n_items_selected">
+        <item quantity="one">%d valgt</item>
+        <item quantity="other">%d valgt</item>
+    </plurals>
+    <!-- Title for the dialog when deleting several bookmarks, tracks and areas at once. %d is their number. -->
+    <plurals name="delete_n_items_dialog_title">
+        <item quantity="one">Slet %d element?</item>
+        <item quantity="other">Slet %d elementer?</item>
+    </plurals>
+    <!-- move track or bookmark from the list button text -->
+    <string name="move">Flyt</string>
+    <!-- Text for the editing the Track's color button. -->
+    <string name="change_color">Skift farve</string>
+    <!-- Text for the hiding track. -->
+    <string name="hide_track">Skjul spor</string>
+    <!-- Text for the showing track. -->
+    <string name="show_track">Vis spor</string>
+    <!-- Button or menu item that hides an imported polygon area (zone or region) of a bookmark list on the map -->
+    <string name="hide_area">Skjul område</string>
+    <!-- Button or menu item that shows a hidden imported polygon area (zone or region) of a bookmark list on the map -->
+    <string name="show_area">Vis område</string>
+
+    <!-- SECTION: Uncategorized -->
+    <!-- Short label of the user's position marker on the elevation profile chart. Where a bare pronoun would be unnatural or gendered, a location noun ("My location") is preferred. -->
+    <string name="you">Du</string>
 
     <!-- SECTION: gps strings -->
-    <!-- Login to OSM button text -->
-    <string name="login_osm_credentials">Login med adgangskode</string>
-    <!-- Login to OSM button text -->
-    <string name="login_osm_browser">Login ved hjælp af browser</string>
     <!-- Editor section title that shows recently used categories (types of objects) when adding a place on the map -->
     <string name="editor_add_select_category_recent_subtitle">Nyligt brugt</string>
     <!-- Toast message shown when bookmark colors are changed in category settings -->
@@ -914,4 +925,61 @@
     <string name="color_picker_grid">Gitter</string>
     <!-- Accessibility label for the voice-search mic button in the search bar -->
     <string name="voice_search">Stemmesøgning</string>
+    <!-- Accessibility label of the icon-only button beside the search field, shown while choosing or replacing a route point; it opens a full-screen map picker with a crosshair -->
+    <string name="choose_on_map">Vælg på kortet</string>
+    <!-- Search field hint and full-screen map point picker title shown while choosing the starting point of a route. Kept short because shortcut and voice-search buttons narrow the field -->
+    <string name="choose_start_location">Startsted</string>
+    <!-- Search field hint and full-screen map point picker title shown while choosing the destination of a route. Kept short because shortcut and voice-search buttons narrow the field -->
+    <string name="choose_destination">Destination</string>
+    <!-- Search field hint and full-screen map point picker title shown while replacing the already set starting point of a route. Kept short because shortcut and voice-search buttons narrow the field -->
+    <string name="change_start_location">Skift startsted</string>
+    <!-- Search field hint and full-screen map point picker title shown while replacing the already set destination of a route. Kept short because shortcut and voice-search buttons narrow the field -->
+    <string name="change_destination">Skift destination</string>
+    <!-- Search field hint and full-screen map point picker title shown while replacing an already added intermediate stop of a route. Kept short because shortcut and voice-search buttons narrow the field -->
+    <string name="change_stop_along_route">Skift stop</string>
+    <!-- Toast shown when the user tries to add one more intermediate stop to a route that already holds the maximum allowed number -->
+    <string name="routing_max_stops_reached">Det maksimale antal stop er nået</string>
+    <!-- Toast shown when saving a planned route as a bookmark track fails -->
+    <string name="routing_save_route_error">Ruten kunne ikke gemmes som et spor</string>
+    <!-- Hint under the title of the full-screen route point picker: a crosshair stays fixed in the centre of the screen while the user moves the map under it -->
+    <string name="choose_point_on_map_hint">Flyt og zoom på kortet for at placere korset</string>
+    <!-- Track recording notification button: stops the recording and saves the recorded track. -->
+    <string name="track_recording_stop_and_save">Stop og gem</string>
+    <!-- Track recording home screen widget button: opens the app to save or delete the recorded track. -->
+    <string name="track_recording_finish">Afslut</string>
+    <!-- Accessibility label for the button that reverses the complete planned route, including intermediate stops. -->
+    <string name="reverse_route">Vend ruten om</string>
+    <!-- Title of the transit route details screen, shown when the user taps the public transport summary tile. -->
+    <string name="transit_details_title">Rejsedetaljer</string>
+    <!-- Heading for a user-added intermediate point (Add Stop) in the transit details breakdown (%1$d = its order in the route, starting at 1). -->
+    <string name="transit_waypoint_label">Stop %1$d</string>
+    <!-- Number of stops ridden on a single transit line. -->
+    <plurals name="transit_stops_count">
+        <item quantity="one">%d stop</item>
+        <item quantity="other">%d stop</item>
+    </plurals>
+    <!-- Spoken name of the bus transport type, read by screen readers before a line number on transit line badges (route summary and details). -->
+    <string name="transit_type_bus">Bus</string>
+    <!-- Spoken name of the train transport type, read by screen readers before a line number on transit line badges (route summary and details). -->
+    <string name="transit_type_train">Tog</string>
+    <!-- Spoken name of the tram (streetcar) transport type, read by screen readers before a line number on transit line badges (route summary and details). -->
+    <string name="transit_type_tram">Sporvogn</string>
+    <!-- Error message in Editor when a user enters an invalid floor (level) of a place -->
+    <string name="error_enter_correct_level">Indtast et gyldigt etagenummer</string>
+    <!-- Hint for the floor (level) field in the place editor. In OpenStreetMap the ground floor is level 0, basements are negative -->
+    <string name="editor_level">Etage (stueetagen er 0)</string>
+    <!-- Start navigation along the selected track. -->
+    <string name="navigate_track">Naviger</string>
+    <!-- Route planner label for the selected entry point on an unnamed track. -->
+    <string name="navigate_track_entry">Valgt punkt</string>
+    <!-- Destination when following a track backwards to the start of a section after a gap. -->
+    <string name="navigate_track_section_start">Strækningens start</string>
+    <!-- Destination when following a track forwards to the end of a section before a gap. -->
+    <string name="navigate_track_section_finish">Strækningens slutning</string>
+    <!-- Track start point label. -->
+    <string name="navigate_track_start">Sporets start</string>
+    <!-- Track finish point label. -->
+    <string name="navigate_track_finish">Sporets slutning</string>
+    <!-- Error when the selected connected track section has no geometry left in the requested direction. -->
+    <string name="track_no_remaining_geometry">Der er intet spor tilbage i denne retning. Vælg et andet punkt.</string>
 </resources>

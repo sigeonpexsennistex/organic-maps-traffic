@@ -16,7 +16,7 @@
 /* Choose measurement on first launch alert - choose metric system button */
 "kilometres" = "Kilométer";
 
-/* Choose measurement on first launch alert - choose imperial system button */
+/* Imperial measurement option: 1 mile = 1609.344 m; Swedish/Norwegian "mil" = 10 km */
 "miles" = "Mérföld";
 
 /* Update maps later button text */
@@ -45,9 +45,6 @@
 "close" = "Bezárás";
 "download" = "Letöltés";
 
-/* REMOVE THIS STRING AFTER REFACTORING */
-"continue_button" = "Folytatás";
-
 /* "Add new bookmark list" dialog title */
 "add_new_set" = "Új lista hozzáadása";
 
@@ -59,6 +56,9 @@
 
 /* "Bookmarks and Tracks" dialog title. Also used in iPhone home screen quick actions. */
 "bookmarks_and_tracks" = "Könyvjelzők és nyomvonalak";
+
+/* Add bookmark dialog - bookmark name */
+"name" = "Név";
 
 /* Editor title above street and house number, duplicates [type.building.address] in types_strings.txt */
 "address" = "Cím";
@@ -115,7 +115,7 @@
 /* Search category sight seeings and touristic attractions; any changes should be duplicated in categories.txt @category_tourism! */
 "category_tourism" = "Látnivalók";
 
-/* Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! */
+/* Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! Also a bookmarks list group header when sorting by type. */
 "category_entertainment" = "Szórakozás";
 
 /* Search category for ATMs; any changes should be duplicated in categories.txt @category_atm! */
@@ -148,7 +148,7 @@
 /* Search category for recycling; any changes should be duplicated in categories.txt @category_recycling! */
 "category_recycling" = "Újrahasznosítás";
 
-/* Search category for water; any changes should be duplicated in categories.txt @category_water! also used to sort bookmarks by type */
+/* Search category for water; any changes should be duplicated in categories.txt @category_water! Also a bookmarks list group header when sorting by type. */
 "category_water" = "Víz";
 
 /* Search category for RV facilities; any changes should be duplicated in categories.txt @category_rv! */
@@ -174,11 +174,23 @@
 /* Warning message when doing search around current position */
 "unknown_current_position" = "Az Ön tartózkodási helye még nincs meghatározva";
 
-/* Subject for emailed bookmark */
-"bookmark_share_email_subject" = "Tekintse meg a térképjelzőmet az Organic Maps alkalmazásban!";
+/* Text shown before a shared "my position" link, and the email subject when sharing the current location. */
+"share_my_position" = "Itt vagyok az Organic Mapsben";
 
-/* Subject for emailed position */
-"my_position_share_email_subject" = "Tekintse meg a tartózkodási helyemet az Organic Maps alkalmazásban!";
+/* Email subject when sharing a place. %1$@ is the place name or address. */
+"share_place_subject" = "%1$@ az Organic Mapsben";
+
+/* Email subject when sharing a place that has no name or address. */
+"share_place_subject_default" = "Egy hely az Organic Mapsben";
+
+/* Shared email link text; opens the shared place in Organic Maps or in a web browser. */
+"share_open_in_om_or_browser" = "Megnyitás az Organic Mapsben vagy böngészőben";
+
+/* Shared email link text; leads to the Organic Maps download page. */
+"share_get_om" = "Organic Maps letöltése";
+
+/* Title for the "Open in Another App" button on the PlacePage; also shared email link text: opens the shared place in another (geo:) maps app. */
+"open_in_app" = "Megnyitás másik alkalmazásban";
 
 /* Share by email button text, also used in editor and About. */
 "email" = "E-mail-cím";
@@ -192,9 +204,16 @@
 /* Title for tracks category in bookmarks manager */
 "tracks_title" = "Nyomvonalak";
 
+/* Title for the section of imported polygon areas (zones or regions) in a bookmark list */
+"areas_title" = "Területek";
+
+/* Placeholder for an imported polygon area without a name. */
+"unnamed_area" = "Névtelen";
+
 /* Length of track in cell that describes route */
 "length" = "Hossz";
 "share_my_location" = "Saját tartózkodási hely megosztása";
+"prefs_group_network" = "Hálózat";
 "prefs_group_route" = "Navigáció";
 
 /* Setting name which enables or disables zoom buttons on the map screen. */
@@ -251,8 +270,14 @@
 /* Settings «Navigation» category: «Voice language» footer */
 "pref_tts_download_voices_description" = "Jobb minőségű hang letöltéséhez nyissa meg a Beállítások alkalmazást, majd lépjen a Kisegítő lehetőségek → VoiceOver → Beszéd → Hang menübe.";
 
-/* Settings «Route» category: «Test Voice Directions» title */
-"pref_tts_test_voice_title" = "Hangutasítások tesztelése (TTS)";
+/* Header above Apple's group of novelty text-to-speech voices (Bells, Bubbles, Zarvox...), shown after the regional voice sections and Eloquence group. Use Apple's term for this group from Settings > Accessibility > VoiceOver > Speech. */
+"pref_tts_voice_group_novelty" = "Novelty";
+
+/* Accessibility label of the button that plays a sample of a text-to-speech voice. */
+"pref_tts_voice_preview_play" = "Play sample";
+
+/* Accessibility label of the button that stops the sample of a text-to-speech voice being played. */
+"pref_tts_voice_preview_stop" = "Stop sample";
 "pref_map_auto_zoom" = "Automatikus nagyítás";
 "placepage_distance" = "Távolság";
 "search_show_on_map" = "Megtekintés a térképen";
@@ -373,9 +398,6 @@
 /* blue gray color */
 "blue_gray" = "Kékes szürke";
 
-/* place preview title */
-"info" = "Információ";
-
 /* Prints version number in About dialog */
 "version" = "Az Organic Maps verziója: %@";
 
@@ -387,9 +409,6 @@
 
 /* Settings "Appearance" category: "Dark" title, should be consistent with the pref_appearance_title translation. */
 "pref_appearance_dark" = "Sötét";
-
-/* Title for "Other" section in TTS settings. */
-"pref_tts_other_section_title" = "Egyéb";
 
 /* Tex label above the Donate button */
 "donate_description" = "Ajándékozzon ingyenes, hirdetésmentes térképeket felhasználók millióinak!";
@@ -408,9 +427,6 @@
 
 /* Alert title */
 "email_error_title" = "Hiba az e-mail küldése során";
-
-/* Settings item title */
-"pref_calibration_title" = "Iránytű kalibrálása";
 
 /* Downloaded maps category */
 "downloader_available_maps" = "Elérhető";
@@ -509,6 +525,8 @@
 "twentyfour_seven" = "24/7";
 "day_off_today" = "Ma zárva";
 "day_off" = "Zárva";
+"midnight" = "Éjfél";
+"noon" = "Dél";
 "today" = "Ma";
 "opens_in" = "Kinyit %@ múlva";
 "closes_in" = "Bezár %@ múlva";
@@ -535,7 +553,6 @@
 
 /* login text field */
 "email_or_username" = "E-mail-cím vagy felhasználónév";
-"level" = "Szint";
 "downloader_delete_map_dialog" = "Az összes térképszerkesztés törlődik a térképpel együtt.";
 "downloader_update_maps" = "Térképek frissítése";
 "downloader_search_field_hint" = "Térkép keresése";
@@ -586,15 +603,22 @@
 
 /* abbreviation for kilometers per hour */
 "kilometers_per_hour" = "km/ó";
+
+/* Short label for miles per hour (1 mile = 1609.344 m), placed after a number; e.g. mph or mi/h */
 "miles_per_hour" = "mf/ó";
+
+/* Short label for hours (time unit), placed after a number */
 "hour" = "ó";
+
+/* Short label for minutes (time unit), placed after a number */
 "minute" = "p";
+
+/* Short label for days (time unit), placed after a number */
 "day" = "nap";
+
+/* Short label for seconds (time unit), placed after a number */
 "second" = "mp";
 "placepage_more_button" = "Tovább";
-
-/* A disable button text in the explanation dialog that opens hotel details page on Kayak website. */
-"placepage_edit_bookmark_button" = "Könyvjelző szerkesztése";
 "placepage_personal_notes_hint" = "Személyes jegyzetek (szöveg vagy html)";
 "editor_comment_hint" = "Megjegyzés…";
 "editor_reset_edits_message" = "Elveti az összes módosítást?";
@@ -639,11 +663,13 @@
 "traffic_data_unavailable" = "Forgalmi adatok nem állnak rendelkezésre";
 "enable_logging" = "Naplózás engedélyezése";
 "transliteration_title" = "Átírás latin betűkre";
-"planning_route_manage_route" = "Útvonal kezelése";
-"button_plan" = "Tervezés";
 "placepage_remove_stop" = "Megálló eltávolítása";
-"placepage_add_stop" = "Köztes célpont hozzáadása";
-"saved" = "Mentve";
+
+/* Keep it short: route planner button below the destination, PlacePage button, search field hint and full-screen map point picker title shown while choosing another destination. The picked place becomes the new destination, the previous one becomes a stop. */
+"route_add_destination" = "Úticél hozzáadása";
+
+/* Keep it short: PlacePage button, search field hint and full-screen map point picker title shown while choosing a new intermediate stop of a route. */
+"placepage_add_stop" = "Új megálló";
 "error_enter_correct_name" = "Adjon meg egy érvényes nevet";
 "bookmark_lists" = "Listák";
 
@@ -661,6 +687,9 @@
 "bookmarks_error_title_list_name_already_taken" = "Ez a név már foglalt";
 "profile" = "OpenStreetMap profil";
 "restore" = "Visszaállítás";
+
+/* Settings privacy group in settings screen */
+"privacy" = "Adatvédelem";
 "privacy_policy" = "Adatvédelmi irányelvek";
 "terms_of_use" = "Felhasználási feltételek";
 
@@ -672,6 +701,8 @@
 
 /* Map layers menu: toggle button for the satellite imagery layer */
 "button_layer_satellite" = "Műhold";
+
+/* Subway map layer button; also the spoken name of the subway (metro, underground) transport type, read by screen readers before a line number on transit line badges. */
 "button_layer_subway" = "Metró";
 "layers_title" = "Térképstílusok és rétegek";
 
@@ -713,7 +744,25 @@
 "show_to_the_right" = "Megjelenítés jobb oldalon";
 "show_at_the_bottom" = "Megjelenítés alul";
 "enable_logging_warning_message" = "Ha ideiglenesen engedélyezi ezt a beállítást, akkor a „Súgó” párbeszédpanel „Hibajelentés” menüpontjának használatával rögzítheti és kézzel küldheti el nekünk a problémával kapcsolatos részletes diagnosztikai naplókat. A naplók tartalmazhatnak helyadatokat.";
+
+/* Driving profile in routing options settings. */
+"routing_options_driving" = "Autóval";
+
+/* Cycling profile in routing options settings. */
+"routing_options_cycling" = "Kerékpárral";
+
+/* Walking profile in routing options settings; also the label of a walking leg in transit route details. */
+"routing_options_walking" = "Gyalog";
+
+/* Section heading for routing settings shared by every routing mode. */
+"routing_options_all_modes" = "Minden közlekedési mód";
 "driving_options_title" = "Útvonaltervezési beállítások";
+
+/* Routing setting that automatically reorders intermediate stops */
+"route_optimization" = "Útvonal-optimalizálás";
+
+/* Explains that route optimization automatically reorders intermediate stops */
+"route_optimization_description" = "Automatikusan átrendezi a köztes célpontokat egy hatékonyabb útvonal létrehozásához.";
 
 /* Recommended length for CarPlay and Android Auto is around 25-27 characters */
 "avoid_tolls" = "Díjköteles utak elkerülése";
@@ -723,11 +772,15 @@
 
 /* Recommended length for CarPlay and Android Auto is around 25-27 characters */
 "avoid_ferry" = "Kompátkelők elkerülése";
+
+/* Walking routing option to avoid paths mapped as difficult, expert, or hard to see. */
+"avoid_difficult_trails" = "Nehéz túraösvények elkerülése";
+
+/* Routing option to avoid stairs on walking and cycling routes */
+"avoid_steps" = "Lépcsők elkerülése";
 "avoid_motorways" = "Autópályák elkerülése";
 "unable_to_calc_alert_title" = "Nem lehet kiszámítani az útvonalat";
 "unable_to_calc_alert_subtitle" = "Nem sikerült útvonalat találni. Ennek oka lehet az útvonaltervezési beállítások vagy a hiányos OpenStreetMap-adatok. Módosítsa az útvonaltervezési beállításokat, és próbálja meg újra.";
-"define_to_avoid_btn" = "Elkerülendő utak meghatározása";
-"change_driving_options_btn" = "Útvonaltervezési beállítások engedélyezve";
 "toll_road" = "Díjköteles utak";
 "unpaved_road" = "Burkolatlan utak";
 "ferry_crossing" = "Kompátkelők";
@@ -773,9 +826,6 @@
 /* Failed planning route message in navigation view */
 "routing_planning_error" = "Sikertelen útvonaltervezés";
 
-/* Arrive routing message in navigation view */
-"routing_arrive" = "Érkezés: %@";
-
 /* Text for routing::RouterResultCode::FileTooOld dialog. */
 "dialog_routing_download_and_update_maps" = "Töltse le és frissítse az összes térképet a tervezett útvonal mentén az útvonal kiszámításához.";
 "editor_done_dialog_1" = "Módosította a világtérképet! Ne tartsa meg magának, mondja el a barátainak, és szerkesszék azt közösen.";
@@ -800,7 +850,6 @@
 "please_note" = "Megjegyzés";
 "migration_download_error_dialog" = "Letöltési hiba";
 "editor_add_select_category" = "Válasszon kategóriát";
-"editor_add_select_category_popular_subtitle" = "Népszerű";
 "editor_add_select_category_all_subtitle" = "Összes kategória";
 "whatsnew_editor_message_1" = "Új helyek hozzáadása a térképhez, és a meglévők szerkesztése közvetlenül az alkalmazásból.";
 "dialog_incorrect_feature_position" = "Helyszín módosítása";
@@ -822,29 +871,18 @@
 "location_services_disabled_on_device_3" = "3. Válassza a „Helymeghatározási szolgáltatások” menüpontot";
 "location_services_disabled_on_device_4" = "4. Engedélyezze a „Helymeghatározási szolgáltatások lehetőséget";
 "location_services_disabled_on_device_additional_message" = "Vagy folytassa az Organic Maps használatát helymeghatározás nélkül";
-"book_button" = "Foglalás";
 "placepage_call_button" = "Hívás";
 "placepage_bookmark_name_hint" = "Könyvjelző neve";
 "placepage_delete_bookmark_button" = "Könyvjelző törlése";
 "editor_edits_sent_message" = "Az Ön megjegyzése el lesz küldve az OpenStreetMapnek";
 "text_more_button" = "…több";
 "refresh" = "Frissítés";
-
-/* iOS dialog for the case when recent track recording is on and the app comes back from background */
-"recent_track_background_dialog_title" = "Megszakítod a legutóbb megtett utad rögzítését?";
-"off_recent_track_background_button" = "Letiltás";
-
-/* For sharing via SMS and so on */
-"sharing_call_action_look" = "Tekintse meg";
-"recent_track_background_dialog_message" = "Az Organic Maps a háttérben az Ön tartózkodási helyét használja a nemrég megtett útvonal rögzítéséhez.";
 "general_settings" = "Általános beállítások";
 
 /* "traffic" as in road congestion */
 "traffic_update_app_message" = "A forgalmi adatok megjelenítéséhez frissíteni kell az alkalmazást.";
 "log_file_size" = "Naplófájl mérete: %@";
-"planning_route_remove_title" = "Húzza ide az eltávolításhoz";
 "placepage_replace_stop" = "Megálló lecserélése";
-"start_from_my_position" = "Kiindulás innen";
 
 /* For iOS message 'alert_reauth_message' should be splitted in two parts: message + link. Here's first part */
 "alert_reauth_message_ios" = "Jelentkezzen be az OpenStreetMap rendszerébe, hogy automatikusan feltölthesse az összes térképszerkesztését. Tudjon meg többet";
@@ -864,15 +902,8 @@
 "popular_place" = "Népszerű";
 "hide_from_map" = "Elrejtés a térképről";
 "tags_loading_error_subtitle" = "Hiba történt a címkék betöltése közben, próbálja meg újra";
-
-/* Position of the name label on the map relative to the bookmark pin (on the right) */
-"right" = "Jobb";
-
-/* Position of the name label on the map relative to the bookmark pin (at the bottom) */
-"bottom" = "Alul";
 "trip_start" = "Gyerünk";
 "pick_destination" = "Célállomás";
-"follow_my_position" = "Középre";
 "search_results" = "Keresési eredmények";
 "then_turn" = "Utána";
 "redirect_route_alert" = "Szeretné újratervezni az útvonalat?";
@@ -918,19 +949,26 @@
 "medicine" = "Gyógyszer";
 "search_in_the_list" = "Keresés a listában";
 "religious_places" = "Vallási helyek";
+
+/* Button that starts multi-selection in a bookmark list. */
+"select" = "Kijelölés";
+
+/* Action that selects every bookmark and track in a bookmark list. */
+"select_all" = "Összes kijelölése";
+
+/* Action that clears the multi-selection in a bookmark list. */
+"deselect_all" = "Kijelölés megszüntetése";
 "transit_not_found" = "Metrónavigáció ebben a régióban még nem érhető el";
 "dialog_pedestrian_route_is_long_header" = "Nem található metróútvonal";
 "dialog_pedestrian_route_is_long_message" = "Válasszon egy, a metróállomáshoz közelebb eső kiindulási pontot vagy úti célt";
-"button_layer_isolines" = "Szintvonalak";
-"isolines_activation_error_dialog" = "A szintvonalak aktiválásához a terület térképadatainak letöltése szükséges";
-"isolines_location_error_dialog" = "A szintvonalak még nem állnak rendelkezésre ezen a területen";
+
+/* Layers menu: label of the 3D terrain layer button */
+"button_layer_terrain" = "3D domborzat";
+"isolines_location_error_dialog" = "Frissítse ezt a területet a szintvonalak megjelenítéséhez";
 "elevation_profile_ascent" = "Növekvő";
 "elevation_profile_descent" = "Csökkenő";
 "elevation_profile_min_elevation" = "Legkisebb magasság";
 "elevation_profile_max_elevation" = "Legnagyobb magasság";
-
-/* Displayed in the elevation profile chart while track recording has fewer than two points. */
-"elevation_profile_placeholder" = "Induljon el a magassági profil megtekintéséhez";
 "isolines_toast_zooms_1_10" = "Nagyítás az izovonalak felfedezéséhez";
 "downloader_loading_ios" = "Letöltés";
 
@@ -995,11 +1033,14 @@
 "bookmarks_export" = "Összes könyvjelző és nyomvonal exportálása";
 "drive_through" = "Autós kiszolgálás";
 
+/* Accessibility text for the zoom-in button on the map and visible title for the CarPlay dashboard button. Keep it short. */
+"zoom_in" = "Nagyítás";
+
+/* Accessibility text for the zoom-out button on the map and visible title for the CarPlay dashboard button. Keep it short. */
+"zoom_out" = "Kicsinyítés";
+
 /* Restaurant or other food place's menu URL field in the Editor */
 "website_menu" = "Menühivatkozás";
-
-/* Title for the "Open in Another App" button on the PlacePage. */
-"open_in_app" = "Megnyitás másik alkalmazásban";
 
 /* To indicate if the place proposed self service… */
 "self_service" = "Önkiszolgáló";
@@ -1015,11 +1056,9 @@
 
 /* Message for the toast when saving the track recording is finished but nothing to save. */
 "track_recording_toast_nothing_to_save" = "A nyomvonal üres – nincs mit menteni";
-"edit_track" = "Nyomvonal szerkesztése";
-"elevation_profile_diff_level" = "Nehézségi szint";
-"elevation_profile_diff_level_easy" = "Könnyű";
-"elevation_profile_diff_level_moderate" = "Mérsékelt";
-"elevation_profile_diff_level_hard" = "Nehéz";
+
+/* Title of the screen editing an imported polygon area (zone or region) of a bookmark list */
+"edit_area" = "Terület szerkesztése";
 "downloader_updating_ios" = "Frissítés";
 
 /* Autoupdate dialog on start */
@@ -1040,6 +1079,12 @@
 /* The track deletion confirmaion alert message. */
 "placepage_delete_track_confirmation_alert_message" = "Biztosan törölni szeretné ezt a nyomvonalat?";
 
+/* Confirmation alert title when deleting an ongoing track recording. */
+"placepage_delete_track_recording_confirmation_alert_title" = "Törli az eddig rögzített nyomvonalat?";
+
+/* Button that dismisses the deletion alert and keeps the track recording running. */
+"continue_track_recording" = "Rögzítés folytatása";
+
 /* Placeholder for track name input on track edit screen */
 "placepage_track_name_hint" = "Nyomvonal neve";
 
@@ -1051,6 +1096,18 @@
 
 /* Text for the editing the Track's color button. */
 "change_color" = "Szín módosítása";
+
+/* Text for the hiding track. */
+"hide_track" = "Nyomvonal elrejtése";
+
+/* Text for the showing track. */
+"show_track" = "Nyomvonal megjelenítése";
+
+/* Button or menu item that hides an imported polygon area (zone or region) of a bookmark list on the map */
+"hide_area" = "Terület elrejtése";
+
+/* Button or menu item that shows a hidden imported polygon area (zone or region) of a bookmark list on the map */
+"show_area" = "Terület megjelenítése";
 
 /* Main screen title "Map" displayed in the navigation back button's menu. */
 "map" = "Térkép";
@@ -1070,7 +1127,7 @@
 /* Message for the "iCloud is Disabled" alert. */
 "icloud_disabled_message" = "A funkció használatához engedélyezze az iCloudot a készülék beállításaiban.";
 
-/* Title for the "Enable iCloud Syncronization" alert's "Enable" action button. */
+/* Action button that enables a disabled feature, such as iCloud synchronization or location services. */
 "enable" = "Engedélyezés";
 
 /* Title for the "Enable iCloud Syncronization" alert's "Backup" action button. */
@@ -1132,10 +1189,10 @@
 /* abbreviation for kilometers */
 "km" = "km";
 
-/* abbreviation for mile(s) */
+/* Short label for miles (length unit, 1 mi = 1609.344 m), placed after a number */
 "mi" = "mf";
 
-/* A unit of measure */
+/* Short label for feet (1 ft = 0.3048 m), after numbers; local abbreviations and uninflected unit names are allowed */
 "ft" = "láb";
 
 /* Toast text when the maps version should be updated to display the OSM hiking and cycling routes */
@@ -1167,3 +1224,60 @@
 
 /* Toast message shown when track colors are changed in category settings */
 "toast_tracks_color_changed" = "A nyomvonalak színe megváltozott";
+
+/* Accessibility label of the icon-only button beside the search field, shown while choosing or replacing a route point; it opens a full-screen map picker with a crosshair */
+"choose_on_map" = "Kiválasztás a térképen";
+
+/* Search field hint and full-screen map point picker title shown while choosing the starting point of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"choose_start_location" = "Kiindulás";
+
+/* Search field hint and full-screen map point picker title shown while choosing the destination of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"choose_destination" = "Úticél";
+
+/* Search field hint and full-screen map point picker title shown while replacing the already set starting point of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"change_start_location" = "Kiindulás módosítása";
+
+/* Search field hint and full-screen map point picker title shown while replacing the already set destination of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"change_destination" = "Úticél módosítása";
+
+/* Search field hint and full-screen map point picker title shown while replacing an already added intermediate stop of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"change_stop_along_route" = "Megálló módosítása";
+
+/* Toast shown when the user tries to add one more intermediate stop to a route that already holds the maximum allowed number */
+"routing_max_stops_reached" = "Elérte a megállók maximális számát";
+
+/* Toast shown when saving a planned route as a bookmark track fails */
+"routing_save_route_error" = "Az útvonalat nem sikerült nyomvonalként elmenteni";
+
+/* Hint under the title of the full-screen route point picker: a crosshair stays fixed in the centre of the screen while the user moves the map under it */
+"choose_point_on_map_hint" = "Mozgassa és nagyítsa/kicsinyítse a térképet a kereszt elhelyezéséhez";
+
+/* Accessibility label for the button that reverses the complete planned route, including intermediate stops. */
+"reverse_route" = "Útvonal megfordítása";
+
+/* Error message in Editor when a user enters an invalid floor (level) of a place */
+"error_enter_correct_level" = "Adjon meg egy érvényes szintet";
+
+/* Hint for the floor (level) field in the place editor. In OpenStreetMap the ground floor is level 0, basements are negative */
+"editor_level" = "Szint (a földszint 0)";
+
+/* Start navigation along the selected track. */
+"navigate_track" = "Navigáció";
+
+/* Route planner label for the selected entry point on an unnamed track. */
+"navigate_track_entry" = "Kiválasztott pont";
+
+/* Destination when following a track backwards to the start of a section after a gap. */
+"navigate_track_section_start" = "Szakasz kezdete";
+
+/* Destination when following a track forwards to the end of a section before a gap. */
+"navigate_track_section_finish" = "Szakasz vége";
+
+/* Track start point label. */
+"navigate_track_start" = "Nyomvonal kezdete";
+
+/* Track finish point label. */
+"navigate_track_finish" = "Nyomvonal vége";
+
+/* Error when the selected connected track section has no geometry left in the requested direction. */
+"track_no_remaining_geometry" = "Ebben az irányban nem maradt több nyomvonal. Válasszon másik pontot.";

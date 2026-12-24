@@ -15,6 +15,7 @@
 
 #include "routing/following_info.hpp"
 #include "routing/routing_callbacks.hpp"
+#include "routing/routing_options.hpp"
 
 #include "storage/country_decl.hpp"
 #include "storage/storage_defines.hpp"
@@ -110,19 +111,12 @@ DrawWidget::DrawWidget(Framework & framework, std::unique_ptr<ScreenshotParams> 
 
     m_turnsVisualizer.ClearTurns(drapeApi);
 
-    if (RoutingSettings::TurnsEnabled())
+    // There is no route after a failed or cancelled build.
+    if (routingManager.IsRouteValid() && RoutingSettings::TurnsEnabled())
       m_turnsVisualizer.Visualize(routingManager, drapeApi);
 
-    auto const routerType = routingManager.GetLastUsedRouter();
-    if (routerType == routing::RouterType::Pedestrian || routerType == routing::RouterType::Bicycle)
-    {
-      ElevationInfo ei;
-      if (!routingManager.GetRouteElevationInfo(ei))
-        return;
-
-      auto const altInfo = ei.CalculateAltitudesInfo(ElevationInfo::kDefThresholdMWM);
-      LOG(LINFO, ("Ascent:", altInfo.GetTotalAscent(), "Descent:", altInfo.GetTotalDescent()));
-    }
+    if (auto const data = routingManager.GetRouteElevationData())
+      LOG(LINFO, ("Ascent:", data->m_statistics.m_ascent, "Descent:", data->m_statistics.m_descent));
   });
 
   routingManager.SetRouteRecommendationListener([this](RoutingManager::Recommendation r) { OnRouteRecommendation(r); });
@@ -182,11 +176,9 @@ void DrawWidget::initializeGL()
 
   MapWidget::initializeGL();
 
-  m_framework.GetRoutingManager().LoadRoutePoints([this](bool success)
-  {
-    if (success)
-      m_framework.GetRoutingManager().BuildRoute();
-  });
+  auto & routingManager = m_framework.GetRoutingManager();
+  if (routingManager.LoadRoutePoints())
+    routingManager.BuildRoute();
 
   if (m_screenshotMode)
     m_screenshoter->Start();
@@ -521,7 +513,7 @@ void DrawWidget::SubmitFakeLocationPoint(m2::PointD const & pt)
 
     routing::FollowingInfo loc;
     routingManager.GetRouteFollowingInfo(loc);
-    if (routingManager.GetCurrentRouterType() == routing::RouterType::Pedestrian)
+    if (routingManager.GetRenderRouterType() == routing::RouterType::Pedestrian)
     {
       LOG(LDEBUG, ("Distance:", loc.m_distToTarget, "Time:", loc.m_time, DebugPrint(loc.m_pedestrianTurn), "in",
                    loc.m_distToTurn.ToString(), loc.m_nextStreetName.empty() ? "" : "to " + loc.m_nextStreetName));
@@ -564,7 +556,7 @@ void DrawWidget::SubmitRoutingPoint(m2::PointD const & pt, bool pointIsMercator)
     RouteMarkData startPoint;
     startPoint.m_pointType = RouteMarkType::Start;
     startPoint.m_isMyPosition = true;
-    rm.AddRoutePoint(std::move(startPoint));
+    rm.AddRoutePoint(std::move(startPoint), false /* optimize */);
   }
 
   RouteMarkData point;
@@ -581,7 +573,7 @@ void DrawWidget::SubmitRoutingPoint(m2::PointD const & pt, bool pointIsMercator)
   auto const addr = m_framework.GetAddressAtPoint(point.m_position);
   point.m_subTitle = addr.FormatAddress();
 
-  rm.AddRoutePoint(std::move(point));
+  rm.AddRoutePoint(std::move(point), routing::RoutingOptions::LoadRouteOptimizationFromSettings());
 
   if (rm.GetRoutePoints().size() >= 2)
   {
@@ -646,7 +638,7 @@ void DrawWidget::OnRouteRecommendation(RoutingManager::Recommendation recommenda
     RouteMarkData startPoint;
     startPoint.m_pointType = RouteMarkType::Start;
     startPoint.m_isMyPosition = true;
-    routingManager.AddRoutePoint(std::move(startPoint));
+    routingManager.AddRoutePoint(std::move(startPoint), false /* optimize */);
 
     if (routingManager.GetRoutePoints().size() >= 2)
       routingManager.BuildRoute();

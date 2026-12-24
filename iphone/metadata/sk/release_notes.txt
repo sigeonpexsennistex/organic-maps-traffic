@@ -1,41 +1,39 @@
-- NOVINKA! Plánovanie trasy verejnou dopravou metrom, ľahkou železnicou, autobusom a električkou
-- NOVINKA! Alternatívne trasy: okrem najrýchlejšej trasy aplikácia teraz zobrazuje aj najkratšiu trasu
-- NOVINKA! Upozornenia na peších a cyklistických trasách týkajúce sa schodov, brán a zdvíhacích brán na trase
-- NOVINKA! Ťuknutím si môžete vybrať medzi prekrývajúcimi sa trasami a cestami
-- NOVINKA! Vyberte si ľubovoľnú farbu pre záložky
-- NOVINKA! Podpora súradníc British National Grid (OS Grid), Irish Grid a Irish Transverse Mercator (ITM)
-- NOVINKA! Podpora prístupnosti pre Dynamic Type a veľké písmo
-- EXPERIMENTÁLNE: Zapnite satelitné snímky v nastaveniach Organic Maps pomocou vlastnej URL adresy servera s rastrovými dlaždicami
-- Prehľadnejšie štýly tabuliek v používateľskom rozhraní
-- Do vyhľadávacieho okna zadajte `?map-download-server:https://your-server.com/`, aby ste prepisali servery na sťahovanie máp Organic Maps. Zadajte `?no-map-download-server`, aby ste prepis zrušili.
-- Rôzne opravy chýb a vylepšenia výkonu
+## Stopy a záložky
+• NOVINKA! Sledujte uloženú trasu. Ťuknite na „Navigovať“ a vyberte si východiskový bod na mape alebo v výškovom grafe
+• Zmeňte smer v plánovači a pozrite si prevýšenie a klesanie pre nasledujúci úsek
+• Kliknutím na zobrazenú turistickú alebo cyklistickú trasu na mape ju môžete sledovať bez toho, aby ste ju najprv museli uložiť
+• Šípky smeru sa zobrazujú iba na vybranej trase alebo chodníku
+• Potiahnite prstom po grafe nadmorskej výšky, aby ste mali vybraný bod stále na dohľad na mape, a to aj pri dlhých trasách a cestách
+• Opravené problémy so zaznamenanými trasami
+• Importované trasy si zachovávajú použiteľné úseky aj v prípade, že časové údaje sú neúplné
+• Keď si pridáte do záložiek miesto otvorené z geografického odkazu, záložka si zachová vlastný názov z odkazu
 
-## Mapové údaje
+## Plánovanie trasy a navigácia
+• NOVINKA! Pešie trasy označujú náročné chodníky a cesty, ktoré sú ťažko viditeľné. Ťuknutím na varovanie zistíte, aká je dĺžka daného úseku, alebo zapnite funkciu „Vyhnúť sa náročným chodníkom“
+• Pri chôdzi alebo jazde na bicykli zapnite možnosť „Vyhnúť sa schodom“. Na bicykli sa môžete vyhnúť aj nespevneným cestám
+• Graf nadmorskej výšky zostáva viditeľný, kým aplikácia prepočítava pešiu alebo cyklistickú trasu
+• Trasy uložené vo formáte KML alebo zdieľané vo formáte KMZ si zachovávajú nastavenia trasovania použité na ich výpočet
+• Opravená chyba, ktorá spôsobovala pád aplikácie pri prepnutí na CarPlay, keď bola mapa úplne zväčšená
+• Navigácia sa ukončí, ak vymažete trasu, ktorú sledujete, alebo zoznam záložiek, ktorý ju obsahuje
+• Opravené výpočty trasy, keď trasa začína alebo končí uprostred cesty s podmieneným rýchlostným obmedzením
+• Odstránili sme zbytočnú výzvu na aktualizáciu vrstevnicových čiar počas jazdy
 
-- Údaje OpenStreetMap aktualizované k 24. júnu
-- Údaje Wikipedia aktualizované k 20. júnu, vrátane článkov v taliančine
+## Mapa, vyhľadávanie a stiahnutia
+• Údaje OpenStreetMap k 2. decembru
+• Vylepšené vyhľadávanie adries v USA a Kanade. Vyhľadávanie je rýchlejšie všade
+• Rýchlejšie animácie máp
+• Opravené posúvanie mapy v blízkosti pólov a pri potiahnutí prstom bezprostredne po geste zúženia prstov
+• Keď vyberiete trasu v regióne, ktorý ste si nestiahli, tlačidlo vám umožní stiahnuť mapu
+• Ak sa sťahovanie nedá obnoviť, aplikácia vysvetlí dôvod a v prípade potreby ponúkne možnosť zapnúť mobilné dáta
+• Opravili sme zlyhanie, ku ktorému mohlo dôjsť pri aktualizácii alebo vymazávaní mapy
+• Ak server prestane reagovať počas sťahovania mapy, aplikácia skôr vyskúša ďalší server
+• Vylepšené názvy pre gondoly, sedačkové lanovky a iné lanovky v perzštine, arabčine, ruštine a ukrajinčine
 
-## Vykresľovanie máp a štýly
+## Miesta a úpravy
+• Týždenné otváracie hodiny teraz začínajú dnešným dňom a zobrazujú samostatné časové intervaly pre miesta, ktoré sú počas obeda zatvorené
+• Mapa teraz zobrazuje názvy garážových komplexov
+• Po úprave záložky zostane v podrobnostiach o mieste viditeľný jeho názov
+• Pole „Podlaha“ teraz vysvetľuje, že prízemie je 0
+• Opravené pády aplikácie pri pridávaní miesta, ktoré vyžaduje stiahnutie mapy, a pri otváraní menu po zatvorení vrstiev
 
-- Vylepšené vzory pre oblasti pláží, piesku, sutinových svahov, holých skál, ovocných sadov a viníc, ako aj šrafovanie chránených oblastí a mokradí
-- Plynulejšie zakrivené textové popisy ciest a riek
-- Rieky, potoky a mokrade majú vyšší kontrast a sú v tmavom režime lepšie viditeľné
-- Nové a vylepšené ikony pre vyhľadávanie podľa kategórií a výsledky vyhľadávania na mape
-- Vylepšené formátovanie a vykresľovanie viacjazyčného textu
-
-## Trasy, záložky a trasy
-
-- Vylepšené vykresľovanie popisov záložiek a trás v HTML
-- Trasy v aplikácii GeoJSON teraz pri importe a exporte zachovávajú nadmorskú výšku a časové značky
-- Opravené zlyhanie aplikácie po presunutí trasy do iného zoznamu
-- Teraz sa zobrazujú webové stránky pamiatkových objektov
-- Pri výsledkoch vyhľadávania bez názvu sa teraz zobrazujú názvy operátorov. Napríklad pri neoznačenom ATM sa teraz zobrazuje jeho banka
-- Redaktor: opravený popisný text pre bytový dom OpenStreetMap úpravy/sady zmien
-- Vylepšená detekcia HTML v popisoch záložiek a trás
-- Duplicitné trasy sa teraz filtrujú
-
-## Preklady
-
-- Kantonské hlasové navádzanie krok za krokom
-- Aktualizované nemecké a francúzske preklady
-- Opravené nesprávne preklady hlasového navádzania "onto street" pre čínštinu, srbčinu a katalánčinu
+Podrobné poznámky k vydaniu nájdete na stránke organicmaps.app/news

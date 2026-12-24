@@ -58,11 +58,6 @@ bool FeaturesRoadGraphBase::CrossCountryVehicleModel::IsRoad(FeatureType & f) co
   return GetVehicleModel(f.GetID())->IsRoad(FeatureTypes(f));
 }
 
-bool FeaturesRoadGraphBase::CrossCountryVehicleModel::IsPassThroughAllowed(FeatureType & f) const
-{
-  return GetVehicleModel(f.GetID())->IsPassThroughAllowed(FeatureTypes(f));
-}
-
 VehicleModelInterface * FeaturesRoadGraphBase::CrossCountryVehicleModel::GetVehicleModel(
     FeatureID const & featureId) const
 {
@@ -252,7 +247,7 @@ void FeaturesRoadGraphBase::ExtractRoadInfo(FeatureID const & featureId, Feature
   geometry::Altitudes altitudes;
   auto const loader = GetAltitudesLoader(featureId.m_mwmId);
   if (loader)
-    altitudes = loader->GetAltitudes(featureId.m_index, pointsCount);
+    altitudes = loader->GetAltitudes(featureId.m_index, pointsCount).m_altitudes;
   else
     altitudes = geometry::Altitudes(pointsCount, geometry::kDefaultAltitudeMeters);
 

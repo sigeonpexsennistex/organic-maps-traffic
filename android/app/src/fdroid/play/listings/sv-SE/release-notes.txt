@@ -1,9 +1,9 @@
-NYA FUNKTIONER:
-• Uppdaterat användargränssnitt för sökning och ruttplanering
-• Ruttplanering för kollektivtrafik (buss, spårvagn, tunnelbana, lättrail)
-• Alternativa snabbaste och kortaste rutter
-• Varningar längs rutten om trappor, grindar och lyftgrindar
-• Välj valfri färg för bokmärken
-• Stöd för koordinaterna UK OS Grid, Irish Grid och ITM
-• Aktivera satellitbilder i Organic Maps-inställningarna med en anpassad URL till en rastertileserver
-…mer på omaps.org/sv/news
+• Välj startpunkt på kartan eller höjdprofilen och följ ett sparat spår åt valfritt håll
+• Bättre adressökning i USA och Kanada. Snabbare sökning överallt
+• OpenStreetMap-data från 2 december
+• Undvik trappor till fots och på cykel samt grus- och jordvägar på cykel
+• Svåra stigar markeras på gångrutter så att du kan undvika dem
+• Bättre spårinspelning och återhämtning när GPS-signalen försvinner
+• Rättelser för Android Auto
+• Snabbare, mjukare kartanimationer
+Mer på omaps.org/sv/news

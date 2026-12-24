@@ -5,23 +5,24 @@ import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.Size;
+import androidx.annotation.UiThread;
 import app.organicmaps.sdk.api.ParsedRoutingData;
 import app.organicmaps.sdk.api.ParsedSearchRequest;
 import app.organicmaps.sdk.api.RequestType;
 import app.organicmaps.sdk.bookmarks.data.DistanceAndAzimut;
 import app.organicmaps.sdk.bookmarks.data.MapObject;
 import app.organicmaps.sdk.products.ProductsConfig;
+import app.organicmaps.sdk.routing.FollowTrackResult;
+import app.organicmaps.sdk.routing.FollowedTrackInfo;
 import app.organicmaps.sdk.routing.JunctionInfo;
 import app.organicmaps.sdk.routing.RouteMarkData;
 import app.organicmaps.sdk.routing.RouteMarkType;
 import app.organicmaps.sdk.routing.RoutingInfo;
 import app.organicmaps.sdk.routing.RoutingListener;
-import app.organicmaps.sdk.routing.RoutingLoadPointsListener;
 import app.organicmaps.sdk.routing.RoutingProgressListener;
 import app.organicmaps.sdk.routing.RoutingRecommendationListener;
 import app.organicmaps.sdk.routing.TransitRouteInfo;
 import app.organicmaps.sdk.settings.SpeedCameraMode;
-import app.organicmaps.sdk.util.Constants;
 import app.organicmaps.sdk.widget.placepage.CoordinatesFormatEntry;
 import app.organicmaps.sdk.widget.placepage.RouteInfo;
 import dalvik.annotation.optimization.FastNative;
@@ -33,8 +34,10 @@ import java.util.Date;
 import java.util.Locale;
 
 /**
- * This class wraps android::Framework.cpp class
- * via static methods
+ * Low-level JNI access to the process-wide native framework.
+ * Call on the main thread after {@link OrganicMaps#init} reports map-loading completion, unless a method states
+ * otherwise. Prefer feature managers such as {@link app.organicmaps.sdk.routing.RoutingController} and
+ * {@link app.organicmaps.sdk.search.SearchEngine}, which also keep their Java state synchronized with the core.
  */
 public class Framework
 {
@@ -48,6 +51,15 @@ public class Framework
   public static final int DAY_TIME_TYPE_POLAR_DAY = 2;
   public static final int DAY_TIME_TYPE_POLAR_NIGHT = 3;
 
+  @Retention(RetentionPolicy.SOURCE)
+  @IntDef({SpeedLimitSignType.VIENNA, SpeedLimitSignType.MUTCD})
+  public @interface SpeedLimitSignType
+  {
+    // Keep in sync with feature::RegionData::SpeedLimitSignType.
+    int VIENNA = 0;
+    int MUTCD = 1;
+  }
+
   // Used by JNI.
   @Keep
   @SuppressWarnings("unused")
@@ -60,10 +72,27 @@ public class Framework
   // this class is just bridge between Java and C++ worlds, we must not create it
   private Framework() {}
 
-  public static String getHttpGe0Url(double lat, double lon, double zoomLevel, String name)
+  // The plain body, HTML body and subject basis produced by the core share::Build. Used by JNI.
+  @Keep
+  @SuppressWarnings("unused")
+  public static final class ShareData
   {
-    return nativeGetGe0Url(lat, lon, zoomLevel, name)
-        .replaceFirst(Constants.Url.SHORT_SHARE_PREFIX, Constants.Url.HTTP_SHARE_PREFIX);
+    @NonNull
+    public final String mText;
+    @NonNull
+    public final String mHtml;
+    /// Place name, else address, else empty. Platforms build the localized email subject from it.
+    @NonNull
+    public final String mSubjectBasis;
+    public final boolean mIsMyPosition;
+
+    private ShareData(@NonNull String text, @NonNull String html, @NonNull String subjectBasis, boolean isMyPosition)
+    {
+      mText = text;
+      mHtml = html;
+      mSubjectBasis = subjectBasis;
+      mIsMyPosition = isMyPosition;
+    }
   }
 
   public static void setSpeedCamerasMode(@NonNull SpeedCameraMode mode)
@@ -74,6 +103,8 @@ public class Framework
   public static native void nativeRestoreDownloadQueue();
 
   public static native void nativeShowTrackRect(long track);
+
+  public static native void nativeShowAreaRect(long areaId);
 
   public static native int nativeGetDrawScale();
 
@@ -108,13 +139,23 @@ public class Framework
 
   public static native String nativeFormatSpeed(double speed);
 
-  public static native String nativeGetGe0Url(double lat, double lon, double zoomLevel, String name);
   public static native String nativeGetGeoUri(double lat, double lon, double zoomLevel, String name);
 
+  // Built by the core share::Build. Requires an open place page.
+  @NonNull
+  public static native ShareData nativeGetShareData();
+  @NonNull
+  public static native ShareData nativeGetShareDataForMyPosition(double lat, double lon);
+  @NonNull
+  public static native ShareData nativeGetShareDataForBookmark(long bookmarkId);
+
+  /** Returns the best available offline address at a WGS84 latitude and longitude in degrees. */
   public static native String nativeGetAddress(double lat, double lon);
 
+  /** Replaces the process-wide map-selection listener; remove it when its host ends. */
   public static native void nativePlacePageActivationListener(@NonNull PlacePageActivationListener listener);
 
+  /** Removes the supplied map-selection listener. */
   public static native void nativeRemovePlacePageActivationListener(@NonNull PlacePageActivationListener listener);
 
   //  @UiThread
@@ -174,7 +215,10 @@ public class Framework
   public static native double[] nativeGetParsedCenterLatLon();
   public static native @Nullable String nativeGetParsedBackUrl();
 
-  /// @return true if a transit route selection was recovered.
+  /**
+   * Clears the current map selection. Returns {@code true} only when restoring a previous transit-route selection;
+   * ordinary deactivation returns {@code false}.
+   */
   public static native boolean nativeDeactivatePopup();
   public static native void nativeDeactivateMapSelectionCircle(boolean restoreViewport);
 
@@ -195,6 +239,8 @@ public class Framework
   // Routing.
   public static native boolean nativeIsRoutingActive();
 
+  public static native boolean nativeIsRoutingFollowing();
+
   public static native boolean nativeIsRouteBuilt();
 
   public static native boolean nativeIsRouteBuilding();
@@ -202,8 +248,6 @@ public class Framework
   public static native void nativeCloseRouting();
 
   public static native void nativeBuildRoute();
-
-  public static native void nativeRemoveRoute();
 
   public static native void nativeFollowRoute();
 
@@ -215,19 +259,80 @@ public class Framework
 
   public static native void nativeDeclineFasterRoute();
 
+  /**
+   * Captures the selected track section and starts its asynchronous preview build.
+   * The outcome arrives through the standard routing listener; navigation starts separately.
+   *
+   * @return a {@link FollowTrackResult} ordinal.
+   */
+  public static native int nativeNavigateTrack(long trackId);
+
+  /** Explicitly returns a followed track to planning using its captured entry/profile/direction. */
+  public static native int nativeResetFollowedTrackToPlanning();
+
+  /** Moves the entry along the source, keeping the current direction whenever geometry remains. */
+  public static native int nativeUpdateFollowedTrackEntryAt(double distanceMeters);
+
+  /** Reverses the track preview; returns a FollowTrackResult ordinal. */
+  public static native int nativeReverseFollowedTrack();
+
+  /**
+   * Switches this track preview's profile without changing the persisted default.
+   *
+   * @param routerType a {@link Router#getType()} value.
+   * @return a {@link FollowTrackResult} ordinal.
+   */
+  public static native int nativeSetFollowTrackProfile(int routerType);
+
+  public static native boolean nativeIsFollowingTrack();
+
+  /**
+   * Requests navigation of the followed track, completing any approach refresh before native following begins.
+   * Requires {@link #nativeIsFollowingTrack()}.
+   *
+   * @return whether following has started or waits for a build; {@code false} when the core refuses, e.g. without a
+   *         GPS fix.
+   */
+  public static native boolean nativeStartFollowedTrack();
+
+  /** @return {@code null} when no track is being followed. */
+  @Nullable
+  public static native FollowedTrackInfo nativeGetFollowedTrackInfo();
+
+  /**
+   * The router type to present and gate on: while following a track it is the follow profile
+   * (never Transit/Ruler), otherwise the current router type. Encoded like Router.nativeGet().
+   */
+  public static native int nativeGetRenderRouterType();
+
+  /** Returns a JNI-created snapshot of current route guidance, or {@code null} when unavailable. */
   @FastNative
   @Nullable
   public static native RoutingInfo nativeGetRouteFollowingInfo();
+
+  /// Returns Vienna when the region's map or its sign-type metadata is unavailable.
+  public static native @SpeedLimitSignType int nativeGetSpeedLimitSignType(double lat, double lon);
 
   @Nullable
   /// @param[in] maxDistM Max distance between points in meters.
   public static native JunctionInfo[] nativeGetRouteJunctionPoints(double maxDistM);
 
+  /**
+   * The elevation profile of the current route. A track preview charts the whole followed track instead, so its
+   * distances, including the ones passed to {@link #nativeRouteSetElevationActivePoint}, count from the track start.
+   */
   @Nullable
   public static native app.organicmaps.sdk.routing.RouteAltitudeData nativeGetRouteAltitudeData();
 
-  public static native void nativeRouteSetElevationActivePoint(double distanceMeters);
+  /**
+   * Marks the route point at the given distance on the map. Ignored while a place page is open: it owns the selection.
+   *
+   * @param keepInView Scroll the map to the point even when it is out of view, for chart drags. Restores pass false:
+   *                   they can come before a queued camera move to the route.
+   */
+  public static native void nativeRouteSetElevationActivePoint(double distanceMeters, boolean keepInView);
 
+  /** Removes the route point marker from the map; the selection of an open place page stays. */
   public static native void nativeRouteRemoveElevationActivePoint();
 
   // When an end user is going to a turn he gets sound turn instructions.
@@ -247,24 +352,33 @@ public class Framework
 
   public static native void nativeSetRoutingRecommendationListener(@NonNull RoutingRecommendationListener listener);
 
-  public static native void nativeSetRoutingLoadPointsListener(@NonNull RoutingLoadPointsListener listener);
+  // Called when a map tap moves the followed track entry and starts its rebuild.
+  public static native void nativeSetTrackEntryTapListener(@NonNull Runnable listener);
 
   public static native void nativeShowCountry(String countryId, boolean zoomToDownloadButton);
 
-  public static void addRoutePoint(RouteMarkData point)
+  public static boolean addRoutePoint(RouteMarkData point, boolean allowOptimization)
   {
-    addRoutePoint(point, true);
+    return Framework.nativeAddRoutePoint(point.mTitle, point.mSubtitle, point.mPointType, point.mIsMyPosition,
+                                         point.mLat, point.mLon, allowOptimization);
   }
 
-  public static void addRoutePoint(RouteMarkData point, boolean reorderIntermediatePoints)
-  {
-    Framework.nativeAddRoutePoint(point.mTitle, point.mSubtitle, point.mPointType, point.mIntermediateIndex,
-                                  point.mIsMyPosition, point.mLat, point.mLon, reorderIntermediatePoints);
-  }
+  public static native boolean nativeAddRoutePoint(String title, String subtitle, @NonNull RouteMarkType markType,
+                                                   boolean isMyPosition, double lat, double lon,
+                                                   boolean allowOptimization);
 
-  public static native void nativeAddRoutePoint(String title, String subtitle, @NonNull RouteMarkType markType,
-                                                int intermediateIndex, boolean isMyPosition, double lat, double lon,
-                                                boolean reorderIntermediatePoints);
+  public static native void nativeReplaceRoutePoint(String title, String subtitle, @NonNull RouteMarkType markType,
+                                                    int intermediateIndex, boolean isMyPosition, double lat,
+                                                    double lon);
+
+  /**
+   * Appends the point to the end of the route: the current finish becomes the last intermediate point and
+   * the given point becomes the new finish.
+   *
+   * @return {@code false} if the route has no finish point or the route points limit is reached.
+   */
+  public static native boolean nativeContinueRouteToPoint(String title, String subtitle, boolean isMyPosition,
+                                                          double lat, double lon);
 
   public static native void nativeRemoveRoutePoints();
 
@@ -272,11 +386,24 @@ public class Framework
 
   public static native void nativeRemoveIntermediateRoutePoints();
 
+  public static native boolean nativeOptimizeRoutePoints();
+
   public static native boolean nativeCouldAddIntermediatePoint();
+
+  /** Checks the mark limit even when a route build has failed and routing is inactive. */
+  public static native boolean nativeIsRoutePointsLimitReached();
+
   @NonNull
   public static native RouteMarkData[] nativeGetRoutePoints();
 
   public static native void nativeMoveRoutePoint(int currentIndex, int targetIndex);
+
+  /**
+   * Reverses the complete route, including intermediate points.
+   *
+   * @return {@code false} without changing points if either endpoint is missing.
+   */
+  public static native boolean nativeReverseRoutePoints();
 
   @NonNull
   public static native TransitRouteInfo nativeGetTransitRouteInfo();
@@ -364,14 +491,12 @@ public class Framework
 
   public static native void nativeRunFirstLaunchAnimation();
 
-  public static native int nativeOpenRoutePointsTransaction();
-  public static native void nativeApplyRoutePointsTransaction(int transactionId);
-  public static native void nativeCancelRoutePointsTransaction(int transactionId);
-  public static native int nativeInvalidRoutePointsTransactionId();
-
   public static native boolean nativeHasSavedRoutePoints();
-  public static native void nativeLoadRoutePoints();
+  @UiThread
+  public static native boolean nativeLoadRoutePoints();
+  @UiThread
   public static native void nativeSaveRoutePoints();
+  @UiThread
   public static native void nativeDeleteSavedRoutePoints();
   public static native void nativeMakeCrash();
 
@@ -410,7 +535,7 @@ public class Framework
 
   public static native void nativeDidSelectProduct(String title, String link);
 
-  public static native void nativeSaveRoute();
+  public static native boolean nativeSaveRoute();
 
   public static native boolean nativeCanShowCrowdfundingPromo();
 

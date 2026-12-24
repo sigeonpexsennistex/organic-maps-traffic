@@ -25,6 +25,7 @@ if (googleFirebaseServicesEnabled) {
 }
 
 apply from: "${rootProject.rootDir}/groovy/common-config.gradle"
+apply from: "${rootProject.rootDir}/groovy/application-signing.gradle"
 apply from: "${rootProject.rootDir}/groovy/permission-checker.gradle"
 
 import com.android.build.api.variant.BuildConfigField
@@ -61,6 +62,8 @@ android {
     resValues = true
   }
 
+  testOptions.unitTests.includeAndroidResources = true
+
   // Users are complaining that the app should be re-downloaded from the Play Store after changing the language.
   bundle {
     language {
@@ -79,6 +82,7 @@ android {
     buildConfigField 'String', 'TOMTOM_TRAFFIC_API_KEY_1', '"' + tomtomTrafficApiKey1.replace('"', '\\"') + '"'
     buildConfigField 'String', 'TOMTOM_TRAFFIC_API_KEY_2', '"' + tomtomTrafficApiKey2.replace('"', '\\"') + '"'
     buildConfigField 'String', 'TOMTOM_TRAFFIC_API_KEY_3', '"' + tomtomTrafficApiKey3.replace('"', '\\"') + '"'
+    testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     // Should be customized in flavors.
     buildConfigField 'String', 'REVIEW_URL', '""'
     resourceConfigurations += [project.ext.supportedLocalizations]
@@ -96,6 +100,7 @@ android {
 
     google {
       dimension 'default'
+      isDefault = true
       versionName = android.defaultConfig.versionName + '-Google'
       buildConfigField 'String', 'SUPPORT_MAIL', '"googleplay@organicmaps.app"'
       buildConfigField 'String', 'REVIEW_URL', '"market://details?id=app.organicmaps"'
@@ -106,12 +111,14 @@ android {
       applicationIdSuffix '.web'
       versionName = android.defaultConfig.versionName + '-Web'
       buildConfigField 'String', 'SUPPORT_MAIL', '"apk@organicmaps.app"'
+      proguardFile 'proguard-rules-readable.pro'
     }
 
     fdroid {
       dimension 'default'
       versionName = android.defaultConfig.versionName + '-FDroid'
       buildConfigField 'String', 'SUPPORT_MAIL', '"fdroid@organicmaps.app"'
+      proguardFile 'proguard-rules-readable.pro'
     }
 
     huawei {
@@ -120,6 +127,7 @@ android {
       versionCode = HUAWEI_VERSION_CODE_BASE + android.defaultConfig.versionCode
       buildConfigField 'String', 'SUPPORT_MAIL', '"huawei@organicmaps.app"'
       buildConfigField 'String', 'REVIEW_URL', '"appmarket://details?id=app.organicmaps"'
+      proguardFile 'proguard-rules-readable.pro'
     }
   }
 
@@ -138,38 +146,8 @@ android {
     universalApk = true
   }
 
-  def securityPropertiesFileExists = file('secure.properties').exists()
-  if (securityPropertiesFileExists) {
-    apply from: 'secure.properties'
-  }
-
-  signingConfigs {
-    debug {
-      storeFile file('debug.keystore')
-      storePassword '12345678'
-      keyAlias 'debug'
-      keyPassword '12345678'
-    }
-
-    release {
-      if (securityPropertiesFileExists) {
-        println('The release signing keys are available')
-        storeFile file(spropStoreFile)
-        storePassword spropStorePassword
-        keyAlias spropKeyAlias
-        keyPassword spropKeyPassword
-      } else {
-        println('The release signing keys are unavailable')
-      }
-    }
-  }
-
   buildTypes {
     debug {
-      applicationIdSuffix '.debug'   // Allows to install debug and release builds together
-      versionNameSuffix '-debug'
-      signingConfig = signingConfigs.debug
-
       if (googleFirebaseServicesEnabled) {
         firebaseCrashlytics {
           nativeSymbolUploadEnabled true
@@ -181,7 +159,6 @@ android {
     }
 
     release {
-      signingConfig = signingConfigs.release
       minifyEnabled true
       shrinkResources = true
       // Includes the default ProGuard rules files that are packaged with the Android Gradle plugin.
@@ -196,9 +173,6 @@ android {
     }
 
     beta {
-      applicationIdSuffix '.beta'
-      versionNameSuffix '-beta'
-      signingConfig = signingConfigs.release
       minifyEnabled true
       shrinkResources = true
       // Includes the default ProGuard rules files that are packaged with the Android Gradle plugin.
@@ -249,6 +223,16 @@ android {
   }
 }
 
+// Wear publisher only in Google debug/beta until the watch app ships (#12030); other variants keep
+// the WearBridge no-op. Deferred because AGP creates flavor+buildType configurations after the
+// script is evaluated.
+afterEvaluate {
+  dependencies {
+    googleDebugImplementation project(':sdk:wear:gms')
+    googleBetaImplementation project(':sdk:wear:gms')
+  }
+}
+
 dependencies {
   implementation project(':libs:api')
   implementation project(':libs:branding')
@@ -270,6 +254,10 @@ dependencies {
   googleImplementation project(':sdk:location:gms:google')
   huaweiImplementation project(':sdk:location:gms:google')
   fdroidImplementation project(':sdk:location:gms:foss')
+
+  // Wear OS phone-side seam (interface + registry + no-op); wear-protocol arrives transitively.
+  // The Google publisher that plugs into it is declared in the afterEvaluate block above.
+  implementation project(':sdk:wear:core')
 
   coreLibraryDesugaring libs.android.tools.desugaring
 
@@ -301,6 +289,10 @@ dependencies {
   testImplementation libs.androidx.junit
   testImplementation libs.mockito.core
   testImplementation libs.mockito.inline
+  testImplementation libs.robolectric
+  testImplementation libs.androidx.car.app.testing
+  androidTestImplementation libs.androidx.junit
+  androidTestImplementation libs.androidx.test.runner
 }
 
 def allowedPermissions = [
@@ -314,7 +306,6 @@ def allowedPermissions = [
     // foreground services
     "name='android.permission.FOREGROUND_SERVICE'",
     "name='android.permission.FOREGROUND_SERVICE_LOCATION'",
-    "name='android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK'",
     "name='android.permission.FOREGROUND_SERVICE_DATA_SYNC'",
     // notifications
     "name='android.permission.POST_NOTIFICATIONS'",
@@ -362,8 +353,6 @@ androidComponents {
         variant.applicationId.map { appId ->
           new BuildConfigField("String", "\"${appId}.provider\"", null)
         })
-    variant.manifestPlaceholders.put("FILE_PROVIDER_PLACEHOLDER",
-        variant.applicationId.map { it + ".provider" })
     variant.resValues.put(
         variant.makeResValueKey("string", "app_id"),
         variant.applicationId.map { new ResValue(it, null) })

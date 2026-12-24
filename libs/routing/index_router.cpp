@@ -23,10 +23,9 @@
 #include "routing/transit_world_graph.hpp"
 #include "routing/vehicle_mask.hpp"
 
-#include "transit/transit_entities.hpp"
-
 #include "routing_common/bicycle_model.hpp"
 #include "routing_common/car_model.hpp"
+#include "routing_common/num_mwm_tree.hpp"
 #include "routing_common/pedestrian_model.hpp"
 
 #include "indexer/classificator.hpp"
@@ -56,6 +55,7 @@
 #include <deque>
 #include <iterator>
 #include <map>
+#include <optional>
 
 namespace routing
 {
@@ -67,12 +67,41 @@ size_t constexpr kMaxRoadCandidates = 10;
 // route worse (A* still minimizes the total cost); it only trades a bit of search time for the chance
 // to snap onto a better segment than the single nearest road.
 size_t constexpr kMinRoadCandidates = 2;
+// Number of snapping variants of a subroute to try when an ending is in an isolated graph cluster,
+// see ExcludeIsolatedEndings().
+size_t constexpr kMaxSnappingVariants = 3;
 uint32_t constexpr kVisitPeriodForLeaps = 10;
 uint32_t constexpr kVisitPeriod = 40;
 
 double constexpr kLeapsStageContribution = 0.15;
 double constexpr kCandidatesStageContribution = 0.55;
 double constexpr kAlmostZeroContribution = 1e-7;
+// A* heuristic speed bound for transit; deliberately ignores high-speed rail.
+double constexpr kTransitMaxSpeedKMpH = 60.0;
+
+// Distance-biased alternatives must not trade a small distance saving for an excessive ETA.
+// Transit alternatives are exempt because they intentionally trade time for less walking.
+double constexpr kMaxAltEtaRatio = 1.5;
+
+// Transit has no distance-biased road model: its alternative biases walking legs and boardings
+// instead (e.g. a direct bus instead of subway + walk). The boarding penalty is a fixed amount per
+// boarding rather than a multiple of the line's expected wait: scaling the wait penalises
+// low-frequency lines (900 s default bus interval) instead of the number of transfers and hides a
+// direct bus behind a subway + bus combination.
+double constexpr kTransitAltWalkFactor = 3.0;
+double constexpr kTransitAltBoardingPenaltyS = 5 * 60.0;
+
+bool IsAlternativeEtaAcceptable(VehicleType vehicleType, double activeEtaSec, double alternativeEtaSec)
+{
+  return vehicleType == VehicleType::Transit || alternativeEtaSec <= kMaxAltEtaRatio * activeEtaSec;
+}
+
+// The route to follow is built with one strategy and its alternative with the other one. More
+// alternatives would need a list of strategies here and an adjust-cache per route in IndexRouter.
+RoadRoutingStrategy OtherStrategy(RoadRoutingStrategy strategy)
+{
+  return strategy == RoadRoutingStrategy::Normal ? RoadRoutingStrategy::DistanceBiased : RoadRoutingStrategy::Normal;
+}
 
 // If user left the route within this range(meters), adjust the route. Else full rebuild.
 double constexpr kAdjustRangeM = 5000.0;
@@ -141,10 +170,16 @@ void PushPassedSubroutes(Checkpoints const & checkpoints, std::vector<Route::Sub
 {
   for (size_t i = 0; i < checkpoints.GetPassedIdx(); ++i)
   {
-    subroutes.emplace_back(geometry::PointWithAltitude(checkpoints.GetPoint(i), geometry::kDefaultAltitudeMeters),
-                           geometry::PointWithAltitude(checkpoints.GetPoint(i + 1), geometry::kDefaultAltitudeMeters),
+    subroutes.emplace_back(geometry::PointWithAltitude(checkpoints.GetPoint(i), geometry::kInvalidAltitude),
+                           geometry::PointWithAltitude(checkpoints.GetPoint(i + 1), geometry::kInvalidAltitude),
                            0 /* beginSegmentIdx */, 0 /* endSegmentIdx */);
   }
+}
+
+geometry::PointWithAltitude WithProjectionAltitude(LatLonWithAltitude const & checkpoint,
+                                                   LatLonWithAltitude const & projection)
+{
+  return {mercator::FromLatLon(checkpoint.GetLatLon()), projection.GetRouteAltitude()};
 }
 
 bool GetLastRealOrPart(IndexGraphStarter const & starter, std::vector<Segment> const & route, Segment & real)
@@ -175,20 +210,53 @@ bool IsDeadEnd(Segment const & segment, bool isOutgoing, bool useRoutingOptions,
                                  visitedSegments);
 }
 
+/// \returns true if |segment| is in a graph cluster smaller than kDeadEndTestLimit, and the route can't go
+/// from (to) |segment| inside it: the cluster has no |otherEnding| segments.
+/// \param deadEnds the clusters without |otherEnding| found before: their segments are dead ends too, because the
+/// cluster of a segment in them is a part of them.
 bool IsDeadEndCached(Segment const & segment, bool isOutgoing, bool useRoutingOptions, WorldGraph & worldGraph,
-                     std::set<Segment> & deadEnds)
+                     std::set<Segment> const & otherEnding, std::set<Segment> & deadEnds)
 {
   if (deadEnds.count(segment) != 0)
     return true;
 
   std::set<Segment> visitedSegments;
-  if (IsDeadEnd(segment, isOutgoing, useRoutingOptions, worldGraph, visitedSegments))
+  if (!IsDeadEnd(segment, isOutgoing, useRoutingOptions, worldGraph, visitedSegments))
+    return false;
+
+  if (std::ranges::any_of(otherEnding, [&visitedSegments](Segment const & s) { return visitedSegments.contains(s); }))
   {
-    deadEnds.insert(visitedSegments.begin(), visitedSegments.end());
-    return true;
+    // The search doesn't check the options for |segment| itself. A segment, which they avoid, is taken only if the
+    // other ending is on it too, e.g. a walk to the exit of an avoided trail.
+    return useRoutingOptions && !worldGraph.IsRoutingOptionsGood(segment) && !otherEnding.contains(segment);
   }
 
-  return false;
+  deadEnds.insert(visitedSegments.begin(), visitedSegments.end());
+  return true;
+}
+
+/// \returns true if the |ending| segments belong to a graph cluster (island), which is smaller than
+/// kIsolatedClusterLimit and has no |other| ending segments, and fills |cluster| with it.
+/// \note Routing options are not used: an ending, which is isolated by them, is not moved, and the route is not found.
+bool IsIsolatedEnding(FakeEnding const & ending, FakeEnding const & other, bool isOutgoing, WorldGraph & worldGraph,
+                      std::set<Segment> & cluster)
+{
+  // Maximum size (in Segment) of a cluster to move a route ending out of. It bounds the time spent
+  // on a route which is really not found.
+  size_t constexpr kIsolatedClusterLimit = 10000;
+
+  for (auto const & projection : ending.m_projections)
+  {
+    if (!cluster.contains(projection.m_segment) &&
+        CheckGraphConnectivity(projection.m_segment, isOutgoing, false /* useRoutingOptions */, kIsolatedClusterLimit,
+                               worldGraph, cluster))
+    {
+      return false;
+    }
+  }
+
+  return std::ranges::none_of(other.m_projections, [&cluster](Projection const & projection)
+  { return cluster.contains(projection.m_segment); });
 }
 
 // Finds point-like barrier features (barrier=gate / barrier=lift_gate / ...) sitting exactly on a
@@ -335,9 +403,9 @@ IndexRouter::IndexRouter(VehicleType vehicleType, bool loadAltitudes,
   CHECK(m_directionsEngine, ());
 }
 
-std::unique_ptr<WorldGraph> IndexRouter::MakeSingleMwmWorldGraph()
+std::unique_ptr<WorldGraph> IndexRouter::MakeSingleMwmWorldGraph(RoutingOptions routingOptions)
 {
-  auto worldGraph = MakeWorldGraph();
+  auto worldGraph = MakeWorldGraph(routingOptions);
   worldGraph->SetMode(WorldGraphMode::SingleMwm);
   return worldGraph;
 }
@@ -349,22 +417,30 @@ void IndexRouter::ClearRouteCalculationState()
   m_dataSource.FreeHandles();
 }
 
-void IndexRouter::ClearState()
+void IndexRouter::ClearCachedRoutes()
 {
-  ClearRouteCalculationState();
-
-  // Drop the adjust-cache for both the active and the alternative route so a later (re)build
-  // can't accidentally AdjustRoute against state from a cancelled session.
   m_lastRoute.reset();
   m_lastFakeEdges.reset();
   m_lastAltRoute.reset();
   m_lastAltFakeEdges.reset();
 }
 
+void IndexRouter::ClearState()
+{
+  ClearRouteCalculationState();
+  ClearCachedRoutes();
+  m_activeStrategy = RoadRoutingStrategy::Normal;
+}
+
 void IndexRouter::SwapAltRouteToActive()
 {
   std::swap(m_lastRoute, m_lastAltRoute);
   std::swap(m_lastFakeEdges, m_lastAltFakeEdges);
+  // Keep rebuilding the variant the user follows instead of the fastest one (issue #13205). Transit
+  // keeps the default weights: its alternative also scales the walking weights that
+  // TransitWorldGraph::CheckLength budgets, so a rebuild with them could find no route at all.
+  if (m_vehicleType != VehicleType::Transit)
+    m_activeStrategy = OtherStrategy(m_activeStrategy);
 }
 
 bool IndexRouter::FindClosestProjectionToRoad(m2::PointD const & point, m2::PointD const & direction, double radius,
@@ -411,8 +487,8 @@ void IndexRouter::SetGuides(GuidesTracks && guides)
 }
 
 RouterResultCode IndexRouter::CalculateRoute(Checkpoints const & checkpoints, m2::PointD const & startDirection,
-                                             bool adjustToPrevRoute, RouterDelegate const & delegate,
-                                             RoutesResult & result)
+                                             bool adjustToPrevRoute, bool needAlternatives,
+                                             RouterDelegate const & delegate, RoutesResult & result)
 {
   auto const & startPoint = checkpoints.GetStart();
   auto const & finalPoint = checkpoints.GetFinish();
@@ -424,7 +500,21 @@ RouterResultCode IndexRouter::CalculateRoute(Checkpoints const & checkpoints, m2
 
   try
   {
-    SCOPE_GUARD(featureRoadGraphClear, [this] { ClearRouteCalculationState(); });
+    auto const submitted = delegate.GetRoutingOptions();
+    auto const options = submitted ? *submitted : RoutingOptions::LoadFromSettings(m_vehicleType);
+    if (m_routingOptions.GetOptions() != options.GetOptions())
+    {
+      ClearCachedRoutes();
+      m_routingOptions = options;
+    }
+    SCOPE_GUARD(clearCalculationState, [this] { ClearRouteCalculationState(); });
+    m_dataSource.SetCancellable(delegate.GetCancellable());
+
+    // Both the adjustment and the full build below keep the strategy of the route the user follows.
+    // Guides edges are priced at max speed (see SetGuidesGraphParams), above the DistanceBiased cap,
+    // so the tighter heuristic is only valid without them. They are not attached to the graph yet,
+    // hence IsActive() and not IsAttached().
+    m_estimator->SetStrategy(m_activeStrategy, !m_guides.IsActive() /* tightHeuristicAllowed */);
 
     bool doCalculate = true;
     if (adjustToPrevRoute && m_lastRoute && m_lastFakeEdges && finalPoint == m_lastRoute->GetFinish())
@@ -433,6 +523,8 @@ RouterResultCode IndexRouter::CalculateRoute(Checkpoints const & checkpoints, m2
       double const distanceToFinish = mercator::DistanceOnEarth(startPoint, finalPoint);
       if (distanceToRoute <= kAdjustRangeM && distanceToFinish >= kMinDistanceToFinishM)
       {
+        // AdjustLengthChecker limits routing weight, not ETA. DistanceBiased weights cover less
+        // distance on fast roads within that budget, so adjustments can need a full rebuild sooner.
         code = AdjustRoute(checkpoints, startDirection, delegate, route);
         if (code != RouterResultCode::RouteNotFound)
           doCalculate = false;
@@ -447,37 +539,41 @@ RouterResultCode IndexRouter::CalculateRoute(Checkpoints const & checkpoints, m2
     {
       code = DoCalculateRoute(checkpoints, startDirection, delegate, route);
 
-      // Compute an alternative alongside the Normal route. Only on a full (non-adjust) build and only
-      // within a reasonable distance budget — alt computation roughly doubles latency. Road vehicles
-      // get a Shortest-strategy alternative; transit gets a less-walking / fewer-transfers alternative
-      // (e.g. a direct bus instead of subway + walk).
+      // Compute an alternative alongside the active route. Only on a full (non-adjust) build and only
+      // within a reasonable distance budget — the alternative search costs about 0.5-1x of the
+      // normal one (measured; the tight DistanceBiased heuristic keeps it cheap, see
+      // EdgeEstimator::CalcHeuristic). Non-transit profiles get the route of the other strategy;
+      // transit gets a less-walking / fewer-transfers alternative (e.g. a direct bus instead of
+      // subway + walk).
       double const altMaxDistanceM = m_vehicleType == VehicleType::Car ? 300'000.0 : 100'000.0;
-      if ((code == RouterResultCode::NoError || code == RouterResultCode::HasWarnings) && !delegate.IsCancelled() &&
-          mercator::DistanceOnEarth(startPoint, finalPoint) <= altMaxDistanceM)
+      if (needAlternatives && (code == RouterResultCode::NoError || code == RouterResultCode::HasWarnings) &&
+          !delegate.IsCancelled() && mercator::DistanceOnEarth(startPoint, finalPoint) <= altMaxDistanceM)
       {
-        // Save the Normal route's adjust-cache; the alternative computation would overwrite it.
+        // Save the active route's adjust-cache; the alternative computation would overwrite it.
         auto savedLastRoute = std::move(m_lastRoute);
         auto savedLastFakeEdges = std::move(m_lastFakeEdges);
-        SCOPE_GUARD(restoreNormal, [&]
+        SCOPE_GUARD(restoreActive, [&]
         {
-          m_estimator->SetStrategy(EdgeEstimator::Strategy::Normal);
-          m_estimator->SetTransitAltFactors(1.0, 1.0);
+          m_estimator->SetStrategy(RoadRoutingStrategy::Normal);
+          m_estimator->SetTransitAltFactors(1.0, 0.0);
           // Save the alternative route's adjust-cache.
           m_lastAltRoute = std::move(m_lastRoute);
           m_lastAltFakeEdges = std::move(m_lastFakeEdges);
-          // Restore the Normal cache.
+          // Restore the active one.
           m_lastRoute = std::move(savedLastRoute);
           m_lastFakeEdges = std::move(savedLastFakeEdges);
         });
 
         if (m_vehicleType == VehicleType::Transit)
         {
-          // Rewrite walking and transfer/boarding penalty for the alternative route.
-          m_estimator->SetTransitAltFactors(3.0 /* walk */, 2.0 /* transfer */);
+          // Rewrite walking weights and add a boarding penalty for the alternative route.
+          m_estimator->SetTransitAltFactors(kTransitAltWalkFactor, kTransitAltBoardingPenaltyS);
         }
         else
         {
-          m_estimator->SetStrategy(EdgeEstimator::Strategy::Shortest);
+          // Guides edges are priced at max speed (see SetGuidesGraphParams call below), above the
+          // DistanceBiased cap, so the tighter heuristic is only valid without attached guides.
+          m_estimator->SetStrategy(OtherStrategy(m_activeStrategy), !m_guides.IsAttached() /* tightHeuristicAllowed */);
         }
         altCode = DoCalculateRoute(checkpoints, startDirection, delegate, altRoute);
       }
@@ -485,6 +581,10 @@ RouterResultCode IndexRouter::CalculateRoute(Checkpoints const & checkpoints, m2
   }
   catch (RootException const & e)
   {
+    // A map update cancels the calculation, then MwmDataSource throws on the new version.
+    if (delegate.IsCancelled())
+      return RouterResultCode::Cancelled;
+
     LOG(LERROR, ("Can't find path from", mercator::ToLatLon(startPoint), "to", mercator::ToLatLon(finalPoint), ":\n ",
                  e.what()));
     return RouterResultCode::InternalError;
@@ -496,7 +596,8 @@ RouterResultCode IndexRouter::CalculateRoute(Checkpoints const & checkpoints, m2
     // Transit is distinguished by fake transit (subway/bus) segments, so compare by geometry;
     // road vehicles compare by real-road feature identity.
     std::optional<m2::PointD> diffMidpoint;
-    if ((altCode == RouterResultCode::NoError || altCode == RouterResultCode::HasWarnings) && altRoute.IsValid())
+    if ((altCode == RouterResultCode::NoError || altCode == RouterResultCode::HasWarnings) && altRoute.IsValid() &&
+        IsAlternativeEtaAcceptable(m_vehicleType, route.GetTotalTimeSec(), altRoute.GetTotalTimeSec()))
     {
       diffMidpoint = m_vehicleType == VehicleType::Transit
                        ? altRoute.FindMaxDiffMidpointByGeometry(route.GetRouteSegments())
@@ -669,7 +770,7 @@ RouterResultCode IndexRouter::DoCalculateRoute(Checkpoints const & checkpoints, 
   m_lastRoute.reset();
 
   TrafficStash::Guard guard(m_trafficStash);
-  std::unique_ptr<WorldGraph> graph = MakeWorldGraph();
+  auto graph = MakeWorldGraph(m_routingOptions);
 
   std::vector<Segment> segments;
 
@@ -697,8 +798,10 @@ RouterResultCode IndexRouter::DoCalculateRoute(Checkpoints const & checkpoints, 
   double const checkpointsLength = checkpoints.GetSummaryLengthBetweenPointsMeters();
 
   PointsOnEdgesSnapping snapping(*this, *graph);
+  size_t snappingVariants = 1;
   size_t const subroutesCount = checkpoints.GetNumSubroutes();
-  for (size_t i = checkpoints.GetPassedIdx(); i < subroutesCount; ++i)
+  // |i| is incremented when the subroute is built, see the snapping variants below.
+  for (size_t i = checkpoints.GetPassedIdx(); i < subroutesCount;)
   {
     auto const & startCheckpoint = checkpoints.GetPoint(i);
     auto const & finishCheckpoint = checkpoints.GetPoint(i + 1);
@@ -706,18 +809,28 @@ RouterResultCode IndexRouter::DoCalculateRoute(Checkpoints const & checkpoints, 
     FakeEnding startFakeEnding = m_guides.GetFakeEnding(i);
     FakeEnding finishFakeEnding = m_guides.GetFakeEnding(i + 1);
 
+    // The next subroutes start from the last segment of the previous one, so only the first start may be moved.
+    bool const isFirstSubroute = (i == checkpoints.GetPassedIdx());
+    bool const canMoveStart = isFirstSubroute && startFakeEnding.m_projections.empty();
+    bool const canMoveFinish = finishFakeEnding.m_projections.empty();
+
     bool isStartSegmentStrictForward = (m_vehicleType == VehicleType::Car);
     if (startFakeEnding.m_projections.empty() || finishFakeEnding.m_projections.empty())
     {
-      bool const isFirstSubroute = (i == checkpoints.GetPassedIdx());
       bool const isLastSubroute = (i == subroutesCount - 1);
 
       bool startIsCodirectional = false;
-      switch (snapping.Snap(startCheckpoint, finishCheckpoint, startDirection, startFakeEnding, finishFakeEnding,
-                            startIsCodirectional))
+      int const snapResult = snapping.Snap(startCheckpoint, finishCheckpoint, startDirection, startFakeEnding,
+                                           finishFakeEnding, startIsCodirectional);
+      // Another snapping variant may find no ending, but the route is not found anyway.
+      if (snapResult != 0 && snappingVariants > 1)
+        return RouterResultCode::RouteNotFound;
+
+      switch (snapResult)
       {
       case 1: return RouterResultCode::StartPointNotFound;
       case 2: return isLastSubroute ? RouterResultCode::EndPointNotFound : RouterResultCode::IntermediatePointNotFound;
+      case 3: return RouterResultCode::RouteNotFound;
       }
 
       if (isFirstSubroute)
@@ -750,6 +863,8 @@ RouterResultCode IndexRouter::DoCalculateRoute(Checkpoints const & checkpoints, 
       }
     }
 
+    SetServiceEndings(startFakeEnding, &finishFakeEnding, *graph);
+
     uint32_t const fakeNumerationStart = starter ? starter->GetNumFakeSegments() + startIdx : startIdx;
     IndexGraphStarter subrouteStarter(startFakeEnding, finishFakeEnding, fakeNumerationStart,
                                       isStartSegmentStrictForward, *graph);
@@ -778,6 +893,27 @@ RouterResultCode IndexRouter::DoCalculateRoute(Checkpoints const & checkpoints, 
     auto const result =
         CalculateSubroute(checkpoints, i, delegate, progress, subrouteStarter, subroute, m_guides.IsAttached());
 
+    // An ending may be snapped into an isolated graph cluster (island) which is too big for the dead-end check.
+    // Calculate the subroute again with another snapping variant out of it.
+    if (result == RouterResultCode::RouteNotFound && snappingVariants < kMaxSnappingVariants)
+    {
+      if (delegate.IsCancelled())
+        return RouterResultCode::Cancelled;
+      bool const isExcluded =
+          snapping.ExcludeIsolatedEndings(startFakeEnding, canMoveStart, finishFakeEnding, canMoveFinish);
+      if (delegate.IsCancelled())
+        return RouterResultCode::Cancelled;
+      if (!isExcluded)
+        return result;
+
+      ++snappingVariants;
+      LOG(LINFO, ("Route not found from/to an isolated graph cluster, snapping variant", snappingVariants));
+      // The subroute is not passed, so don't count its progress.
+      eraseProgress.release();
+      progress->DropLastSubProgress();
+      continue;
+    }
+
     if (result != RouterResultCode::NoError)
       return result;
 
@@ -785,10 +921,14 @@ RouterResultCode IndexRouter::DoCalculateRoute(Checkpoints const & checkpoints, 
 
     segments.insert(segments.end(), subroute.begin(), subroute.end());
 
-    size_t subrouteSegmentsEnd = segments.size();
-    subroutes.emplace_back(subrouteStarter.GetStartJunction().ToPointWithAltitude(),
-                           subrouteStarter.GetFinishJunction().ToPointWithAltitude(), subrouteSegmentsBegin,
-                           subrouteSegmentsEnd);
+    size_t const subrouteSegmentsEnd = segments.size();
+    // The edges adjacent to the two synthetic endpoints carry the selected projections.
+    auto const routeStart = WithProjectionAltitude(subrouteStarter.GetStartJunction(),
+                                                   subrouteStarter.GetJunction(subroute[1], true /* front */));
+    auto const routeFinish =
+        WithProjectionAltitude(subrouteStarter.GetFinishJunction(),
+                               subrouteStarter.GetJunction(subroute[subroute.size() - 2], false /* front */));
+    subroutes.emplace_back(routeStart, routeFinish, subrouteSegmentsBegin, subrouteSegmentsEnd);
     subrouteSegmentsBegin = subrouteSegmentsEnd;
 
     // For every subroute except for the first one the last real segment is used as a next start segment.
@@ -801,6 +941,9 @@ RouterResultCode IndexRouter::DoCalculateRoute(Checkpoints const & checkpoints, 
       starter = std::make_unique<IndexGraphStarter>(std::move(subrouteStarter));
     else
       starter->Append(FakeEdgesContainer(std::move(subrouteStarter)));
+
+    ++i;
+    snappingVariants = 1;
   }
 
   route.SetSubroutes(std::move(subroutes), checkpoints.GetPassedIdx());
@@ -1155,12 +1298,36 @@ RouterResultCode IndexRouter::CalculateSubrouteLeapsOnlyMode(Checkpoints const &
   return RouterResultCode::NoError;
 }
 
+void IndexRouter::SetServiceEndings(FakeEnding const & start, FakeEnding const * finish, WorldGraph & graph)
+{
+  // Only the car routing has the turn penalty, see EdgeEstimator::GetTurnPenaltyFactor().
+  if (m_vehicleType != VehicleType::Car)
+    return;
+
+  auto const getServiceEnding = [&graph](FakeEnding const * ending) -> std::optional<ms::LatLon>
+  {
+    if (!ending || ending->m_projections.empty())
+      return {};
+
+    // The projections are sorted by the distance to the ending.
+    auto const & segment = ending->m_projections.front().m_segment;
+    if (IndexGraphStarter::IsGuidesSegment(segment))
+      return {};
+
+    auto const type = graph.GetIndexGraph(segment.GetMwmId()).GetRoadGeometry(segment.GetFeatureId()).GetHighwayType();
+    if (!type || !IsServiceOrLivingStreet(*type))
+      return {};
+    return ending->m_originJunction.GetLatLon();
+  };
+  m_estimator->SetServiceEndings({getServiceEnding(&start), getServiceEnding(finish)});
+}
+
 RouterResultCode IndexRouter::AdjustRoute(Checkpoints const & checkpoints, m2::PointD const & startDirection,
                                           RouterDelegate const & delegate, Route & route)
 {
   base::Timer timer;
   TrafficStash::Guard guard(m_trafficStash);
-  auto graph = MakeWorldGraph();
+  auto graph = MakeWorldGraph(m_routingOptions);
   graph->SetMode(WorldGraphMode::NoLeaps);
 
   std::vector<Segment> startSegments;
@@ -1175,24 +1342,31 @@ RouterResultCode IndexRouter::AdjustRoute(Checkpoints const & checkpoints, m2::P
 
   auto const & lastSubroutes = m_lastRoute->GetSubroutes();
   CHECK(!lastSubroutes.empty(), ());
-  auto const & lastSubroute = m_lastRoute->GetSubroute(checkpoints.GetPassedIdx());
+  auto const & rebuiltSubroute = m_lastRoute->GetSubroute(checkpoints.GetPassedIdx());
 
   auto const & steps = m_lastRoute->GetSteps();
   CHECK(!steps.empty(), ());
 
   FakeEnding dummy{};
-  IndexGraphStarter starter(MakeFakeEnding(startSegments, pointFrom, *graph), dummy, m_lastFakeEdges->GetNumFakeEdges(),
-                            bestSegmentIsAlmostCodirectional, *graph);
+  auto const startEnding = MakeFakeEnding(startSegments, pointFrom, *graph);
+  SetServiceEndings(startEnding, nullptr /* finish */, *graph);
+  IndexGraphStarter starter(startEnding, dummy, m_lastFakeEdges->GetNumFakeEdges(), bestSegmentIsAlmostCodirectional,
+                            *graph);
 
   starter.Append(*m_lastFakeEdges);
 
+  // The wave looks for a way to the previous route near the new start, and its edges have the transition
+  // penalties. So the previous route edges get them too, but only in the mwm of the start: the wave doesn't
+  // go far, and the edges of the other mwms would load their graphs.
+  NumMwmId const startMwmId = startSegments.front().GetMwmId();
   std::vector<SegmentEdge> prevEdges;
-  CHECK_LESS_OR_EQUAL(lastSubroute.GetEndSegmentIdx(), steps.size(), ());
-  for (size_t i = lastSubroute.GetBeginSegmentIdx(); i < lastSubroute.GetEndSegmentIdx(); ++i)
+  CHECK_LESS_OR_EQUAL(rebuiltSubroute.GetEndSegmentIdx(), steps.size(), ());
+  for (size_t i = rebuiltSubroute.GetBeginSegmentIdx(); i < rebuiltSubroute.GetEndSegmentIdx(); ++i)
   {
-    auto const & step = steps[i];
-    prevEdges.emplace_back(step.GetSegment(),
-                           starter.CalcSegmentWeight(step.GetSegment(), EdgeEstimator::Purpose::Weight));
+    auto const & segment = steps[i].GetSegment();
+    bool const withPenalties = i > rebuiltSubroute.GetBeginSegmentIdx() && segment.GetMwmId() == startMwmId;
+    prevEdges.emplace_back(segment, withPenalties ? starter.CalcRouteEdgeWeight(steps[i - 1].GetSegment(), segment)
+                                                  : starter.CalcSegmentWeight(segment, EdgeEstimator::Purpose::Weight));
   }
 
   using Visitor = JunctionVisitor<IndexGraphStarter>;
@@ -1220,8 +1394,11 @@ RouterResultCode IndexRouter::AdjustRoute(Checkpoints const & checkpoints, m2::P
   PushPassedSubroutes(checkpoints, subroutes);
 
   size_t subrouteOffset = result.m_path.size();
-  subroutes.emplace_back(starter.GetStartJunction().ToPointWithAltitude(),
-                         starter.GetFinishJunction().ToPointWithAltitude(), 0 /* beginSegmentIdx */, subrouteOffset);
+  // Append() above copied starter's finish ending from m_lastFakeEdges: it is the whole route's final
+  // destination, which differs from this leg's finish while an intermediate checkpoint is pending.
+  auto const & startProjection = starter.GetJunction(result.m_path[1], true /* front */);
+  subroutes.emplace_back(WithProjectionAltitude(starter.GetStartJunction(), startProjection),
+                         rebuiltSubroute.GetFinish(), 0 /* beginSegmentIdx */, subrouteOffset);
 
   for (size_t i = checkpoints.GetPassedIdx() + 1; i < lastSubroutes.size(); ++i)
   {
@@ -1248,14 +1425,12 @@ RouterResultCode IndexRouter::AdjustRoute(Checkpoints const & checkpoints, m2::P
   return RouterResultCode::NoError;
 }
 
-std::unique_ptr<WorldGraph> IndexRouter::MakeWorldGraph()
+std::unique_ptr<WorldGraph> IndexRouter::MakeWorldGraph(RoutingOptions graphAvoids)
 {
-  // Use saved routing options for all types (car, bicycle, pedestrian).
-  RoutingOptions const routingOptions = RoutingOptions::LoadCarOptionsFromSettings();
-  /// @DebugNote
-  // Add avoid roads here for debug purpose.
-  // routingOptions.Add(RoutingOptions::Road::Motorway);
-  LOG(LINFO, ("Avoid next roads:", routingOptions));
+  // The walking setting covers both grades, which stay distinct on road segments for warnings.
+  if (graphAvoids.Has(RoutingOptions::DifficultTrail))
+    graphAvoids.Add(RoutingOptions::ExpertTrail);
+  LOG(LINFO, ("Avoid next roads:", graphAvoids));
 
   auto crossMwmGraph = std::make_unique<CrossMwmGraph>(
       m_numMwmIds, m_numMwmTree, m_vehicleType == VehicleType::Transit ? VehicleType::Pedestrian : m_vehicleType,
@@ -1263,14 +1438,14 @@ std::unique_ptr<WorldGraph> IndexRouter::MakeWorldGraph()
 
   auto indexGraphLoader = IndexGraphLoader::Create(
       m_vehicleType == VehicleType::Transit ? VehicleType::Pedestrian : m_vehicleType, m_loadAltitudes,
-      m_vehicleModelFactory, m_estimator, m_dataSource, routingOptions, m_currentTimeGetter);
+      m_vehicleModelFactory, m_estimator, m_dataSource, graphAvoids, m_currentTimeGetter);
 
   if (m_vehicleType != VehicleType::Transit)
   {
     auto graph =
         std::make_unique<SingleVehicleWorldGraph>(std::move(crossMwmGraph), std::move(indexGraphLoader), m_estimator,
                                                   MwmHierarchyHandler(m_numMwmIds, m_countryParentNameGetterFn));
-    graph->SetRoutingOptions(routingOptions);
+    graph->SetRoutingOptions(graphAvoids);
     return graph;
   }
 
@@ -1285,23 +1460,16 @@ int IndexRouter::PointsOnEdgesSnapping::Snap(m2::PointD const & start, m2::Point
 {
   if (m_startSegments.empty())  // A first call for the first starting point
   {
-    FillDeadEndsCache(finish);
+    FillFinishSegments(finish);
 
     if (!FindBestSegments(start, direction, true /* isOutgoing */, m_startSegments, startIsCodirectional))
-      return 1;
+      return m_hasOnlyDeadEnds ? 3 : 1;
   }
-
-  // Re-fill the dead-ends cache for the finish neighbourhood: FindBestSegments(start) above leaves
-  // m_deadEnds describing the *start* surroundings, but the finish snapping must vouch its own
-  // dead-end candidates. Otherwise the finish snapping silently depends on where the start is
-  // and may drop the closest segment.
-  /// @see France_RueDeLaTreille_FinishSnap test
-  FillDeadEndsCache(finish);
 
   std::vector<Segment> finishSegments;
   bool dummy;
   if (!FindBestSegments(finish, {} /* direction */, false /* isOutgoing */, finishSegments, dummy))
-    return 2;
+    return m_hasOnlyDeadEnds ? 3 : 2;
 
   // One of startEnding or finishEnding will be empty here.
   if (startEnding.m_projections.empty())
@@ -1313,28 +1481,29 @@ int IndexRouter::PointsOnEdgesSnapping::Snap(m2::PointD const & start, m2::Point
   return 0;
 }
 
-void IndexRouter::PointsOnEdgesSnapping::FillDeadEndsCache(m2::PointD const & point)
+void IndexRouter::PointsOnEdgesSnapping::FillFinishSegments(m2::PointD const & finish)
 {
-  auto const rect = mercator::RectByCenterXYAndSizeInMeters(point, kFirstSearchDistanceM);
-  auto closestRoads = m_router.m_roadGraph.FindRoads(rect, [this](FeatureID const & fid)
+  auto const rect = mercator::RectByCenterXYAndSizeInMeters(finish, kFirstSearchDistanceM);
+  auto const closestRoads = m_router.m_roadGraph.FindRoads(rect, [this](FeatureID const & fid)
   {
     auto const & info = fid.m_mwmId.GetInfo();
     return m_router.m_numMwmIds->ContainsFile(info->GetLocalFile().GetCountryFile());
   });
 
-  m_deadEnds[0].clear();
-  EraseIfDeadEnd(point, closestRoads, m_deadEnds[0]);
+  // These roads aren't checked for dead ends: take their handles before any Edge is made, see EraseIfDeadEnd().
+  for (auto const & road : closestRoads)
+    m_router.m_dataSource.GetNumMwmId(road.m_featureId.m_mwmId);
 
-  std::vector<EdgeProjectionT> candidates;
-  m_deadEnds[1].clear();
-  RoadsToNearestEdges(point, closestRoads, [this](EdgeProjectionT const & proj)
-  {
-    auto const segment = GetSegmentByEdge(proj.first);
-    return !IsDeadEndCached(segment, true /* isOutgoing */, true /* useRoutingOptions */, m_graph, m_deadEnds[1]);
-  }, candidates);
+  std::vector<EdgeProjectionT> edges;
+  RoadsToNearestEdges(finish, closestRoads, nullptr /* isGood */, edges);
+
+  m_finishSegments.clear();
+  for (auto const & edge : edges)
+    m_finishSegments.insert(ConvertEdgeToSegment(*m_router.m_numMwmIds, edge.first));
 }
 
-void IndexRouter::PointsOnEdgesSnapping::EraseIfDeadEnd(m2::PointD const & checkpoint, std::vector<RoadInfoT> & roads,
+void IndexRouter::PointsOnEdgesSnapping::EraseIfDeadEnd(m2::PointD const & checkpoint, bool isOutgoing,
+                                                        std::vector<RoadInfoT> & roads,
                                                         std::set<Segment> & deadEnds) const
 {
   // |deadEnds| cache is necessary to minimize number of calls a time consumption IsDeadEnd() method.
@@ -1348,11 +1517,43 @@ void IndexRouter::PointsOnEdgesSnapping::EraseIfDeadEnd(m2::PointD const & check
     // So the number of checked edges should be minimized as possible.
     // Below a heuristic is used. If the closest to |checkpoint| segment of a feature
     // in forward direction is a dead end all segments of the feature is considered as dead ends.
-    auto const segment = GetSegmentByEdge(Edge::MakeReal(fullRoadInfo.m_featureId, true /* forward */,
-                                                         squaredDistAndIndex.second, junctions[0], junctions[1]));
-    return (IsDeadEndCached(segment, true /* isOutgoing */, false /* useRoutingOptions */, m_graph, deadEnds) &&
-            m_deadEnds[0].count(segment) == 0);
+    // The scan doesn't keep the mwm alive, and a map update during it deregisters the scanned version:
+    // take the handle (it throws if the versions differ) before any Edge is made of the retained roads.
+    auto const & featureId = fullRoadInfo.m_featureId;
+    Segment const segment(m_router.m_dataSource.GetNumMwmId(featureId.m_mwmId), featureId.m_index,
+                          squaredDistAndIndex.second, true /* forward */);
+    return m_isolated.contains(segment) || IsDeadEndCached(segment, isOutgoing, false /* useRoutingOptions */, m_graph,
+                                                           GetOtherEnding(isOutgoing), deadEnds);
   });
+}
+
+bool IndexRouter::PointsOnEdgesSnapping::ExcludeIsolatedEndings(FakeEnding const & start, bool canMoveStart,
+                                                                FakeEnding const & finish, bool canMoveFinish)
+{
+  // Snapping needs edges without leaps, while a failed search may leave the graph in the LeapsOnly mode.
+  m_graph.SetMode(WorldGraphMode::NoLeaps);
+
+  auto const exclude = [&](FakeEnding const & ending, FakeEnding const & other, bool isOutgoing)
+  {
+    std::set<Segment> cluster;
+    if (!IsIsolatedEnding(ending, other, isOutgoing, m_graph, cluster))
+      return false;
+    m_isolated.merge(cluster);
+    return true;
+  };
+
+  bool const isStartIsolated = canMoveStart && exclude(start, finish, true /* isOutgoing */);
+  bool const isFinishIsolated = canMoveFinish && exclude(finish, start, false /* isOutgoing */);
+  if (!isStartIsolated && !isFinishIsolated)
+    return false;
+
+  m_isStartIsolated |= isStartIsolated;
+  m_isFinishIsolated |= isFinishIsolated;
+
+  // Snap the next variant from scratch.
+  if (canMoveStart)
+    m_startSegments.clear();
+  return true;
 }
 
 // static
@@ -1403,15 +1604,6 @@ void IndexRouter::PointsOnEdgesSnapping::RoadsToNearestEdges(m2::PointD const & 
   finder.MakeResult(edgeProj, kMaxRoadCandidates);
 }
 
-Segment IndexRouter::PointsOnEdgesSnapping::GetSegmentByEdge(Edge const & edge) const
-{
-  auto const & featureId = edge.GetFeatureId();
-  auto const & info = featureId.m_mwmId.GetInfo();
-  CHECK(info, ());
-  auto const numMwmId = m_router.m_numMwmIds->GetId(info->GetLocalFile().GetCountryFile());
-  return Segment(numMwmId, edge.GetFeatureId().m_index, edge.GetSegId(), edge.IsForward());
-}
-
 // static
 bool IndexRouter::PointsOnEdgesSnapping::FindClosestCodirectionalEdge(m2::PointD const & point,
                                                                       m2::PointD const & direction,
@@ -1446,16 +1638,35 @@ bool IndexRouter::PointsOnEdgesSnapping::FindBestSegments(m2::PointD const & che
                                                           bool isOutgoing, std::vector<Segment> & bestSegments,
                                                           bool & bestSegmentIsAlmostCodirectional)
 {
+  double constexpr kDeadEndSearchDistanceM = 500.0;
+
   std::vector<Edge> bestEdges;
+  double bestEdgesRadiusM = 0.0;
 
   // Snap to the closest segments first, but keep widening the search radius while we have too few
   // candidates, so A* can choose the best start/finish segment among several alternatives instead of
   // being locked onto the first (often not the best) nearby road. The intentional single codirectional
   // pick (a car starting in a known direction) short-circuits and is never widened.
-  for (double const radiusM : {double(kFirstSearchDistanceM), 500.0, 2000.0})
+  // An ending, which is snapped again out of an isolated cluster (see ExcludeIsolatedEndings()), takes the roads
+  // within the first radius only. This distance limit is important: the cluster may be a real island (a village
+  // or a gated area without a mapped connection), where RouteNotFound is right, and widening to 2 km would build
+  // a long, slow route far from the point. A cluster cut off by a mapping gap has the streets within the first radius.
+  // An ending, whose roads within the first radius are all dead ends (small clusters), takes the roads within
+  // kDeadEndSearchDistanceM for the same reason. It is enough to leave service roads, which cars reach via
+  // private streets only, for a parking nearby (#14034).
+  bool const isIsolated = isOutgoing ? m_isStartIsolated : m_isFinishIsolated;
+  double maxRadiusM = isIsolated ? kFirstSearchDistanceM : std::numeric_limits<double>::max();
+  for (double const radiusM : {double(kFirstSearchDistanceM), kDeadEndSearchDistanceM, 2000.0})
   {
+    if (radiusM > maxRadiusM)
+      break;
     if (!FindBestEdges(checkpoint, direction, isOutgoing, radiusM, bestEdges, bestSegmentIsAlmostCodirectional))
+    {
+      if (radiusM == kFirstSearchDistanceM && m_hasOnlyDeadEnds)
+        maxRadiusM = std::min(maxRadiusM, kDeadEndSearchDistanceM);
       continue;
+    }
+    bestEdgesRadiusM = radiusM;
     if (bestSegmentIsAlmostCodirectional || bestEdges.size() >= kMinRoadCandidates)
       break;
   }
@@ -1465,7 +1676,16 @@ bool IndexRouter::PointsOnEdgesSnapping::FindBestSegments(m2::PointD const & che
 
   bestSegments.clear();
   for (auto const & edge : bestEdges)
-    bestSegments.emplace_back(GetSegmentByEdge(edge));
+    bestSegments.emplace_back(ConvertEdgeToSegment(*m_router.m_numMwmIds, edge));
+
+  if (isOutgoing)
+  {
+    // Fill |m_startSegmentsNear|: the candidates are sorted by distance.
+    m_startSegmentsNear.clear();
+    for (auto const & segment : bestSegments)
+      if (bestEdgesRadiusM == kFirstSearchDistanceM || segment == bestSegments[0] || segment.IsInverse(bestSegments[0]))
+        m_startSegmentsNear.insert(segment);
+  }
 
   return true;
 }
@@ -1488,7 +1708,9 @@ bool IndexRouter::PointsOnEdgesSnapping::FindBestEdges(m2::PointD const & checkp
   // If to remove all fenced off by other features from |checkpoint| candidates at first,
   // only dead ends candidates may be left. And then the dead end candidates will be removed
   // as well as dead ends. It often happens near airports.
-  EraseIfDeadEnd(checkpoint, closestRoads, deadEnds[0]);
+  bool const hasRoads = !closestRoads.empty();
+  EraseIfDeadEnd(checkpoint, isOutgoing, closestRoads, deadEnds[0]);
+  m_hasOnlyDeadEnds = hasRoads && closestRoads.empty();
 
   // Sorting from the closest features to the further ones. The idea is the closer
   // a feature to a |checkpoint| the more chances that it crosses the segment
@@ -1509,13 +1731,12 @@ bool IndexRouter::PointsOnEdgesSnapping::FindBestEdges(m2::PointD const & checkp
   // should contain all roads independently of routing options to prevent crossing roads
   // which are switched off in RoutingOptions.
   // Then in |IsDeadEndCached(..., true /* useRoutingOptions */, ...)| below we ignore
-  // candidates if it's a dead end taking into acount routing options. We ignore candidates as well
-  // if they don't match RoutingOptions.
+  // candidates that become dead ends with the routing options applied.
   auto const isGood = [&](EdgeProjectionT const & edgeProj)
   {
-    auto const segment = GetSegmentByEdge(edgeProj.first);
-    if (IsDeadEndCached(segment, isOutgoing, true /* useRoutingOptions */, m_graph, deadEnds[1]) &&
-        m_deadEnds[1].count(segment) == 0)
+    auto const segment = ConvertEdgeToSegment(*m_router.m_numMwmIds, edgeProj.first);
+    if (IsDeadEndCached(segment, isOutgoing, true /* useRoutingOptions */, m_graph, GetOtherEnding(isOutgoing),
+                        deadEnds[1]))
     {
       return false;
     }
@@ -1530,9 +1751,6 @@ bool IndexRouter::PointsOnEdgesSnapping::FindBestEdges(m2::PointD const & checkp
 
   if (candidates.empty())
     return false;
-
-  m_deadEnds[0].swap(deadEnds[0]);
-  m_deadEnds[1].swap(deadEnds[1]);
 
   // Looking for the closest codirectional edge. If it's not found add all good candidates.
   Edge closestCodirectionalEdge;
@@ -1811,9 +2029,30 @@ RouterResultCode IndexRouter::RedressRoute(std::vector<Segment> const & segments
   size_t const segsCount = segments.size();
   RouteJunctions junctions;
   junctions.reserve(segsCount + 1);
+  geometry::Altitudes routeAltitudes;
+  routeAltitudes.reserve(segsCount + 1);
 
   for (size_t i = 0; i <= segsCount; ++i)
-    junctions.emplace_back(starter.GetRouteJunction(segments, i).ToPointWithAltitude());
+  {
+    auto const & junction = starter.GetRouteJunction(segments, i);
+    junctions.push_back(junction.ToPointWithAltitude());
+    routeAltitudes.push_back(junction.GetRouteAltitude());
+  }
+
+  // The graph's endpoint altitudes average its snap candidates. Only the selected projection
+  // supplies the height of an endpoint in the finished route, including its duplicated junctions.
+  for (auto const & subroute : route.GetSubroutes())
+  {
+    if (subroute.GetSize() == 0)
+      continue;
+    auto const begin = subroute.GetBeginSegmentIdx();
+    auto const end = subroute.GetEndSegmentIdx();
+    ASSERT_GREATER_OR_EQUAL(subroute.GetSize(), 2, (begin, end));
+    ASSERT_LESS_OR_EQUAL(end, segsCount, (begin, end));
+    routeAltitudes[begin] = routeAltitudes[begin + 1] = subroute.GetStart().GetAltitude();
+    routeAltitudes[end - 1] = subroute.GetFinish().GetAltitude();
+  }
+  routeAltitudes.back() = route.GetSubroutes().back().GetFinish().GetAltitude();
 
   IndexRoadGraph roadGraph(starter, segments, junctions, m_dataSource);
   starter.GetGraph().SetMode(WorldGraphMode::NoLeaps);
@@ -1832,7 +2071,7 @@ RouterResultCode IndexRouter::RedressRoute(std::vector<Segment> const & segments
   }
 
   m_directionsEngine->SetVehicleType(m_vehicleType);
-  ReconstructRoute(*m_directionsEngine, roadGraph, cancellable, junctions, times, route);
+  ReconstructRoute(*m_directionsEngine, roadGraph, cancellable, junctions, routeAltitudes, times, route);
 
   if (cancellable.IsCancelled())
     return RouterResultCode::Cancelled;
@@ -1850,24 +2089,11 @@ RouterResultCode IndexRouter::RedressRoute(std::vector<Segment> const & segments
 #ifdef DEBUG
   if (!m_guides.IsActive())
   {
-    auto const isPassThroughAllowed = [&worldGraph](Segment const & s)
-    { return worldGraph.IsPassThroughAllowed(s.GetMwmId(), s.GetFeatureId()); };
-
     auto const & rSegments = route.GetRouteSegments();
     ASSERT_EQUAL(segsCount, rSegments.size(), ());
     for (size_t i = 0; i < segsCount; ++i)
-    {
       if (segments[i].IsRealSegment())
-      {
         ASSERT_EQUAL(segments[i], rSegments[i].GetSegment(), ());
-
-        if (i > 0 && segments[i - 1].IsRealSegment() &&
-            isPassThroughAllowed(segments[i - 1]) != isPassThroughAllowed(segments[i]))
-        {
-          LOG(LDEBUG, ("Change pass-through point:", mercator::ToLatLon(rSegments[i - 1].GetJunction().GetPoint())));
-        }
-      }
-    }
   }
 #endif
 
@@ -1905,6 +2131,8 @@ RouterResultCode IndexRouter::RedressRoute(std::vector<Segment> const & segments
   route.SetMwmsPartlyProhibitedForSpeedCams(std::move(speedCamProhibited));
 
   route.SetWarnings(CollectRouteWarnings(segments, junctions, m_dataSource));
+  if (m_vehicleType != VehicleType::Transit)
+    route.SetRoadRoutingPreferences({m_vehicleType, m_routingOptions, m_estimator->GetStrategy()});
 
   return RouterResultCode::NoError;
 }
@@ -1929,13 +2157,7 @@ bool IndexRouter::AreMwmsNear(IndexGraphStarter const & starter) const
   for (auto const startMwmId : startMwmIds)
   {
     m2::RectD const & rect = m_countryRectFn(m_numMwmIds->GetFile(startMwmId).GetName());
-    bool found = false;
-    m_numMwmTree->ForEachInRect(rect, [&finishMwmIds, &found](NumMwmId id)
-    {
-      if (!found && finishMwmIds.count(id) > 0)
-        found = true;
-    });
-    if (found)
+    if (ForAnyNumMwmInRect(*m_numMwmTree, rect, [&finishMwmIds](NumMwmId id) { return finishMwmIds.contains(id); }))
       return true;
   }
 

@@ -1,9 +1,11 @@
 #include "testing/testing.hpp"
 
+#include "kml/serdes_common.hpp"
 #include "kml/serdes_geojson.hpp"
 
 #include "base/timer.hpp"
 #include "indexer/classificator.hpp"
+#include "indexer/classificator_loader.hpp"
 
 #include "geometry/mercator.hpp"
 #include "geometry/point_with_altitude.hpp"
@@ -388,7 +390,7 @@ UNIT_TEST(GeoJson_Writer_Simple)
         ]
       },
       "properties": {
-        "name": "Marcador de prueba",
+        "name": "Mi lugar favorito",
         "marker-color": "blue",
         "description": "Test bookmark description"
       }
@@ -527,7 +529,7 @@ UNIT_TEST(GeoJson_Writer_MultiTrack)
 UNIT_TEST(GeoJson_Writer_Simple_Minimized)
 {
   // clang-format off
-  std::string_view constexpr expected_geojson = R"({"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Point","coordinates":[13.39712,52.48982]},"properties":{"name":"Marcador de prueba","marker-color":"blue","description":"Test bookmark description"}}]})";
+  std::string_view constexpr expected_geojson = R"({"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Point","coordinates":[13.39712,52.48982]},"properties":{"name":"Mi lugar favorito","marker-color":"blue","description":"Test bookmark description"}}]})";
   // clang-format on
 
   kml::FileData const testData = GenerateKmlFileData();
@@ -551,7 +553,7 @@ UNIT_TEST(GeoJson_Writer_UMap)
         ]
       },
       "properties": {
-        "name": "Marcador de prueba",
+        "name": "Mi lugar favorito",
         "marker-color": "blue",
         "description": "Test bookmark description",
         "_umap_options": {
@@ -678,7 +680,7 @@ UNIT_TEST(GeoJson_Writer_UMap_Invalid_Json)
         ]
       },
       "properties": {
-        "name": "Marcador de prueba",
+        "name": "Mi lugar favorito",
         "marker-color": "blue",
         "description": "Test bookmark description"
       }
@@ -698,6 +700,42 @@ UNIT_TEST(GeoJson_Writer_UMap_Invalid_Json)
   auto const jsonString = SaveToGeoJsonString(testData);
 
   TEST_EQUAL(jsonString, expected_geojson, ());
+}
+
+// Track stops export as plain Point features readable by other apps.
+UNIT_TEST(GeoJson_Writer_Track_Stops)
+{
+  kml::FileData fileData;
+  kml::TrackData track;
+  kml::SetDefaultStr(track.m_name, "Track");
+  track.m_layers = {{5.0, {kml::PredefinedColor::Red, 0}}};
+  track.m_geometry.AddLine({{mercator::FromLatLon(47.0, 8.0), 1}, {mercator::FromLatLon(47.2, 8.2), 2}});
+  track.m_geometry.AddTimestamps({});
+  std::vector<kml::TrackStopData> const expectedStops = {{mercator::FromLatLon(47.1, 8.1), "Coffee break"},
+                                                         {mercator::FromLatLon(47.125, 8.125), ""},
+                                                         {mercator::FromLatLon(47.15, 8.15), "Viewpoint"}};
+  track.m_stops = expectedStops;
+  fileData.m_tracksData.emplace_back(std::move(track));
+
+  auto const json = SaveToGeoJsonString(fileData, true);
+  kml::geojson::GeoJsonData exported;
+  TEST(!glz::read_json(exported, json), (json));
+  TEST_EQUAL(exported.features.size(), expectedStops.size() + 1, ());
+  for (size_t i = 0; i < expectedStops.size(); ++i)
+  {
+    auto const & stop = exported.features[i];
+    TEST(std::holds_alternative<kml::geojson::GeoJsonGeometryPoint>(stop.geometry), (stop));
+    auto const & coordinates = std::get<kml::geojson::GeoJsonGeometryPoint>(stop.geometry).coordinates;
+    TEST_EQUAL(coordinates.size(), 2, ());
+    auto const expected = mercator::ToLatLon(expectedStops[i].m_point);
+    TEST_ALMOST_EQUAL_ABS(coordinates[0], expected.m_lon, 1e-6, (i));
+    TEST_ALMOST_EQUAL_ABS(coordinates[1], expected.m_lat, 1e-6, (i));
+    TEST(stop.properties.has_value(), (stop));
+    if (expectedStops[i].m_name.empty())
+      TEST(!stop.properties->contains("name"), (stop));
+    else
+      TEST_EQUAL(stop.properties->at("name").get_string(), expectedStops[i].m_name, ());
+  }
 }
 
 UNIT_TEST(GeoJson_Parse_FeatureCollection_NonStringProperties)
@@ -769,7 +807,6 @@ kml::FileData GenerateKmlFileData()
 
   kml::FileData result;
   result.m_deviceId = "AAAA";
-  result.m_serverId = "AAAA-BBBB-CCCC-DDDD";
 
   kml::BookmarkData bookmarkData;
   bookmarkData.m_name[kDefaultLang] = "Marcador de prueba";
@@ -814,6 +851,7 @@ kml::FileData GenerateKmlFileDataWithTrack()
   trackData.m_geometry.AddLine({{mercator::FromLatLon(47, 45.25), 1},
                                 {mercator::FromLatLon(48, 45.5), 2},
                                 {mercator::FromLatLon(49, 45.75), 3}});
+  trackData.m_geometry.AddTimestamps({});
 
   trackData.m_properties = {{"tr_property1", "value1"}, {"tr_property2", "value2"}};
   result.m_tracksData.emplace_back(std::move(trackData));
@@ -826,6 +864,7 @@ kml::FileData GenerateKmlFileDataWithTrack()
 
   trackData2.m_geometry.AddLine(
       {{mercator::FromLatLon(22, 30.1), 1}, {mercator::FromLatLon(23, 30.2), 2}, {mercator::FromLatLon(24, 30.3), 3}});
+  trackData2.m_geometry.AddTimestamps({});
 
   result.m_tracksData.emplace_back(std::move(trackData2));
 
@@ -852,10 +891,12 @@ kml::FileData GenerateKmlFileDataWithMultiTrack()
   trackData.m_geometry.AddLine({{mercator::FromLatLon(47, 45.25), 1},
                                 {mercator::FromLatLon(48, 45.5), 2},
                                 {mercator::FromLatLon(49, 45.75), 3}});
+  trackData.m_geometry.AddTimestamps({});
   trackData.m_geometry.AddLine({{mercator::FromLatLon(49.2, 45.95), 1},
                                 {mercator::FromLatLon(49.4, 46.15), 2},
                                 {mercator::FromLatLon(49.6, 46.40), 3},
                                 {mercator::FromLatLon(49.8, 46.55), 4}});
+  trackData.m_geometry.AddTimestamps({});
 
   result.m_tracksData.emplace_back(std::move(trackData));
 
@@ -864,8 +905,6 @@ kml::FileData GenerateKmlFileDataWithMultiTrack()
 
 UNIT_TEST(GeoJson_Parse_Elevation)
 {
-  // Mixed 2D/3D: the 2D point gets kDefaultAltitudeMeters (0), not kInvalidAltitude,
-  // because other points in the same line carry Z — preserving the elevation chart.
   std::string_view constexpr inputMixed = R"({
   "type": "FeatureCollection",
   "features": [
@@ -884,15 +923,14 @@ UNIT_TEST(GeoJson_Parse_Elevation)
   ]
 })";
 
-  kml::FileData const mixed = LoadGeojsonFromString(inputMixed);
+  auto mixed = LoadGeojsonFromString(inputMixed);
+  kml::NormalizeImportedTracks(mixed);
   TEST_EQUAL(mixed.m_tracksData.size(), 1, ());
   auto const & line = mixed.m_tracksData[0].m_geometry.m_lines[0];
   TEST_EQUAL(line.size(), 3, ());
   TEST_EQUAL(line[0].GetAltitude(), 410, ());
   TEST_EQUAL(line[1].GetAltitude(), 411, ());
-  // 2D point in a mixed line gets kDefaultAltitudeMeters (sea level) to preserve
-  // the elevation chart — it does NOT get kInvalidAltitude.
-  TEST_EQUAL(line[2].GetAltitude(), geometry::kDefaultAltitudeMeters, ());
+  TEST_EQUAL(line[2].GetAltitude(), geometry::kInvalidAltitude, ());
 
   // All-2D line: every point gets kInvalidAltitude (no elevation data at all).
   std::string_view constexpr inputAllFlat = R"({
@@ -913,30 +951,38 @@ UNIT_TEST(GeoJson_Parse_Elevation)
   TEST_EQUAL(flat.m_tracksData.size(), 1, ());
   for (auto const & pt : flat.m_tracksData[0].m_geometry.m_lines[0])
     TEST_EQUAL(pt.GetAltitude(), geometry::kInvalidAltitude, ());
+
+  // A Z coordinate on a rejected position does not turn surviving 2D positions into sea-level points.
+  std::string_view constexpr inputInvalidPositionZ = R"({
+  "type": "FeatureCollection",
+  "features": [{
+    "type": "Feature",
+    "properties": {},
+    "geometry": {
+      "type": "LineString",
+      "coordinates": [[8.0, 47.0], [181.0, 47.1, 100], [8.2, 47.2]]
+    }
+  }]
+})";
+  auto const invalidPositionZ = LoadGeojsonFromString(inputInvalidPositionZ);
+  TEST_EQUAL(invalidPositionZ.m_tracksData.size(), 1, ());
+  for (auto const & pt : invalidPositionZ.m_tracksData[0].m_geometry.m_lines[0])
+    TEST_EQUAL(pt.GetAltitude(), geometry::kInvalidAltitude, ());
 }
 
-UNIT_TEST(GeoJson_Writer_Elevation_Mixed)
+UNIT_TEST(GeoJson_Writer_Elevation_KeepsZerosAcrossSections)
 {
-  // A track where some points have kInvalidAltitude — Z should still be emitted
-  // with 0 used in place of kInvalidAltitude, so all three coordinates are 3-element.
   kml::FileData fileData;
-  kml::TrackData track;
+  auto & track = fileData.m_tracksData.emplace_back();
   track.m_layers = {{5.0, {kml::PredefinedColor::Red, 0}}};
-  track.m_geometry.AddLine({{mercator::FromLatLon(47.0, 8.0), 100},
-                            {mercator::FromLatLon(47.1, 8.1), geometry::kInvalidAltitude},
-                            {mercator::FromLatLon(47.2, 8.2), 200}});
+  track.m_geometry.AddLine({{mercator::FromLatLon(47.0, 8.0), 100}, {mercator::FromLatLon(47.1, 8.1), 0}});
+  track.m_geometry.AddLine({{mercator::FromLatLon(47.2, 8.2), 0}, {mercator::FromLatLon(47.3, 8.3), 0}});
   track.m_geometry.AddTimestamps({});
-  fileData.m_tracksData.emplace_back(std::move(track));
+  track.m_geometry.AddTimestamps({});
 
-  // Parse the output and verify each coordinate has 3 elements with the right Z value.
-  auto const json = SaveToGeoJsonString(fileData, true);
-  kml::FileData const parsed = LoadGeojsonFromString(json);
+  auto const parsed = LoadGeojsonFromString(SaveToGeoJsonString(fileData, true));
   TEST_EQUAL(parsed.m_tracksData.size(), 1, ());
-  auto const & line = parsed.m_tracksData[0].m_geometry.m_lines[0];
-  TEST_EQUAL(line.size(), 3, ());
-  TEST_EQUAL(line[0].GetAltitude(), 100, ());
-  TEST_EQUAL(line[1].GetAltitude(), 0, ());  // kInvalidAltitude fallback → 0
-  TEST_EQUAL(line[2].GetAltitude(), 200, ());
+  TEST_EQUAL(parsed.m_tracksData.front().m_geometry, track.m_geometry, ());
 }
 
 UNIT_TEST(GeoJson_Writer_Elevation_AllInvalid)
@@ -992,7 +1038,7 @@ UNIT_TEST(GeoJson_Parse_Timestamps)
   TEST_EQUAL(data.m_tracksData.size(), 1, ());
   auto const & track = data.m_tracksData[0];
   TEST(track.m_geometry.HasTimestamps(), ());
-  TEST(track.m_geometry.HasTimestampsFor(0), ());
+  TEST_EQUAL(track.m_geometry.m_timestamps.size(), 1, ());
   auto const & timestamps = track.m_geometry.m_timestamps[0];
   TEST_EQUAL(timestamps.size(), 3, ());
   TEST_EQUAL(timestamps[0], base::StringToTimestamp("2026-05-31T12:34:56Z"), ());
@@ -1087,6 +1133,110 @@ UNIT_TEST(GeoJson_Parse_Timestamps_CountMismatch)
   TEST(!data.m_tracksData[0].m_geometry.HasTimestamps(), ());
 }
 
+UNIT_TEST(GeoJson_Parse_Timestamps_OutOfRangeNumber)
+{
+  std::string_view constexpr input = R"({
+  "type": "FeatureCollection",
+  "features": [{
+    "type": "Feature",
+    "properties": {"coordTimes": [1e300, -1e300]},
+    "geometry": {"type": "LineString", "coordinates": [[8.0, 47.0], [8.1, 47.1]]}
+  }]
+})";
+
+  auto data = LoadGeojsonFromString(input);
+  kml::NormalizeImportedTracks(data);
+  TEST_EQUAL(data.m_tracksData.size(), 1, ());
+  TEST(!data.m_tracksData[0].m_geometry.HasTimestamps(), ());
+}
+
+UNIT_TEST(GeoJson_Parse_InvalidCoordinates)
+{
+  // Positions shorter than [lon, lat] or outside the WGS84 range are skipped: such a point does not
+  // become a bookmark, such a line vertex is dropped together with its timestamp.
+  std::string_view constexpr input = R"({
+  "type": "FeatureCollection",
+  "features": [
+    {"type": "Feature", "properties": {"name": "empty"}, "geometry": {"type": "Point", "coordinates": []}},
+    {"type": "Feature", "properties": {"name": "short"}, "geometry": {"type": "Point", "coordinates": [8.0]}},
+    {"type": "Feature", "properties": {"name": "far"}, "geometry": {"type": "Point", "coordinates": [1e300, 47.0]}},
+    {"type": "Feature", "properties": {"name": "north"}, "geometry": {"type": "Point", "coordinates": [8.0, 91.0]}},
+    {"type": "Feature", "properties": {"name": "ok"}, "geometry": {"type": "Point", "coordinates": [8.0, 47.0]}},
+    {
+      "type": "Feature",
+      "properties": {
+        "coordTimes": ["2026-05-31T12:34:56Z", "2026-05-31T12:35:01Z", "2026-05-31T12:35:06Z",
+                       "2026-05-31T12:35:08Z", "2026-05-31T12:35:11Z"]
+      },
+      "geometry": {"type": "LineString", "coordinates": [[8.0, 47.0], [181.0, 47.1], [8.2], [], [8.3, 47.3]]}
+    },
+    {
+      "type": "Feature",
+      "properties": {"name": "all invalid"},
+      "geometry": {"type": "LineString", "coordinates": [[181.0, 47.0], [182.0, 47.1]]}
+    },
+    {
+      "type": "Feature",
+      "properties": {"name": "one survivor"},
+      "geometry": {"type": "LineString", "coordinates": [[8.0, 47.0], [181.0, 47.1]]}
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "mismatched timestamps",
+        "coordTimes": ["2026-05-31T12:34:56Z", "2026-05-31T12:35:01Z", "2026-05-31T12:35:06Z", "2026-05-31T12:35:11Z"]
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[8.0, 47.0], [181.0, 47.1], [8.2, 47.2], [8.3, 47.3], [8.4, 47.4]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "multi",
+        "coordTimes": [
+          ["2026-05-31T12:40:00Z", "2026-05-31T12:40:05Z"],
+          ["2026-05-31T12:41:00Z", "2026-05-31T12:41:05Z", "2026-05-31T12:41:10Z"]
+        ]
+      },
+      "geometry": {
+        "type": "MultiLineString",
+        "coordinates": [
+          [[181.0, 47.0], [182.0, 47.1]],
+          [[8.0, 47.0], [181.0, 47.1], [8.2, 47.2]]
+        ]
+      }
+    }
+  ]
+})";
+
+  kml::FileData const data = LoadGeojsonFromString(input);
+  TEST_EQUAL(data.m_bookmarksData.size(), 1, ());
+  TEST_EQUAL(kml::GetDefaultStr(data.m_bookmarksData[0].m_name), "ok", ());
+  TEST_EQUAL(data.m_bookmarksData[0].m_point, mercator::FromLatLon(47.0, 8.0), ());
+
+  TEST_EQUAL(data.m_tracksData.size(), 3, ());
+  auto const & geometry = data.m_tracksData[0].m_geometry;
+  kml::TrackGeometry const expectedLine = {{mercator::FromLatLon(47.0, 8.0), geometry::kInvalidAltitude},
+                                           {mercator::FromLatLon(47.3, 8.3), geometry::kInvalidAltitude}};
+  TEST_EQUAL(geometry.m_lines, std::vector<kml::TrackGeometry>{expectedLine}, ());
+  kml::MultiGeometry::TimeT const expectedTimes = {base::StringToTimestamp("2026-05-31T12:34:56Z"),
+                                                   base::StringToTimestamp("2026-05-31T12:35:11Z")};
+  TEST_EQUAL(geometry.m_timestamps, std::vector<kml::MultiGeometry::TimeT>{expectedTimes}, ());
+
+  auto const & mismatch = data.m_tracksData[1].m_geometry;
+  TEST_EQUAL(mismatch.m_lines[0].size(), 4, ());
+  TEST(!mismatch.HasTimestamps(), ());
+
+  auto const & multi = data.m_tracksData[2].m_geometry;
+  TEST_EQUAL(multi.m_lines.size(), 1, ());
+  TEST_EQUAL(multi.m_lines[0].size(), 2, ());
+  kml::MultiGeometry::TimeT const expectedMultiTimes = {base::StringToTimestamp("2026-05-31T12:41:00Z"),
+                                                        base::StringToTimestamp("2026-05-31T12:41:10Z")};
+  TEST_EQUAL(multi.m_timestamps, std::vector<kml::MultiGeometry::TimeT>{expectedMultiTimes}, ());
+}
+
 UNIT_TEST(GeoJson_Parse_Timestamps_MultiLine)
 {
   std::string_view constexpr input = R"({
@@ -1115,8 +1265,7 @@ UNIT_TEST(GeoJson_Parse_Timestamps_MultiLine)
   TEST_EQUAL(data.m_tracksData.size(), 1, ());
   auto const & geom = data.m_tracksData[0].m_geometry;
   TEST_EQUAL(geom.m_lines.size(), 2, ());
-  TEST(geom.HasTimestampsFor(0), ());
-  TEST(geom.HasTimestampsFor(1), ());
+  TEST_EQUAL(geom.m_timestamps.size(), 2, ());
   TEST_EQUAL(geom.m_timestamps[0].size(), 2, ());
   TEST_EQUAL(geom.m_timestamps[1].size(), 3, ());
   TEST_EQUAL(geom.m_timestamps[0][0], base::StringToTimestamp("2026-05-31T12:34:56Z"), ());
@@ -1316,56 +1465,10 @@ UNIT_TEST(GeoJson_Parse_Timestamps_MultiLine_SkipsEmptySegments)
   TEST_EQUAL(data.m_tracksData.size(), 1, ());
   auto const & geom = data.m_tracksData[0].m_geometry;
   TEST_EQUAL(geom.m_lines.size(), 1, ());  // empty segment skipped
-  TEST(geom.HasTimestampsFor(0), ());
+  TEST_EQUAL(geom.m_timestamps.size(), 1, ());
   TEST_EQUAL(geom.m_timestamps[0].size(), 2, ());
   TEST_EQUAL(geom.m_timestamps[0][0], base::StringToTimestamp("2026-05-31T12:40:00Z"), ());
   TEST_EQUAL(geom.m_timestamps[0][1], base::StringToTimestamp("2026-05-31T12:40:05Z"), ());
-}
-
-UNIT_TEST(GeoJson_Writer_Timestamps_InvalidTimestamp)
-{
-  // INVALID_TIME_STAMP entries must be emitted as JSON null, not "INVALID_TIME_STAMP".
-  // The "time" property must be skipped when the first timestamp is invalid.
-  kml::FileData fileData;
-  kml::TrackData track;
-  track.m_layers = {{5.0, {kml::PredefinedColor::Red, 0}}};
-  track.m_geometry.AddLine({{mercator::FromLatLon(47.0, 8.0), geometry::kInvalidAltitude},
-                            {mercator::FromLatLon(47.1, 8.1), geometry::kInvalidAltitude},
-                            {mercator::FromLatLon(47.2, 8.2), geometry::kInvalidAltitude}});
-  track.m_geometry.AddTimestamps(
-      {base::INVALID_TIME_STAMP, base::StringToTimestamp("2026-05-31T12:35:01Z"), base::INVALID_TIME_STAMP});
-  fileData.m_tracksData.emplace_back(std::move(track));
-
-  auto const json = SaveToGeoJsonString(fileData, true);
-  TEST(json.find("INVALID_TIME_STAMP") == std::string::npos, ());
-  TEST(json.find("null") != std::string::npos, ());
-  // "time" property must not appear since first timestamp is invalid.
-  TEST(json.find("\"time\"") == std::string::npos, ());
-  // The valid middle timestamp must still appear in coordTimes.
-  TEST(json.find("2026-05-31T12:35:01Z") != std::string::npos, ());
-}
-
-UNIT_TEST(GeoJson_Writer_Timestamps_MultiLine_InvalidTimestamp)
-{
-  // Multiline: first valid timestamp is on line 1, not line 0.
-  // "time" must be set to line 1's first valid timestamp via find_if.
-  kml::FileData fileData;
-  kml::TrackData track;
-  track.m_layers = {{5.0, {kml::PredefinedColor::Red, 0}}};
-  track.m_geometry.AddLine({{mercator::FromLatLon(47.0, 8.0), geometry::kInvalidAltitude},
-                            {mercator::FromLatLon(47.1, 8.1), geometry::kInvalidAltitude}});
-  track.m_geometry.AddTimestamps({base::INVALID_TIME_STAMP, base::INVALID_TIME_STAMP});
-  track.m_geometry.AddLine({{mercator::FromLatLon(47.2, 8.2), geometry::kInvalidAltitude},
-                            {mercator::FromLatLon(47.3, 8.3), geometry::kInvalidAltitude}});
-  track.m_geometry.AddTimestamps(
-      {base::StringToTimestamp("2026-05-31T13:00:00Z"), base::StringToTimestamp("2026-05-31T13:00:05Z")});
-  fileData.m_tracksData.emplace_back(std::move(track));
-
-  auto const json = SaveToGeoJsonString(fileData, true);
-  TEST(json.find("INVALID_TIME_STAMP") == std::string::npos, ());
-  // "time" comes from line 1's first valid timestamp.
-  TEST(json.find("\"time\"") != std::string::npos, ());
-  TEST(json.find("2026-05-31T13:00:00Z") != std::string::npos, ());
 }
 
 UNIT_TEST(GeoJson_RoundTrip_Timestamps_MultiLine)
@@ -1429,7 +1532,8 @@ UNIT_TEST(GeoJson_Parse_Timestamps_NonMonotonic)
   ]
 })";
 
-  kml::FileData const data = LoadGeojsonFromString(input);
+  auto data = LoadGeojsonFromString(input);
+  kml::NormalizeImportedTracks(data);
   TEST_EQUAL(data.m_tracksData.size(), 1, ());
   TEST_EQUAL(data.m_tracksData[0].m_geometry.m_lines[0].size(), 3, ());  // geometry kept
   TEST(!data.m_tracksData[0].m_geometry.HasTimestamps(), ());            // timestamps dropped
@@ -1455,16 +1559,15 @@ UNIT_TEST(GeoJson_Parse_Timestamps_InvalidEntry)
   ]
 })";
 
-  kml::FileData const data = LoadGeojsonFromString(input);
+  auto data = LoadGeojsonFromString(input);
+  kml::NormalizeImportedTracks(data);
   TEST_EQUAL(data.m_tracksData.size(), 1, ());
   TEST_EQUAL(data.m_tracksData[0].m_geometry.m_lines[0].size(), 3, ());
   TEST(!data.m_tracksData[0].m_geometry.HasTimestamps(), ());
 }
 
-UNIT_TEST(GeoJson_Parse_Timestamps_MultiLine_PartialSanitized)
+UNIT_TEST(GeoJson_RoundTrip_Timestamps_KeepsCompleteSection)
 {
-  // One line has valid sorted timestamps, the other is non-monotonic: only the bad line's
-  // timestamps are dropped, leaving a track with timestamps on some lines only.
   std::string_view constexpr input = R"({
   "type": "FeatureCollection",
   "features": [
@@ -1472,8 +1575,8 @@ UNIT_TEST(GeoJson_Parse_Timestamps_MultiLine_PartialSanitized)
       "type": "Feature",
       "properties": {
         "coordTimes": [
-          ["2026-05-31T12:00:00Z", "2026-05-31T12:00:05Z"],
-          ["2026-05-31T12:10:10Z", "2026-05-31T12:10:00Z"]
+          ["2026-05-31T12:00:05Z", "2026-05-31T12:00:00Z"],
+          ["2026-05-31T12:10:00Z", "2026-05-31T12:10:10Z"]
         ]
       },
       "geometry": {
@@ -1487,32 +1590,122 @@ UNIT_TEST(GeoJson_Parse_Timestamps_MultiLine_PartialSanitized)
   ]
 })";
 
-  kml::FileData const data = LoadGeojsonFromString(input);
+  auto data = LoadGeojsonFromString(input);
+  kml::NormalizeImportedTracks(data);
   TEST_EQUAL(data.m_tracksData.size(), 1, ());
   auto const & geom = data.m_tracksData[0].m_geometry;
   TEST_EQUAL(geom.m_lines.size(), 2, ());
-  TEST(geom.HasTimestampsFor(0), ());   // first line kept
-  TEST(!geom.HasTimestampsFor(1), ());  // second line (non-monotonic) dropped
-  TEST_EQUAL(geom.m_timestamps[0].size(), 2, ());
+  TEST(geom.m_timestamps.front().empty(), ());
+  TEST_EQUAL(geom.m_timestamps.back(),
+             (kml::MultiGeometry::TimeT{base::StringToTimestamp("2026-05-31T12:10:00Z"),
+                                        base::StringToTimestamp("2026-05-31T12:10:10Z")}),
+             ());
+  auto const exported = SaveToGeoJsonString(data, true);
+  TEST(exported.contains("\"time\":\"2026-05-31T12:10:00Z\""), (exported));
+  auto const reloaded = LoadGeojsonFromString(exported);
+  TEST_EQUAL(reloaded.m_tracksData.front().m_geometry, geom, ());
 }
 
-UNIT_TEST(GeoJson_Writer_Elevation_AllDefault)
+UNIT_TEST(GeoJson_Writer_Elevation_AllZero)
 {
-  // A track whose points all carry the default sea-level altitude (0) has no real elevation,
-  // so the writer must NOT emit a Z coordinate (otherwise every flat track would be bloated
-  // with z=0). Proven by round-trip: a 2D export re-imports as kInvalidAltitude.
   kml::FileData fileData;
-  kml::TrackData track;
+  auto & track = fileData.m_tracksData.emplace_back();
   track.m_layers = {{5.0, {kml::PredefinedColor::Red, 0}}};
-  track.m_geometry.AddLine({{mercator::FromLatLon(47.0, 8.0), geometry::kDefaultAltitudeMeters},
-                            {mercator::FromLatLon(47.1, 8.1), geometry::kDefaultAltitudeMeters}});
+  track.m_geometry.AddLine({{mercator::FromLatLon(47.0, 8.0), 0}, {mercator::FromLatLon(47.1, 8.1), 0}});
   track.m_geometry.AddTimestamps({});
-  fileData.m_tracksData.emplace_back(std::move(track));
 
   kml::FileData const parsed = LoadGeojsonFromString(SaveToGeoJsonString(fileData, true));
   TEST_EQUAL(parsed.m_tracksData.size(), 1, ());
-  for (auto const & pt : parsed.m_tracksData[0].m_geometry.m_lines[0])
-    TEST_EQUAL(pt.GetAltitude(), geometry::kInvalidAltitude, ());
+  TEST_EQUAL(parsed.m_tracksData.front().m_geometry, track.m_geometry, ());
+}
+
+// Exports a single bookmark and returns the value of its "name" property, or nullopt if the
+// property is absent. Parses the result instead of scraping the raw Json so that escaped string
+// content is compared correctly.
+std::optional<std::string> ExportedName(kml::BookmarkData bookmark)
+{
+  bookmark.m_point = mercator::FromLatLon(52.48982, 13.39712);
+  kml::FileData fileData;
+  fileData.m_bookmarksData.push_back(std::move(bookmark));
+
+  auto const json = SaveToGeoJsonString(fileData, true /* minimize */);
+  kml::geojson::GeoJsonData exported;
+  auto const error = glz::read_json(exported, json);
+  TEST(!error, (glz::format_error(error, json)));
+  TEST_EQUAL(exported.features.size(), 1, (json));
+
+  auto const & properties = exported.features.front().properties;
+  if (!properties)
+    return std::nullopt;
+  auto const name = properties->find("name");
+  if (name == properties->end())
+    return std::nullopt;
+  TEST(name->second.is_string(), (json));
+  return name->second.get_string();
+}
+
+UNIT_TEST(GeoJson_Writer_CustomName)
+{
+  // A name typed by the user lives in m_customName, while m_name keeps the auto-generated one
+  // (for a bookmark saved at the current position it is the creation date). Exporting m_name
+  // only would replace the user's name with that date, see issue #13237.
+  kml::BookmarkData bookmark;
+  bookmark.m_name[kml::kDefaultLangCode] = "28 July 2026 at 20:14";
+  bookmark.m_customName[kml::kDefaultLangCode] = "Скважина 12";
+  TEST_EQUAL(ExportedName(bookmark), "Скважина 12", ());
+
+  // Multiple custom translations still win when none uses default/int_name/en.
+  auto const kDeLang = StringUtf8Multilang::GetLangIndex("de");
+  auto const kRuLang = StringUtf8Multilang::GetLangIndex("ru");
+  kml::BookmarkData localizedCustom;
+  localizedCustom.m_name[kml::kDefaultLangCode] = "Original name";
+  localizedCustom.m_customName[kRuLang] = "Любимое место";
+  localizedCustom.m_customName[kDeLang] = "Lieblingsort";
+  TEST_EQUAL(ExportedName(localizedCustom), "Lieblingsort", ());
+
+  // Json-special characters survive the round trip unchanged.
+  kml::BookmarkData escaped;
+  escaped.m_customName[kml::kDefaultLangCode] = "The \"quoted\" \\\\ place";
+  TEST_EQUAL(ExportedName(escaped), "The \"quoted\" \\\\ place", ());
+}
+
+UNIT_TEST(GeoJson_Writer_NameWithoutDefaultLanguage)
+{
+  auto const kEnLang = StringUtf8Multilang::kEnglishCode;
+  auto const kRuLang = StringUtf8Multilang::GetLangIndex("ru");
+
+  // A POI tagged with name:ru/name:en only (no plain name) has no default-language entry.
+  kml::BookmarkData bookmark;
+  bookmark.m_name[kRuLang] = "Эрмитаж";
+  bookmark.m_name[kEnLang] = "Hermitage";
+  TEST_EQUAL(ExportedName(bookmark), "Hermitage", ());
+
+  // The only available name is exported regardless of its language.
+  kml::BookmarkData single;
+  single.m_name[kRuLang] = "Эрмитаж";
+  TEST_EQUAL(ExportedName(single), "Эрмитаж", ());
+
+  // With several non-preferred translations, use the lowest stable language code instead of
+  // dropping the name. "de" has a lower StringUtf8Multilang code than "ru".
+  auto const kDeLang = StringUtf8Multilang::GetLangIndex("de");
+  kml::BookmarkData multiple;
+  multiple.m_name[kRuLang] = "Эрмитаж";
+  multiple.m_name[kDeLang] = "Eremitage";
+  TEST_EQUAL(ExportedName(multiple), "Eremitage", ());
+}
+
+UNIT_TEST(GeoJson_Writer_NameFallbacks)
+{
+  classificator::Load();
+
+  // Nameless bookmarks are exported with their localized type, as KML and GPX do. In tests
+  // platform::GetLocalizedTypeName() is the identity, so the readable type name is written as is.
+  kml::BookmarkData typed;
+  typed.m_featureTypes = {classif().GetTypeByPath({"historic", "castle"})};
+  TEST_EQUAL(ExportedName(typed), "historic-castle", ());
+
+  // Nothing to export at all: the property is omitted instead of being empty.
+  TEST(!ExportedName({}), ());
 }
 
 }  // namespace geojson_tests

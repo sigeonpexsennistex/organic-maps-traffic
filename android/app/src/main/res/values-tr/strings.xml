@@ -15,7 +15,7 @@
     <string name="downloading">İndiriliyor…</string>
     <!-- Choose measurement on first launch alert - choose metric system button -->
     <string name="kilometres">Kilometre</string>
-    <!-- Choose measurement on first launch alert - choose imperial system button -->
+    <!-- Imperial measurement option: 1 mile = 1609.344 m; Swedish/Norwegian "mil" = 10 km -->
     <string name="miles">Mil</string>
     <!-- Update maps later button text -->
     <string name="later">Sonra</string>
@@ -120,7 +120,7 @@
     <string name="category_hotel">Otel</string>
     <!-- Search category sight seeings and touristic attractions; any changes should be duplicated in categories.txt @category_tourism! -->
     <string name="category_tourism">Görülecek yerler</string>
-    <!-- Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! -->
+    <!-- Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! Also a bookmarks list group header when sorting by type. -->
     <string name="category_entertainment">Eğlence</string>
     <!-- Search category for ATMs; any changes should be duplicated in categories.txt @category_atm! -->
     <string name="category_atm">Bankamatik</string>
@@ -142,7 +142,7 @@
     <string name="category_police">Polis</string>
     <!-- Search category for recycling; any changes should be duplicated in categories.txt @category_recycling! -->
     <string name="category_recycling">Geri dönüşüm</string>
-    <!-- Search category for water; any changes should be duplicated in categories.txt @category_water! also used to sort bookmarks by type -->
+    <!-- Search category for water; any changes should be duplicated in categories.txt @category_water! Also a bookmarks list group header when sorting by type. -->
     <string name="category_water">Su</string>
     <!-- Search category for RV facilities; any changes should be duplicated in categories.txt @category_rv! -->
     <string name="category_rv">Karavan tesisleri</string>
@@ -171,16 +171,12 @@
     <string name="cant_change_this_setting">Üzgünüz, Harita Depolama ayarları şu anda devre dışı.</string>
     <!-- Alert message that downloading is in progress. -->
     <string name="downloading_is_active">Harita indirme işlemi şu anda sürüyor.</string>
-    <!-- Share my position using SMS, %1$@ contains om:// and %2$@ https://omaps.app link WITHOUT NAME. @NOTE non-ascii symbols in the link will result in max 70 characters SMS instead of 140. -->
-    <string name="my_position_share_sms">Hey, Organic Maps’te geçerli konumumu incele! %1$s veya %2$s Çevrimdışı haritalar sende yok mu? Buradan indir: https://omaps.app/get</string>
-    <!-- Subject for emailed bookmark -->
-    <string name="bookmark_share_email_subject">Hey, Organic Maps\'teki imimi incele!</string>
-    <!-- Subject for emailed position -->
-    <string name="my_position_share_email_subject">Hey, Organic Maps’te geçerli konumumu incele!</string>
-    <!-- Share my position using EMail, %1$@ is om:// and %2$@ is https://omaps.app link WITHOUT NAME -->
-    <string name="my_position_share_email">Merhaba,\n\nŞu anda bulunduğum yer: %1$s. Yeri haritada görmek için %2$s veya %3$s bağlantısına tıkla.\n\nTeşekkürler.</string>
     <!-- Share button text which opens menu with more buttons, like Message, EMail, Facebook etc. -->
     <string name="share">Paylaş</string>
+    <!-- Email subject when sharing a place. %1$@ is the place name or address. -->
+    <string name="share_place_subject">%1$s Organic Maps\'te</string>
+    <!-- Email subject when sharing a place that has no name or address. -->
+    <string name="share_place_subject_default">Organic Maps\'te bir yer</string>
     <!-- Share by email button text, also used in editor and About. -->
     <string name="email">E-posta</string>
     <!-- Text for message when used successfully copied something -->
@@ -193,6 +189,10 @@
     <string name="osm_log_out_confirmation">OpenStreetMap hesabınızdan çıkış yapmak istediğinizden emin misiniz?</string>
     <!-- Title for tracks category in bookmarks manager -->
     <string name="tracks_title">İzler</string>
+    <!-- Title for the section of imported polygon areas (zones or regions) in a bookmark list -->
+    <string name="areas_title">Alanlar</string>
+    <!-- Placeholder for an imported polygon area without a name. -->
+    <string name="unnamed_area">Adsız</string>
     <!-- Length of track in cell that describes route -->
     <string name="length">Uzunluk</string>
     <string name="share_my_location">Konumumu Paylaş</string>
@@ -312,38 +312,6 @@
     <string name="enable_location_services">Lütfen konum hizmetlerini etkinleştirin</string>
     <string name="save">Kaydet</string>
     <string name="create">oluştur</string>
-    <!-- red color -->
-    <string name="red">Kırmızı</string>
-    <!-- yellow color -->
-    <string name="yellow">Sarı</string>
-    <!-- blue color -->
-    <string name="blue">Mavi</string>
-    <!-- green color -->
-    <string name="green">Yeşil</string>
-    <!-- purple color -->
-    <string name="purple">Mor</string>
-    <!-- orange color -->
-    <string name="orange">Turuncu</string>
-    <!-- brown color -->
-    <string name="brown">Kahverengi</string>
-    <!-- pink color -->
-    <string name="pink">Pembe</string>
-    <!-- deep purple color -->
-    <string name="deep_purple">Koyu Mor</string>
-    <!-- light blue color -->
-    <string name="light_blue">Açık Mavi</string>
-    <!-- cyan color -->
-    <string name="cyan">Cam Göbeği</string>
-    <!-- teal color -->
-    <string name="teal">Deniz Mavisi</string>
-    <!-- lime color -->
-    <string name="lime">Çim Rengi</string>
-    <!-- deep orange color -->
-    <string name="deep_orange">Koyu Turuncu</string>
-    <!-- gray color -->
-    <string name="gray">Gri</string>
-    <!-- blue gray color -->
-    <string name="blue_gray">Mavi Gri</string>
     <!-- Settings «Map» category: «Appearance» title -->
     <string name="pref_appearance_title">Görünüm</string>
     <!-- Settings "Appearance" category: "Light" title, should be consistent with the pref_appearance_title translation. -->
@@ -379,6 +347,10 @@
     <!-- The message when user did not find anything in the search. -->
     <string name="search_not_found_query">Arama yapmak istediğiniz bölgenin haritasını indirin veya yakındaki bir yerleşim yeri adını eklemeyi deneyin.</string>
     <string name="search_history_title">Arama Geçmişi</string>
+    <!-- Tracks are recorded or imported GPS paths. -->
+    <string name="bookmarks_backup_title">Yer imleri ve izler yedeği</string>
+    <!-- Tracks are recorded or imported GPS paths. -->
+    <string name="bookmarks_backup_description">Bu cihazda yedekleme etkinse ve yer imleri ile izler yedeğin boyut sınırını aşmıyorsa, bunlar Android sistem yedeklerine dahil edilebilir.</string>
     <string name="search_history_text">Son aramalarınızı görüntüleyin.</string>
     <string name="clear_search">Arama Geçmişini Temizle</string>
     <!-- Place Page link to Wikipedia article (if map object has it). -->
@@ -413,20 +385,15 @@
     <string name="editor_example_values">Örnek Değerler</string>
     <string name="editor_correct_mistake">Hatayı düzelt</string>
     <string name="editor_add_select_location">Konum Seç</string>
-    <string name="editor_report_problem_desription_1">OpenStreetMap topluluğunun hatayı düzeltmesi için lütfen sorunu ayrıntılı açıklayın.</string>
-    <string name="editor_report_problem_desription_2">Veya bunu https://www.openstreetmap.org/ adresinden kendiniz yapın</string>
     <string name="editor_report_problem_send_button">Gönder</string>
-    <string name="editor_report_problem_title">Sorun</string>
-    <string name="editor_report_problem_no_place_title">Yer yok</string>
-    <string name="editor_report_problem_under_construction_title">Bakım için kapalı</string>
-    <string name="editor_report_problem_duplicate_place_title">Kopyalanmış yer</string>
     <string name="autodownload">Haritaları kendiliğinden indir</string>
     <!-- Place Page opening hours text -->
     <string name="daily">Her gün</string>
     <string name="twentyfour_seven">7/24</string>
     <string name="day_off_today">Bugün kapalı</string>
     <string name="day_off">Kapalı</string>
-    <string name="today">Bugün</string>
+    <string name="midnight">Gece yarısı</string>
+    <string name="noon">Öğle</string>
     <string name="opens_in">%s sonra açılıyor</string>
     <string name="closes_in">%s sonra kapanıyor</string>
     <string name="closed">Kapalı</string>
@@ -458,8 +425,6 @@
     <string name="select_cuisine">Mutfak Seç</string>
     <!-- login text field -->
     <string name="email_or_username">E-posta veya kullanıcı adı</string>
-    <string name="editor_add_phone">Telefon Ekle</string>
-    <string name="level">Kat</string>
     <!-- Building level -->
     <string name="level_value_generic">Kat sayısı: %s</string>
     <string name="downloader_delete_map_dialog">Harita ile birlikte tüm harita değişiklikleri de silinecektir.</string>
@@ -469,7 +434,6 @@
     <string name="downloader_no_space_title">Yeterli alan yok</string>
     <!-- Message shown when there is not enough space to download maps -->
     <string name="downloader_no_space_message">Lütfen gereksiz verileri silin</string>
-    <string name="editor_login_error_dialog">Giriş hatası.</string>
     <string name="editor_profile_changes">Doğrulanan Düzenleme</string>
     <string name="editor_focus_map_on_location">Çarpı imini mekân veya işletmenin konumuna yerleştirmek için haritayı sürükleyin.</string>
     <string name="editor_edit_place_title">Düzenleme</string>
@@ -478,8 +442,6 @@
     <!-- The second part of the editor_edit_place_name_hint to explain that name should be entered in a local language, see https://wiki.openstreetmap.org/wiki/Key:name -->
     <string name="editor_default_language_hint">Yerel dilde yazıldığı gibi</string>
     <string name="editor_edit_place_category_title">Kategori</string>
-    <string name="detailed_problem_description">Sorunun ayrıntılı açıklaması</string>
-    <string name="editor_report_problem_other_title">Farklı bir sorun</string>
     <string name="placepage_add_business_button">Kuruluş ekle</string>
     <string name="message_invalid_feature_position">Buraya bir nesne konumlandırılamıyor</string>
     <!-- Text in About and OSM Login screens. First %@ is replaced by a local, human readable date. -->
@@ -516,13 +478,18 @@
     <string name="current_location_unknown_error_title">Geçerli konum bilinmiyor.</string>
     <!-- abbreviation for kilometers per hour -->
     <string name="kilometers_per_hour">km/sa</string>
+    <!-- Short label for miles per hour (1 mile = 1609.344 m), placed after a number; e.g. mph or mi/h -->
     <string name="miles_per_hour">saatte mil</string>
+    <!-- Short label for hours (time unit), placed after a number -->
     <string name="hour">sa</string>
+    <!-- Short label for minutes (time unit), placed after a number -->
     <string name="minute">dk</string>
+    <!-- Short label for days (time unit), placed after a number -->
     <string name="day">g</string>
+    <!-- Short label for seconds (time unit), placed after a number -->
     <string name="second">sn</string>
     <string name="placepage_more_button">Diğer</string>
-    <!-- A disable button text in the explanation dialog that opens hotel details page on Kayak website. -->
+    <!-- Toolbar title of the Edit Bookmark screen. -->
     <string name="placepage_edit_bookmark_button">Yer İmini Düzenle</string>
     <string name="placepage_personal_notes_hint">Kişisel notlar (metin veya html)</string>
     <string name="editor_comment_hint">Yorum…</string>
@@ -551,7 +518,7 @@
     <string name="editor_share_to_all_dialog_message_1">Herhangi bir kişisel bilgi girmediğinizden emin olun.</string>
     <string name="editor_share_to_all_dialog_message_2">OpenStreetMap editörleri değişikliklerinizi denetleyecek ve bir soruları olursa sizinle iletişime geçecek.</string>
     <string name="navigation_stop_button">Dur</string>
-    <!-- Shown as toast when starting the recent track recording -->
+    <!-- Shown while a track is being recorded: the start toast, the notification title and the home screen widget status. -->
     <string name="track_recording">İz kaydediliyor</string>
     <!-- For the first routing -->
     <string name="accept">Kabul Et</string>
@@ -566,11 +533,7 @@
     <string name="mobile_data_description">Harita güncelleme bildirimleri ve yapılan düzenlemelerin yüklenmesi için mobil internet gereklidir.</string>
     <string name="mobile_data_option_never">Asla Kullanma</string>
     <string name="mobile_data_option_ask">Her Zaman Sor</string>
-    <string name="traffic_update_maps_text">Trafik verilerini görüntülemek için haritaların güncellenmesi gerekiyor.</string>
     <string name="big_font">Haritadaki yazı tipi boyutunu artır</string>
-    <string name="traffic_update_app">Lütfen Organic Maps\'i güncelleyin</string>
-    <!-- "traffic" as in "road congestion" -->
-    <string name="traffic_data_unavailable">Trafik verileri kullanılamıyor</string>
     <string name="enable_logging">Günlüğü etkinleştir</string>
     <!-- Settings: "Send general feedback" button -->
     <string name="feedback_general">Genel Geri Bildirim</string>
@@ -579,12 +542,12 @@
     <string name="prefs_languages_information_off_link">Daha fazla bilgi için lütfen bu kılavuzu inceleyin.</string>
     <string name="transliteration_title">Latin alfabesine çevir</string>
     <string name="learn_more">Daha fazla bilgi edinin</string>
-    <string name="planning_route_manage_route">Rotayı yönet</string>
-    <string name="button_plan">Plan</string>
     <string name="placepage_remove_stop">Durağı Kaldır</string>
+    <!-- Keep it short: route planner button below the destination, PlacePage button, search field hint and full-screen map point picker title shown while choosing another destination. The picked place becomes the new destination, the previous one becomes a stop. -->
+    <string name="route_add_destination">Hedef ekle</string>
+    <!-- Keep it short: PlacePage button, search field hint and full-screen map point picker title shown while choosing a new intermediate stop of a route. -->
     <string name="placepage_add_stop">Ara nokta ekle</string>
     <string name="drag_to_reorder">Sırayı değiştir</string>
-    <string name="saved">Kaydedildi</string>
     <!-- Alert to ask user relogin to OpenStreetMap with OAuth2 flow after OAuth1 authentication is deprecated. -->
     <string name="alert_reauth_message">Tüm harita düzenlemelerinizi kendiliğinden yüklemek için lütfen OpenStreetMap\'e giriş yapın. Daha çok bilgi <a href="https://github.com/organicmaps/organicmaps/issues/6144">buradadır</a>.</string>
     <string name="dialog_error_storage_title">Depolama alanı erişim sorunu</string>
@@ -612,6 +575,7 @@
     <string name="bookmarks_error_title_list_name_already_taken">Bu ad zaten alınmış</string>
     <string name="bookmarks_error_message_list_name_already_taken">Lütfen başka ad seçin</string>
     <string name="please_wait">Lütfen bekleyin…</string>
+    <!-- Placeholder for phone input in editor UI -->
     <string name="phone_number">Telefon numarası</string>
     <string name="profile">OpenStreetMap profili</string>
     <plurals name="bookmarks_detect_message">
@@ -620,6 +584,10 @@
         <item quantity="other">%d dosya bulundu. Dönüştürmeden sonra onları görebilirsiniz.</item>
     </plurals>
     <string name="restore">Geri al</string>
+    <!-- Number of imported polygon areas (zones or regions) saved in a bookmark list, not their surface size. -->
+    <plurals name="areas">
+        <item quantity="other">%d alan</item>
+    </plurals>
     <plurals name="tracks">
         <item quantity="one">%d iz</item>
         <item quantity="other">%d iz</item>
@@ -635,6 +603,7 @@
     <string name="button_layer_cycling">Bisiklet</string>
     <!-- Map layers menu: toggle button for the satellite imagery layer -->
     <string name="button_layer_satellite">Uydu</string>
+    <!-- Subway map layer button; also the spoken name of the subway (metro, underground) transport type, read by screen readers before a line number on transit line badges. -->
     <string name="button_layer_subway">Metro</string>
     <string name="layers_title">Harita Stilleri ve Katmanlar</string>
     <string name="bookmarks_empty_list_title">Bu liste boş</string>
@@ -669,21 +638,35 @@
     <!-- Settings/Bookmark Text Placement -->
     <string name="bookmarks_text_placement_title">Haritadaki yer imi adları</string>
     <string name="bookmarks_text_placement_description">Eğer çok yer imi varsa, adlarını haritada göstermek uygulamayı yavaşlatabilir.</string>
-    <string name="show_to_the_right">Sağa doğru göster</string>
+    <string name="show_to_the_right">Sağda göster</string>
     <string name="show_at_the_bottom">Altta göster</string>
     <string name="enable_logging_warning_message">Bu seçenek tanılama amacıyla günlüğe kaydetmeyi açar. Ekibimizin uygulamayla ilgili sorunları gidermesine yardımcı olabilir. Sorununuzla ilgili ayrıntılı günlükleri kaydetmek ve bize göndermek için bu seçeneği geçici olarak etkinleştirin.</string>
+    <!-- Driving profile in routing options settings. -->
+    <string name="routing_options_driving">Araba</string>
+    <!-- Cycling profile in routing options settings. -->
+    <string name="routing_options_cycling">Bisiklet</string>
+    <!-- Walking profile in routing options settings; also the label of a walking leg in transit route details. -->
+    <string name="routing_options_walking">Yürüyüş</string>
+    <!-- Section heading for routing settings shared by every routing mode. -->
+    <string name="routing_options_all_modes">Tüm ulaşım türleri</string>
     <string name="driving_options_title">Yönlendirme seçenekleri</string>
+    <!-- Routing setting that automatically reorders intermediate stops -->
+    <string name="route_optimization">Rota optimizasyonu</string>
+    <!-- Explains that route optimization automatically reorders intermediate stops -->
+    <string name="route_optimization_description">Daha verimli bir rota oluşturmak için ara noktaları otomatik olarak yeniden sıralar.</string>
     <!-- Recommended length for CarPlay and Android Auto is around 25-27 characters -->
     <string name="avoid_tolls">Ücretli yollardan kaçın</string>
     <!-- Recommended length for CarPlay and Android Auto is around 25-27 characters -->
     <string name="avoid_unpaved">Asfaltsız yollardan kaçın</string>
     <!-- Recommended length for CarPlay and Android Auto is around 25-27 characters -->
     <string name="avoid_ferry">Vapurdan kaçın</string>
+    <!-- Walking routing option to avoid paths mapped as difficult, expert, or hard to see. -->
+    <string name="avoid_difficult_trails">Zorlu patikalardan kaçın</string>
+    <!-- Routing option to avoid stairs on walking and cycling routes -->
+    <string name="avoid_steps">Merdivenlerden kaçın</string>
     <string name="avoid_motorways">Otobandan kaçın</string>
     <string name="unable_to_calc_alert_title">Rota hesaplanamıyor</string>
     <string name="unable_to_calc_alert_subtitle">Rota bulunamadı. Bunun nedeni, belirlediğiniz seçenekler ya da eksik OpenStreetMap verisi olabilir. Lütfen rota seçeneklerinizi değiştirin ve yeniden deneyin.</string>
-    <string name="define_to_avoid_btn">Kaçınılması gereken yolları tanımlayın</string>
-    <string name="change_driving_options_btn">Sürüş seçenekleri etkinleştirildi</string>
     <string name="toll_road">Paralı yol</string>
     <string name="unpaved_road">Asfaltsız yol</string>
     <string name="ferry_crossing">Vapur geçişi</string>
@@ -727,6 +710,10 @@
     <string name="moreyear_ago_sorttype">Bir yıldan daha önce</string>
     <string name="near_me_sorttype">Bana yakınlarda</string>
     <string name="others_sorttype">Diğerleri</string>
+    <!-- Shown when Android refuses to start navigation; the route remains available for retry -->
+    <string name="navigation_start_error">Navigasyon başlatılamadı. Lütfen tekrar deneyin.</string>
+    <!-- Failed planning route message in navigation view -->
+    <string name="routing_planning_error">Rota Planlaması Başarısız</string>
     <!-- Place Page opening hours text -->
     <string name="closed_now">Şu anda kapalı</string>
     <string name="opens_tomorrow_at">Açılış yarın %s</string>
@@ -753,17 +740,21 @@
     <string name="medicine">İlaç</string>
     <string name="search_in_the_list">Listede ara</string>
     <string name="religious_places">Dini yerler</string>
+    <!-- Button that starts multi-selection in a bookmark list. -->
+    <string name="select">Seç</string>
+    <!-- Action that selects every bookmark and track in a bookmark list. -->
+    <string name="select_all">Tümünü seç</string>
+    <!-- Action that clears the multi-selection in a bookmark list. -->
+    <string name="deselect_all">Seçimi kaldır</string>
     <string name="select_list">Liste seç</string>
-    <string name="button_layer_isolines">İzohipsler</string>
-    <string name="isolines_activation_error_dialog">Arazi katmanını etkinleştirmek ve kullanmak için lütfen haritayı güncelleyin veya indirin</string>
-    <string name="isolines_location_error_dialog">İzohipsler henüz bu bölgede kullanılamaz</string>
+    <!-- Layers menu: label of the 3D terrain layer button -->
+    <string name="button_layer_terrain">3B Arazi</string>
+    <string name="isolines_location_error_dialog">İzohipsleri görmek için bu bölgeyi güncelleyin</string>
     <string name="elevation_profile_ascent">Tırmanış</string>
     <string name="elevation_profile_descent">İniş</string>
     <string name="elevation_profile_min_elevation">Min. yükselti</string>
     <string name="elevation_profile_max_elevation">Maks. yükselti</string>
     <string name="elevation_profile_difficulty">Zorluk</string>
-    <string name="elevation_profile_distance">Mesafe:</string>
-    <string name="elevation_profile_time">Süre:</string>
     <string name="isolines_toast_zooms_1_10">İzohipsleri görmek için haritayı büyütün</string>
     <string name="downloader_loading_ios">İndiriliyor</string>
     <string name="download_map_title">Dünya genel görünüm haritasını indir</string>
@@ -847,15 +838,14 @@
     <string name="pref_tts_no_system_tts">Konuşma Sentezi ayarları bulunamadı, aygıtınızın bunu desteklediğine emin misiniz?</string>
     <string name="drive_through">Arabaya servis</string>
     <string name="clear_the_search">Aramayı temizleyin</string>
+    <!-- Accessibility text for the zoom-in button on the map and visible title for the CarPlay dashboard button. Keep it short. -->
     <string name="zoom_in">Yakınlaştır</string>
-    <!-- Accessibility text for the zoom-out button on the map -->
+    <!-- Accessibility text for the zoom-out button on the map and visible title for the CarPlay dashboard button. Keep it short. -->
     <string name="zoom_out">Uzaklaştır</string>
     <!-- Restaurant or other food place's menu URL field in the Editor -->
     <string name="website_menu">Menü Bağlantısı</string>
     <!-- Button in the Place Page which opens a restaurant or other food place's menu in a browser -->
     <string name="view_menu">Menüyü Görüntüle</string>
-    <!-- Title for the "Open in Another App" button on the PlacePage. -->
-    <string name="open_in_app">Başka Uygulamada Aç</string>
     <!-- To indicate if the place proposed self service… -->
     <string name="self_service">Self servis</string>
     <string name="select_option">Seçeneği seçin</string>
@@ -863,39 +853,61 @@
     <string name="outdoor_seating">Açık oturma alanı</string>
     <!-- Disclaimer summary shown when Power Saving Mode is enabled -->
     <string name="power_save_dialog_summary">En doğru navigasyon için telefonunuzun pil ayarlarından güç tutum kipini devre dışı bırakmanızı öneririz.</string>
+    <!-- Title of the one-time Android dialog shown when starting track recording, warning that battery restrictions may interrupt it. -->
+    <string name="background_recording_warning_title">İz kaydı durabilir</string>
+    <!-- One-time warning when starting track recording on Android. "Never sleeping apps" is a Samsung setting. The Settings button opens Samsung's list when available, with fallbacks to Android battery optimization settings or general settings. -->
+    <string name="background_recording_warning_message">Ekran kapalıyken iz kaydının durmasını önlemek için Organic Maps\'i pil optimizasyonundan hariç tutun. Samsung cihazlarda uygulamayı “Hiç uyumayan uygulamalar” listesine ekleyin.</string>
     <!-- Prompt to start recording a track. -->
     <string name="start_track_recording">İzi Kaydet</string>
     <!-- Prompt for stopping a track recording. -->
     <string name="stop_track_recording">İz Kaydını Durdur</string>
-    <!-- Title for the "Stop Without Saving" action for the alert when saving a track recording. -->
+    <!-- Subtitle of the place page of the track being recorded, and the name and title of the home screen widget. -->
     <string name="track_recording_title">Rota Kaydı</string>
-    <!-- Title for the "Stop Without Saving" action for the alert when saving a track recording. -->
-    <string name="stop_without_saving">Kaydetmeden Durdur</string>
-    <!-- Title for the "Stop Without Saving" action for the alert when saving a track recording. -->
-    <string name="continue_recording">Kaydı Sürdür</string>
-    <!-- Title for the alert when saving a track recording. -->
-    <string name="track_recording_alert_title">Yer İmleri ve İzlere kaydedilsin mi?</string>
     <!-- Message for the toast when saving the track recording is finished but nothing to save. -->
     <string name="track_recording_toast_nothing_to_save">İz boş - kaydedilecek bir şey yok</string>
     <!-- Error message when there are no File Manager apps installed to select a folder when importing Bookmarks and Tracks -->
     <string name="error_no_file_manager_app">Aygıtınızda gerekli uygulama kurulmadığından klasör seçim menüsü görüntülenemiyor. Lütfen dosya yönetici uygulaması kurun ve yeniden deneyin.</string>
     <string name="choose_color">Renk Seç</string>
     <string name="edit_track">İzi Düzenle</string>
+    <!-- Title of the screen editing an imported polygon area (zone or region) of a bookmark list -->
+    <string name="edit_area">Alanı Düzenle</string>
     <string name="uri_open_location_failed">Konumu açabilecek kurulu uygulama yok</string>
-    <!-- preference string for using auto theme only in navigation mode -->
-    <string name="nav_auto">Navigasyonda kendiliğinden</string>
     <!-- Setting option to sync the app's theme with the operating system's dark/light mode -->
     <string name="follow_system">Sistemi takip et</string>
     <!-- Title of the bottom sheet when sharing the track -->
     <string name="share_track">İz Paylaş</string>
-    <!-- Title for the dialog when deleting a track with the track name passed in %@ -->
-    <string name="delete_track_dialog_title">%s Silinsin Mi?</string>
+    <!-- Title for the dialog when deleting a track or an area with its name passed in %@ -->
+    <string name="delete_item_dialog_title">%s Silinsin Mi?</string>
+    <!-- Bookmark list title in multi-selection mode. %d is the number of selected bookmarks, tracks and areas. -->
+    <plurals name="n_items_selected">
+        <item quantity="zero">%d seçildi</item>
+        <item quantity="one">%d seçildi</item>
+        <item quantity="other">%d seçildi</item>
+    </plurals>
+    <!-- Title for the dialog when deleting several bookmarks, tracks and areas at once. %d is their number. -->
+    <plurals name="delete_n_items_dialog_title">
+        <item quantity="zero">%d öğe silinsin mi?</item>
+        <item quantity="one">%d öğe silinsin mi?</item>
+        <item quantity="other">%d öğe silinsin mi?</item>
+    </plurals>
+    <!-- move track or bookmark from the list button text -->
+    <string name="move">Taşı</string>
+    <!-- Text for the editing the Track's color button. -->
+    <string name="change_color">Renk Değiştir</string>
+    <!-- Text for the hiding track. -->
+    <string name="hide_track">İzi gizle</string>
+    <!-- Text for the showing track. -->
+    <string name="show_track">İzi göster</string>
+    <!-- Button or menu item that hides an imported polygon area (zone or region) of a bookmark list on the map -->
+    <string name="hide_area">Alanı gizle</string>
+    <!-- Button or menu item that shows a hidden imported polygon area (zone or region) of a bookmark list on the map -->
+    <string name="show_area">Alanı göster</string>
+
+    <!-- SECTION: Uncategorized -->
+    <!-- Short label of the user's position marker on the elevation profile chart. Where a bare pronoun would be unnatural or gendered, a location noun ("My location") is preferred. -->
+    <string name="you">Siz</string>
 
     <!-- SECTION: gps strings -->
-    <!-- Login to OSM button text -->
-    <string name="login_osm_credentials">Şifre ile giriş yapın</string>
-    <!-- Login to OSM button text -->
-    <string name="login_osm_browser">Tarayıcı kullanarak giriş yapın</string>
     <!-- Editor section title that shows recently used categories (types of objects) when adding a place on the map -->
     <string name="editor_add_select_category_recent_subtitle">Son Kullanılanlar</string>
     <!-- Toast message shown when bookmark colors are changed in category settings -->
@@ -918,4 +930,61 @@
     <string name="color_picker_grid">Izgara</string>
     <!-- Accessibility label for the voice-search mic button in the search bar -->
     <string name="voice_search">Sesli arama</string>
+    <!-- Accessibility label of the icon-only button beside the search field, shown while choosing or replacing a route point; it opens a full-screen map picker with a crosshair -->
+    <string name="choose_on_map">Haritadan seç</string>
+    <!-- Search field hint and full-screen map point picker title shown while choosing the starting point of a route. Kept short because shortcut and voice-search buttons narrow the field -->
+    <string name="choose_start_location">Başlangıç</string>
+    <!-- Search field hint and full-screen map point picker title shown while choosing the destination of a route. Kept short because shortcut and voice-search buttons narrow the field -->
+    <string name="choose_destination">Hedef</string>
+    <!-- Search field hint and full-screen map point picker title shown while replacing the already set starting point of a route. Kept short because shortcut and voice-search buttons narrow the field -->
+    <string name="change_start_location">Başlangıcı değiştir</string>
+    <!-- Search field hint and full-screen map point picker title shown while replacing the already set destination of a route. Kept short because shortcut and voice-search buttons narrow the field -->
+    <string name="change_destination">Hedefi değiştir</string>
+    <!-- Search field hint and full-screen map point picker title shown while replacing an already added intermediate stop of a route. Kept short because shortcut and voice-search buttons narrow the field -->
+    <string name="change_stop_along_route">Ara noktayı değiştir</string>
+    <!-- Toast shown when the user tries to add one more intermediate stop to a route that already holds the maximum allowed number -->
+    <string name="routing_max_stops_reached">Maksimum ara nokta sayısına ulaşıldı</string>
+    <!-- Toast shown when saving a planned route as a bookmark track fails -->
+    <string name="routing_save_route_error">Rota iz olarak kaydedilemedi</string>
+    <!-- Hint under the title of the full-screen route point picker: a crosshair stays fixed in the centre of the screen while the user moves the map under it -->
+    <string name="choose_point_on_map_hint">Çarpı imini yerleştirmek için haritayı kaydırın ve yakınlaştırın</string>
+    <!-- Track recording notification button: stops the recording and saves the recorded track. -->
+    <string name="track_recording_stop_and_save">Durdur ve Kaydet</string>
+    <!-- Track recording home screen widget button: opens the app to save or delete the recorded track. -->
+    <string name="track_recording_finish">Bitir</string>
+    <!-- Accessibility label for the button that reverses the complete planned route, including intermediate stops. -->
+    <string name="reverse_route">Rotayı tersine çevir</string>
+    <!-- Title of the transit route details screen, shown when the user taps the public transport summary tile. -->
+    <string name="transit_details_title">Sefer detayları</string>
+    <!-- Heading for a user-added intermediate point (Add Stop) in the transit details breakdown (%1$d = its order in the route, starting at 1). -->
+    <string name="transit_waypoint_label">Ara nokta %1$d</string>
+    <!-- Number of stops ridden on a single transit line. -->
+    <plurals name="transit_stops_count">
+        <item quantity="one">%d durak</item>
+        <item quantity="other">%d durak</item>
+    </plurals>
+    <!-- Spoken name of the bus transport type, read by screen readers before a line number on transit line badges (route summary and details). -->
+    <string name="transit_type_bus">Otobüs</string>
+    <!-- Spoken name of the train transport type, read by screen readers before a line number on transit line badges (route summary and details). -->
+    <string name="transit_type_train">Tren</string>
+    <!-- Spoken name of the tram (streetcar) transport type, read by screen readers before a line number on transit line badges (route summary and details). -->
+    <string name="transit_type_tram">Tramvay</string>
+    <!-- Error message in Editor when a user enters an invalid floor (level) of a place -->
+    <string name="error_enter_correct_level">Geçerli bir kat numarası girin</string>
+    <!-- Hint for the floor (level) field in the place editor. In OpenStreetMap the ground floor is level 0, basements are negative -->
+    <string name="editor_level">Kat (zemin kat 0\'dır)</string>
+    <!-- Start navigation along the selected track. -->
+    <string name="navigate_track">Navigasyon</string>
+    <!-- Route planner label for the selected entry point on an unnamed track. -->
+    <string name="navigate_track_entry">Seçilen nokta</string>
+    <!-- Destination when following a track backwards to the start of a section after a gap. -->
+    <string name="navigate_track_section_start">Etap başlangıcı</string>
+    <!-- Destination when following a track forwards to the end of a section before a gap. -->
+    <string name="navigate_track_section_finish">Etap sonu</string>
+    <!-- Track start point label. -->
+    <string name="navigate_track_start">İz başlangıcı</string>
+    <!-- Track finish point label. -->
+    <string name="navigate_track_finish">İz bitişi</string>
+    <!-- Error when the selected connected track section has no geometry left in the requested direction. -->
+    <string name="track_no_remaining_geometry">Bu yönde iz kalmadı. Başka bir nokta seçin.</string>
 </resources>

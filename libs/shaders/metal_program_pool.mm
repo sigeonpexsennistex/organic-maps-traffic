@@ -43,25 +43,25 @@ struct ProgramInfo
   }
 };
 
-std::array<ProgramInfo, static_cast<size_t>(SystemProgram::SystemProgramsCount)> const kMetalSystemProgramsInfo = {
-    {
-     ProgramInfo("vsCleaner", "fsClearColor", {{0, 0}}),          // ClearColor
-        ProgramInfo("vsCleaner", "fsClearDepth", {{0, 0}}),          // ClearDepth
-        ProgramInfo("vsCleaner", "fsClearColorAndDepth", {{0, 0}}),  // ClearColorAndDepth
-    }
-};
+std::array<ProgramInfo, static_cast<size_t>(SystemProgram::SystemProgramsCount)> const kMetalSystemProgramsInfo = {{
+    ProgramInfo("vsCleaner", "fsClearColor", {{0, 0}}),          // ClearColor
+    ProgramInfo("vsCleaner", "fsClearDepth", {{0, 0}}),          // ClearDepth
+    ProgramInfo("vsCleaner", "fsClearColorAndDepth", {{0, 0}}),  // ClearColorAndDepth
+}};
 
 std::array<ProgramInfo, static_cast<size_t>(Program::ProgramsCount)> const kMetalProgramsInfo = {{
     ProgramInfo("vsColoredSymbol", "fsColoredSymbol", {{0, 2}}),                      // ColoredSymbol
     ProgramInfo("vsTexturing", "fsTexturing", {{0, 2}}),                              // Texturing
     ProgramInfo("vsMaskedTexturing", "fsMaskedTexturing", {{0, 3}}),                  // MaskedTexturing
     ProgramInfo("vsUserMark", "fsUserMark", {{0, 3}}),                                // Bookmark
-    ProgramInfo("vsUserMark", "fsUserMark", {{0, 3}}),                                // BookmarkAnim
     ProgramInfo("vsTextOutlined", "fsText", {{0, 2}, {3, 4}}),                        // TextOutlined
     ProgramInfo("vsText", "fsText", {{0, 1}, {2, 3}}),                                // Text
     ProgramInfo("vsTextStaticOutlinedGui", "fsTextOutlinedGui", {{0, 4}}),            // TextStaticOutlinedGui
     ProgramInfo("vsTextOutlinedGui", "fsTextOutlinedGui", {{0, 2}, {3, 4}}),          // TextOutlinedGui
     ProgramInfo("vsArea", "fsArea", {{0, 1}}),                                        // Area
+    ProgramInfo("vsHatchingArea", "fsAreaStipple", {{0, 2}}),                         // AreaStipple
+    ProgramInfo("vsHatchingArea", "fsAreaSpeckle", {{0, 2}}),                         // AreaSpeckle
+    ProgramInfo("vsHatchingArea", "fsAreaGrid", {{0, 2}}),                            // AreaGrid
     ProgramInfo("vsArea", "fsArea", {{0, 1}}),                                        // AreaOutline
     ProgramInfo("vsArea3d", "fsArea3d", {{0, 2}}),                                    // Area3d
     ProgramInfo("vsArea3dOutline", "fsArea", {{0, 1}}),                               // Area3dOutline
@@ -71,9 +71,7 @@ std::array<ProgramInfo, static_cast<size_t>(Program::ProgramsCount)> const kMeta
     ProgramInfo("vsPathSymbol", "fsPathSymbol", {{0, 2}}),                            // PathSymbol
     ProgramInfo("vsArea", "fsArea", {{0, 1}}),                                        // TransparentArea
     ProgramInfo("vsCapJoin", "fsCapJoin", {{0, 2}}),                                  // CapJoin
-    ProgramInfo("vsHatchingArea", "fsAreaStipple", {{0, 2}}),                         // AreaStipple
-    ProgramInfo("vsHatchingArea", "fsAreaSpeckle", {{0, 2}}),                         // AreaSpeckle
-    ProgramInfo("vsHatchingArea", "fsAreaGrid", {{0, 2}}),                            // AreaGrid
+    ProgramInfo("vsTerrainShade", "fsTerrainShade", {{0, 1}}),                        // TerrainShade
     ProgramInfo("vsHatchingArea", "fsHatchingArea", {{0, 2}}),                        // HatchingArea
     ProgramInfo("vsHatchingArea", "fsHatchingAreaDash", {{0, 2}}),                    // HatchingAreaDash
     ProgramInfo("vsTexturingGui", "fsTexturingGui", {{0, 1}}),                        // TexturingGui
@@ -89,7 +87,6 @@ std::array<ProgramInfo, static_cast<size_t>(Program::ProgramsCount)> const kMeta
     ProgramInfo("vsRouteMarker", "fsRouteMarker", {{0, 2}}),                          // RouteMarker
     ProgramInfo("vsCirclePoint", "fsCirclePoint", {{0, 0}, {1, 2}}),                  // CirclePoint
     ProgramInfo("vsUserMark", "fsUserMark", {{0, 3}}),                                // BookmarkAboveText
-    ProgramInfo("vsUserMark", "fsUserMark", {{0, 3}}),                                // BookmarkAnimAboveText
     ProgramInfo("vsDebugRect", "fsDebugRect", {{0, 0}}),                              // DebugRect
     ProgramInfo("vsScreenQuad", "fsScreenQuad", {{0, 1}}),                            // ScreenQuad
     ProgramInfo("vsArrow3d", "fsArrow3d", {{0, 0}, {1, 1}}),                          // Arrow3d
@@ -100,9 +97,7 @@ std::array<ProgramInfo, static_cast<size_t>(Program::ProgramsCount)> const kMeta
     ProgramInfo("vsTexturingBillboard", "fsTexturing", {{0, 2}}),                     // TexturingBillboard
     ProgramInfo("vsMaskedTexturingBillboard", "fsMaskedTexturing", {{0, 3}}),         // MaskedTexturingBillboard
     ProgramInfo("vsUserMarkBillboard", "fsUserMark", {{0, 3}}),                       // BookmarkBillboard
-    ProgramInfo("vsUserMarkBillboard", "fsUserMark", {{0, 3}}),                       // BookmarkAnimBillboard
     ProgramInfo("vsUserMarkBillboard", "fsUserMark", {{0, 3}}),                       // BookmarkAboveTextBillboard
-    ProgramInfo("vsUserMarkBillboard", "fsUserMark", {{0, 3}}),                       // BookmarkAnimAboveTextBillboard
     ProgramInfo("vsTextOutlinedBillboard", "fsText", {{0, 2}, {3, 4}}),               // TextOutlinedBillboard
     ProgramInfo("vsTextBillboard", "fsText", {{0, 1}, {2, 3}}),                       // TextBillboard
     ProgramInfo("vsTraffic", "fsTraffic", {{0, 2}}),                                  // Traffic

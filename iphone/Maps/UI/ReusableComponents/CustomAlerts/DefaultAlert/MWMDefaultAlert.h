@@ -5,12 +5,12 @@
 + (instancetype)routeNotFoundAlert;
 + (instancetype)routeNotFoundNoPublicTransportAlert;
 + (instancetype)routeNotFoundTooLongPedestrianAlert;
-+ (instancetype)routeFileNotExistAlert;
++ (instancetype)routeFileTooOldAlert;
 + (instancetype)endPointNotFoundAlert;
 + (instancetype)startPointNotFoundAlert;
 + (instancetype)intermediatePointNotFoundAlert;
 + (instancetype)internalRoutingErrorAlert;
-+ (instancetype)incorrectFeaturePositionAlert;
++ (instancetype)incorrectFeaturePositionAlertWithOkBlock:(MWMVoidBlock)okBlock;
 + (instancetype)notEnoughSpaceAlert;
 + (instancetype)invalidUserNameOrPasswordAlert;
 + (instancetype)noCurrentPositionAlert;
@@ -28,7 +28,6 @@
 + (instancetype)resetChangesAlertWithBlock:(MWMVoidBlock)block;
 + (instancetype)deleteFeatureAlertWithBlock:(MWMVoidBlock)block;
 + (instancetype)personalInfoWarningAlertWithBlock:(MWMVoidBlock)block;
-+ (instancetype)trackWarningAlertWithCancelBlock:(MWMVoidBlock)block;
 + (instancetype)infoAlert:(NSString *)title text:(NSString *)text;
 + (instancetype)convertBookmarksWithCount:(NSUInteger)count okBlock:(MWMVoidBlock)okBlock;
 + (instancetype)bookmarkConversionErrorAlert;

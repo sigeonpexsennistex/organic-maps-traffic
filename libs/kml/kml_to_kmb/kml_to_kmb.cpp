@@ -1,6 +1,7 @@
 #include "kml/serdes.hpp"
 #include "kml/serdes_binary.hpp"
 #include "kml/serdes_binary_v8.hpp"
+#include "kml/serdes_common.hpp"
 
 #include "indexer/classificator_loader.hpp"
 
@@ -40,6 +41,7 @@ int main(int argc, char ** argv)
     FileReader reader(filePath);
     kml::DeserializerKml des(kmlData);
     des.Deserialize(reader);
+    kml::NormalizeImportedTracks(kmlData);
   }
   catch (kml::DeserializerKml::DeserializeException const & ex)
   {
@@ -64,7 +66,7 @@ int main(int argc, char ** argv)
       ser.Serialize(kmlFile);
     }
   }
-  catch (kml::SerializerKml::SerializeException const & ex)
+  catch (kml::binary::SerializerKml::SerializeException const & ex)
   {
     std::cerr << "Error encoding to kmb file " << filePath << ": " << ex.what() << std::endl;
     return 1;

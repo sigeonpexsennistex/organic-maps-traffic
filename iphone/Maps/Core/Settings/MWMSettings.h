@@ -31,17 +31,11 @@ NS_SWIFT_NAME(Settings)
 + (MWMPlacement)bookmarksTextPlacement;
 + (void)setBookmarksTextPlacement:(MWMPlacement)placement;
 
-+ (BOOL)compassCalibrationEnabled;
-+ (void)setCompassCalibrationEnabled:(BOOL)compassCalibrationEnabled;
-
 + (MWMTheme)theme;
 + (void)setTheme:(MWMTheme)theme;
 
 + (BOOL)routingDisclaimerApproved;
 + (void)setRoutingDisclaimerApproved;
-
-+ (NSString *)spotlightLocaleLanguageId;
-+ (void)setSpotlightLocaleLanguageId:(NSString *)spotlightLocaleLanguageId;
 
 + (BOOL)largeFontSize;
 + (void)setLargeFontSize:(BOOL)largeFontSize;
@@ -64,9 +58,6 @@ NS_SWIFT_NAME(Settings)
 + (MWMSettingsPowerManagement)powerManagement;
 + (void)setPowerManagement:(MWMSettingsPowerManagement)powerManagement;
 + (BOOL)isPowerManagementMaximum;
-
-+ (BOOL)isTrackWarningAlertShown;
-+ (void)setTrackWarningAlertShown:(BOOL)shown;
 
 + (NSString *)donateUrl;
 + (BOOL)isNY;

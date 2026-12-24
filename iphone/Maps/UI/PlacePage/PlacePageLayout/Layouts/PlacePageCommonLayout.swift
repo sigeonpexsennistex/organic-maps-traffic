@@ -16,10 +16,6 @@ class PlacePageCommonLayout: NSObject, IPlacePageLayout {
 
   lazy var bodyViewControllers: [UIViewController] = configureViewControllers()
 
-  var actionBar: ActionBarViewController? {
-    actionBarViewController
-  }
-
   var navigationBar: UIViewController? {
     placePageNavigationViewController
   }
@@ -32,6 +28,23 @@ class PlacePageCommonLayout: NSObject, IPlacePageLayout {
     vc.delegate = interactor
     return vc
   }()
+
+  private lazy var openingHoursViewController: OpeningHoursViewController? = {
+    guard let infoData = placePageData.infoData, let rawHours = infoData.openingHoursString else { return nil }
+    let vc = storyboard.instantiateViewController(ofType: OpeningHoursViewController.self)
+    vc.openingHours = infoData.openingHours
+    vc.status = OpeningHoursStatus(placePageData.previewData.schedule)
+    vc.rawHours = rawHours
+    return vc
+  }()
+
+  /// Whether the place is open now, or else the bookmark, is shown when the place page opens.
+  var openingAnchor: UIView? {
+    if let openingHoursViewController {
+      return openingHoursViewController.headerView
+    }
+    return placePageData.bookmarkData == nil ? nil : editBookmarkViewController.view
+  }
 
   private lazy var osmDescriptionViewController: UIViewController? = {
     guard let osmDescription = placePageData.osmDescription else { return nil }
@@ -69,15 +82,15 @@ class PlacePageCommonLayout: NSObject, IPlacePageLayout {
 
   private lazy var buttonsViewController: PlacePageOSMContributionViewController = .init(data: placePageData.osmContributionData!, delegate: interactor)
 
-  private lazy var actionBarViewController: ActionBarViewController = {
+  private(set) lazy var actionBar: ActionBarViewController = {
     let vc = storyboard.instantiateViewController(ofType: ActionBarViewController.self)
     let navigationManager = MWMNavigationDashboardManager.shared()
     vc.placePageData = placePageData
-    vc.isRoutePlanning = navigationManager.state != .closed
     vc.canAddStop = MWMRouter.canAddIntermediatePoint()
     vc.canReplaceStop = navigationManager.selectedRoutePoint != nil
-    vc.canRouteToAndFrom = !navigationManager.shouldAppendNewPoints && navigationManager.selectedRoutePoint == nil
+    vc.shouldAppendNewPoints = navigationManager.shouldAppendNewPoints
     vc.delegate = interactor
+    vc.isTrackRouting = MWMRouter.hasTrackNavigationSession()
     return vc
   }()
 
@@ -96,6 +109,10 @@ class PlacePageCommonLayout: NSObject, IPlacePageLayout {
     if let bookmarkData = placePageData.bookmarkData {
       editBookmarkViewController.view.isHidden = false
       editBookmarkInteractor?.data = .bookmark(bookmarkData)
+    }
+
+    if let openingHoursViewController {
+      viewControllers.append(openingHoursViewController)
     }
 
     if let osmDescriptionViewController {
@@ -129,20 +146,15 @@ class PlacePageCommonLayout: NSObject, IPlacePageLayout {
 
     placePageData.onMapNodeStatusUpdate = { [weak self] in
       guard let self = self else { return }
-      self.actionBarViewController.updateDownloadButtonState(self.placePageData.mapNodeAttributes!.nodeStatus)
       if let buttonsData = self.placePageData.osmContributionData {
         self.buttonsViewController.buttonsData = buttonsData
       }
-      switch self.placePageData.mapNodeAttributes!.nodeStatus {
-      case .onDisk, .onDiskOutOfDate, .undefined, .inQueue:
-        self.actionBarViewController.resetButtons()
-      default:
-        break
-      }
+      self.actionBar.updateMapNodeStatus()
     }
     placePageData.onMapNodeProgressUpdate = { [weak self] downloadedBytes, totalBytes in
-      guard let self = self, let downloadButton = self.actionBarViewController.downloadButton else { return }
-      downloadButton.mapDownloadProgress?.progress = CGFloat(downloadedBytes) / CGFloat(totalBytes)
+      guard let self = self else { return }
+      self.actionBar.downloadButton?.mapDownloadProgress?.progress =
+        CGFloat(AppConstants.maxProgress) * CGFloat(downloadedBytes) / CGFloat(totalBytes)
     }
 
     return viewControllers
@@ -159,7 +171,10 @@ class PlacePageCommonLayout: NSObject, IPlacePageLayout {
     let previewFrame = scrollView.convert(preview.bounds, from: preview)
     steps.append(.preview(previewFrame.maxY - scrollHeight))
     if !compact, placePageData.isPreviewPlus {
-      steps.append(.previewPlus(-scrollHeight * 0.55))
+      // A long bookmark description can push the anchor below this stop.
+      let anchorOffset = openingAnchor.map { scrollView.convert($0.bounds, from: $0).maxY - scrollHeight }
+      let offset = min(PlacePageState.full.offset, max(-scrollHeight * 0.55, anchorOffset ?? -.infinity))
+      steps.append(.previewPlus(offset))
     }
     steps.append(.full)
     return steps
@@ -199,7 +214,7 @@ extension PlacePageCommonLayout: MWMLocationObserver {
   func onLocationError(_: MWMLocationStatus) {}
 
   private func updateHeading(_ heading: CLLocationDirection) {
-    guard let location = lastLocation, heading > 0 else {
+    guard let location = lastLocation, heading >= 0 else {
       return
     }
 

@@ -3,6 +3,8 @@
 
 #include "indexer/scales.hpp"
 
+#include "geometry/mercator.hpp"
+
 #include "base/string_utils.hpp"
 
 namespace
@@ -56,11 +58,11 @@ std::string GetBookmarkIconType(kml::BookmarkIcon const & icon)
 }
 
 std::string const kCustomImageProperty = "CustomImage";
-std::string const kHasElevationProfileProperty = "has_elevation_profile";
 }  // namespace
 
 Bookmark::Bookmark(m2::PointD const & ptOrg) : Base(ptOrg, UserMark::BOOKMARK), m_groupId(kml::kInvalidMarkGroupId)
 {
+  ASSERT(mercator::ValidX(ptOrg.x) && mercator::ValidY(ptOrg.y), (ptOrg));
   m_data.m_point = ptOrg;
   m_data.m_id = GetId();
 }
@@ -70,6 +72,7 @@ Bookmark::Bookmark(kml::BookmarkData && data)
   , m_data(std::move(data))
   , m_groupId(kml::kInvalidMarkGroupId)
 {
+  ASSERT(mercator::ValidX(m_data.m_point.x) && mercator::ValidY(m_data.m_point.y), (m_data.m_point));
   m_data.m_id = GetId();
   m_data.m_color = kml::NormalizeBookmarkColorData(m_data.m_color);
 }
@@ -95,12 +98,6 @@ void Bookmark::SetAddress(search::ReverseGeocoder::RegionAddress const & address
 {
   SetDirty();
   m_address = address;
-}
-
-void Bookmark::SetIsVisible(bool isVisible)
-{
-  SetDirty();
-  m_isVisible = isVisible;
 }
 
 drape_ptr<df::UserPointMark::TitlesInfo> Bookmark::GetTitleDeclEx(settings::Placement p, dp::Color outlineColor) const
@@ -207,11 +204,6 @@ df::ColorConstant Bookmark::GetColorConstant() const
   UNREACHABLE();
 }
 
-bool Bookmark::HasCreationAnimation() const
-{
-  return true;
-}
-
 kml::PredefinedColor Bookmark::GetColor() const
 {
   return m_data.m_color.m_predefinedColor;
@@ -259,11 +251,6 @@ void Bookmark::SetName(std::string const & name, int8_t langCode)
 {
   SetDirty();
   m_data.m_name[langCode] = name;
-}
-
-std::string Bookmark::GetCustomName() const
-{
-  return GetPreferredBookmarkStr(m_data.m_customName);
 }
 
 void Bookmark::SetCustomName(std::string const & customName)
@@ -327,19 +314,14 @@ void Bookmark::Attach(kml::MarkGroupId groupId)
 {
   ASSERT_NOT_EQUAL(groupId, kml::kInvalidMarkGroupId, ());
   ASSERT_EQUAL(m_groupId, kml::kInvalidMarkGroupId, ());
+  // A restored bookmark may have been rendered before, so re-attaching has to make it dirty again.
+  SetDirty();
   m_groupId = groupId;
-}
-
-void Bookmark::AttachCompilation(kml::MarkGroupId groupId)
-{
-  ASSERT(groupId != kml::kInvalidMarkGroupId, ());
-  m_compilationIds.push_back(groupId);
 }
 
 void Bookmark::Detach()
 {
   m_groupId = kml::kInvalidMarkGroupId;
-  m_compilationIds.clear();
 }
 
 BookmarkCategory::BookmarkCategory(std::string const & name, kml::MarkGroupId groupId, bool autoSave)
@@ -376,15 +358,6 @@ void BookmarkCategory::SetDescription(std::string const & desc)
   kml::SetDefaultStr(m_data.m_description, desc);
 }
 
-void BookmarkCategory::SetServerId(std::string const & serverId)
-{
-  if (m_serverId == serverId)
-    return;
-
-  SetDirty(true /* updateModificationTime */);
-  m_serverId = serverId;
-}
-
 void BookmarkCategory::SetTags(std::vector<std::string> const & tags)
 {
   if (m_data.m_tags == tags)
@@ -407,22 +380,6 @@ void BookmarkCategory::SetCustomProperty(std::string const & key, std::string co
 std::string BookmarkCategory::GetName() const
 {
   return GetPreferredBookmarkStr(m_data.m_name);
-}
-
-bool BookmarkCategory::HasElevationProfile() const
-{
-  auto const it = m_data.m_properties.find(kHasElevationProfileProperty);
-  return (it != m_data.m_properties.end()) && (it->second != "0");
-}
-
-void BookmarkCategory::SetAuthor(std::string const & name, std::string const & id)
-{
-  if (m_data.m_authorName == name && m_data.m_authorId == id)
-    return;
-
-  SetDirty(true /* updateModificationTime */);
-  m_data.m_authorName = name;
-  m_data.m_authorId = id;
 }
 
 void BookmarkCategory::SetAccessRules(kml::AccessRules accessRules)

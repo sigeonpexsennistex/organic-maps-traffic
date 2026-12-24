@@ -31,20 +31,19 @@ class RoadAttrsGetter;
 class RoadGeometry final
 {
 public:
-  RoadGeometry() : m_isOneWay(false), m_valid(false), m_isPassThroughAllowed(false), m_inCity(false) {}
+  RoadGeometry() : m_isOneWay(false), m_valid(false), m_inCity(false) {}
 
   /// Used in tests.
   using Points = std::vector<m2::PointD>;
   RoadGeometry(bool oneWay, Maxspeed const & maxspeed, Points const & points);
 
-  /// @param[in] altitudes May be nullptr.
-  void Load(VehicleModelInterface const & vehicleModel, FeatureType & feature, geometry::Altitudes const * altitudes,
-            RoadAttrsGetter & attrs);
+  /// @param[in] altitudes Empty when altitude loading is disabled.
+  void Load(VehicleModelInterface const & vehicleModel, FeatureType & feature, geometry::Altitudes const & altitudes,
+            bool hasAltitude, RoadAttrsGetter & attrs, RoutingOptionsClassifier const & optionsClassifier);
 
   SpeedKMpH GetSpeed(bool forward, time_t time = 0) const;
   std::optional<HighwayType> GetHighwayType() const { return m_highwayType; }
   bool IsOneWay() const { return m_isOneWay; }
-  bool IsPassThroughAllowed() const { return m_isPassThroughAllowed; }
   bool IsInCity() const { return m_inCity; }
 
   LatLonWithAltitude const & GetJunction(uint32_t junctionId) const
@@ -72,14 +71,14 @@ public:
     return pointId == 0 || pointId + 1 == GetPointsCount();
   }
 
-  void SetPassThroughAllowedForTests(bool passThroughAllowed) { m_isPassThroughAllowed = passThroughAllowed; }
-
   bool SuitableForOptions(RoutingOptions avoidRoutingOptions) const
   {
     return (avoidRoutingOptions.GetOptions() & m_routingOptions.GetOptions()) == 0;
   }
 
   RoutingOptions GetRoutingOptions() const { return m_routingOptions; }
+
+  void SetHighwayTypeForTests(HighwayType type) { m_highwayType = type; }
 
 private:
   std::vector<LatLonWithAltitude> m_junctions;
@@ -92,7 +91,6 @@ private:
   RoutingOptions m_routingOptions;
   bool m_isOneWay : 1;
   bool m_valid : 1;
-  bool m_isPassThroughAllowed : 1;
   bool m_inCity : 1;
 };
 
@@ -108,12 +106,11 @@ public:
 
   using VehicleModelPtrT = std::shared_ptr<VehicleModelInterface>;
 
-  /// @param[in] handle should be alive, its caller responsibility to check it.
-  static std::unique_ptr<GeometryLoader> Create(MwmSet::MwmHandle const & handle, VehicleModelPtrT const & vehicleModel,
-                                                bool loadAltitudes);
+  /// @param[in] handle Must be alive. It is stored by reference, so this exact object must outlive the loader.
+  static std::unique_ptr<GeometryLoader> Create(MwmSet::MwmHandle const & handle, VehicleType vehicleType,
+                                                VehicleModelPtrT const & vehicleModel, bool loadAltitudes);
 
-  /// This is for stand-alone work.
-  /// Use in generator_tool and unit tests.
+  /// Loads standalone car routing geometry for generator and track tools.
   static std::unique_ptr<GeometryLoader> CreateFromFile(std::string const & filePath,
                                                         VehicleModelPtrT const & vehicleModel);
 };

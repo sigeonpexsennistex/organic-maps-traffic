@@ -68,10 +68,13 @@
     <string name="editor_time_open">פתוח</string>
     <string name="twentyfour_seven">24/7</string>
     <string name="day_off_today">סגור היום</string>
+    <string name="midnight">חצות</string>
+    <string name="noon">צהריים</string>
     <string name="opens_in">נפתח עוד %s</string>
     <string name="closes_in">נסגר עוד %s</string>
     <string name="closed">סגור</string>
-    <string name="minute">ד׳</string>
+    <!-- Short label for minutes (time unit), placed after a number -->
+    <string name="minute">דק׳</string>
     <string name="big_font">הגדל תגיות במפה</string>
     <string name="transliteration_title">תעתיק לאותיות לטיניות</string>
     <!-- this text will be shown in application notification preferences opposite checkbox which enable/disable downloader notifications. Devices on Android 8+ are affected. -->
@@ -98,6 +101,8 @@
     <string name="by_date">לפי תאריך</string>
     <!-- Android -->
     <string name="by_name">לפי שם</string>
+    <!-- Shown when Android refuses to start navigation; the route remains available for retry -->
+    <string name="navigation_start_error">לא ניתן להפעיל את הניווט. אנא נסה שוב.</string>
 
     <!-- SECTION: Bookmark types used for sorting -->
     <string name="downloader_loading_ios">מוריד</string>
@@ -106,4 +111,14 @@
     <string name="aa_request_permission_activity_text">Organic Maps ב-Android Auto זקוק להרשאות מיקום כדי לפעול ביעילות</string>
     <!-- Grant Permissions button. -->
     <string name="aa_grant_permissions">הענק הרשאות</string>
+
+    <!-- SECTION: gps strings -->
+    <!-- Destination when following a track backwards to the start of a section after a gap. -->
+    <string name="navigate_track_section_start">תחילת המקטע</string>
+    <!-- Destination when following a track forwards to the end of a section before a gap. -->
+    <string name="navigate_track_section_finish">סוף המקטע</string>
+    <!-- Track start point label. -->
+    <string name="navigate_track_start">תחילת המסלול</string>
+    <!-- Track finish point label. -->
+    <string name="navigate_track_finish">סוף המסלול</string>
 </resources>

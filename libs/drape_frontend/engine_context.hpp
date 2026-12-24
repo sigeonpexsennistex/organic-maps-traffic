@@ -7,6 +7,8 @@
 
 #include "drape/pointers.hpp"
 
+#include "base/cancellable.hpp"
+
 namespace dp
 {
 class TextureManager;
@@ -37,6 +39,10 @@ public:
   ref_ptr<dp::TextureManager> GetTextureManager() const;
   ref_ptr<MetalineManager> GetMetalineManager() const;
 
+  void Cancel() { m_readCancelled.Cancel(); }
+  bool IsCancelled() const { return m_readCancelled.IsCancelled(); }
+  base::SharedCancellable const & GetCancellable() const { return m_readCancelled; }
+
   void BeginReadTile();
   void Flush(TMapShapes && shapes);
   void FlushOverlays(TMapShapes && shapes);
@@ -44,9 +50,13 @@ public:
   void EndReadTile();
 
 private:
+  void FlushGeometry();
   void PostMessage(drape_ptr<Message> && message);
 
   TileKey m_tileKey;
+  // Queued shapes outlive the read, including when the same tile is requested again.
+  base::SharedCancellable m_readCancelled;
+  TMapShapes m_geometry;
   ref_ptr<ThreadsCommutator> m_commutator;
   ref_ptr<dp::TextureManager> m_texMng;
   ref_ptr<MetalineManager> m_metalineMng;

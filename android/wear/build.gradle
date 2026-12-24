@@ -3,9 +3,11 @@ plugins {
 }
 
 apply from: "${rootProject.rootDir}/groovy/common-config.gradle"
+apply from: "${rootProject.rootDir}/groovy/application-signing.gradle"
 
 android {
     namespace 'app.organicmaps.wear'
+    enableKotlin = true  // see app/build.gradle
 
     defaultConfig {
         applicationId rootProject.ext.appId
@@ -16,6 +18,10 @@ android {
         minSdk 26
     }
 
+    testOptions {
+        unitTests.includeAndroidResources = true
+    }
+
     flavorDimensions 'default'
 
     productFlavors {
@@ -24,16 +30,15 @@ android {
             versionName = android.defaultConfig.versionName + '-Google'
         }
     }
-
-    buildTypes {
-        debug {
-            applicationIdSuffix '.debug'
-            versionNameSuffix '-debug'
-        }
-    }
 }
 
 dependencies {
     implementation project(':libs:branding')
     implementation project(':libs:wear-protocol')
+    implementation project(':libs:wear-protocol-gms')
+    implementation libs.google.gms.wearable
+
+    testImplementation libs.androidx.junit
+    testImplementation libs.mockito.core
+    testImplementation libs.robolectric
 }

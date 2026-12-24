@@ -3,6 +3,7 @@ package app.organicmaps.sdk;
 import android.app.Activity;
 import android.content.Context;
 import android.content.ContextWrapper;
+import android.content.res.TypedArray;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
@@ -11,11 +12,18 @@ import android.view.MotionEvent;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.core.content.res.ConfigurationHelper;
 import app.organicmaps.sdk.display.DisplayType;
 import app.organicmaps.sdk.util.Utils;
 import app.organicmaps.sdk.util.log.Logger;
 
+/**
+ * Surface view displaying the process-wide native map.
+ * Wait for {@link OrganicMaps#init} map-loading completion before inflating this view. Bind a
+ * {@link MapController} before it is attached to a window so location and rendering callbacks are installed.
+ * Touch gestures are forwarded automatically. View and controller operations belong on the main thread.
+ */
 public class MapView extends SurfaceView
 {
   private static final String TAG = MapView.class.getSimpleName();
@@ -49,39 +57,41 @@ public class MapView extends SurfaceView
   @NonNull
   private final Map mMap;
 
-  public MapView(Context context)
+  public MapView(@NonNull Context context)
   {
     this(context, null, 0);
   }
 
-  public MapView(Context context, DisplayType displayType)
-  {
-    this(context, null, 0, 0, displayType);
-  }
-
-  public MapView(Context context, AttributeSet attrs)
+  public MapView(@NonNull Context context, @Nullable AttributeSet attrs)
   {
     this(context, attrs, 0);
   }
 
-  public MapView(Context context, AttributeSet attrs, int defStyleAttr)
+  public MapView(@NonNull Context context, @Nullable AttributeSet attrs, int defStyleAttr)
   {
-    this(context, attrs, defStyleAttr, 0);
+    this(context, attrs, defStyleAttr, R.style.MapView);
   }
 
-  public MapView(Context context, AttributeSet attrs, int defStyleAttr, int defStyleRes)
-  {
-    this(context, attrs, defStyleAttr, defStyleRes, DisplayType.Device);
-  }
-
-  private MapView(Context context, AttributeSet attrs, int defStyleAttr, int defStyleRes,
-                  @NonNull DisplayType displayType)
+  public MapView(@NonNull Context context, @Nullable AttributeSet attrs, int defStyleAttr, int defStyleRes)
   {
     super(context, attrs, defStyleAttr, defStyleRes);
-    mMap = new Map(displayType, context);
+
+    try (final TypedArray data =
+             context.getTheme().obtainStyledAttributes(attrs, R.styleable.MapView, defStyleAttr, defStyleRes))
+    {
+      final int displayTypeOrdinal = data.getInt(R.styleable.MapView_display_type, DisplayType.Device.ordinal());
+      final DisplayType displayType = DisplayType.values()[displayTypeOrdinal];
+      mMap = new Map(displayType);
+    }
     getHolder().addCallback(new SurfaceHolderCallback());
+    // Keeps the map out of the window's transparent region hint: the hint is updated only on layout,
+    // so a view moved over the map without one (a sliding bottom sheet) would stay hidden.
+    setWillNotDraw(false);
   }
 
+  /**
+   * Draws an Android Studio layout preview; the native engine renders the runtime map on the surface.
+   */
   public final void onDraw(@NonNull Canvas canvas)
   {
     super.onDraw(canvas);
@@ -89,6 +99,9 @@ public class MapView extends SurfaceView
       drawMapPreview(canvas);
   }
 
+  /**
+   * Forwards the view's touch events to the native gesture handler.
+   */
   @Override
   public boolean onTouchEvent(@NonNull MotionEvent event)
   {
@@ -140,7 +153,7 @@ public class MapView extends SurfaceView
     final int h = getHeight();
 
     // Background
-    Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     paint.setStyle(Paint.Style.FILL);
     if (Utils.isDarkMode(getContext()))
       paint.setColor(Color.rgb(30, 30, 30));

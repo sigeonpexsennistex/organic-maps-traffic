@@ -68,9 +68,12 @@
     <string name="editor_time_open">Open</string>
     <string name="twentyfour_seven">24/7</string>
     <string name="day_off_today">Closed today</string>
+    <string name="midnight">Midnight</string>
+    <string name="noon">Noon</string>
     <string name="opens_in">Opens in %s</string>
     <string name="closes_in">Closes in %s</string>
     <string name="closed">Closed</string>
+    <!-- Short label for minutes (time unit), placed after a number -->
     <string name="minute">min</string>
     <string name="big_font">Increase size for map labels</string>
     <string name="transliteration_title">Transliterate into Latin alphabet</string>
@@ -98,6 +101,8 @@
     <string name="by_date">By date</string>
     <!-- Android -->
     <string name="by_name">By name</string>
+    <!-- Shown when Android refuses to start navigation; the route remains available for retry -->
+    <string name="navigation_start_error">Unable to start navigation. Please try again.</string>
 
     <!-- SECTION: Bookmark types used for sorting -->
     <string name="downloader_loading_ios">Downloading</string>
@@ -106,4 +111,14 @@
     <string name="aa_request_permission_activity_text">Organic Maps in Android Auto needs location permissions to work effectively</string>
     <!-- Grant Permissions button. -->
     <string name="aa_grant_permissions">Grant Permissions</string>
+
+    <!-- SECTION: gps strings -->
+    <!-- Destination when following a track backwards to the start of a section after a gap. -->
+    <string name="navigate_track_section_start">Section Start</string>
+    <!-- Destination when following a track forwards to the end of a section before a gap. -->
+    <string name="navigate_track_section_finish">Section Finish</string>
+    <!-- Track start point label. -->
+    <string name="navigate_track_start">Track Start</string>
+    <!-- Track finish point label. -->
+    <string name="navigate_track_finish">Track Finish</string>
 </resources>

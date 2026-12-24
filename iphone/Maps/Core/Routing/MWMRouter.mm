@@ -8,29 +8,58 @@
 #import "MWMMapViewControlsManager.h"
 #import "MWMNavigationDashboardManager+Entity.h"
 #import "MWMRoutePoint+CPP.h"
+#import "MWMRoutingManager.h"
 #import "MWMStorage+UI.h"
 #import "MapsAppDelegate.h"
 #import "SwiftBridge.h"
 
 #include <CoreApi/ElevationProfileData+Core.h>
 #include <CoreApi/Framework.h>
+#include <CoreApi/MWMBookmarksManager.h>
 #include <CoreApi/RouteElevationPreviewData.h>
 #include <CoreApi/StringUtils+Core.h>
 #include <CoreApi/TrackInfo+Core.h>
 
+#include "routing/routing_options.hpp"
+
 #include "kml/type_utils.hpp"
+#include "map/routing_mark.hpp"
 #include "platform/local_country_file_utils.hpp"
 #include "platform/localization.hpp"
 
 using namespace routing;
 
-@interface MWMRouter () <MWMLocationObserver, MWMFrameworkRouteBuilderObserver>
+@interface MWMFollowedTrackInfo ()
+
+- (instancetype)initWithCoreInfo:(FollowedTrackInfo const &)info;
+
+@end
+
+@implementation MWMFollowedTrackInfo
+
+- (instancetype)initWithCoreInfo:(FollowedTrackInfo const &)info
+{
+  self = [super init];
+  if (self)
+  {
+    _trackId = info.m_id;
+    _name = @(info.m_name.c_str());
+    _entryDistanceMeters = info.m_entryDistanceM;
+    _isReversed = info.m_reversed;
+    _canReverse = info.m_canReverse;
+    _endsAtGap = info.m_endsAtGap;
+  }
+  return self;
+}
+
+@end
+
+@interface MWMRouter () <MWMLocationObserver, MWMFrameworkRouteBuilderObserver, MWMBookmarksObserver>
 
 @property(nonatomic) uint32_t routeManagerTransactionId;
 @property(nonatomic) BOOL canAutoAddLastLocation;
-@property(nonatomic) BOOL isAPICall;
 @property(nonatomic) BOOL isRestoreProcessCompleted;
-@property(strong, nonatomic) MWMRoutingOptions * routingOptions;
+@property(nonatomic) BOOL resumeFollowingAfterBuild;
 
 + (MWMRouter *)router;
 
@@ -46,48 +75,56 @@ using namespace routing;
   return router;
 }
 
-+ (BOOL)hasRouteAltitude
-{
-  switch ([self type])
-  {
-  case MWMRouterTypeVehicle:
-  case MWMRouterTypePublicTransport:
-  case MWMRouterTypeRuler: return NO;
-  case MWMRouterTypePedestrian:
-  case MWMRouterTypeBicycle: return GetFramework().GetRoutingManager().HasRouteAltitude();
-  }
-}
-
 + (RouteElevationPreviewData *)routeElevationProfileData
 {
-  if (![self hasRouteAltitude])
+  auto const & manager = GetFramework().GetRoutingManager();
+  auto const profile = manager.GetRenderRouterType();
+  if (!manager.IsFollowingTrack() && profile != RouterType::Pedestrian && profile != RouterType::Bicycle)
     return nil;
 
-  ElevationInfo elevationInfo;
-  if (!GetFramework().GetRoutingManager().GetRouteElevationInfo(elevationInfo))
+  auto const data = manager.GetRouteElevationData();
+  if (!data)
     return nil;
 
-  auto const altitudesInfo = elevationInfo.CalculateAltitudesInfo(ElevationInfo::kDefThresholdMWM);
-  // A zero vertical range collapses the chart's Y-axis transforms, so suppress the preview instead of
-  // showing a misleading flat chart. This matches the previous bitmap-based behavior.
-  if (altitudesInfo.m_maxAltitude == altitudesInfo.m_minAltitude)
-    return nil;
-
-  TrackStatistics trackStatistics;
-  trackStatistics.m_ascent = altitudesInfo.GetTotalAscent();
-  trackStatistics.m_descent = altitudesInfo.GetTotalDescent();
-  trackStatistics.m_maxElevation = altitudesInfo.m_maxAltitude;
-  trackStatistics.m_minElevation = altitudesInfo.m_minAltitude;
-
-  TrackInfo * trackInfo = [[TrackInfo alloc] initWithTrackStatistics:trackStatistics];
+  auto const & statistics = data->m_statistics;
+  TrackInfo * trackInfo = [[TrackInfo alloc] initWithTrackStatistics:statistics hasElevationInfo:YES];
   ElevationProfileData * profileData = [[ElevationProfileData alloc] initWithTrackId:kml::kInvalidTrackId
-                                                                       elevationInfo:elevationInfo];
-  return [[RouteElevationPreviewData alloc] initWithTrackInfo:trackInfo elevationInfo:profileData];
+                                                                       elevationInfo:data->m_elevationInfo];
+  auto const & section = data->m_followedSection;
+  return [[RouteElevationPreviewData alloc]
+      initWithTrackInfo:trackInfo
+          elevationInfo:profileData
+        entryPointIndex:section ? section->m_entryPoint : 0
+       finishPointIndex:section ? static_cast<NSInteger>(section->m_finishPoint) : -1];
 }
 
-+ (void)saveRouteAsTrack
++ (NSNumber *)routeElevationActivePointDistance
 {
-  GetFramework().SaveRoute();
+  auto const & manager = GetFramework().GetRoutingManager();
+  auto const info = manager.GetFollowedTrackInfo();
+  return info && !manager.IsRoutingFollowing() ? @(info->m_entryDistanceM) : nil;
+}
+
++ (MWMRouteElevationSection)routeElevationSectionAtDistance:(double)distance
+{
+  auto const section = GetFramework().GetRoutingManager().GetTrackPreviewSectionAt(distance);
+  return section ? MWMRouteElevationSection{section->m_entryPoint, static_cast<NSInteger>(section->m_finishPoint)}
+                 : MWMRouteElevationSection{0.0, -1};
+}
+
++ (void)setRouteElevationActivePointDistance:(double)distance keepInView:(BOOL)keepInView
+{
+  GetFramework().SetRouteElevationActivePoint(distance, keepInView);
+}
+
++ (void)resetRouteElevationActivePoint
+{
+  GetFramework().ResetRouteElevationActivePoint();
+}
+
++ (BOOL)saveRouteAsTrack
+{
+  return GetFramework().SaveRoute();
 }
 
 + (void)startRouting
@@ -98,6 +135,67 @@ using namespace routing;
 + (void)stopRouting
 {
   [self stop:YES];
+}
+
+#pragma mark - Track navigation
+
+static MWMFollowTrackResult ToMWMFollowTrackResult(FollowTrackResult result)
+{
+  switch (result)
+  {
+  case FollowTrackResult::Ok: return MWMFollowTrackResultOk;
+  case FollowTrackResult::NoTrack: return MWMFollowTrackResultNoTrack;
+  case FollowTrackResult::Busy: return MWMFollowTrackResultBusy;
+  case FollowTrackResult::InvalidSelection: return MWMFollowTrackResultInvalidSelection;
+  case FollowTrackResult::NoRemainingGeometry: return MWMFollowTrackResultNoRemainingGeometry;
+  }
+}
+
+// The accepted core build reports ready/error/progress through the regular routing callbacks.
+static MWMFollowTrackResult OnFollowTrackResult(FollowTrackResult result)
+{
+  if (result == FollowTrackResult::Ok)
+    [[MWMMapViewControlsManager manager] onRouteRebuildKeepingNavigation:NO];
+  return ToMWMFollowTrackResult(result);
+}
+
++ (MWMFollowTrackResult)navigateTrack:(MWMTrackID)trackId
+{
+  // The core validates the selection and refuses busy sessions before any teardown.
+  auto const result = GetFramework().GetRoutingManager().NavigateTrack(trackId);
+  if (result == FollowTrackResult::Ok)
+  {
+    [self router].resumeFollowingAfterBuild = NO;
+    [self hideNavigationMapControls];
+    [[MWMCarPlayService shared] preservePhoneTrackSession];
+  }
+  return OnFollowTrackResult(result);
+}
+
++ (MWMFollowTrackResult)updateFollowedTrackEntryAtDistance:(double)distance
+{
+  return OnFollowTrackResult(GetFramework().GetRoutingManager().UpdateFollowedTrackEntryAt(distance));
+}
+
++ (MWMFollowTrackResult)reverseFollowedTrack
+{
+  return OnFollowTrackResult(GetFramework().GetRoutingManager().ReverseFollowedTrack());
+}
+
++ (MWMFollowTrackResult)setFollowTrackProfile:(MWMRouterType)type
+{
+  return OnFollowTrackResult(GetFramework().GetRoutingManager().SetFollowTrackProfile(coreRouterType(type)));
+}
+
++ (BOOL)hasTrackNavigationSession
+{
+  return GetFramework().GetRoutingManager().IsFollowingTrack();
+}
+
++ (MWMFollowedTrackInfo *)followedTrackInfo
+{
+  auto const info = GetFramework().GetRoutingManager().GetFollowedTrackInfo();
+  return info ? [[MWMFollowedTrackInfo alloc] initWithCoreInfo:*info] : nil;
 }
 
 + (BOOL)isRoutingActive
@@ -120,7 +218,7 @@ using namespace routing;
 {
   return GetFramework().GetRoutingManager().IsRoutingFollowing();
 }
-+ (BOOL)IsRouteValid
++ (BOOL)isRouteValid
 {
   return GetFramework().GetRoutingManager().IsRouteValid();
 }
@@ -175,6 +273,12 @@ using namespace routing;
   return GetFramework().GetRoutingManager().CouldAddIntermediatePoint();
 }
 
++ (BOOL)isRoutePointsLimitReached
+{
+  // Unlike canAddIntermediatePoint, this also works before routing becomes active.
+  return GetFramework().GetRoutingManager().GetRoutePointsCount() >= RoutePointsLayout::kMaxRoutePointsCount;
+}
+
 - (instancetype)initRouter
 {
   self = [super init];
@@ -183,8 +287,8 @@ using namespace routing;
     self.routeManagerTransactionId = RoutingManager::InvalidRoutePointsTransactionId();
     [MWMLocationManager addObserver:self];
     [MWMFrameworkListener addObserver:self];
+    [MWMBookmarksManager.sharedManager addObserver:self];
     _canAutoAddLastLocation = YES;
-    _routingOptions = [MWMRoutingOptions new];
     _isRestoreProcessCompleted = NO;
   }
   return self;
@@ -194,12 +298,29 @@ using namespace routing;
 {
   [MWMFrameworkListener addObserver:[MWMRouter router]];
   [MWMLocationManager addObserver:[MWMRouter router]];
+  [MWMBookmarksManager.sharedManager addObserver:[MWMRouter router]];
 }
 
 + (void)unsubscribeFromEvents
 {
-  [MWMFrameworkListener removeObserver:[MWMRouter router]];
-  [MWMLocationManager removeObserver:[MWMRouter router]];
+  MWMRouter * router = [self router];
+  router.resumeFollowingAfterBuild = NO;
+  [MWMFrameworkListener removeObserver:router];
+  [MWMLocationManager removeObserver:router];
+  [MWMBookmarksManager.sharedManager removeObserver:router];
+}
+
+- (void)onBookmarksChanged
+{
+  if (![MWMRouter hasTrackNavigationSession])
+    return;
+  // Core is still publishing bookmark edits. Recheck the current session after that edit finishes.
+  dispatch_async(dispatch_get_main_queue(), ^{
+    auto const info = [MWMRouter followedTrackInfo];
+    // Closing a relation place page clears its temporary track; routing owns the selected geometry.
+    if (info && info.trackId != kml::kTempRelationTrackId && ![MWMBookmarksManager.sharedManager hasTrack:info.trackId])
+      [MWMRouter stopRouting];
+  });
 }
 
 + (void)setType:(MWMRouterType)type
@@ -214,6 +335,11 @@ using namespace routing;
 + (MWMRouterType)type
 {
   return routerType(GetFramework().GetRoutingManager().GetRouter());
+}
+
++ (MWMRouterType)renderType
+{
+  return routerType(GetFramework().GetRoutingManager().GetRenderRouterType());
 }
 
 + (NSString *)stringFromRouterType:(MWMRouterType)type
@@ -252,18 +378,18 @@ using namespace routing;
   return [turnNotifications copy];
 }
 
-+ (void)removePoint:(MWMRoutePoint *)point
-{
-  RouteMarkData pt = point.routeMarkData;
-  GetFramework().GetRoutingManager().RemoveRoutePoint(pt.m_pointType, pt.m_intermediateIndex);
-  [[MWMNavigationDashboardManager sharedManager] onRoutePointsUpdated];
-}
-
 + (void)removePointAndRebuild:(MWMRoutePoint *)point
 {
   if (!point)
     return;
-  [self removePoint:point];
+  if ([self pointsCount] == 1)
+  {
+    [self stopRouting];
+    return;
+  }
+  RouteMarkData pt = point.routeMarkData;
+  GetFramework().GetRoutingManager().RemoveRoutePoint(pt.m_pointType, pt.m_intermediateIndex);
+  [[MWMNavigationDashboardManager sharedManager] onRoutePointsUpdated];
   [self rebuildWithBestRouter:NO];
 }
 
@@ -279,39 +405,30 @@ using namespace routing;
     NSAssert(NO, @"Target point can not be nil");
     return;
   }
-  switch (point.type)
+  if (point.type == MWMRoutePointTypeStart)
   {
-  case MWMRoutePointTypeStart: [self buildFromPoint:newPoint bestRouter:NO]; break;
-  case MWMRoutePointTypeFinish: [self buildToPoint:newPoint bestRouter:NO]; break;
-  case MWMRoutePointTypeIntermediate:
-    RouteMarkData pt = point.routeMarkData;
-    auto & routingManager = GetFramework().GetRoutingManager();
-    routingManager.RemoveRoutePoint(pt.m_pointType, pt.m_intermediateIndex);
-    RouteMarkData newPt = newPoint.routeMarkData;
-    routingManager.AddRoutePoint(std::move(newPt), NO /* reorderIntermediatePoints */);
-    [[MWMNavigationDashboardManager sharedManager] onRoutePointsUpdated];
-    [self rebuildWithBestRouter:NO];
+    [self buildFromPoint:newPoint bestRouter:NO];
+    return;
   }
+  if (point.type == MWMRoutePointTypeFinish)
+  {
+    // Destination setup can add the current location when this is the only route point.
+    [self buildToPoint:newPoint bestRouter:NO];
+    return;
+  }
+
+  auto & routingManager = GetFramework().GetRoutingManager();
+  RouteMarkData pt = point.routeMarkData;
+  RouteMarkData newPt = newPoint.routeMarkData;
+  routingManager.ReplaceRoutePoint(pt.m_pointType, pt.m_intermediateIndex, std::move(newPt));
+  [[MWMNavigationDashboardManager sharedManager] onRoutePointsUpdated];
+  [self rebuildWithBestRouter:NO];
 }
 
-+ (void)swapStartAndFinish
++ (void)reverseRoute
 {
-  auto const points = GetFramework().GetRoutingManager().GetRoutePoints();
-  CHECK(!points.empty(), ("Should never be empty"));
-  auto & rm = GetFramework().GetRoutingManager();
-  if (points.size() == 1)
-  {
-    RouteMarkType currentType = points[0].m_pointType;
-    ASSERT(currentType != RouteMarkType::Intermediate, ("There should be no intermediate points if points count is 1"));
-    RouteMarkType targetType = currentType == RouteMarkType::Start ? RouteMarkType::Finish : RouteMarkType::Start;
-    rm.MoveRoutePoint(currentType, 0, targetType, 0);
-  }
-  else
-  {
-    rm.MoveRoutePoint(0, points.size() - 1);
-    rm.MoveRoutePoint(points.size() - 2, 0);
-  }
-
+  if (!GetFramework().GetRoutingManager().ReverseRoutePoints())
+    return;
   [self rebuildWithBestRouter:NO];
 }
 
@@ -329,7 +446,7 @@ using namespace routing;
   }
 
   RouteMarkData pt = point.routeMarkData;
-  GetFramework().GetRoutingManager().AddRoutePoint(std::move(pt));
+  GetFramework().GetRoutingManager().AddRoutePoint(std::move(pt), RoutingOptions::LoadRouteOptimizationFromSettings());
   [[MWMNavigationDashboardManager sharedManager] onRoutePointsUpdated];
 }
 
@@ -357,10 +474,20 @@ using namespace routing;
   [self rebuildWithBestRouter:NO];
 }
 
+// Stop the track session before adding editable points to the ordinary route.
++ (void)leaveTrackFollowIfNeeded
+{
+  if (![self hasTrackNavigationSession])
+    return;
+  [self stop:NO];
+  [[MWMMapViewControlsManager manager] onRoutePrepare];
+}
+
 + (void)buildFromPoint:(MWMRoutePoint *)startPoint bestRouter:(BOOL)bestRouter
 {
   if (!startPoint)
     return;
+  [self leaveTrackFollowIfNeeded];
   [self addPoint:startPoint];
   [self rebuildWithBestRouter:bestRouter];
 }
@@ -369,6 +496,7 @@ using namespace routing;
 {
   if (!finishPoint)
     return;
+  [self leaveTrackFollowIfNeeded];
   [self addPoint:finishPoint];
   if (![self startPoint] && [MWMLocationManager lastLocation] && [MWMRouter router].canAutoAddLastLocation)
     [self addPoint:[[MWMRoutePoint alloc] initWithLastLocationAndType:MWMRoutePointTypeStart intermediateIndex:0]];
@@ -383,13 +511,14 @@ using namespace routing;
   if (!startPoint || !finishPoint)
     return;
 
-  [MWMRouter setType:type];
-
-  auto router = [MWMRouter router];
-  router.isAPICall = YES;
-  [self addPoint:startPoint];
-  [self addPoint:finishPoint];
-  router.isAPICall = NO;
+  // Notify mark observers only after both endpoints have replaced the itinerary.
+  {
+    auto editSession = GetFramework().GetBookmarkManager().GetEditSession();
+    [self doStop:YES];
+    GetFramework().GetRoutingManager().SetRouter(coreRouterType(type));
+    [self addPoint:startPoint];
+    [self addPoint:finishPoint];
+  }
 
   [self rebuildWithBestRouter:NO];
 }
@@ -397,26 +526,79 @@ using namespace routing;
 + (void)rebuildWithBestRouter:(BOOL)bestRouter
 {
   auto & rm = GetFramework().GetRoutingManager();
-  auto const & points = rm.GetRoutePoints();
-  auto const pointsCount = points.size();
-  if (pointsCount < 2)
+  // Track previews rebuild through their profile and entry APIs, using their captured geometry.
+  if (rm.IsFollowingTrack())
+    return;
+  if (rm.GetRoutePointsCount() < 2)
   {
     [self doStop:NO];
     [[MWMMapViewControlsManager manager] onRoutePrepare];
     return;
   }
   if (bestRouter)
+  {
+    auto const points = rm.GetRoutePoints();
     self.type = routerType(rm.GetBestRouter(points.front().m_position, points.back().m_position));
+  }
 
-  [[MWMMapViewControlsManager manager] onRouteRebuild];
+  MWMRouter * router = [self router];
+  // Carry a pending resume over to a newer edit only while the previous build is running.
+  router.resumeFollowingAfterBuild =
+      ![MWMCarPlayService shared].isCarPlayRoutingActive &&
+      (rm.IsRoutingFollowing() || (router.resumeFollowingAfterBuild && rm.IsRouteBuilding())) &&
+      rm.IsMyPosition(RouteMarkType::Start);
+  [[MWMMapViewControlsManager manager] onRouteRebuildKeepingNavigation:router.resumeFollowingAfterBuild];
   rm.BuildRoute();
+}
+
++ (void)playGuidance
+{
+  if (![self isOnRoute])
+    return;
+  auto * tts = [MWMTextToSpeech tts];
+  NSArray<NSString *> * turnNotifications = [self turnNotifications];
+  if (tts.active)
+  {
+    [tts playTurnNotifications:turnNotifications];
+    [tts playWarningSound];
+  }
+}
+
++ (void)enterTrackNavigation
+{
+  if (MWMNavigationDashboardManager.sharedManager.state == MWMNavigationDashboardStateNavigation)
+    return;
+  [self showNavigationMapControls];
+  auto * tts = [MWMTextToSpeech tts];
+  auto const approach = GetFramework().GetRoutingManager().GenerateTrackApproachNotification();
+  if (!approach.empty() && tts.active)
+    [tts playTurnNotifications:@[@(approach.c_str())]];
 }
 
 + (void)start
 {
-  [self saveRoute];
   auto const doStart = ^{
     auto & rm = GetFramework().GetRoutingManager();
+    if (rm.IsFollowingTrack())
+    {
+      // Track navigation needs a GPS fix for its approach, using the existing missing-location alert.
+      if ([MWMLocationManager lastLocation])
+      {
+        [[MWMRoutingManager routingManager] startRoute];
+        if (rm.IsRoutingFollowing())
+          [self enterTrackNavigation];
+        else if (rm.IsStartingFollowedTrack())
+          [[MWMMapViewControlsManager manager] onRouteRebuildKeepingNavigation:NO];
+      }
+      else
+      {
+        [[MWMAlertViewController activeAlertController] presentAlert:RouterResultCode::NoCurrentPosition];
+      }
+      return;
+    }
+    // A map change can cancel the route while the disclaimer is shown.
+    if (!rm.IsRouteValid())
+      return;
     auto const routePoints = rm.GetRoutePoints();
     if (routePoints.size() >= 2)
     {
@@ -426,11 +608,15 @@ using namespace routing;
       CLLocation * lastLocation = [MWMLocationManager lastLocation];
       if (p1.isMyPosition && lastLocation)
       {
-        rm.FollowRoute();
+        [[MWMRoutingManager routingManager] startRoute];
         [[MWMMapViewControlsManager manager] onRouteStart];
       }
       else
       {
+        // The route is not followed here, and only following saves the points, so save them for
+        // restoreRouteIfNeeded.
+        [self saveRoute];
+
         BOOL const needToRebuild = lastLocation && [MWMLocationManager isStarted] && !p2.isMyPosition;
 
         [[MWMAlertViewController activeAlertController]
@@ -459,6 +645,9 @@ using namespace routing;
 
 + (void)stop:(BOOL)removeRoutePoints
 {
+  // End transit previews even when quick actions stop without an active route.
+  GetFramework().HideRouteTransitIfNeeded();
+  GetFramework().DeactivateMapSelection();
   [self doStop:removeRoutePoints];
   [self hideNavigationMapControls];
   [MWMRouter router].canAutoAddLastLocation = YES;
@@ -466,9 +655,10 @@ using namespace routing;
 
 + (void)doStop:(BOOL)removeRoutePoints
 {
-  GetFramework().GetRoutingManager().CloseRouting(removeRoutePoints);
+  [self router].resumeFollowingAfterBuild = NO;
+  [[MWMRoutingManager routingManager] stopRoutingAndRemoveRoutePoints:removeRoutePoints];
   if (removeRoutePoints)
-    GetFramework().GetRoutingManager().DeleteSavedRoutePoints();
+    [[MWMRoutingManager routingManager] deleteSavedRoutePoints];
 }
 
 - (void)updateFollowingInfo
@@ -481,38 +671,53 @@ using namespace routing;
   if (!info.IsValid())
     return;
   auto navManager = [MWMNavigationDashboardManager sharedManager];
-  if ([MWMRouter type] == MWMRouterTypePublicTransport)
+  // The render type: a followed track is presented as its follow profile, never as transit.
+  auto const type = [MWMRouter renderType];
+  if (type == MWMRouterTypePublicTransport)
     [navManager updateTransitInfo:rm.GetTransitRouteInfo()];
   else
-    [navManager updateFollowingInfo:info routePoints:[MWMRouter points] type:[MWMRouter type]];
+    [navManager updateFollowingInfo:info routePoints:[MWMRouter points] type:type];
 }
 
 #pragma mark - MWMLocationObserver
 
 - (void)onLocationUpdate:(CLLocation *)location
 {
-  if (![MWMRouter isRoutingActive])
-    return;
-  auto tts = [MWMTextToSpeech tts];
-  NSArray<NSString *> * turnNotifications = [MWMRouter turnNotifications];
-  if ([MWMRouter isOnRoute] && tts.active)
-  {
-    [tts playTurnNotifications:turnNotifications];
-    [tts playWarningSound];
-  }
-
-  [self updateFollowingInfo];
+  if (![MWMCarPlayService shared].isCarPlayRoutingActive)
+    [self updateFollowingInfo];
 }
 
 #pragma mark - MWMFrameworkRouteBuilderObserver
 
 - (void)onRouteReady:(BOOL)hasWarnings
 {
-  self.routingOptions = [MWMRoutingOptions new];
-
-  auto startPoint = [MWMRouter startPoint];
-  if (!startPoint || !startPoint.isMyPosition)
-    dispatch_async(dispatch_get_main_queue(), ^{ [MWMRouter disableFollowMode]; });
+  BOOL const resumeFollowing = self.resumeFollowingAfterBuild;
+  self.resumeFollowingAfterBuild = NO;
+  auto & rm = GetFramework().GetRoutingManager();
+  if (rm.IsFollowingTrack())
+  {
+    // Track previews have no route marks. Disabling following would prevent Start.
+    if (rm.IsRoutingFollowing())
+    {
+      [MWMRouter enterTrackNavigation];
+      [self updateFollowingInfo];
+      return;
+    }
+  }
+  else if (!rm.IsMyPosition(RouteMarkType::Start))
+  {
+    [MWMRouter disableFollowMode];
+  }
+  else if (resumeFollowing)
+  {
+    // Disconnecting before CarPlay starts its session leaves the route active and the phone controls closed.
+    auto const state = MWMNavigationDashboardManager.sharedManager.state;
+    NSAssert(state == MWMNavigationDashboardStateNavigation || state == MWMNavigationDashboardStateClosed,
+             @"Unexpected dashboard state %lu when resuming navigation", (unsigned long)state);
+    [[MWMRoutingManager routingManager] startRoute];
+    if (state == MWMNavigationDashboardStateClosed)
+      [MWMRouter showNavigationMapControls];
+  }
 
   [[MWMMapViewControlsManager manager] onRouteReady:hasWarnings];
   [self updateFollowingInfo];
@@ -521,28 +726,34 @@ using namespace routing;
 - (void)processRouteBuilderEvent:(routing::RouterResultCode)code
                        countries:(storage::CountriesSet const &)absentCountries
 {
-  MWMMapViewControlsManager * mapViewControlsManager = [MWMMapViewControlsManager manager];
+  if (code != routing::RouterResultCode::NoError && code != routing::RouterResultCode::HasWarnings)
+    self.resumeFollowingAfterBuild = NO;
   switch (code)
   {
   case routing::RouterResultCode::NoError: [self onRouteReady:NO]; break;
   case routing::RouterResultCode::HasWarnings: [self onRouteReady:YES]; break;
   case routing::RouterResultCode::NeedMoreMaps:
-    self.routingOptions = [MWMRoutingOptions new];
     [self presentDownloaderAlert:code countries:absentCountries];
     // NeedMoreMaps can arrive after a valid route is already built. In that case
     // the user may decline extra maps and still navigate along the current route.
-    if (![MWMRouter IsRouteValid])
+    if (![MWMRouter isRouteValid])
       [[MWMNavigationDashboardManager sharedManager] onRouteError:L(@"routing_planning_error")];
     break;
-  case routing::RouterResultCode::RouteFileNotExist:
-  case routing::RouterResultCode::InconsistentMWMandRoute:
   case routing::RouterResultCode::FileTooOld:
   case routing::RouterResultCode::RouteNotFound:
-    self.routingOptions = [MWMRoutingOptions new];
     [self presentDownloaderAlert:code countries:absentCountries];
     [[MWMNavigationDashboardManager sharedManager] onRouteError:L(@"routing_planning_error")];
     break;
-  case routing::RouterResultCode::Cancelled: [mapViewControlsManager onRoutePrepare]; break;
+  case routing::RouterResultCode::Cancelled:
+  {
+    auto dashboardManager = [MWMNavigationDashboardManager sharedManager];
+    // An edited stop can be cancelled during navigation, which hides the map controls and disables auto-lock.
+    if (dashboardManager.state == MWMNavigationDashboardStateNavigation)
+      [MWMRouter hideNavigationMapControls];
+    // A map change can cancel the preview while the user picks a stop in the bookmarks: don't close them.
+    [dashboardManager onRouteCancelled];
+    break;
+  }
   case routing::RouterResultCode::StartPointNotFound:
   case routing::RouterResultCode::EndPointNotFound:
   case routing::RouterResultCode::NoCurrentPosition:
@@ -574,6 +785,11 @@ using namespace routing;
   }
 }
 
+- (void)processTrackEntryTapRebuild
+{
+  [[MWMMapViewControlsManager manager] onRouteRebuildKeepingNavigation:NO];
+}
+
 #pragma mark - Alerts
 
 - (void)presentDownloaderAlert:(routing::RouterResultCode)code countries:(storage::CountriesSet const &)countries
@@ -591,7 +807,7 @@ using namespace routing;
           NSMutableArray * array = [NSMutableArray arrayWithCapacity:downloadCountries.size()];
           for (auto const & cid : downloadCountries)
             [array addObject:@(cid.c_str())];
-          [[MWMStorage sharedStorage] downloadNodes:array onSuccess:onSuccess];
+          [[MWMStorage sharedStorage] downloadMaps:array onSuccess:onSuccess];
         }
         downloadCompleteBlock:^{ [MWMRouter rebuildWithBestRouter:NO]; }];
   }
@@ -628,17 +844,9 @@ using namespace routing;
   if ([MapsAppDelegate theApp].isDrapeEngineCreated)
   {
     auto & rm = GetFramework().GetRoutingManager();
-    if ([self isRoutingActive] || ![self hasSavedRoute])
-    {
-      self.router.isRestoreProcessCompleted = YES;
-      return;
-    }
-    rm.LoadRoutePoints([self](bool success)
-    {
-      if (success)
-        [self rebuildWithBestRouter:YES];
-      self.router.isRestoreProcessCompleted = YES;
-    });
+    if (rm.LoadRoutePoints())
+      [self rebuildWithBestRouter:YES];
+    self.router.isRestoreProcessCompleted = YES;
   }
   else
   {
@@ -658,28 +866,37 @@ using namespace routing;
 
 + (void)updateRoute
 {
-  MWMRoutingOptions * newOptions = [MWMRoutingOptions new];
-  if ((self.isRoutingActive && !self.isOnRoute) && ![newOptions isEqual:[self router].routingOptions])
+  auto const & rm = GetFramework().GetRoutingManager();
+  if (rm.GetRoutePointsCount() >= 2 && !rm.IsRoutingFollowing() && rm.HaveRoutePlanningOptionsChanged())
     [self rebuildWithBestRouter:YES];
 }
 
 + (BOOL)hasActiveDrivingOptions
 {
-  return [MWMRoutingOptions new].hasOptions && self.type != MWMRouterTypeRuler;
+  return [[MWMRoutingOptions alloc] initWithRouterType:self.type].hasOptions;
 }
 
 + (void)avoidRoadTypeAndRebuild:(MWMRoadType)type
 {
-  MWMRoutingOptions * options = [MWMRoutingOptions new];
+  MWMRoutingOptions * options = [[MWMRoutingOptions alloc] initWithRouterType:MWMRouter.type];
   switch (type)
   {
   case MWMRoadTypeToll: options.avoidToll = YES; break;
   case MWMRoadTypeDirty: options.avoidDirty = YES; break;
+  case MWMRoadTypeSteps: options.avoidSteps = YES; break;
+  case MWMRoadTypeDifficultTrail: options.avoidDifficultTrails = YES; break;
   case MWMRoadTypeFerry: options.avoidFerry = YES; break;
   case MWMRoadTypeMotorway: options.avoidMotorway = YES; break;
   }
   [options save];
   [self rebuildWithBestRouter:YES];
+}
+
++ (void)optimizeRoutePointsAndRebuild
+{
+  // The core keeps the approved order while following or in Ruler mode.
+  if ([self isRoutingActive] && GetFramework().GetRoutingManager().OptimizeRoutePoints())
+    [self rebuildWithBestRouter:NO];
 }
 
 + (void)showNavigationMapControls

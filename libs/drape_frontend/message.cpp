@@ -59,6 +59,7 @@ std::string_view DebugPrint(Message::Type msgType)
   case Message::Type::Allow3dMode: return "Allow3dMode";
   case Message::Type::Allow3dBuildings: return "Allow3dBuildings";
   case Message::Type::SetMapLangIndex: return "SetMapLangIndex";
+  case Message::Type::SetTerrainLight: return "SetTerrainLight";
   case Message::Type::EnablePerspective: return "EnablePerspective";
   case Message::Type::FlushCirclesPack: return "FlushCirclesPack";
   case Message::Type::CacheCirclesPack: return "CacheCirclesPack";
@@ -106,6 +107,7 @@ std::string_view DebugPrint(Message::Type msgType)
   case Message::Type::ShowDebugInfo: return "ShowDebugInfo";
   case Message::Type::NotifyRenderThread: return "NotifyRenderThread";
   case Message::Type::NotifyGraphicsReady: return "NotifyGraphicsReady";
+  case Message::Type::ScenarioViewport: return "ScenarioViewport";
   case Message::Type::EnableIsolines: return "EnableIsolines";
   case Message::Type::OnEnterBackground: return "OnEnterBackground";
   case Message::Type::Arrow3dRecache: return "Arrow3dRecache";

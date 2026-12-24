@@ -1,10 +1,9 @@
-NYE FUNKSJONER:
-• Oppdatert brukergrensesnitt for søk og ruteplanlegging
-• Ruteplanlegging for offentlig transport (buss, trikk, T-bane, bybane)
-• Alternative ruter: raskeste og korteste
-• Ruteadvarsler om trappetrinn, porter og heisporter
-• Velg hvilken som helst farge for bokmerker
-• Støtte for koordinatene UK OS Grid, Irish Grid og ITM
-• Aktiver satellittbilder i Organic Maps-innstillingene med en tilpasset URL til rasterfliseserveren
-• OSM-data per 24. juni
-…mer på omaps.org/news
+• Velg hvor du vil starte en lagret spor på kartet eller høydekurven. Følg den i begge retninger
+• Bedre adressesøk i USA og Canada. Raskere søk overalt
+• OpenStreetMap-data per 2. desember
+• Unngå trapper til fots eller på sykkel, og grusveier på sykkel
+• Vandringsruter markerer vanskelige stier, slik at du kan unngå dem
+• Forbedret sporregistrering og GPS-gjenoppretting
+• Rettelser for Android Auto
+• Raskere og jevnere kartanimasjoner
+Mer på omaps.org/news

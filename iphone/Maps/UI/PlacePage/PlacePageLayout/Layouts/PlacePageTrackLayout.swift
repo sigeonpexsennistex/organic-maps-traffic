@@ -9,10 +9,6 @@ class PlacePageTrackLayout: IPlacePageLayout {
 
   lazy var bodyViewControllers: [UIViewController] = configureViewControllers()
 
-  var actionBar: ActionBarViewController? {
-    actionBarViewController
-  }
-
   var navigationBar: UIViewController? {
     placePageNavigationViewController
   }
@@ -40,15 +36,15 @@ class PlacePageTrackLayout: IPlacePageLayout {
 
   lazy var elevationMapViewController: ElevationProfileViewController? = ElevationProfileBuilder.build(trackData: trackData, delegate: interactor, presentationStyle: .track)
 
-  private lazy var actionBarViewController: ActionBarViewController = {
+  private(set) lazy var actionBar: ActionBarViewController = {
     let vc = storyboard.instantiateViewController(ofType: ActionBarViewController.self)
     let navigationManager = MWMNavigationDashboardManager.shared()
     vc.placePageData = placePageData
-    vc.isRoutePlanning = navigationManager.state != .closed
     vc.canAddStop = MWMRouter.canAddIntermediatePoint()
     vc.canReplaceStop = navigationManager.selectedRoutePoint != nil
-    vc.canRouteToAndFrom = !navigationManager.shouldAppendNewPoints && navigationManager.selectedRoutePoint == nil
+    vc.shouldAppendNewPoints = navigationManager.shouldAppendNewPoints
     vc.delegate = interactor
+    vc.isTrackRouting = MWMRouter.hasTrackNavigationSession()
     return vc
   }()
 
@@ -73,6 +69,15 @@ class PlacePageTrackLayout: IPlacePageLayout {
 
     if let elevationMapViewController {
       viewControllers.append(elevationMapViewController)
+    }
+
+    placePageData.onMapNodeStatusUpdate = { [weak self] in
+      self?.actionBar.updateMapNodeStatus()
+    }
+    placePageData.onMapNodeProgressUpdate = { [weak self] downloadedBytes, totalBytes in
+      guard let self else { return }
+      self.actionBar.downloadButton?.mapDownloadProgress?.progress =
+        CGFloat(AppConstants.maxProgress) * CGFloat(downloadedBytes) / CGFloat(totalBytes)
     }
 
     return viewControllers

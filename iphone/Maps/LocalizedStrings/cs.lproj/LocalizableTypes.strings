@@ -9,6 +9,9 @@
 "type.aerialway.cable_car" = "Visutá lanovka";
 "type.aerialway.chair_lift" = "Sedačková lanovka";
 "type.aerialway.drag_lift" = "Vlek";
+
+/* A cable car for conveying goods, passengers are usually not allowed */
+"type.aerialway.goods" = "Nákladní lanovka";
 "type.aerialway.gondola" = "Kabinková lanovka";
 "type.aerialway.mixed_lift" = "Smíšená lanovka";
 "type.aerialway.station" = "Stanice lanové dráhy";
@@ -167,6 +170,9 @@
 /* A weather shelter by the public transport stop. */
 "type.amenity.shelter.public_transport" = "Přístřešek";
 
+/* A civil defence shelter that protects people during air raids, missile or drone strikes. */
+"type.amenity.shelter.bomb_shelter" = "Protiletecký kryt";
+
 /* Compared to wilderness_hut its smaller and simpler, without a fireplace. */
 "type.amenity.shelter.basic_hut" = "Bivakovací chata";
 
@@ -210,6 +216,7 @@
 "type.barrier.city_wall" = "Městská zeď";
 "type.barrier.cycle_barrier" = "Cyklistická bariéra";
 "type.waterway.ditch" = "Drenážní příkop";
+"type.waterway.ditch.intermittent" = "Občasný drenážní příkop";
 "type.natural.water.moat" = "Hradní příkop";
 "type.natural.water.wastewater" = "Odpadní voda";
 "type.barrier.entrance" = "Vstup";
@@ -407,28 +414,28 @@
 "type.highway" = "Dálnice";
 "type.highway.bridleway" = "Hipostezka";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.bridleway.bridge" = "Most";
 "type.highway.bridleway.permissive" = "Hipostezka";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.bridleway.tunnel" = "Tunel";
 "type.highway.busway" = "Vyhrazená autobusová silnice";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.busway.bridge" = "Most";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.busway.tunnel" = "Tunel";
 "type.highway.bus_stop" = "Autobusová zastávka";
 "type.highway.construction" = "Silnice v rekonstrukci";
 "type.highway.cycleway" = "Cyklostezka";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.cycleway.bridge" = "Most";
 "type.highway.cycleway.permissive" = "Cyklostezka";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.cycleway.tunnel" = "Tunel";
 "type.highway.elevator" = "Výtah";
 "type.highway.footway" = "Cesta";
@@ -436,33 +443,33 @@
 "type.highway.footway.crossing" = "Přechod pro chodce";
 "type.highway.footway.area" = "Cesta";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.footway.bridge" = "Most";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.footway.tunnel" = "Tunel pro pěší";
 "type.highway.ford" = "Brod";
 "type.highway.living_street" = "Ulice";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.living_street.bridge" = "Most";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.living_street.tunnel" = "Tunel";
 "type.highway.motorway" = "Ulice";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.motorway.bridge" = "Most";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.motorway.tunnel" = "Silniční tunel";
 "type.highway.motorway_junction" = "Dopravní uzel";
 "type.highway.motorway_link" = "Ulice";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.motorway_link.bridge" = "Most";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.motorway_link.tunnel" = "Tunel";
 "type.highway.path" = "Cesta";
 
@@ -474,135 +481,137 @@
 "type.highway.path.bicycle" = "Cesta";
 "type.highway.footway.bicycle" = "Cesta";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.path.bridge" = "Most";
 "type.highway.path.horse" = "Cesta";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.path.tunnel" = "Tunel";
 "type.highway.pedestrian" = "Ulice";
 "type.highway.pedestrian.area" = "Ulice";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.pedestrian.bridge" = "Most";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.pedestrian.tunnel" = "Tunel pro pěší";
+
+/* Short label for a place where passengers wait for, board or leave public transport (bus, tram, train, metro, ferry, taxi, aerialway). Also used for highway=platform; keep the label generic. A raised platform may be absent. Do not translate as a software platform or a theatre stage. */
 "type.highway.platform" = "Nástupiště";
 "type.highway.primary" = "Ulice";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.primary.bridge" = "Most";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.primary.tunnel" = "Tunel";
 "type.highway.primary_link" = "Ulice";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.primary_link.bridge" = "Most";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.primary_link.tunnel" = "Tunel";
 "type.highway.raceway" = "Závodiště";
 "type.highway.residential" = "Ulice";
 "type.highway.residential.area" = "Ulice";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.residential.bridge" = "Most";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.residential.tunnel" = "Tunel";
 "type.highway.rest_area" = "Odpočívadlo";
 "type.highway.road" = "Ulice";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.road.bridge" = "Most";
 
 /* A bridge structure outline. */
 "type.man_made.bridge" = "Most";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.road.tunnel" = "Tunel";
 "type.highway.secondary" = "Ulice";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.secondary.bridge" = "Most";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.secondary.tunnel" = "Tunel";
 "type.highway.secondary_link" = "Ulice";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.secondary_link.bridge" = "Most";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.secondary_link.tunnel" = "Tunel";
 "type.highway.service" = "Ulice";
 "type.highway.service.area" = "Ulice";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.service.bridge" = "Most";
 "type.highway.service.driveway" = "Ulice";
 "type.highway.service.parking_aisle" = "Ulice";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.service.tunnel" = "Tunel";
 "type.highway.services" = "Odpočívadlo se službami";
 "type.highway.speed_camera" = "Rychlostní kamera";
 "type.highway.steps" = "Cesta";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.steps.bridge" = "Most";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.steps.tunnel" = "Tunel";
 "type.highway.ladder" = "Žebřík";
 "type.highway.tertiary" = "Ulice";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.tertiary.bridge" = "Most";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.tertiary.tunnel" = "Tunel";
 "type.highway.tertiary_link" = "Ulice";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.tertiary_link.bridge" = "Most";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.tertiary_link.tunnel" = "Tunel";
 "type.highway.track" = "Ulice";
 "type.highway.track.area" = "Ulice";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.track.bridge" = "Most";
 "type.highway.track.grade1" = "Ulice";
 "type.highway.track.no.access" = "Ulice";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.track.tunnel" = "Tunel";
 "type.highway.traffic_signals" = "Semafor";
 "type.highway.trunk" = "Ulice";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.trunk.bridge" = "Most";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.trunk.tunnel" = "Tunel";
 "type.highway.trunk_link" = "Ulice";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.trunk_link.bridge" = "Most";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.trunk_link.tunnel" = "Tunel";
 "type.highway.unclassified" = "Ulice";
 "type.highway.unclassified.area" = "Ulice";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.unclassified.bridge" = "Most";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.unclassified.tunnel" = "Tunel";
 "type.area_highway.cycleway" = "Cyklostezka";
 "type.area_highway.footway" = "Cesta";
@@ -719,6 +728,7 @@
 "type.landuse" = "Využití území";
 "type.landuse.allotments" = "Zahrádkářská kolonie";
 "type.landuse.basin" = "Vodní nádrž";
+"type.landuse.basin.intermittent" = "Občasná vodní nádrž";
 "type.landuse.brownfield" = "Brownfield";
 
 /* In most (European) countries, сemeteries are usually independent of places of worship (e.g. military cemeteries), while grave yards are usually the yard of a place of worship. */
@@ -751,7 +761,6 @@
 "type.landuse.quarry" = "Lom";
 "type.landuse.railway" = "Areál železnice";
 "type.landuse.recreation_ground" = "Rekreační areál";
-"type.landuse.reservoir" = "Voda";
 "type.landuse.residential" = "Obytná oblast";
 "type.landuse.retail" = "Nákupní oblast";
 "type.landuse.salt_pond" = "Solné jezírko";
@@ -773,6 +782,7 @@
 "type.leisure.ice_rink" = "Ledové kluziště";
 "type.leisure.marina" = "Přístav";
 "type.leisure.nature_reserve" = "Rezervace";
+"type.leisure.bird_hide" = "Pozorovatelna ptáků";
 "type.leisure.outdoor_seating" = "Venkovní posezení";
 "type.leisure.firepit" = "Ohniště";
 "type.leisure.park" = "Park";
@@ -807,6 +817,9 @@
 "type.man_made.pier" = "Molo";
 "type.man_made.pipeline" = "Potrubí";
 "type.man_made.pipeline.overground" = "Povrchové potrubí";
+
+/* A covered water storage reservoir, usually for drinking water */
+"type.man_made.reservoir_covered" = "Zemní vodojem";
 "type.man_made.silo" = "Silo";
 "type.man_made.storage_tank" = "Cisterna";
 "type.man_made.surveillance" = "Bezpečnostní kamera";
@@ -829,6 +842,9 @@
 "type.man_made.water_tower" = "Vodárna";
 "type.man_made.water_well" = "Studna";
 "type.man_made.water_well.drinking_water_no" = "Studna";
+
+/* A facility that treats and supplies drinking water */
+"type.man_made.water_works" = "Úpravna vody";
 "type.man_made.windmill" = "Větrný mlýn";
 "type.man_made.works" = "Průmysl";
 
@@ -869,13 +885,16 @@
 "type.natural.water.lake" = "Jezero";
 "type.natural.water.lock" = "Zámková komora";
 "type.natural.water.pond" = "Rybník";
-"type.natural.water.reservoir" = "Nádrž";
+"type.natural.water.reservoir" = "Přehradní nádrž";
 "type.natural.water.basin" = "Vodní nádrž";
 "type.natural.water.river" = "Řeka";
+"type.natural.water.intermittent" = "Občasná vodní plocha";
 "type.natural.land" = "Země";
 "type.natural.meadow" = "Louka";
 "type.natural.orchard" = "Sad";
 "type.natural.peak" = "Hora";
+"type.natural.hill" = "Kopec";
+"type.natural.arch" = "Skalní oblouk";
 "type.natural.saddle" = "Sedlo";
 "type.natural.rock" = "Hornina";
 "type.natural.scrub" = "Křoviny";
@@ -973,6 +992,8 @@
 "type.psurface.unpaved_bad" = "psurface-unpaved_bad";
 "type.psurface.unpaved_good" = "psurface-unpaved_good";
 "type.public_transport" = "Veřejná doprava";
+
+/* Short label for a place where passengers wait for, board or leave public transport (bus, tram, train, metro, ferry, taxi, aerialway). Also used for highway=platform; keep the label generic. A raised platform may be absent. Do not translate as a software platform or a theatre stage. */
 "type.public_transport.platform" = "Nástupiště";
 "type.railway" = "Železnice";
 "type.railway.abandoned" = "Zaniklá železnice";
@@ -986,7 +1007,7 @@
 "type.railway.funicular" = "Pozemní lanová dráha";
 "type.railway.funicular.bridge" = "Most pozemní lanové dráhy";
 "type.railway.funicular.tunnel" = "Tunel pozemní lanové dráhy";
-"type.railway.halt" = "Železniční stanice";
+"type.railway.halt" = "Železniční zastávka";
 "type.railway.level_crossing" = "Přejezd";
 "type.railway.light_rail" = "Lehká železnice";
 "type.railway.light_rail.bridge" = "Most lehké železnice";
@@ -1334,6 +1355,9 @@
 "type.shop.greengrocer" = "Ovoce a zelenina";
 "type.shop.grocery" = "Potraviny";
 "type.shop.hairdresser" = "Kadeřnictví";
+
+/* Traditional men's haircuts and beard trimming */
+"type.shop.hairdresser.barber" = "Holičství";
 "type.shop.hardware" = "Železářství";
 "type.shop.health_food" = "Prodejna zdravé výživy";
 "type.shop.hearing_aids" = "Obchod se sluchadly";
@@ -1345,7 +1369,7 @@
 "type.shop.kitchen" = "Prodejna kuchyní";
 "type.shop.laundry" = "Prádelna";
 "type.shop.leather" = "Obchod s koženým zbožím";
-"type.shop.mall" = "Obchoďák";
+"type.shop.mall" = "Obchodní centrum";
 "type.shop.massage" = "Masážní salon";
 "type.shop.mobile_phone" = "Mobily";
 "type.shop.money_lender" = "Půjčovatel peněz";
@@ -1459,6 +1483,7 @@
 "type.sport.rugby_union" = "Ragby";
 "type.sport.running" = "Běh";
 "type.sport.softball" = "Softbal";
+"type.sport.pilates" = "Pilates";
 "type.tourism" = "Turistika";
 "type.tourism.aquarium" = "Akvárium";
 
@@ -1515,23 +1540,26 @@
 "type.waterway" = "Vodní cesta";
 "type.waterway.access_point" = "Přístupový bod k vodním cestám";
 "type.waterway.canal" = "Kanál";
+"type.waterway.canal.intermittent" = "Občasný kanál";
 "type.waterway.canal.tunnel" = "Kanál";
 "type.waterway.fish_pass" = "Žebřík pro ryby";
+"type.waterway.fish_pass.intermittent" = "Občasný žebřík pro ryby";
 "type.waterway.dam" = "Přehrada";
 "type.barrier.ditch" = "Příkop";
 "type.natural.water.ditch" = "Drenážní příkop";
 "type.waterway.ditch.tunnel" = "Propustek";
 "type.waterway.dock" = "Dok";
 "type.waterway.drain" = "Odvodnění";
+"type.waterway.drain.intermittent" = "Občasné odvodnění";
 "type.natural.water.drain" = "Odvodnění";
 "type.waterway.drain.tunnel" = "Propustek";
 "type.waterway.lock_gate" = "Stavidlo";
 "type.waterway.river" = "Řeka";
+"type.waterway.river.intermittent" = "Občasná řeka";
 "type.waterway.river.tunnel" = "Řeka";
-"type.waterway.stream" = "Řeka";
-"type.waterway.stream.ephemeral" = "Řeka";
-"type.waterway.stream.intermittent" = "Řeka";
-"type.waterway.stream.tunnel" = "Řeka";
+"type.waterway.stream" = "Potok";
+"type.waterway.stream.intermittent" = "Občasný potok";
+"type.waterway.stream.tunnel" = "Potok";
 "type.waterway.waterfall" = "Vodopád";
 "type.waterway.weir" = "Jez";
 "type.wheelchair" = "Invalidní vozík";
@@ -1573,6 +1601,7 @@
 
 /* https://wiki.openstreetmap.org/wiki/Key:social_facility */
 "type.amenity.social_facility" = "Sociální zařízení";
+"type.amenity.stage" = "Jeviště";
 
 /* https://wiki.openstreetmap.org/wiki/Tag:emergency=emergency_ward_entrance */
 "type.emergency.emergency_ward_entrance" = "Vchod do pohotovostního oddělení";
@@ -1605,6 +1634,9 @@
 "type.man_made.monitoring_station.weather" = "Stanice pro sledování počasí";
 "type.amenity.student_accommodation" = "Ubytování studentů";
 "type.craft.watchmaker" = "Hodinář";
+
+/* A workshop that makes and installs windows */
+"type.craft.window_construction" = "Výroba oken";
 "type.xmas_feature.market" = "Vánoční trh";
 "type.xmas_feature.tree" = "Vánoční stromek";
 "type.amenity.hookah_lounge" = "Shisha bar";

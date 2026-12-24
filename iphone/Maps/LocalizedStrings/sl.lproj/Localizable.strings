@@ -16,7 +16,7 @@
 /* Choose measurement on first launch alert - choose metric system button */
 "kilometres" = "Kilometri";
 
-/* Choose measurement on first launch alert - choose imperial system button */
+/* Imperial measurement option: 1 mile = 1609.344 m; Swedish/Norwegian "mil" = 10 km */
 "miles" = "Milje";
 
 /* Update maps later button text */
@@ -45,9 +45,6 @@
 "close" = "Zapri";
 "download" = "Prenesi";
 
-/* REMOVE THIS STRING AFTER REFACTORING */
-"continue_button" = "Nadaljuj";
-
 /* "Add new bookmark list" dialog title */
 "add_new_set" = "Dodaj nov seznam";
 
@@ -59,6 +56,9 @@
 
 /* "Bookmarks and Tracks" dialog title. Also used in iPhone home screen quick actions. */
 "bookmarks_and_tracks" = "Zaznamki in sledi";
+
+/* Add bookmark dialog - bookmark name */
+"name" = "Ime";
 
 /* Editor title above street and house number, duplicates [type.building.address] in types_strings.txt */
 "address" = "Naslov";
@@ -115,7 +115,7 @@
 /* Search category sight seeings and touristic attractions; any changes should be duplicated in categories.txt @category_tourism! */
 "category_tourism" = "Znamenitosti";
 
-/* Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! */
+/* Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! Also a bookmarks list group header when sorting by type. */
 "category_entertainment" = "Zabava";
 
 /* Search category for ATMs; any changes should be duplicated in categories.txt @category_atm! */
@@ -148,7 +148,7 @@
 /* Search category for recycling; any changes should be duplicated in categories.txt @category_recycling! */
 "category_recycling" = "Recikliranje";
 
-/* Search category for water; any changes should be duplicated in categories.txt @category_water! also used to sort bookmarks by type */
+/* Search category for water; any changes should be duplicated in categories.txt @category_water! Also a bookmarks list group header when sorting by type. */
 "category_water" = "Voda";
 
 /* Search category for RV facilities; any changes should be duplicated in categories.txt @category_rv! */
@@ -174,11 +174,23 @@
 /* Warning message when doing search around current position */
 "unknown_current_position" = "Vaša lokacija še ni bila določena";
 
-/* Subject for emailed bookmark */
-"bookmark_share_email_subject" = "Hej, poglej moj žebljiček v Organic Maps!";
+/* Text shown before a shared "my position" link, and the email subject when sharing the current location. */
+"share_my_position" = "Tukaj sem na zemljevidu Organic Maps";
 
-/* Subject for emailed position */
-"my_position_share_email_subject" = "Hej, poglej mojo trenutno lokacijo na zemljevidu Organic Maps!";
+/* Email subject when sharing a place. %1$@ is the place name or address. */
+"share_place_subject" = "%1$@ v Organic Maps";
+
+/* Email subject when sharing a place that has no name or address. */
+"share_place_subject_default" = "Kraj v Organic Maps";
+
+/* Shared email link text; opens the shared place in Organic Maps or in a web browser. */
+"share_open_in_om_or_browser" = "Odpri v Organic Maps ali v brskalniku";
+
+/* Shared email link text; leads to the Organic Maps download page. */
+"share_get_om" = "Prenesi Organic Maps";
+
+/* Title for the "Open in Another App" button on the PlacePage; also shared email link text: opens the shared place in another (geo:) maps app. */
+"open_in_app" = "Odpri v drugi aplikaciji";
 
 /* Share by email button text, also used in editor and About. */
 "email" = "E-pošta";
@@ -192,9 +204,16 @@
 /* Title for tracks category in bookmarks manager */
 "tracks_title" = "Sledi";
 
+/* Title for the section of imported polygon areas (zones or regions) in a bookmark list */
+"areas_title" = "Območja";
+
+/* Placeholder for an imported polygon area without a name. */
+"unnamed_area" = "Brez imena";
+
 /* Length of track in cell that describes route */
 "length" = "Dolžina";
 "share_my_location" = "Deli mojo lokacijo";
+"prefs_group_network" = "Omrežje";
 "prefs_group_route" = "Navigacija";
 
 /* Setting name which enables or disables zoom buttons on the map screen. */
@@ -251,8 +270,14 @@
 /* Settings «Navigation» category: «Voice language» footer */
 "pref_tts_download_voices_description" = "Če želite prenesti glas višje kakovosti, odprite aplikacijo Nastavitve in pojdite v Dostopnost → VoiceOver → Govor → Glas.";
 
-/* Settings «Route» category: «Test Voice Directions» title */
-"pref_tts_test_voice_title" = "Preizkusi glasovna navodila (TTS, pretvorba besedila v govor)";
+/* Header above Apple's group of novelty text-to-speech voices (Bells, Bubbles, Zarvox...), shown after the regional voice sections and Eloquence group. Use Apple's term for this group from Settings > Accessibility > VoiceOver > Speech. */
+"pref_tts_voice_group_novelty" = "Novelty";
+
+/* Accessibility label of the button that plays a sample of a text-to-speech voice. */
+"pref_tts_voice_preview_play" = "Play sample";
+
+/* Accessibility label of the button that stops the sample of a text-to-speech voice being played. */
+"pref_tts_voice_preview_stop" = "Stop sample";
 "pref_map_auto_zoom" = "Samodejna povečava";
 "placepage_distance" = "Razdalja";
 "search_show_on_map" = "Prikaži na zemljevidu";
@@ -373,9 +398,6 @@
 /* blue gray color */
 "blue_gray" = "Modro siva";
 
-/* place preview title */
-"info" = "Informacije";
-
 /* Prints version number in About dialog */
 "version" = "Različica Organic Maps: %@";
 
@@ -387,9 +409,6 @@
 
 /* Settings "Appearance" category: "Dark" title, should be consistent with the pref_appearance_title translation. */
 "pref_appearance_dark" = "Temna";
-
-/* Title for "Other" section in TTS settings. */
-"pref_tts_other_section_title" = "Drugo";
 
 /* Tex label above the Donate button */
 "donate_description" = "Podarite brezplačne zemljevide brez oglasov milijonom uporabnikov!";
@@ -408,9 +427,6 @@
 
 /* Alert title */
 "email_error_title" = "Napaka pri pošiljanju e-pošte";
-
-/* Settings item title */
-"pref_calibration_title" = "Umerjanje kompasa";
 
 /* Downloaded maps category */
 "downloader_available_maps" = "Na voljo";
@@ -509,6 +525,8 @@
 "twentyfour_seven" = "24/7";
 "day_off_today" = "Danes zaprto";
 "day_off" = "Zaprto";
+"midnight" = "Polnoč";
+"noon" = "Poldne";
 "today" = "Danes";
 "opens_in" = "Odpira se čez %@";
 "closes_in" = "Zapira se čez %@";
@@ -535,7 +553,6 @@
 
 /* login text field */
 "email_or_username" = "E-pošta ali uporabniško ime";
-"level" = "Nadstropje";
 "downloader_delete_map_dialog" = "Vsa vaša urejanja zemljevida bodo izbrisana skupaj z zemljevidom.";
 "downloader_update_maps" = "Posodobi zemljevide";
 "downloader_search_field_hint" = "Najdi zemljevid";
@@ -586,15 +603,22 @@
 
 /* abbreviation for kilometers per hour */
 "kilometers_per_hour" = "km/h";
+
+/* Short label for miles per hour (1 mile = 1609.344 m), placed after a number; e.g. mph or mi/h */
 "miles_per_hour" = "mph";
+
+/* Short label for hours (time unit), placed after a number */
 "hour" = "h";
+
+/* Short label for minutes (time unit), placed after a number */
 "minute" = "min";
+
+/* Short label for days (time unit), placed after a number */
 "day" = "d";
+
+/* Short label for seconds (time unit), placed after a number */
 "second" = "s";
 "placepage_more_button" = "Več";
-
-/* A disable button text in the explanation dialog that opens hotel details page on Kayak website. */
-"placepage_edit_bookmark_button" = "Uredi zaznamek";
 "placepage_personal_notes_hint" = "Osebne opombe (besedilo ali html)";
 "editor_comment_hint" = "Komentar…";
 "editor_reset_edits_message" = "Zavrnem vse lokalne spremembe?";
@@ -639,11 +663,13 @@
 "traffic_data_unavailable" = "Podatki o prometu niso na voljo";
 "enable_logging" = "Omogoči beleženje";
 "transliteration_title" = "Transliteriraj v latinico";
-"planning_route_manage_route" = "Upravljaj pot";
-"button_plan" = "Načrtuj";
 "placepage_remove_stop" = "Odstrani postanek";
+
+/* Keep it short: route planner button below the destination, PlacePage button, search field hint and full-screen map point picker title shown while choosing another destination. The picked place becomes the new destination, the previous one becomes a stop. */
+"route_add_destination" = "Dodaj cilj";
+
+/* Keep it short: PlacePage button, search field hint and full-screen map point picker title shown while choosing a new intermediate stop of a route. */
 "placepage_add_stop" = "Dodaj postanek";
-"saved" = "Shranjeno";
 "error_enter_correct_name" = "Vnesite pravilno ime";
 "bookmark_lists" = "Seznami";
 
@@ -661,6 +687,9 @@
 "bookmarks_error_title_list_name_already_taken" = "To ime je že zasedeno";
 "profile" = "Profil OpenStreetMap";
 "restore" = "Obnovi";
+
+/* Settings privacy group in settings screen */
+"privacy" = "Zasebnost";
 "privacy_policy" = "Politika zasebnosti";
 "terms_of_use" = "Pogoji uporabe";
 
@@ -672,6 +701,8 @@
 
 /* Map layers menu: toggle button for the satellite imagery layer */
 "button_layer_satellite" = "Satelit";
+
+/* Subway map layer button; also the spoken name of the subway (metro, underground) transport type, read by screen readers before a line number on transit line badges. */
 "button_layer_subway" = "Podzemna železnica";
 "layers_title" = "Slogi in plasti zemljevida";
 
@@ -713,7 +744,25 @@
 "show_to_the_right" = "Prikaži na desni";
 "show_at_the_bottom" = "Prikaži na dnu";
 "enable_logging_warning_message" = "To možnost omogočite začasno, da posnamete in nam ročno pošljete podrobne diagnostične dnevnike o vaši težavi z uporabo \"Prijavi napako\" v pogovornem oknu Pomoč. Dnevniki lahko vključujejo podatke o lokaciji.";
+
+/* Driving profile in routing options settings. */
+"routing_options_driving" = "Z avtom";
+
+/* Cycling profile in routing options settings. */
+"routing_options_cycling" = "S kolesom";
+
+/* Walking profile in routing options settings; also the label of a walking leg in transit route details. */
+"routing_options_walking" = "Peš";
+
+/* Section heading for routing settings shared by every routing mode. */
+"routing_options_all_modes" = "Vsi načini potovanja";
 "driving_options_title" = "Možnosti načrtovanja poti";
+
+/* Routing setting that automatically reorders intermediate stops */
+"route_optimization" = "Optimizacija poti";
+
+/* Explains that route optimization automatically reorders intermediate stops */
+"route_optimization_description" = "Samodejno prerazporedi vmesne postanke za učinkovitejšo pot.";
 
 /* Recommended length for CarPlay and Android Auto is around 25-27 characters */
 "avoid_tolls" = "Izogibaj se cestninam";
@@ -723,11 +772,15 @@
 
 /* Recommended length for CarPlay and Android Auto is around 25-27 characters */
 "avoid_ferry" = "Izogibaj se trajektom";
+
+/* Walking routing option to avoid paths mapped as difficult, expert, or hard to see. */
+"avoid_difficult_trails" = "Izogibaj se zahtevnim potem";
+
+/* Routing option to avoid stairs on walking and cycling routes */
+"avoid_steps" = "Izogibaj se stopnicam";
 "avoid_motorways" = "Izogibaj se avtocestam";
 "unable_to_calc_alert_title" = "Poti ni mogoče izračunati";
 "unable_to_calc_alert_subtitle" = "Poti ni bilo mogoče najti. To je lahko posledica vaših možnosti načrtovanja poti ali nepopolnih podatkov OpenStreetMap. Spremenite možnosti načrtovanja poti in poskusite znova.";
-"define_to_avoid_btn" = "Določite ceste, ki se jim želite izogniti";
-"change_driving_options_btn" = "Možnosti načrtovanja poti omogočene";
 "toll_road" = "Cestninska cesta";
 "unpaved_road" = "Makadamska cesta";
 "ferry_crossing" = "Prečkanje s trajektom";
@@ -773,9 +826,6 @@
 /* Failed planning route message in navigation view */
 "routing_planning_error" = "Načrtovanje poti ni uspelo";
 
-/* Arrive routing message in navigation view */
-"routing_arrive" = "Prihod ob %@";
-
 /* Text for routing::RouterResultCode::FileTooOld dialog. */
 "dialog_routing_download_and_update_maps" = "Prenesite in posodobite vse zemljevide vzdolž predvidene poti za izračun poti.";
 "editor_done_dialog_1" = "Spremenili ste zemljevid sveta! Ne obdržite ga zase; povejte prijateljem in ga urejajte skupaj.";
@@ -800,7 +850,6 @@
 "please_note" = "Prosimo, upoštevajte";
 "migration_download_error_dialog" = "Napaka pri prenosu";
 "editor_add_select_category" = "Izberite kategorijo";
-"editor_add_select_category_popular_subtitle" = "Priljubljeno";
 "editor_add_select_category_all_subtitle" = "Vse kategorije";
 "whatsnew_editor_message_1" = "Dodajte nova mesta na zemljevid in urejajte obstoječa neposredno iz aplikacije.";
 "dialog_incorrect_feature_position" = "Spremeni lokacijo";
@@ -822,29 +871,18 @@
 "location_services_disabled_on_device_3" = "3. Izberite Lokacijske storitve";
 "location_services_disabled_on_device_4" = "4. Vklopite Lokacijske storitve";
 "location_services_disabled_on_device_additional_message" = "Ali pa nadaljujte z uporabo Organic Maps brez lokacije";
-"book_button" = "Rezerviraj";
 "placepage_call_button" = "Kliči";
 "placepage_bookmark_name_hint" = "Ime zaznamka";
 "placepage_delete_bookmark_button" = "Izbriši zaznamek";
 "editor_edits_sent_message" = "Vaša opomba bo poslana v OpenStreetMap";
 "text_more_button" = "…več";
 "refresh" = "Posodobi";
-
-/* iOS dialog for the case when recent track recording is on and the app comes back from background */
-"recent_track_background_dialog_title" = "Onemogočim snemanje vaše nedavno prevožene poti?";
-"off_recent_track_background_button" = "Onemogoči";
-
-/* For sharing via SMS and so on */
-"sharing_call_action_look" = "Poglej";
-"recent_track_background_dialog_message" = "Organic Maps uporablja vašo lokacijo v ozadju za snemanje vaše nedavno prevožene poti.";
 "general_settings" = "Splošne nastavitve";
 
 /* "traffic" as in road congestion */
 "traffic_update_app_message" = "Za prikaz podatkov o prometu je treba posodobiti aplikacijo.";
 "log_file_size" = "Velikost datoteke dnevnika: %@";
-"planning_route_remove_title" = "Povlecite sem za odstranitev";
 "placepage_replace_stop" = "Zamenjaj postanek";
-"start_from_my_position" = "Začni od";
 
 /* For iOS message 'alert_reauth_message' should be splitted in two parts: message + link. Here's first part */
 "alert_reauth_message_ios" = "Prijavite se v OpenStreetMap, da samodejno naložite vsa svoja urejanja zemljevida. Več o tem";
@@ -864,15 +902,8 @@
 "popular_place" = "Priljubljeno";
 "hide_from_map" = "Skrij z zemljevida";
 "tags_loading_error_subtitle" = "Pri nalaganju oznak je prišlo do napake, poskusite znova";
-
-/* Position of the name label on the map relative to the bookmark pin (on the right) */
-"right" = "Desno";
-
-/* Position of the name label on the map relative to the bookmark pin (at the bottom) */
-"bottom" = "Dno";
 "trip_start" = "Gremo";
 "pick_destination" = "Cilj";
-"follow_my_position" = "Ponovno centriraj";
 "search_results" = "Rezultati iskanja";
 "then_turn" = "Nato";
 "redirect_route_alert" = "Ali želite ponovno zgraditi pot?";
@@ -918,19 +949,26 @@
 "medicine" = "Medicina";
 "search_in_the_list" = "Išči na seznamu";
 "religious_places" = "Verski kraji";
+
+/* Button that starts multi-selection in a bookmark list. */
+"select" = "Izberi";
+
+/* Action that selects every bookmark and track in a bookmark list. */
+"select_all" = "Izberi vse";
+
+/* Action that clears the multi-selection in a bookmark list. */
+"deselect_all" = "Prekliči izbiro";
 "transit_not_found" = "Navigacija s podzemno železnico v tej regiji še ni na voljo";
 "dialog_pedestrian_route_is_long_header" = "Ni najdene poti s podzemno železnico";
 "dialog_pedestrian_route_is_long_message" = "Izberite začetno ali končno točko bližje postaji podzemne železnice";
-"button_layer_isolines" = "Plastnice";
-"isolines_activation_error_dialog" = "Aktiviranje plastnic zahteva prenos podatkov zemljevida za to območje";
-"isolines_location_error_dialog" = "Plastnice na tem območju še niso na voljo";
+
+/* Layers menu: label of the 3D terrain layer button */
+"button_layer_terrain" = "3D teren";
+"isolines_location_error_dialog" = "Posodobite to območje, da vidite plastnice";
 "elevation_profile_ascent" = "Vzpon";
 "elevation_profile_descent" = "Spust";
 "elevation_profile_min_elevation" = "Min. višina";
 "elevation_profile_max_elevation" = "Maks. višina";
-
-/* Displayed in the elevation profile chart while track recording has fewer than two points. */
-"elevation_profile_placeholder" = "Začnite se premikati, da vidite višinski profil";
 "isolines_toast_zooms_1_10" = "Povečajte za raziskovanje plastnic";
 "downloader_loading_ios" = "Prenašanje";
 
@@ -995,11 +1033,14 @@
 "bookmarks_export" = "Izvozi vse zaznamke in sledi";
 "drive_through" = "Vožnja skozi";
 
+/* Accessibility text for the zoom-in button on the map and visible title for the CarPlay dashboard button. Keep it short. */
+"zoom_in" = "Povečaj";
+
+/* Accessibility text for the zoom-out button on the map and visible title for the CarPlay dashboard button. Keep it short. */
+"zoom_out" = "Pomanjšaj";
+
 /* Restaurant or other food place's menu URL field in the Editor */
 "website_menu" = "Povezava do menija";
-
-/* Title for the "Open in Another App" button on the PlacePage. */
-"open_in_app" = "Odpri v drugi aplikaciji";
 
 /* To indicate if the place proposed self service… */
 "self_service" = "Samopostrežba";
@@ -1015,11 +1056,9 @@
 
 /* Message for the toast when saving the track recording is finished but nothing to save. */
 "track_recording_toast_nothing_to_save" = "Sled je prazna - ničesar za shraniti";
-"edit_track" = "Uredi sled";
-"elevation_profile_diff_level" = "Težavnost";
-"elevation_profile_diff_level_easy" = "Lahka";
-"elevation_profile_diff_level_moderate" = "Zmerna";
-"elevation_profile_diff_level_hard" = "Težka";
+
+/* Title of the screen editing an imported polygon area (zone or region) of a bookmark list */
+"edit_area" = "Uredi območje";
 "downloader_updating_ios" = "Posodabljanje";
 
 /* Autoupdate dialog on start */
@@ -1040,6 +1079,12 @@
 /* The track deletion confirmaion alert message. */
 "placepage_delete_track_confirmation_alert_message" = "Ste prepričani, da želite izbrisati to sled?";
 
+/* Confirmation alert title when deleting an ongoing track recording. */
+"placepage_delete_track_recording_confirmation_alert_title" = "Želite izbrisati ta posnetek sledi?";
+
+/* Button that dismisses the deletion alert and keeps the track recording running. */
+"continue_track_recording" = "Nadaljuj snemanje";
+
 /* Placeholder for track name input on track edit screen */
 "placepage_track_name_hint" = "Ime sledi";
 
@@ -1051,6 +1096,18 @@
 
 /* Text for the editing the Track's color button. */
 "change_color" = "Spremeni barvo";
+
+/* Text for the hiding track. */
+"hide_track" = "Hide track";
+
+/* Text for the showing track. */
+"show_track" = "Show track";
+
+/* Button or menu item that hides an imported polygon area (zone or region) of a bookmark list on the map */
+"hide_area" = "Skrij območje";
+
+/* Button or menu item that shows a hidden imported polygon area (zone or region) of a bookmark list on the map */
+"show_area" = "Prikaži območje";
 
 /* Main screen title "Map" displayed in the navigation back button's menu. */
 "map" = "Zemljevid";
@@ -1070,7 +1127,7 @@
 /* Message for the "iCloud is Disabled" alert. */
 "icloud_disabled_message" = "Za uporabo te funkcije omogočite iCloud v nastavitvah naprave.";
 
-/* Title for the "Enable iCloud Syncronization" alert's "Enable" action button. */
+/* Action button that enables a disabled feature, such as iCloud synchronization or location services. */
 "enable" = "Omogoči";
 
 /* Title for the "Enable iCloud Syncronization" alert's "Backup" action button. */
@@ -1132,10 +1189,10 @@
 /* abbreviation for kilometers */
 "km" = "km";
 
-/* abbreviation for mile(s) */
+/* Short label for miles (length unit, 1 mi = 1609.344 m), placed after a number */
 "mi" = "mi";
 
-/* A unit of measure */
+/* Short label for feet (1 ft = 0.3048 m), after numbers; local abbreviations and uninflected unit names are allowed */
 "ft" = "ft";
 
 /* Toast text when the maps version should be updated to display the OSM hiking and cycling routes */
@@ -1167,3 +1224,60 @@
 
 /* Toast message shown when track colors are changed in category settings */
 "toast_tracks_color_changed" = "Barva sledi je spremenjena";
+
+/* Accessibility label of the icon-only button beside the search field, shown while choosing or replacing a route point; it opens a full-screen map picker with a crosshair */
+"choose_on_map" = "Izberi na zemljevidu";
+
+/* Search field hint and full-screen map point picker title shown while choosing the starting point of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"choose_start_location" = "Začetek";
+
+/* Search field hint and full-screen map point picker title shown while choosing the destination of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"choose_destination" = "Cilj";
+
+/* Search field hint and full-screen map point picker title shown while replacing the already set starting point of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"change_start_location" = "Spremeni začetek";
+
+/* Search field hint and full-screen map point picker title shown while replacing the already set destination of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"change_destination" = "Spremeni cilj";
+
+/* Search field hint and full-screen map point picker title shown while replacing an already added intermediate stop of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"change_stop_along_route" = "Spremeni postanek";
+
+/* Toast shown when the user tries to add one more intermediate stop to a route that already holds the maximum allowed number */
+"routing_max_stops_reached" = "Doseženo največje število postankov";
+
+/* Toast shown when saving a planned route as a bookmark track fails */
+"routing_save_route_error" = "Poti ni bilo mogoče shraniti kot sled";
+
+/* Hint under the title of the full-screen route point picker: a crosshair stays fixed in the centre of the screen while the user moves the map under it */
+"choose_point_on_map_hint" = "Premikajte in povečujte zemljevid, da namestite križec";
+
+/* Accessibility label for the button that reverses the complete planned route, including intermediate stops. */
+"reverse_route" = "Obrni pot";
+
+/* Error message in Editor when a user enters an invalid floor (level) of a place */
+"error_enter_correct_level" = "Vnesite veljavno številko nadstropja";
+
+/* Hint for the floor (level) field in the place editor. In OpenStreetMap the ground floor is level 0, basements are negative */
+"editor_level" = "Nadstropje (pritličje je 0)";
+
+/* Start navigation along the selected track. */
+"navigate_track" = "Navigiraj";
+
+/* Route planner label for the selected entry point on an unnamed track. */
+"navigate_track_entry" = "Izbrana točka";
+
+/* Destination when following a track backwards to the start of a section after a gap. */
+"navigate_track_section_start" = "Začetek odseka";
+
+/* Destination when following a track forwards to the end of a section before a gap. */
+"navigate_track_section_finish" = "Konec odseka";
+
+/* Track start point label. */
+"navigate_track_start" = "Začetek sledi";
+
+/* Track finish point label. */
+"navigate_track_finish" = "Konec sledi";
+
+/* Error when the selected connected track section has no geometry left in the requested direction. */
+"track_no_remaining_geometry" = "V tej smeri ni več sledi. Izberite drugo točko.";

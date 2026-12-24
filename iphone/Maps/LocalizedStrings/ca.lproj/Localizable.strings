@@ -16,7 +16,7 @@
 /* Choose measurement on first launch alert - choose metric system button */
 "kilometres" = "Quilòmetres";
 
-/* Choose measurement on first launch alert - choose imperial system button */
+/* Imperial measurement option: 1 mile = 1609.344 m; Swedish/Norwegian "mil" = 10 km */
 "miles" = "Milles";
 
 /* Update maps later button text */
@@ -45,9 +45,6 @@
 "close" = "Tanca";
 "download" = "Baixa";
 
-/* REMOVE THIS STRING AFTER REFACTORING */
-"continue_button" = "Continua";
-
 /* "Add new bookmark list" dialog title */
 "add_new_set" = "Afegeix una llista nova";
 
@@ -59,6 +56,9 @@
 
 /* "Bookmarks and Tracks" dialog title. Also used in iPhone home screen quick actions. */
 "bookmarks_and_tracks" = "Marcadors i recorreguts";
+
+/* Add bookmark dialog - bookmark name */
+"name" = "Nom";
 
 /* Editor title above street and house number, duplicates [type.building.address] in types_strings.txt */
 "address" = "Adreça";
@@ -115,7 +115,7 @@
 /* Search category sight seeings and touristic attractions; any changes should be duplicated in categories.txt @category_tourism! */
 "category_tourism" = "Turisme";
 
-/* Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! */
+/* Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! Also a bookmarks list group header when sorting by type. */
 "category_entertainment" = "Entreteniment";
 
 /* Search category for ATMs; any changes should be duplicated in categories.txt @category_atm! */
@@ -148,7 +148,7 @@
 /* Search category for recycling; any changes should be duplicated in categories.txt @category_recycling! */
 "category_recycling" = "Reciclatge";
 
-/* Search category for water; any changes should be duplicated in categories.txt @category_water! also used to sort bookmarks by type */
+/* Search category for water; any changes should be duplicated in categories.txt @category_water! Also a bookmarks list group header when sorting by type. */
 "category_water" = "Aigua";
 
 /* Search category for RV facilities; any changes should be duplicated in categories.txt @category_rv! */
@@ -174,11 +174,23 @@
 /* Warning message when doing search around current position */
 "unknown_current_position" = "Encara no s’ha determinat la vostra ubicació";
 
-/* Subject for emailed bookmark */
-"bookmark_share_email_subject" = "Ep, mireu el meu marcador a l'Organic Maps!";
+/* Text shown before a shared "my position" link, and the email subject when sharing the current location. */
+"share_my_position" = "Soc aquí a Organic Maps";
 
-/* Subject for emailed position */
-"my_position_share_email_subject" = "Ep, mireu la meva ubicació actual en el mapa de l'Organic Maps!";
+/* Email subject when sharing a place. %1$@ is the place name or address. */
+"share_place_subject" = "%1$@ a Organic Maps";
+
+/* Email subject when sharing a place that has no name or address. */
+"share_place_subject_default" = "Un lloc a Organic Maps";
+
+/* Shared email link text; opens the shared place in Organic Maps or in a web browser. */
+"share_open_in_om_or_browser" = "Obre a Organic Maps o en un navegador";
+
+/* Shared email link text; leads to the Organic Maps download page. */
+"share_get_om" = "Obtén Organic Maps";
+
+/* Title for the "Open in Another App" button on the PlacePage; also shared email link text: opens the shared place in another (geo:) maps app. */
+"open_in_app" = "Obre en una altra aplicació";
 
 /* Share by email button text, also used in editor and About. */
 "email" = "Correu-e";
@@ -192,9 +204,16 @@
 /* Title for tracks category in bookmarks manager */
 "tracks_title" = "Recorreguts";
 
+/* Title for the section of imported polygon areas (zones or regions) in a bookmark list */
+"areas_title" = "Àrees";
+
+/* Placeholder for an imported polygon area without a name. */
+"unnamed_area" = "Sense nom";
+
 /* Length of track in cell that describes route */
 "length" = "Longitud";
 "share_my_location" = "Comparteix la meva ubicació";
+"prefs_group_network" = "Xarxa";
 "prefs_group_route" = "Navegació";
 
 /* Setting name which enables or disables zoom buttons on the map screen. */
@@ -251,8 +270,14 @@
 /* Settings «Navigation» category: «Voice language» footer */
 "pref_tts_download_voices_description" = "Per baixar una veu de més qualitat, obre l'app Configuració i ves a Accessibilitat → VoiceOver → Parla → Veu.";
 
-/* Settings «Route» category: «Test Voice Directions» title */
-"pref_tts_test_voice_title" = "Prova les indicacions de veu (TTS, Text-To-Speech)";
+/* Header above Apple's group of novelty text-to-speech voices (Bells, Bubbles, Zarvox...), shown after the regional voice sections and Eloquence group. Use Apple's term for this group from Settings > Accessibility > VoiceOver > Speech. */
+"pref_tts_voice_group_novelty" = "Novelty";
+
+/* Accessibility label of the button that plays a sample of a text-to-speech voice. */
+"pref_tts_voice_preview_play" = "Play sample";
+
+/* Accessibility label of the button that stops the sample of a text-to-speech voice being played. */
+"pref_tts_voice_preview_stop" = "Stop sample";
 "pref_map_auto_zoom" = "Zoom automàtic";
 "placepage_distance" = "Distància";
 "search_show_on_map" = "Visualitza al mapa";
@@ -373,9 +398,6 @@
 /* blue gray color */
 "blue_gray" = "Gris blavós";
 
-/* place preview title */
-"info" = "Informació";
-
 /* Prints version number in About dialog */
 "version" = "Versió de l’Organic Maps: %@";
 
@@ -387,9 +409,6 @@
 
 /* Settings "Appearance" category: "Dark" title, should be consistent with the pref_appearance_title translation. */
 "pref_appearance_dark" = "Fosc";
-
-/* Title for "Other" section in TTS settings. */
-"pref_tts_other_section_title" = "Altre";
 
 /* Tex label above the Donate button */
 "donate_description" = "Regala mapes gratuïts sense anuncis a milions d'usuaris!";
@@ -408,9 +427,6 @@
 
 /* Alert title */
 "email_error_title" = "S'ha produït un error en enviar el correu";
-
-/* Settings item title */
-"pref_calibration_title" = "Calibratge de la brúixola";
 
 /* Downloaded maps category */
 "downloader_available_maps" = "Disponibles";
@@ -509,6 +525,8 @@
 "twentyfour_seven" = "24/7";
 "day_off_today" = "Avui és tancat";
 "day_off" = "Tancat";
+"midnight" = "Mitjanit";
+"noon" = "Migdia";
 "today" = "Avui";
 "opens_in" = "Obre en %@";
 "closes_in" = "Tanca en %@";
@@ -535,7 +553,6 @@
 
 /* login text field */
 "email_or_username" = "Adreça electrònica o nom d’usuari";
-"level" = "Planta";
 "downloader_delete_map_dialog" = "Totes les vostres edicions del mapa se suprimiran conjuntament amb aquest.";
 "downloader_update_maps" = "Actualitza els mapes";
 "downloader_search_field_hint" = "Troba el mapa";
@@ -586,15 +603,22 @@
 
 /* abbreviation for kilometers per hour */
 "kilometers_per_hour" = "km/h";
+
+/* Short label for miles per hour (1 mile = 1609.344 m), placed after a number; e.g. mph or mi/h */
 "miles_per_hour" = "mph";
+
+/* Short label for hours (time unit), placed after a number */
 "hour" = "h";
+
+/* Short label for minutes (time unit), placed after a number */
 "minute" = "min";
+
+/* Short label for days (time unit), placed after a number */
 "day" = "d";
+
+/* Short label for seconds (time unit), placed after a number */
 "second" = "s";
 "placepage_more_button" = "Més";
-
-/* A disable button text in the explanation dialog that opens hotel details page on Kayak website. */
-"placepage_edit_bookmark_button" = "Edita el marcador";
 "placepage_personal_notes_hint" = "Notes personals (text o html)";
 "editor_comment_hint" = "Comentari…";
 "editor_reset_edits_message" = "Voleu descartar tots els canvis locals?";
@@ -639,11 +663,13 @@
 "traffic_data_unavailable" = "No hi ha dades de trànsit disponibles";
 "enable_logging" = "Activa el registre";
 "transliteration_title" = "Transliteració a l’alfabet llatí";
-"planning_route_manage_route" = "Gestionar la ruta";
-"button_plan" = "Planifica";
 "placepage_remove_stop" = "Elimina parada";
-"placepage_add_stop" = "Afegeix una parada";
-"saved" = "Desat";
+
+/* Keep it short: route planner button below the destination, PlacePage button, search field hint and full-screen map point picker title shown while choosing another destination. The picked place becomes the new destination, the previous one becomes a stop. */
+"route_add_destination" = "Afegeix destinació";
+
+/* Keep it short: PlacePage button, search field hint and full-screen map point picker title shown while choosing a new intermediate stop of a route. */
+"placepage_add_stop" = "Afegeix parada";
 "error_enter_correct_name" = "Introduïu un nom correcte";
 "bookmark_lists" = "Llistes";
 
@@ -661,6 +687,9 @@
 "bookmarks_error_title_list_name_already_taken" = "Aquest nom ja és en ús";
 "profile" = "Perfil de l’OpenStreetMap";
 "restore" = "Restaura";
+
+/* Settings privacy group in settings screen */
+"privacy" = "Privadesa";
 "privacy_policy" = "Política de privadesa";
 "terms_of_use" = "Condicions del servei";
 
@@ -672,6 +701,8 @@
 
 /* Map layers menu: toggle button for the satellite imagery layer */
 "button_layer_satellite" = "Satèl·lit";
+
+/* Subway map layer button; also the spoken name of the subway (metro, underground) transport type, read by screen readers before a line number on transit line badges. */
 "button_layer_subway" = "Metro";
 "layers_title" = "Estils i capes del mapa";
 
@@ -713,7 +744,25 @@
 "show_to_the_right" = "Mostra a la dreta";
 "show_at_the_bottom" = "Mostra a la part inferior";
 "enable_logging_warning_message" = "Activeu aquesta opció temporalment per a registrar i enviar manualment registres de diagnòstic detallats sobre el vostre problema utilitzant «Informeu d’un error» al diàleg Ajuda. Els registres poden incloure informació d’ubicació.";
+
+/* Driving profile in routing options settings. */
+"routing_options_driving" = "En cotxe";
+
+/* Cycling profile in routing options settings. */
+"routing_options_cycling" = "En bicicleta";
+
+/* Walking profile in routing options settings; also the label of a walking leg in transit route details. */
+"routing_options_walking" = "A peu";
+
+/* Section heading for routing settings shared by every routing mode. */
+"routing_options_all_modes" = "Tots els modes de desplaçament";
 "driving_options_title" = "Opcions d’encaminament";
+
+/* Routing setting that automatically reorders intermediate stops */
+"route_optimization" = "Optimització de la ruta";
+
+/* Explains that route optimization automatically reorders intermediate stops */
+"route_optimization_description" = "Reordena automàticament les parades intermèdies per crear una ruta més eficient.";
 
 /* Recommended length for CarPlay and Android Auto is around 25-27 characters */
 "avoid_tolls" = "Evita peatges";
@@ -723,11 +772,15 @@
 
 /* Recommended length for CarPlay and Android Auto is around 25-27 characters */
 "avoid_ferry" = "Evita ferris";
+
+/* Walking routing option to avoid paths mapped as difficult, expert, or hard to see. */
+"avoid_difficult_trails" = "Evita els senders difícils";
+
+/* Routing option to avoid stairs on walking and cycling routes */
+"avoid_steps" = "Evita escales";
 "avoid_motorways" = "Evita autopistes";
 "unable_to_calc_alert_title" = "No s’ha pogut calcular la ruta";
 "unable_to_calc_alert_subtitle" = "Malauradament, no hem pogut trobar cap ruta. Probablement per les opcions que heu triat. Canvieu-les i torneu a intentar-ho.";
-"define_to_avoid_btn" = "Definiu les vies a evitar";
-"change_driving_options_btn" = "Paràmetres d’encaminament activats";
 "toll_road" = "Via de peatge";
 "unpaved_road" = "Via sense pavimentar";
 "ferry_crossing" = "Ferris";
@@ -773,9 +826,6 @@
 /* Failed planning route message in navigation view */
 "routing_planning_error" = "La planificació de la ruta ha fallat";
 
-/* Arrive routing message in navigation view */
-"routing_arrive" = "Arribada: %@";
-
 /* Text for routing::RouterResultCode::FileTooOld dialog. */
 "dialog_routing_download_and_update_maps" = "Baixeu i actualitzeu tots els mapes del trajecte per a calcular-ne la ruta.";
 "editor_done_dialog_1" = "Heu canviat el mapa mundial. No ho guardeu en secret! Expliqueu-ho als amics, i editeu-lo junts.";
@@ -800,7 +850,6 @@
 "please_note" = "Atenció";
 "migration_download_error_dialog" = "Error de baixada";
 "editor_add_select_category" = "Trieu una categoria";
-"editor_add_select_category_popular_subtitle" = "Popular";
 "editor_add_select_category_all_subtitle" = "Totes les categories";
 "whatsnew_editor_message_1" = "Afegiu llocs al mapa, i editeu-ne els existents directament des de l’aplicació.";
 "dialog_incorrect_feature_position" = "Canvia la ubicació";
@@ -822,29 +871,18 @@
 "location_services_disabled_on_device_3" = "3. Trieu «Serveis d’ubicació»";
 "location_services_disabled_on_device_4" = "4. Activeu els serveis d'ubicació";
 "location_services_disabled_on_device_additional_message" = "O continuar utilitzant Organic Maps sense ubicació";
-"book_button" = "Reserva";
 "placepage_call_button" = "Truca-hi";
 "placepage_bookmark_name_hint" = "Nom del marcador";
 "placepage_delete_bookmark_button" = "Suprimeix el marcador";
 "editor_edits_sent_message" = "La vostra nota s'enviarà a OpenStreetMap";
 "text_more_button" = "…més";
 "refresh" = "Actualitza";
-
-/* iOS dialog for the case when recent track recording is on and the app comes back from background */
-"recent_track_background_dialog_title" = "Voleu desactivar l'enregistrament del recorregut recent?";
-"off_recent_track_background_button" = "Desactiva";
-
-/* For sharing via SMS and so on */
-"sharing_call_action_look" = "Verifica";
-"recent_track_background_dialog_message" = "L’Organic Maps usa la vostra ubicació en segon pla per a enregistrar el recorregut que heu fet recentment.";
 "general_settings" = "Paràmetres generals";
 
 /* "traffic" as in road congestion */
 "traffic_update_app_message" = "Per a mostrar les dades de trànsit, cal que l'aplicació estigui actualitzada.";
 "log_file_size" = "Mida del fitxer de registre: %@";
-"planning_route_remove_title" = "Arrossegueu-lo aquí per a eliminar-lo";
 "placepage_replace_stop" = "Substituir Stop";
-"start_from_my_position" = "Comença des de";
 
 /* For iOS message 'alert_reauth_message' should be splitted in two parts: message + link. Here's first part */
 "alert_reauth_message_ios" = "Si us plau, inicieu sessió a OpenStreetMap per carregar automàticament totes les edicions de mapes. Més informació";
@@ -864,15 +902,8 @@
 "popular_place" = "Popular";
 "hide_from_map" = "Amaga-ho en el mapa";
 "tags_loading_error_subtitle" = "S'ha produït un error en carregar les etiquetes, torneu-ho a intentar";
-
-/* Position of the name label on the map relative to the bookmark pin (on the right) */
-"right" = "Dret";
-
-/* Position of the name label on the map relative to the bookmark pin (at the bottom) */
-"bottom" = "Baix";
 "trip_start" = "Som-hi";
 "pick_destination" = "Destinació";
-"follow_my_position" = "Centra";
 "search_results" = "Resultats de cerca";
 "then_turn" = "Després";
 "redirect_route_alert" = "Voleu tornar a calcular la ruta?";
@@ -918,19 +949,26 @@
 "medicine" = "Medicina";
 "search_in_the_list" = "Cerca en la llista";
 "religious_places" = "Llocs de culte";
+
+/* Button that starts multi-selection in a bookmark list. */
+"select" = "Selecciona";
+
+/* Action that selects every bookmark and track in a bookmark list. */
+"select_all" = "Selecciona-ho tot";
+
+/* Action that clears the multi-selection in a bookmark list. */
+"deselect_all" = "Desselecciona-ho tot";
 "transit_not_found" = "La navegació en metro en aquesta regió encara no és disponible";
 "dialog_pedestrian_route_is_long_header" = "No s’ha trobat cap ruta en metro";
 "dialog_pedestrian_route_is_long_message" = "Trieu un altre punt, inicial o final, més proper a una estació de metro";
-"button_layer_isolines" = "Corbes de nivell";
-"isolines_activation_error_dialog" = "Per a activar i usar la capa topogràfica, actualitzeu o baixeu el mapa de l’àrea";
-"isolines_location_error_dialog" = "La capa topogràfica encara no és disponible en aquesta àrea";
+
+/* Layers menu: label of the 3D terrain layer button */
+"button_layer_terrain" = "Relleu 3D";
+"isolines_location_error_dialog" = "Actualitzeu aquesta regió per veure les corbes de nivell";
 "elevation_profile_ascent" = "Ascens";
 "elevation_profile_descent" = "Descens";
 "elevation_profile_min_elevation" = "Elevació mín.";
 "elevation_profile_max_elevation" = "Elevació màx.";
-
-/* Displayed in the elevation profile chart while track recording has fewer than two points. */
-"elevation_profile_placeholder" = "Comença a moure't per veure el perfil d'elevació";
 "isolines_toast_zooms_1_10" = "Apropeu el mapa per a explorar les isolínies";
 "downloader_loading_ios" = "S’està baixant";
 
@@ -995,11 +1033,14 @@
 "bookmarks_export" = "Exporta tots els marcadors i recorreguts";
 "drive_through" = "Servei des del cotxe";
 
+/* Accessibility text for the zoom-in button on the map and visible title for the CarPlay dashboard button. Keep it short. */
+"zoom_in" = "Apropa";
+
+/* Accessibility text for the zoom-out button on the map and visible title for the CarPlay dashboard button. Keep it short. */
+"zoom_out" = "Allunya";
+
 /* Restaurant or other food place's menu URL field in the Editor */
 "website_menu" = "Enllaç del menú";
-
-/* Title for the "Open in Another App" button on the PlacePage. */
-"open_in_app" = "Obre en una altra aplicació";
 
 /* To indicate if the place proposed self service… */
 "self_service" = "Autoservei";
@@ -1015,11 +1056,9 @@
 
 /* Message for the toast when saving the track recording is finished but nothing to save. */
 "track_recording_toast_nothing_to_save" = "El recorregut està buit; no hi ha res a desar";
-"edit_track" = "Edita el recorregut";
-"elevation_profile_diff_level" = "Nivell de dificultat";
-"elevation_profile_diff_level_easy" = "Fàcil";
-"elevation_profile_diff_level_moderate" = "Moderat";
-"elevation_profile_diff_level_hard" = "Difícil";
+
+/* Title of the screen editing an imported polygon area (zone or region) of a bookmark list */
+"edit_area" = "Edita l’àrea";
 "downloader_updating_ios" = "S’està actualitzant";
 
 /* Autoupdate dialog on start */
@@ -1040,6 +1079,12 @@
 /* The track deletion confirmaion alert message. */
 "placepage_delete_track_confirmation_alert_message" = "Segur que voleu suprimir aquest recorregut?";
 
+/* Confirmation alert title when deleting an ongoing track recording. */
+"placepage_delete_track_recording_confirmation_alert_title" = "Voleu suprimir aquest enregistrament del recorregut?";
+
+/* Button that dismisses the deletion alert and keeps the track recording running. */
+"continue_track_recording" = "Continua enregistrant";
+
 /* Placeholder for track name input on track edit screen */
 "placepage_track_name_hint" = "Nom del recorregut";
 
@@ -1051,6 +1096,18 @@
 
 /* Text for the editing the Track's color button. */
 "change_color" = "Canvia de color";
+
+/* Text for the hiding track. */
+"hide_track" = "Amaga el recorregut";
+
+/* Text for the showing track. */
+"show_track" = "Mostra el recorregut";
+
+/* Button or menu item that hides an imported polygon area (zone or region) of a bookmark list on the map */
+"hide_area" = "Amaga l’àrea";
+
+/* Button or menu item that shows a hidden imported polygon area (zone or region) of a bookmark list on the map */
+"show_area" = "Mostra l’àrea";
 
 /* Main screen title "Map" displayed in the navigation back button's menu. */
 "map" = "Mapa";
@@ -1070,7 +1127,7 @@
 /* Message for the "iCloud is Disabled" alert. */
 "icloud_disabled_message" = "Activeu l’iCloud a la configuració del dispositiu per utilitzar aquesta funció.";
 
-/* Title for the "Enable iCloud Syncronization" alert's "Enable" action button. */
+/* Action button that enables a disabled feature, such as iCloud synchronization or location services. */
 "enable" = "Activa";
 
 /* Title for the "Enable iCloud Syncronization" alert's "Backup" action button. */
@@ -1132,10 +1189,10 @@
 /* abbreviation for kilometers */
 "km" = "km";
 
-/* abbreviation for mile(s) */
+/* Short label for miles (length unit, 1 mi = 1609.344 m), placed after a number */
 "mi" = "mi";
 
-/* A unit of measure */
+/* Short label for feet (1 ft = 0.3048 m), after numbers; local abbreviations and uninflected unit names are allowed */
 "ft" = "ft";
 
 /* Toast text when the maps version should be updated to display the OSM hiking and cycling routes */
@@ -1167,3 +1224,60 @@
 
 /* Toast message shown when track colors are changed in category settings */
 "toast_tracks_color_changed" = "El color dels recorreguts ha canviat";
+
+/* Accessibility label of the icon-only button beside the search field, shown while choosing or replacing a route point; it opens a full-screen map picker with a crosshair */
+"choose_on_map" = "Tria al mapa";
+
+/* Search field hint and full-screen map point picker title shown while choosing the starting point of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"choose_start_location" = "Sortida";
+
+/* Search field hint and full-screen map point picker title shown while choosing the destination of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"choose_destination" = "Destinació";
+
+/* Search field hint and full-screen map point picker title shown while replacing the already set starting point of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"change_start_location" = "Canvia la sortida";
+
+/* Search field hint and full-screen map point picker title shown while replacing the already set destination of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"change_destination" = "Canvia la destinació";
+
+/* Search field hint and full-screen map point picker title shown while replacing an already added intermediate stop of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"change_stop_along_route" = "Canvia la parada";
+
+/* Toast shown when the user tries to add one more intermediate stop to a route that already holds the maximum allowed number */
+"routing_max_stops_reached" = "S'ha assolit el nombre màxim de parades";
+
+/* Toast shown when saving a planned route as a bookmark track fails */
+"routing_save_route_error" = "No s'ha pogut desar la ruta com a recorregut";
+
+/* Hint under the title of the full-screen route point picker: a crosshair stays fixed in the centre of the screen while the user moves the map under it */
+"choose_point_on_map_hint" = "Moveu i amplieu el mapa per col·locar la creu";
+
+/* Accessibility label for the button that reverses the complete planned route, including intermediate stops. */
+"reverse_route" = "Inverteix la ruta";
+
+/* Error message in Editor when a user enters an invalid floor (level) of a place */
+"error_enter_correct_level" = "Introduïu un número de planta vàlid";
+
+/* Hint for the floor (level) field in the place editor. In OpenStreetMap the ground floor is level 0, basements are negative */
+"editor_level" = "Planta (la planta baixa és 0)";
+
+/* Start navigation along the selected track. */
+"navigate_track" = "Navega";
+
+/* Route planner label for the selected entry point on an unnamed track. */
+"navigate_track_entry" = "Punt seleccionat";
+
+/* Destination when following a track backwards to the start of a section after a gap. */
+"navigate_track_section_start" = "Inici del tram";
+
+/* Destination when following a track forwards to the end of a section before a gap. */
+"navigate_track_section_finish" = "Final del tram";
+
+/* Track start point label. */
+"navigate_track_start" = "Inici del recorregut";
+
+/* Track finish point label. */
+"navigate_track_finish" = "Final del recorregut";
+
+/* Error when the selected connected track section has no geometry left in the requested direction. */
+"track_no_remaining_geometry" = "No queda recorregut en aquest sentit. Trieu un altre punt.";

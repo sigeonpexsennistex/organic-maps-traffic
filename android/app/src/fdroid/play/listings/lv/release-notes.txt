@@ -1,8 +1,9 @@
-JAUNĀS FUNKCIJAS:
-• Atjaunināta meklēšanas un maršruta plānošanas lietotāja saskarne
-• Sabiedriskā transporta maršrutu plānošana (autobuss, tramvajs, metro, vieglā dzelzceļa transports)
-• Alternatīvi ātrākie un īsākie maršruti
-• Maršruta brīdinājumi par pakāpieniem, vārtiem un pacelamajiem vārtiem
-• Izvēlieties jebkuru krāsu grāmatzīmēm
-• Atbalsts koordinātēm UK OS Grid, Irish Grid, ITM
-…vairāk omaps.org/news
+• Saglabāts ceļš: izvēlieties sākuma punktu kartē vai augstuma profilā. Turpiniet ceļu jebkurā virzienā.
+• Ātrāka meklēšana, precīzāki adrešu rezultāti ASV un Kanādā
+• OSM dati: 2. decembris
+• Izvairieties no kāpņu kāpšanas kājām vai ar velosipēdu, kā arī no neasfaltētiem ceļiem, braucot ar velosipēdu
+• Grūti ceļi pastaigās: brīdinājumi un iespēja tos apiet
+• Uzlabota pēdojumu reģistrēšana un GPS atjaunošana
+• „Android Auto“ labojumi
+• Ātrākas, plūdenākas kartes animācijas
+Plašāk: omaps.org/news

@@ -3,13 +3,16 @@ enum SettingsViewControllerAction<Item: Hashable> {
   case willAppear
   case didAppear
   case willDisappear
+  case didDisappear
   case didSelect(Item)
   case didTapAccessory(Item)
   case didChangeSwitch(Item, isOn: Bool)
   case didChangeText(Item, text: String)
   case didEndEditingText(Item, text: String)
   case didChangeSlider(Item, value: Float)
+  case didTapPreview(Item)
   case didCompleteBookmarkBackupSharing(Bool)
+  case didRequestHighlight
 }
 
 protocol SettingsViewControllerInteractor<Section, Item>: AnyObject {
@@ -24,11 +27,13 @@ protocol SettingsViewControllerInteractor<Section, Item>: AnyObject {
 class BaseSettingsViewController: MWMTableViewController {}
 
 final class SettingsViewController<Section: Hashable, Item: Hashable>: BaseSettingsViewController,
-  SettingsTableViewSwitchCellDelegate, SettingsTextFieldCellDelegate, SettingsSliderCellDelegate {
+  SettingsTableViewSwitchCellDelegate, SettingsTextFieldCellDelegate, SettingsSliderCellDelegate,
+  TTSSettingsPreviewCellDelegate {
   private var interactor: (any SettingsViewControllerInteractor<Section, Item>)?
 
   private var dataSource: SettingsTableViewDataSource<Section, Item>!
   private var itemViewModels: [Item: SettingsItemViewModel<Item>] = [:]
+  private var pendingHighlightIndexPath: IndexPath?
 
   init() {
     super.init(style: .grouped)
@@ -65,6 +70,11 @@ final class SettingsViewController<Section: Hashable, Item: Hashable>: BaseSetti
     interactor?.handle(.willDisappear)
   }
 
+  override func viewDidDisappear(_ animated: Bool) {
+    super.viewDidDisappear(animated)
+    interactor?.handle(.didDisappear)
+  }
+
   private func configureTableView() {
     tableView.register(cell: SettingsTableViewLinkCell.self)
     tableView.register(cell: SettingsTableViewSelectableCell.self)
@@ -73,6 +83,7 @@ final class SettingsViewController<Section: Hashable, Item: Hashable>: BaseSetti
     tableView.register(cell: SettingsTextFieldCell.self)
     tableView.register(cell: SettingsMessageCell.self)
     tableView.register(cell: SettingsSliderCell.self)
+    tableView.register(cell: TTSSettingsPreviewCell.self)
     tableView.rowHeight = UITableView.automaticDimension
     tableView.estimatedRowHeight = 44
 
@@ -128,6 +139,15 @@ final class SettingsViewController<Section: Hashable, Item: Hashable>: BaseSetti
                      maximumValue: maximumValue,
                      valueTitle: valueTitle,
                      isEnabled: isEnabled)
+      return cell
+    case .preview(let isSelected, let isPlaying, let showsDisclosure):
+      let cell = tableView.dequeueReusableCell(cell: TTSSettingsPreviewCell.self, indexPath: indexPath)
+      cell.configure(delegate: self,
+                     title: itemViewModel.title ?? "",
+                     detail: itemViewModel.detail,
+                     isSelected: isSelected,
+                     isPlaying: isPlaying,
+                     showsDisclosure: showsDisclosure)
       return cell
     }
   }
@@ -202,6 +222,12 @@ final class SettingsViewController<Section: Hashable, Item: Hashable>: BaseSetti
     interactor?.handle(.didChangeSlider(item, value: value))
   }
 
+  func previewCellDidTapPlay(_ cell: TTSSettingsPreviewCell) {
+    guard let indexPath = tableView.indexPath(for: cell),
+          let item = item(at: indexPath) else { return }
+    interactor?.handle(.didTapPreview(item))
+  }
+
   override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
     tableView.deselectRow(at: indexPath, animated: true)
     guard let item = item(at: indexPath) else { return }
@@ -211,6 +237,17 @@ final class SettingsViewController<Section: Hashable, Item: Hashable>: BaseSetti
   override func tableView(_: UITableView, accessoryButtonTappedForRowWith indexPath: IndexPath) {
     guard let item = item(at: indexPath) else { return }
     interactor?.handle(.didTapAccessory(item))
+  }
+
+  override func scrollViewWillBeginDragging(_: UIScrollView) {
+    // A drag cancels the scroll animation, so its end is never reported.
+    pendingHighlightIndexPath = nil
+  }
+
+  override func scrollViewDidEndScrollingAnimation(_: UIScrollView) {
+    guard let indexPath = pendingHighlightIndexPath else { return }
+    pendingHighlightIndexPath = nil
+    tableView.cellForRow(at: indexPath)?.highlight()
   }
 }
 
@@ -230,11 +267,21 @@ extension SettingsViewController where Section == RootSettingsSection, Item == R
     shareController.present(inParentViewController: self, anchorView: anchorView)
   }
 
+  /// Highlights the setting requested by a link that arrives while Settings are open.
+  func highlightRequestedItem() {
+    interactor?.handle(.didRequestHighlight)
+  }
+
   func displayHighlight(_ item: Item) {
-    guard let indexPath = dataSource.indexPath(for: item),
-          let cell = tableView.cellForRow(at: indexPath) else { return }
+    guard let indexPath = dataSource.indexPath(for: item) else { return }
+    let visibleRect = tableView.bounds.inset(by: tableView.adjustedContentInset)
+    guard !visibleRect.contains(tableView.rectForRow(at: indexPath)) else {
+      tableView.cellForRow(at: indexPath)?.highlight()
+      return
+    }
+    // An off-screen row gets its cell during the scroll, so highlight it when the scroll ends.
+    pendingHighlightIndexPath = indexPath
     tableView.scrollToRow(at: indexPath, at: .middle, animated: true)
-    cell.highlight()
   }
 }
 

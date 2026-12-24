@@ -1,38 +1,20 @@
 project(drape_frontend)
 
 set(SRC
-  animation/animation.cpp
   animation/animation.hpp
   animation/arrow_animation.cpp
   animation/arrow_animation.hpp
-  animation/base_interpolator.cpp
-  animation/base_interpolator.hpp
-  animation/follow_animation.cpp
-  animation/follow_animation.hpp
   animation/interpolation_holder.cpp
   animation/interpolation_holder.hpp
   animation/interpolations.cpp
   animation/interpolations.hpp
-  animation/interpolators.cpp
-  animation/interpolators.hpp
-  animation/linear_animation.cpp
-  animation/linear_animation.hpp
   animation/opacity_animation.cpp
   animation/opacity_animation.hpp
-  animation/parallel_animation.cpp
-  animation/parallel_animation.hpp
-  animation/scale_animation.cpp
-  animation/scale_animation.hpp
-  animation/sequence_animation.cpp
-  animation/sequence_animation.hpp
   animation/show_hide_animation.cpp
   animation/show_hide_animation.hpp
-  animation/value_mapping.hpp
   animation_constants.hpp
   animation_system.cpp
   animation_system.hpp
-  animation_utils.cpp
-  animation_utils.hpp
   apply_feature_functors.cpp
   apply_feature_functors.hpp
   apply_feature_params.cpp
@@ -163,6 +145,8 @@ set(SRC
   route_renderer.hpp
   route_shape.cpp
   route_shape.hpp
+  search_mark_overlay_filter.cpp
+  search_mark_overlay_filter.hpp
   rule_drawer.cpp
   rule_drawer.hpp
   scenario_manager.cpp
@@ -178,9 +162,13 @@ set(SRC
   selection_shape.hpp
   selection_shape_generator.cpp
   selection_shape_generator.hpp
+  selection_tracking.cpp
+  selection_tracking.hpp
   shape_view_params.hpp
   stylist.cpp
   stylist.hpp
+  terrain_shade_shape.cpp
+  terrain_shade_shape.hpp
   text_handle.cpp
   text_handle.hpp
   text_layout.cpp
@@ -191,6 +179,8 @@ set(SRC
   threads_commutator.hpp
   tile_background_renderer.cpp
   tile_background_renderer.hpp
+  tomtom_traffic_tile_scheduler.cpp
+  tomtom_traffic_tile_scheduler.hpp
   tile_info.cpp
   tile_info.hpp
   tile_key.cpp
@@ -219,15 +209,20 @@ set(SRC
 
 omim_add_library(${PROJECT_NAME} ${SRC})
 
+# fast_obj.h defines unprefixed macros (array_size, BUFFER_SIZE, ...) and never undefines them.
+set_property(SOURCE arrow3d.cpp PROPERTY SKIP_UNITY_BUILD_INCLUSION ON)
+
 target_link_libraries(${PROJECT_NAME}
   PUBLIC
     glaze::glaze
     editor
     drape
     indexer
+    terrain
     traffic
     transit
     shaders
+    tess2
 )
 
 omim_add_test_subdirectory(drape_frontend_tests)

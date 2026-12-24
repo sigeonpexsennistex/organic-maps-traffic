@@ -14,7 +14,7 @@ concurrency:
 jobs:
   build:
     name: "macOS Xcode ${{ matrix.cmake-build-type }}"
-    runs-on: macos-26
+    runs-on: xcode-27
     strategy:
       fail-fast: false
       matrix:
@@ -22,17 +22,12 @@ jobs:
 
     env:
       BUILD_DIR: build-xcode
-      DEVELOPER_DIR: /Applications/Xcode_26.5.app/Contents/Developer
 
     steps:
-      - name: Show current version of Xcode
-        run: xcodebuild -version
-
       - name: Checkout sources
         uses: actions/checkout@v6
 
-      - name: Cache Boost submodule
-        uses: ./.github/actions/cache-boost
+      - uses: ./.github/actions/setup-xcode
 
       - name: Parallel submodules checkout
         run: git submodule update --depth 1 --init --recursive --jobs=$(($(sysctl -n hw.logicalcpu) * 20))
@@ -45,11 +40,8 @@ jobs:
           brew install qt@6
           pip3 install tornado --break-system-packages
 
-      - name: Configure repository
-        run: ./configure.sh
-
       - name: Configure ccache
-        uses: hendrikmuhs/ccache-action@v1.2
+        uses: hendrikmuhs/ccache-action@v1.2.24
         with:
           key: ${{ github.workflow }}-${{ matrix.cmake-build-type }}
 
@@ -61,6 +53,23 @@ jobs:
           cmake --preset ci-xcode \
             -DCMAKE_C_COMPILER_LAUNCHER=ccache \
             -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+
+      # dev_sandbox is skipped with a warning when the Metal toolchain is
+      # unavailable (see dev_sandbox/CMakeLists.txt), which would defeat the
+      # purpose of this workflow. Naming the target fails the job in that case,
+      # and doing it before the full build fails within minutes instead of after
+      # it, at no extra cost: dev_sandbox is a part of ALL_BUILD anyway.
+      - name: Check dev_sandbox is not skipped
+        working-directory: ${{ env.BUILD_DIR }}
+        run: |
+          xcodebuild build \
+            -project omim.xcodeproj \
+            -target dev_sandbox \
+            -configuration ${{ matrix.cmake-build-type }} \
+            -parallelizeTargets \
+            -quiet \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO
 
       - name: Build all targets
         working-directory: ${{ env.BUILD_DIR }}
@@ -78,14 +87,15 @@ jobs:
       # (test preset "ci-xcode"). Excluded suites and why:
       #   drape_tests, drape_frontend_tests, shaders_tests - need offscreen GL, run separately
       #   generator_integration_tests - https://github.com/organicmaps/organicmaps/issues/225
-      #   opening_hours_integration_tests - https://github.com/organicmaps/organicmaps/issues/219
-      #   opening_hours_supported_features_tests - https://github.com/organicmaps/organicmaps/issues/219
       #   routing_integration_tests - https://github.com/organicmaps/organicmaps/issues/221
-      #   world_feed_integration_tests - https://github.com/organicmaps/organicmaps/issues/215
+      #   routing_benchmarks, routing_quality_tests, search_quality_tests - benchmarks, not pass/fail tests
+      #   storage_integration_tests - downloads real maps from planet.organicmaps.app (~28 min, ~690 MB);
+      #     the offline part of that coverage lives in storage_tests
       - name: Run tests
         run: ctest --preset ci-xcode -C ${{ matrix.cmake-build-type }} -j$(sysctl -n hw.logicalcpu)
 
-      # Run drape tests separately. They require offscreen rendering support.
-      # The "ci-drape-xcode" test preset sets QT_QPA_PLATFORM=offscreen.
+      # Cocoa supports offscreen GL; Qt's offscreen platform plugin does not.
       - name: Run drape tests
+        env:
+          QT_QPA_PLATFORM: cocoa
         run: ctest --preset ci-drape-xcode -C ${{ matrix.cmake-build-type }} --verbose

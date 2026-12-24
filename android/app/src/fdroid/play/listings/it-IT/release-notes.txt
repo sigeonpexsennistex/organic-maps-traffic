@@ -1,8 +1,9 @@
-NUOVE FUNZIONALITÀ:
-• Interfaccia utente aggiornata per la ricerca e il calcolo dei percorsi
-• Percorsi con i mezzi pubblici (autobus, tram, metropolitana, metropolitana leggera)
-• Percorsi alternativi più veloci e più brevi
-• Avvisi lungo il percorso relativi a gradini, cancelli e barriere
-• Scegli qualsiasi colore per i segnalibri
-• Supporto per le coordinate UK OS Grid, Irish Grid e ITM
-…continua su omaps.org/it/news
+• Scegli la partenza sulla mappa o sul profilo altimetrico e segui la traccia salvata nei due sensi
+• Ricerca più veloce ovunque e indirizzi più facili da trovare in USA e Canada
+• Dati OSM del 2 dicembre
+• Evita le scale a piedi o in bici e le strade sterrate in bici
+• I percorsi a piedi segnalano i sentieri difficili per poterli evitare
+• Migliorate la registrazione delle tracce e la ripresa del GPS
+• Correzioni per Android Auto
+• Animazioni più rapide e fluide
+Altro su omaps.org/it/news

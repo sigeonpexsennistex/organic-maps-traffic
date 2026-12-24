@@ -1,6 +1,5 @@
 #include "drape_frontend/frontend_renderer.hpp"
 #include "drape_frontend/animation/interpolation_holder.hpp"
-#include "drape_frontend/animation_system.hpp"
 #include "drape_frontend/debug_rect_renderer.hpp"
 #include "drape_frontend/drape_measurer.hpp"
 #include "drape_frontend/drape_notifier.hpp"
@@ -25,10 +24,13 @@
 #include "indexer/drawing_rules.hpp"
 #include "indexer/scales.hpp"
 
+#include "geometry/mercator.hpp"
+
 #include "platform/trace.hpp"
 
 #include "base/assert.hpp"
 #include "base/logging.hpp"
+#include "base/math.hpp"
 #include "base/stl_helpers.hpp"
 #include "base/timer.hpp"
 
@@ -55,6 +57,14 @@ double constexpr kVSyncInterval = 0.06;
 double constexpr kVSyncIntervalMetalVulkan = 0.03;
 
 std::string const kTransitBackgroundColor = "TransitBackground";
+
+m2::RectD GetExtendedClipRect(ScreenBase const & screen, double visualScale)
+{
+  auto rect = screen.ClipRect();
+  double const extension = visualScale * dp::kScreenPixelRectExtension * screen.GetScale();
+  rect.Inflate(extension, extension);
+  return rect;
+}
 
 bool IsTextUserMarkState(dp::RenderState const & state)
 {
@@ -147,12 +157,12 @@ private:
 
 FrontendRenderer::FrontendRenderer(Params && params)
   : BaseRenderer(ThreadsCommutator::RenderThread, params)
-  , m_tileBackgroundRenderer(new TileBackgroundRenderer(params.m_tileBackgroundReadFn,
-                                                        params.m_cancelTileBackgroundReadingFn,
-                                                        params.m_backgroundMode))
-  , m_tomTomTrafficTileRenderer(new TileBackgroundRenderer(std::move(params.m_tileBackgroundReadFn),
-                                                            std::move(params.m_cancelTileBackgroundReadingFn),
-                                                            dp::BackgroundMode::Traffic, DepthLayer::OverlayLayer))
+  , m_tileBackgroundRenderer(new TileBackgroundRenderer(
+        MapDataProvider::TTileBackgroundReadFn(params.m_tileBackgroundReadFn),
+        MapDataProvider::TCancelTileBackgroundReadingFn(params.m_cancelTileBackgroundReadingFn),
+        params.m_backgroundMode))
+  , m_tomTomTrafficTileScheduler(new TomTomTrafficTileScheduler(params.m_tileBackgroundReadFn,
+                                                                 params.m_cancelTileBackgroundReadingFn))
   , m_trafficRenderer(new TrafficRenderer())
   , m_transitSchemeRenderer(new TransitSchemeRenderer())
   , m_drapeApiRenderer(new DrapeApiRenderer())
@@ -166,6 +176,7 @@ FrontendRenderer::FrontendRenderer(Params && params)
   , m_screenshotMode(params.m_myPositionParams.m_hints.m_screenshotMode)
   , m_mapLangIndex(StringUtf8Multilang::kDefaultCode)
   , m_viewport(params.m_viewport)
+  , m_userEventStream(m_animationSystem)
   , m_modelViewChangedHandler(std::move(params.m_modelViewChangedHandler))
   , m_tapEventInfoHandler(std::move(params.m_tapEventHandler))
   , m_userPositionChangedHandler(std::move(params.m_positionChangedHandler))
@@ -209,8 +220,8 @@ FrontendRenderer::FrontendRenderer(Params && params)
         MessagePriority::Normal);
   });
 
-  m_myPositionController =
-      make_unique_dp<MyPositionController>(std::move(params.m_myPositionParams), make_ref(m_notifier));
+  m_myPositionController = make_unique_dp<MyPositionController>(std::move(params.m_myPositionParams),
+                                                                make_ref(m_notifier), m_animationSystem);
 
   StartThread();
 }
@@ -272,7 +283,7 @@ void FrontendRenderer::AcceptMessage(ref_ptr<Message> message)
     if (key.m_zoomLevel == GetCurrentZoom() && CheckTileGenerations(key))
     {
       PrepareBucket(state, bucket);
-      AddToRenderGroup<RenderGroup>(state, std::move(bucket), key);
+      AddToRenderGroup(state, std::move(bucket), key);
     }
     break;
   }
@@ -287,18 +298,13 @@ void FrontendRenderer::AcceptMessage(ref_ptr<Message> message)
           CheckTileGenerations(overlayRenderData.m_tileKey))
       {
         PrepareBucket(overlayRenderData.m_state, overlayRenderData.m_bucket);
-        AddToRenderGroup<RenderGroup>(overlayRenderData.m_state, std::move(overlayRenderData.m_bucket),
-                                      overlayRenderData.m_tileKey);
+        AddToRenderGroup(overlayRenderData.m_state, std::move(overlayRenderData.m_bucket), overlayRenderData.m_tileKey);
       }
     }
     UpdateCanBeDeletedStatus();
 
     m_firstTilesReady = true;
-    if (m_firstLaunchAnimationTriggered)
-    {
-      CheckAndRunFirstLaunchAnimation();
-      m_firstLaunchAnimationTriggered = false;
-    }
+    CenterFirstLaunchViewportIfReady();
     break;
   }
 
@@ -352,7 +358,7 @@ void FrontendRenderer::AcceptMessage(ref_ptr<Message> message)
       if (renderData.m_tileKey.m_zoomLevel == GetCurrentZoom() && CheckTileGenerations(renderData.m_tileKey))
       {
         PrepareBucket(renderData.m_state, renderData.m_bucket);
-        AddToRenderGroup<UserMarkRenderGroup>(renderData.m_state, std::move(renderData.m_bucket), renderData.m_tileKey);
+        AddToRenderGroup(renderData.m_state, std::move(renderData.m_bucket), renderData.m_tileKey);
       }
     }
     break;
@@ -470,9 +476,7 @@ void FrontendRenderer::AcceptMessage(ref_ptr<Message> message)
     m_overlayTree->SetSelectedFeature(msg->IsDismiss() ? FeatureID() : msg->GetFeatureID());
     if (m_selectionShape == nullptr)
     {
-      m_selectObjectMessage = make_unique_dp<SelectObjectMessage>(
-          msg->GetSelectedObject(), msg->GetPosition(), msg->GetFeatureID(), msg->IsAnim(),
-          msg->IsGeometrySelectionAllowed(), true /* isSelectionShapeVisible */);
+      m_selectObjectMessage = make_unique_dp<SelectObjectMessage>(*msg);
     }
     else
     {
@@ -494,7 +498,7 @@ void FrontendRenderer::AcceptMessage(ref_ptr<Message> message)
         CHECK(bbox.IsValid(), ());
         bbox.Scale(kBoundingBoxScale);
         AddUserEvent(make_unique_dp<SetRectEvent>(bbox, true /* rotate */, kDoNotChangeZoom, true /* isAnim */,
-                                                  true /* useVisibleViewport */, nullptr /* parallelAnimCreator */));
+                                                  true /* useVisibleViewport */));
       }
     }
     break;
@@ -677,7 +681,17 @@ void FrontendRenderer::AcceptMessage(ref_ptr<Message> message)
 
   case Message::Type::UpdateMapStyle: UpdateAll<SwitchMapStyleMessage>(); break;
 
-  case Message::Type::VisualScaleChanged: UpdateAll<VisualScaleChangedMessage>(); break;
+  case Message::Type::VisualScaleChanged:
+  {
+    double const vs = VisualParams::Instance().GetVisualScale();
+    m_overlayTree->SetVisualScale(vs);
+    m_searchMarkTextOverlayTree->SetVisualScale(vs);
+    // Draw tile zoom depends on the visual scale, but ResolveZoomLevel runs only when the model view
+    // changes, so re-resolve it here before all tiles are re-requested in UpdateAll.
+    ResolveZoomLevel(m_userEventStream.GetCurrentScreen());
+    UpdateAll<VisualScaleChangedMessage>();
+    break;
+  }
 
   case Message::Type::AllowAutoZoom:
   {
@@ -732,6 +746,21 @@ void FrontendRenderer::AcceptMessage(ref_ptr<Message> message)
     }
     break;
   }
+  case Message::Type::SetTerrainLight:
+  {
+    ref_ptr<SetTerrainLightMessage> const msg = message;
+    double const azimuth = math::DegToRad(msg->AzimuthDeg());
+    double const altitude = math::DegToRad(msg->AltitudeDeg());
+    // Towards the light in the mercator frame, w = the shadow gamma (see
+    // MapProgramParams::m_terrainLightDir). The message wakes the render loop, so the
+    // next frame re-lights the standing terrain geometry.
+    m_frameValues.m_terrainLightDir =
+        glsl::vec4(static_cast<float>(std::sin(azimuth) * std::cos(altitude)),
+                   static_cast<float>(std::cos(azimuth) * std::cos(altitude)), static_cast<float>(std::sin(altitude)),
+                   static_cast<float>(msg->ShadowGamma()));
+    break;
+  }
+
   case Message::Type::FlushCirclesPack:
   {
     ref_ptr<FlushCirclesPackMessage> msg = message;
@@ -793,7 +822,7 @@ void FrontendRenderer::AcceptMessage(ref_ptr<Message> message)
     ref_ptr<SetAddNewPlaceModeMessage> msg = message;
     m_userEventStream.SetKineticScrollEnabled(msg->IsKineticScrollEnabled());
     m_dragBoundArea = msg->AcceptBoundArea();
-    if (msg->IsEnabled())
+    if (msg->IsEnabled() && msg->ShouldChangeViewport())
     {
       auto const pt = msg->GetOptionalPosition();
       if (pt || m_dragBoundArea.empty())
@@ -801,9 +830,9 @@ void FrontendRenderer::AcceptMessage(ref_ptr<Message> message)
         int zoom = kDoNotChangeZoom;
         if (GetCurrentZoom() < scales::GetAddNewPlaceScale())
           zoom = scales::GetAddNewPlaceScale();
-        AddUserEvent(make_unique_dp<SetCenterEvent>(
-            pt ? *pt : m_userEventStream.GetCurrentScreen().GlobalRect().Center(), zoom, true /* isAnim */,
-            true /* trackVisibleViewport */, nullptr /* parallelAnimCreator */));
+        AddUserEvent(
+            make_unique_dp<SetCenterEvent>(pt ? *pt : m_userEventStream.GetCurrentScreen().GlobalRect().Center(), zoom,
+                                           true /* isAnim */, true /* trackVisibleViewport */));
       }
       else
       {
@@ -960,9 +989,11 @@ void FrontendRenderer::AcceptMessage(ref_ptr<Message> message)
 
   case Message::Type::RunFirstLaunchAnimation:
   {
-    ref_ptr<RunFirstLaunchAnimationMessage> msg = message;
-    m_firstLaunchAnimationTriggered = true;
-    CheckAndRunFirstLaunchAnimation();
+    if (m_firstLaunchViewport == FirstLaunchViewport::Idle)
+    {
+      m_firstLaunchViewport = FirstLaunchViewport::WaitingForPosition;
+      CenterFirstLaunchViewportIfReady();
+    }
     break;
   }
 
@@ -972,6 +1003,30 @@ void FrontendRenderer::AcceptMessage(ref_ptr<Message> message)
     AddUserEvent(msg->AcceptEvent());
     break;
   }
+
+#ifdef SCENARIO_ENABLE
+  case Message::Type::ScenarioViewport:
+  {
+    ref_ptr<ScenarioViewportMessage> msg = message;
+    auto const & request = msg->GetRequest();
+    if (msg->IsFence())
+    {
+      if (m_scenarioViewportRequest == request && msg->GetRevision() == m_scenarioViewportRevision &&
+          m_scenarioViewportStage == ScenarioViewportStage::WaitFence)
+        m_scenarioViewportStage = ScenarioViewportStage::ReadyToPresent;
+    }
+    else if (!request->WaitFor(std::chrono::milliseconds(0)))
+    {
+      CompleteScenarioViewport(false);
+      m_scenarioViewportRequest = request;
+      ++m_scenarioViewportRevision;
+      m_scenarioViewportStage = ScenarioViewportStage::WaitViewport;
+      AddUserEvent(make_unique_dp<SetCenterEvent>(request->m_center, request->m_zoom, false /* isAnim */,
+                                                  false /* trackVisibleViewport */));
+    }
+    break;
+  }
+#endif
 
   case Message::Type::FinishTexturesInitialization:
   {
@@ -1012,17 +1067,18 @@ void FrontendRenderer::AcceptMessage(ref_ptr<Message> message)
   case Message::Type::AssignTileBackgroundImage:
   {
     ref_ptr<AssignTileBackgroundImageMessage> msg = message;
-    if (m_context->GetApiVersion() == dp::ApiVersion::OpenGLES3)
+    // Skip the GL upload for a uid we already hold: AssignTileBackgroundImage below would only dedupe
+    // and release this freshly-acquired texture, so uploading into it is wasted bandwidth. HasImage is
+    // checked after the API test so it runs only on the GL path (non-GL already uploaded in the backend).
+    if (m_context->GetApiVersion() == dp::ApiVersion::OpenGLES3 && !m_tileBackgroundRenderer->HasImage(msg->GetUid()))
     {
       void * data = msg->GetBytes().data();
       msg->GetTexturePool()->UpdateTextureData(m_context, msg->GetTextureId(), 0, 0, msg->GetWidth(), msg->GetHeight(),
                                                make_ref(data));
     }
 
-    auto & renderer = msg->GetMode() == dp::BackgroundMode::Traffic ? m_tomTomTrafficTileRenderer
-                                                                     : m_tileBackgroundRenderer;
-    renderer->AssignTileBackgroundImage(m_context, msg->GetUid(), msg->GetTexturePool(), msg->GetTextureId(),
-                                        msg->GetMode());
+    m_tileBackgroundRenderer->AssignTileBackgroundImage(m_context, msg->GetTileKey(), msg->GetUid(),
+                                                        msg->GetTexturePool(), msg->GetTextureId(), msg->GetMode());
     msg->MarkProcessed();
     break;
   }
@@ -1030,16 +1086,15 @@ void FrontendRenderer::AcceptMessage(ref_ptr<Message> message)
   case Message::Type::SetTileBackgroundData:
   {
     ref_ptr<SetTileBackgroundDataMessage> msg = message;
-    auto & renderer = msg->GetMode() == dp::BackgroundMode::Traffic ? m_tomTomTrafficTileRenderer
-                                                                     : m_tileBackgroundRenderer;
-    renderer->SetTileBackgroundData(m_context, msg->GetTileKey(), msg->GetImageUid(), msg->GetRect());
+    m_tileBackgroundRenderer->SetTileBackgroundData(m_context, msg->GetTileKey(), msg->GetImageUid(),
+                                                    msg->GetRect());
     break;
   }
 
   case Message::Type::EnableTomTomTraffic:
   {
     ref_ptr<EnableTomTomTrafficMessage> msg = message;
-    m_tomTomTrafficTileRenderer->SetEnabled(m_context, msg->IsEnabled());
+    m_tomTomTrafficTileScheduler->SetEnabled(msg->IsEnabled());
     m_tomTomTrafficRouteColorsEnabled = msg->IsRouteTrafficEnabled();
     m_forceUpdateScene = true;
     break;
@@ -1048,7 +1103,7 @@ void FrontendRenderer::AcceptMessage(ref_ptr<Message> message)
   case Message::Type::TomTomTrafficTileReady:
   {
     ref_ptr<TomTomTrafficTileReadyMessage> msg = message;
-    m_tomTomTrafficTileRenderer->OnTrafficTileReady(msg->GetTileKey());
+    m_tomTomTrafficTileScheduler->OnTileReady(msg->GetTileKey());
     break;
   }
 
@@ -1140,7 +1195,7 @@ void FrontendRenderer::UpdateContextDependentResources()
 
   m_trafficRenderer->ClearContextDependentResources();
   m_tileBackgroundRenderer->ClearContextDependentResources(m_context);
-  m_tomTomTrafficTileRenderer->ClearContextDependentResources(m_context);
+  m_tomTomTrafficTileScheduler->Clear();
 
   if (IsValidCurrentZoom())
   {
@@ -1180,19 +1235,13 @@ bool FrontendRenderer::CheckRouteRecaching(ref_ptr<BaseSubrouteData> subrouteDat
 void FrontendRenderer::InvalidateRect(m2::RectD const & gRect)
 {
   ScreenBase const screen = m_userEventStream.GetCurrentScreen();
-  m2::RectD rect = gRect;
-  if (rect.Intersect(screen.ClipRect()))
+  // Invalidate over the same margin-inflated rect as ResolveTileKeys: the off-screen
+  // margin tiles are read and kept too, so they must be dropped as well or they come
+  // back stale when panned in.
+  auto const clipRect = GetExtendedClipRect(screen, VisualParams::Instance().GetVisualScale());
+  auto const tiles = CalcTilesToInvalidate(gRect, clipRect, GetCurrentZoom());
+  if (!tiles.empty())
   {
-    // Find tiles to invalidate.
-    TTilesCollection tiles;
-    int const dataZoomLevel = ClipTileZoomByMaxDataZoom(GetCurrentZoom());
-    CalcTilesCoverage(rect, dataZoomLevel, [this, &rect, &tiles](int tileX, int tileY)
-    {
-      TileKey const key(tileX, tileY, GetCurrentZoom());
-      if (rect.IsIntersect(key.GetGlobalRect()))
-        tiles.insert(key);
-    });
-
     // Remove tiles to invalidate from screen.
     auto eraseFunction = [&tiles](drape_ptr<RenderGroup> const & group)
     { return tiles.find(group->GetTileKey()) != tiles.end(); };
@@ -1243,7 +1292,6 @@ void FrontendRenderer::OnResize(ScreenBase const & screen)
   RefreshPivotTransform(screen);
 }
 
-template <typename TRenderGroup>
 void FrontendRenderer::AddToRenderGroup(dp::RenderState const & state, drape_ptr<dp::RenderBucket> && renderBucket,
                                         TileKey const & newTile)
 {
@@ -1258,7 +1306,7 @@ void FrontendRenderer::AddToRenderGroup(dp::RenderState const & state, drape_ptr
     }
   }
 
-  drape_ptr<TRenderGroup> group = make_unique_dp<TRenderGroup>(state, newTile);
+  auto group = make_unique_dp<RenderGroup>(state, newTile);
   group->AddBucket(std::move(renderBucket));
 
   layer.m_renderGroups.push_back(std::move(group));
@@ -1372,8 +1420,7 @@ void FrontendRenderer::PullToBoundArea(bool randomPlace, bool applyZoom)
     int zoom = kDoNotChangeZoom;
     if (applyZoom && GetCurrentZoom() < scales::GetAddNewPlaceScale())
       zoom = scales::GetAddNewPlaceScale();
-    AddUserEvent(make_unique_dp<SetCenterEvent>(dest, zoom, true /* isAnim */, false /* trackVisibleViewport */,
-                                                nullptr /* parallelAnimCreator */));
+    AddUserEvent(make_unique_dp<SetCenterEvent>(dest, zoom, true /* isAnim */, false /* trackVisibleViewport */));
   }
 }
 
@@ -1392,8 +1439,7 @@ void FrontendRenderer::ProcessSelection(ref_ptr<SelectObjectMessage> msg)
   else
   {
     double offsetZ = 0.0;
-    ScreenBase modelView;
-    m_userEventStream.GetTargetScreen(modelView);
+    auto const modelView = m_userEventStream.GetTargetScreen();
 
     if (modelView.isPerspective() && msg->GetSelectedObject() != SelectionShape::ESelectedObject::OBJECT_TRACK)
     {
@@ -1406,16 +1452,11 @@ void FrontendRenderer::ProcessSelection(ref_ptr<SelectObjectMessage> msg)
         offsetZ = std::max(offsetZ, handle->GetPivotZ());
     }
 
-    if (msg->IsSelectionShapeVisible())
-      m_selectionShape->Show(msg->GetSelectedObject(), msg->GetPosition(), offsetZ, msg->IsAnim());
-    else
-      m_selectionShape->Hide();
+    m_selectionShape->Show(msg->GetSelectedObject(), msg->GetPosition(), offsetZ, msg->ShouldAnimateSelection());
 
     if (!m_myPositionController->IsModeChangeViewport())
-    {
-      if (auto const startPosition = m_selectionShape->GetPixelPosition(modelView, GetCurrentZoom()))
-        m_selectionTrackInfo = SelectionTrackInfo(modelView.GlobalRect(), *startPosition);
-    }
+      m_selectionTrackInfo =
+          SelectionTrackInfo{.m_startRect = modelView.GlobalRect(), .m_keepInView = msg->ShouldKeepInView()};
 
     if (msg->IsGeometrySelectionAllowed())
     {
@@ -1460,7 +1501,7 @@ void FrontendRenderer::EndUpdateOverlayTree()
   }
 }
 
-void FrontendRenderer::RenderScene(ScreenBase const & modelView, bool activeFrame)
+bool FrontendRenderer::RenderScene(ScreenBase const & modelView, bool activeFrame)
 {
   TRACE_SECTION("[drape] RenderScene");
   CHECK(m_context != nullptr, ());
@@ -1468,9 +1509,11 @@ void FrontendRenderer::RenderScene(ScreenBase const & modelView, bool activeFram
   DrapeImmediateRenderingMeasurerGuard drapeMeasurerGuard(m_context);
 #endif
 
-  if (m_postprocessRenderer->BeginFrame(m_context, modelView, activeFrame))
+  bool const fullFrame = m_postprocessRenderer->BeginFrame(m_context, modelView, activeFrame);
+  if (fullFrame)
   {
-    RefreshBgColor();
+    auto const bgColor = drule::GetCurrentRules().GetBgColor(GetCurrentZoom());
+    m_context->SetClearColor(dp::Color(bgColor, 255));
 
     uint32_t clearBits = dp::ClearBits::ColorBit | dp::ClearBits::DepthBit;
     if (m_apiVersion == dp::ApiVersion::OpenGLES3)
@@ -1491,8 +1534,9 @@ void FrontendRenderer::RenderScene(ScreenBase const & modelView, bool activeFram
     RenderTileBackgroundLayer(modelView);
 
     Render2dLayer(modelView);
-    RenderTomTomTrafficTiles(modelView);
+    RenderUserMarksLayer(modelView, DepthLayer::UserAreaLayer);
     RenderUserMarksLayer(modelView, DepthLayer::UserLineLayer);
+    RenderUserMarksLayer(modelView, DepthLayer::SelectedUserLineLayer);
 
     bool const hasTransitRouteData = HasTransitRouteData();
     if (m_buildingsFramebuffer->IsSupported() && !m_routeRenderer->IsRulerRoute())
@@ -1551,7 +1595,7 @@ void FrontendRenderer::RenderScene(ScreenBase const & modelView, bool activeFram
       RenderUserMarksLayer(modelView, DepthLayer::UserMarkLayer);
       RenderUserMarksLayer(modelView, DepthLayer::RoutingBottomMarkLayer);
       RenderUserMarksLayer(modelView, DepthLayer::RoutingMarkLayer);
-      RenderNonDisplaceableUserMarksLayer(modelView, DepthLayer::SearchMarkLayer);
+      RenderUserMarksLayer(modelView, DepthLayer::SearchMarkLayer);
     }
 
     if (!HasRouteData())
@@ -1564,7 +1608,7 @@ void FrontendRenderer::RenderScene(ScreenBase const & modelView, bool activeFram
   }
 
   if (!m_postprocessRenderer->EndFrame(m_context, make_ref(m_gpuProgramManager), m_viewport))
-    return;
+    return false;
 
   {
     uint32_t clearBits = dp::ClearBits::DepthBit;
@@ -1577,29 +1621,32 @@ void FrontendRenderer::RenderScene(ScreenBase const & modelView, bool activeFram
   }
 
   if (m_guiRenderer && !m_screenshotMode)
+  {
+    auto & gui = gui::DrapeGui::Instance();
+    using CopyrightState = gui::DrapeGui::CopyrightState;
+    if (gui.GetCopyrightState() == CopyrightState::Pending && m_guiRenderer->HasWidget(gui::WIDGET_COPYRIGHT))
+    {
+      gui.SetCopyrightState(CopyrightState::Visible);
+      m_notifier->Notify(ThreadsCommutator::RenderThread, kCopyrightVisibleTime, false /* repeating */,
+                         [](uint64_t) { gui::DrapeGui::Instance().SetCopyrightState(CopyrightState::Fading); });
+    }
     m_guiRenderer->Render(m_context, make_ref(m_gpuProgramManager), m_myPositionController->IsInRouting(), modelView);
+  }
 
 #if defined(OMIM_OS_DESKTOP)
   if (m_graphicsStage == GraphicsStage::WaitRendering)
     m_graphicsStage = GraphicsStage::Rendered;
 #endif
+  return fullFrame;
 }
 
 void FrontendRenderer::RenderTileBackgroundLayer(ScreenBase const & modelView)
 {
   TRACE_SECTION("[drape] RenderTileBackgroundLayer");
   DEBUG_LABEL(m_context, "Tile Background");
-  m_tileBackgroundRenderer->Render(m_context, make_ref(m_gpuProgramManager), modelView, GetCurrentZoom(),
-                                   m_frameValues);
+  m_tileBackgroundRenderer->Render(m_context, make_ref(m_gpuProgramManager), modelView, m_frameValues);
 }
 
-void FrontendRenderer::RenderTomTomTrafficTiles(ScreenBase const & modelView)
-{
-  TRACE_SECTION("[drape] RenderTomTomTrafficTiles");
-  DEBUG_LABEL(m_context, "TomTom Traffic Tiles");
-  m_tomTomTrafficTileRenderer->Render(m_context, make_ref(m_gpuProgramManager), modelView, GetCurrentZoom(),
-                                      m_frameValues);
-}
 
 void FrontendRenderer::Render2dLayer(ScreenBase const & modelView)
 {
@@ -1667,8 +1714,16 @@ void FrontendRenderer::RenderOverlayLayer(ScreenBase const & modelView)
   DEBUG_LABEL(m_context, "Overlay Layer");
   RenderLayer & overlay = m_layers[static_cast<size_t>(DepthLayer::OverlayLayer)];
   BuildOverlayTree(modelView);
+  UpdateSearchMarkTextOverlay(modelView);
+  m_searchMarkOverlayFilter.Collect(m_layers[static_cast<size_t>(DepthLayer::SearchMarkLayer)].m_renderGroups,
+                                    modelView);
   for (drape_ptr<RenderGroup> & group : overlay.m_renderGroups)
+  {
+    // Keep POIs in the displacement tree for their captions while drawing search marks above them.
+    m_searchMarkOverlayFilter.HideOverlappingSymbols(*group, modelView);
     RenderSingleGroup(m_context, modelView, make_ref(group));
+    m_searchMarkOverlayFilter.RestoreHiddenSymbols();
+  }
 }
 
 bool FrontendRenderer::HasTransitRouteData() const
@@ -1764,7 +1819,12 @@ void FrontendRenderer::RenderMwmBorderLayer(ScreenBase const & modelView)
 void FrontendRenderer::RenderUserMarksLayer(ScreenBase const & modelView, DepthLayer layerId)
 {
   TRACE_SECTION("[drape] RenderUserMarksLayer");
-  auto const & renderGroups = m_layers[static_cast<size_t>(layerId)].m_renderGroups;
+  auto & layer = m_layers[static_cast<size_t>(layerId)];
+  // Translucent outlines must be drawn over all fills, while an outline bucket may fill up before the fill one and
+  // outlines of neighbor tiles overlap. Sorting by state puts fills first.
+  if (layerId == DepthLayer::UserAreaLayer)
+    layer.Sort(nullptr);
+  auto const & renderGroups = layer.m_renderGroups;
   if (renderGroups.empty())
     return;
 
@@ -1774,26 +1834,6 @@ void FrontendRenderer::RenderUserMarksLayer(ScreenBase const & modelView, DepthL
 
   for (drape_ptr<RenderGroup> const & group : renderGroups)
     RenderSingleGroup(m_context, modelView, make_ref(group));
-}
-
-void FrontendRenderer::RenderNonDisplaceableUserMarksLayer(ScreenBase const & modelView, DepthLayer layerId)
-{
-  TRACE_SECTION("[drape] RenderNonDisplaceableUserMarksLayer");
-  if (layerId == DepthLayer::SearchMarkLayer)
-  {
-    UpdateSearchMarkTextOverlay(modelView);
-    RenderUserMarksLayer(modelView, layerId);
-    return;
-  }
-
-  auto & layer = m_layers[static_cast<size_t>(layerId)];
-  layer.Sort(nullptr);
-  for (drape_ptr<RenderGroup> & group : layer.m_renderGroups)
-  {
-    group->SetOverlayVisibility(true);
-    group->Update(modelView);
-  }
-  RenderUserMarksLayer(modelView, layerId);
 }
 
 void FrontendRenderer::RenderEmptyFrame()
@@ -1819,6 +1859,9 @@ void FrontendRenderer::RenderEmptyFrame()
 void FrontendRenderer::RenderFrame()
 {
   TRACE_SECTION("[drape] RenderFrame");
+#ifdef DRAPE_QUEUE_TRACE
+  TraceMessageQueue("frontend");
+#endif
   DrapeMeasurerGuard drapeMeasurerGuard;
 
   CHECK(m_context != nullptr, ());
@@ -1832,14 +1875,29 @@ void FrontendRenderer::RenderFrame()
   auto & scaleFpsHelper = gui::DrapeGui::Instance().GetScaleFpsHelper();
   m_frameData.m_timer.Reset();
 
+  auto const now = AnimationClock::now();
   bool modelViewChanged, viewportChanged, needActiveFrame;
-  ScreenBase const & modelView = ProcessEvents(modelViewChanged, viewportChanged, needActiveFrame);
+  ScreenBase const & modelView = ProcessEvents(modelViewChanged, viewportChanged, needActiveFrame, now);
   if (viewportChanged || m_needRestoreSize)
     OnResize(modelView);
 
-  bool const zoomChanged = ResolveZoomLevel(modelView);
-  /// @todo Put ResolveZoomLevel under modelViewChanged after testing.
-  ASSERT(!zoomChanged || modelViewChanged, ());
+  bool const zoomChanged = modelViewChanged && ResolveZoomLevel(modelView);
+
+#ifdef SCENARIO_ENABLE
+  if (m_scenarioViewportRequest)
+  {
+    if (m_scenarioViewportRequest->WaitFor(std::chrono::milliseconds(0)) ||
+        (m_scenarioViewportStage != ScenarioViewportStage::WaitViewport && modelView != m_scenarioViewportScreen))
+      CompleteScenarioViewport(false);
+    else if (m_scenarioViewportStage != ScenarioViewportStage::WaitViewport &&
+             (m_forceUpdateScene || m_forceUpdateUserMarks))
+    {
+      // A normal refresh needs a new fence; replies from the previous read must not complete it.
+      ++m_scenarioViewportRevision;
+      m_scenarioViewportStage = ScenarioViewportStage::WaitTiles;
+    }
+  }
+#endif
 
   // Skip starting a new GPU frame if rendering is being disabled (e.g. the app is going to the
   // background). SetRenderingEnabled(false) sets the flag on the UI thread and then blocks until this
@@ -1861,15 +1919,16 @@ void FrontendRenderer::RenderFrame()
   bool const needUpdateDynamicTextures = m_texMng->UpdateDynamicTextures(m_context);
   isActiveFrame |= needUpdateDynamicTextures;
   isActiveFrame |= m_userEventStream.IsWaitingForActionCompletion();
-  isActiveFrame |= InterpolationHolder::Instance().IsActive();
+  auto & interpolations = InterpolationHolder::Instance();
+  isActiveFrame |= interpolations.IsActive();
+  interpolations.Advance(now);
 
-  bool isActiveFrameForScene = isActiveFrame || m_frameData.m_forceFullRedrawNextFrame;
-  if (AnimationSystem::Instance().HasAnimations())
-  {
-    isActiveFrameForScene |= AnimationSystem::Instance().HasMapAnimations();
-    isActiveFrame = true;
-  }
+  bool const cameraMoving = m_animationSystem.IsCameraMoving();
+  bool isActiveFrameForScene = isActiveFrame || m_frameData.m_forceFullRedrawNextFrame || cameraMoving;
+  isActiveFrame |= m_animationSystem.HasAnimations();
 
+  TRACE_COUNTER("Map camera moving", cameraMoving);
+  TRACE_COUNTER("Pending map tiles", static_cast<int64_t>(m_notFinishedTiles.size()));
   m_routeRenderer->UpdatePreview(modelView);
 
 #ifdef SHOW_FRAMES_STATS
@@ -1877,7 +1936,21 @@ void FrontendRenderer::RenderFrame()
   m_frameData.m_framesFast += static_cast<uint64_t>(!isActiveFrameForScene);
 #endif
 
+#ifdef SCENARIO_ENABLE
+  // Snapshot readiness before drawing: messages handled later cannot complete this frame retroactively.
+  auto const readyRequest = m_scenarioViewportStage == ScenarioViewportStage::ReadyToPresent &&
+                                    m_notFinishedTiles.empty() && !m_forceUpdateScene && !m_forceUpdateUserMarks
+                              ? m_scenarioViewportRequest
+                              : nullptr;
+  if (readyRequest)
+  {
+    m_overlayTree->InvalidateOnNextFrame();
+    m_searchMarkTextOverlayTree->InvalidateOnNextFrame();
+  }
+  bool const sceneRendered = RenderScene(modelView, isActiveFrameForScene || readyRequest != nullptr);
+#else
   RenderScene(modelView, isActiveFrameForScene);
+#endif
 
   if (m_renderInjectionHandler)
     m_renderInjectionHandler(m_context, m_texMng, make_ref(m_gpuProgramManager), false);
@@ -1897,8 +1970,34 @@ void FrontendRenderer::RenderFrame()
     UpdateScene(modelView);
   }
 
-  InterpolationHolder::Instance().Advance(m_frameData.m_frameTime);
-  AnimationSystem::Instance().Advance(m_frameData.m_frameTime);
+#ifdef SCENARIO_ENABLE
+  if (m_scenarioViewportRequest && m_scenarioViewportStage == ScenarioViewportStage::WaitViewport)
+  {
+    auto const & request = m_scenarioViewportRequest;
+    auto const center = modelView.PtoG(modelView.P3dtoP(m_userEventStream.GetVisibleViewport().Center()));
+    auto expectedCenter = request->m_center;
+    expectedCenter.x = mercator::NearestWrapX(expectedCenter.x, center.x);
+    if (!center.EqualDxDy(expectedCenter, 1e-7) || GetCurrentZoom() != request->m_zoom ||
+        m_animationSystem.IsCameraMoving())
+    {
+      CompleteScenarioViewport(false);
+    }
+    else
+    {
+      m_scenarioViewportScreen = modelView;
+      m_scenarioViewportStage = ScenarioViewportStage::WaitTiles;
+    }
+  }
+  if (m_scenarioViewportRequest && m_scenarioViewportStage == ScenarioViewportStage::WaitTiles &&
+      m_notFinishedTiles.empty())
+  {
+    m_scenarioViewportStage = ScenarioViewportStage::WaitFence;
+    m_commutator->PostMessage(ThreadsCommutator::ResourceUploadThread,
+                              make_unique_dp<ScenarioViewportMessage>(m_scenarioViewportRequest, true /* fence */,
+                                                                      m_scenarioViewportRevision),
+                              MessagePriority::Normal);
+  }
+#endif
 
   // On the first inactive frame we invalidate overlay tree.
   if (!isActiveFrame)
@@ -1922,10 +2021,9 @@ void FrontendRenderer::RenderFrame()
 #if defined(OMIM_OS_DESKTOP)
     EmitGraphicsReady();
 #endif
-    // Process a message or wait for a message.
-    // IsRenderingEnabled() can return false in case of rendering disabling and we must prevent
-    // possibility of infinity waiting in ProcessSingleMessage.
-    ProcessSingleMessage(IsRenderingEnabled());
+    // Process a message, or park until one arrives. SetRenderingEnabled(false) and CloseQueue() both
+    // cancel the wait, and the cancellation is sticky, so this cannot block indefinitely.
+    ProcessSingleMessage();
     m_frameData.m_forceFullRedrawNextFrame = true;
     m_frameData.m_timer.Reset();
     m_frameData.m_inactiveFramesCounter = 0;
@@ -1951,6 +2049,12 @@ void FrontendRenderer::RenderFrame()
 
 #ifndef DISABLE_SCREEN_PRESENTATION
   m_context->Present();
+#ifdef SCENARIO_ENABLE
+  if (readyRequest && sceneRendered && m_scenarioViewportRequest == readyRequest && IsRenderingEnabled() &&
+      m_context->Validate() && m_notFinishedTiles.empty() && !m_forceUpdateScene && !m_forceUpdateUserMarks &&
+      modelView == m_scenarioViewportScreen)
+    CompleteScenarioViewport(true);
+#endif
 #endif
 
   // Limit fps in following mode.
@@ -2039,9 +2143,8 @@ void FrontendRenderer::PrepareBucket(dp::RenderState const & state, drape_ptr<dp
 }
 
 void FrontendRenderer::RenderSingleGroup(ref_ptr<dp::GraphicsContext> context, ScreenBase const & modelView,
-                                         ref_ptr<BaseRenderGroup> group)
+                                         ref_ptr<RenderGroup> group)
 {
-  group->UpdateAnimation();
   group->Render(context, make_ref(m_gpuProgramManager), modelView, m_frameValues, make_ref(m_debugRectRenderer));
 }
 
@@ -2082,15 +2185,6 @@ void FrontendRenderer::RefreshPivotTransform(ScreenBase const & screen)
   }
 }
 
-void FrontendRenderer::RefreshBgColor()
-{
-  auto const scale = std::min(df::GetDrawTileScale(m_userEventStream.GetCurrentScreen()), scales::GetUpperStyleScale());
-  auto const c = dp::Color(drule::GetCurrentRules().GetBgColor(scale), 255);
-
-  CHECK(m_context != nullptr, ());
-  m_context->SetClearColor(c);
-}
-
 void FrontendRenderer::DisablePerspective()
 {
   AddUserEvent(make_unique_dp<SetAutoPerspectiveEvent>(false /* isAutoPerspective */));
@@ -2110,7 +2204,7 @@ void FrontendRenderer::CheckIsometryMinScale(ScreenBase const & screen)
 bool FrontendRenderer::ResolveZoomLevel(ScreenBase const & screen)
 {
   int const prevZoomLevel = m_currentZoomLevel;
-  m_currentZoomLevel = GetDrawTileScale(screen);
+  m_currentZoomLevel = GetStyleZoom(screen);
   gui::DrapeGui::Instance().GetScaleFpsHelper().SetScale(m_currentZoomLevel);
 
   CheckIsometryMinScale(screen);
@@ -2211,6 +2305,7 @@ bool FrontendRenderer::OnSingleTouchFiltrate(m2::PointD const & pt, TouchEvent::
 
 void FrontendRenderer::OnDragStarted()
 {
+  m_firstLaunchViewport = FirstLaunchViewport::Done;
   m_myPositionController->DragStarted();
 }
 
@@ -2218,11 +2313,11 @@ void FrontendRenderer::OnDragEnded(m2::PointD const & distance)
 {
   m_myPositionController->DragEnded(distance);
   PullToBoundArea(false /* randomPlace */, false /* applyZoom */);
-  m_firstLaunchAnimationInterrupted = true;
 }
 
 void FrontendRenderer::OnScaleStarted()
 {
+  m_firstLaunchViewport = FirstLaunchViewport::Done;
   m_myPositionController->ScaleStarted();
 }
 
@@ -2255,15 +2350,13 @@ void FrontendRenderer::OnScaleEnded()
 {
   m_myPositionController->ScaleEnded();
   PullToBoundArea(false /* randomPlace */, false /* applyZoom */);
-  m_firstLaunchAnimationInterrupted = true;
   m_selectionTrackInfo.reset();
 }
 
-void FrontendRenderer::OnAnimatedScaleEnded()
+void FrontendRenderer::OnScaleRequested()
 {
   m_myPositionController->ResetBlockAutoZoomTimer();
-  // PullToBoundArea(false /* randomPlace */, false /* applyZoom */);
-  m_firstLaunchAnimationInterrupted = true;
+  m_firstLaunchViewport = FirstLaunchViewport::Done;
   m_selectionTrackInfo.reset();
 }
 
@@ -2286,25 +2379,19 @@ bool FrontendRenderer::OnNewVisibleViewport(m2::RectD const & oldViewport, m2::R
     return false;
   }
 
-  gOffset = m2::PointD(0, 0);
-  if (m_myPositionController->IsModeChangeViewport() || m_selectionShape == nullptr || oldViewport == newViewport ||
+  if (m_myPositionController->IsModeChangeViewport() || m_selectionShape == nullptr ||
       !m_selectionTrackInfo.has_value())
   {
     return false;
   }
 
-  ScreenBase const & screen = m_userEventStream.GetCurrentScreen();
-
-  ScreenBase targetScreen;
-  AnimationSystem::Instance().GetTargetScreen(screen, targetScreen);
-
-  auto const pos = m_selectionShape->GetPixelPosition(screen, GetCurrentZoom());
-  auto const targetPos = m_selectionShape->GetPixelPosition(targetScreen, GetCurrentZoom());
-  if (!pos || !targetPos)
+  // The event stream applies the correction to the target, so project the selection there.
+  auto const screen = m_userEventStream.GetTargetScreen();
+  auto const pos = m_selectionShape->GetPixelPosition(screen);
+  if (!pos)
     return false;
 
   m2::RectD rect(*pos, *pos);
-  m2::RectD targetRect(*targetPos, *targetPos);
   if (m_selectionShape->HasSelectionGeometry())
   {
     auto r = m_selectionShape->GetSelectionGeometryBoundingBox();
@@ -2312,59 +2399,26 @@ bool FrontendRenderer::OnNewVisibleViewport(m2::RectD const & oldViewport, m2::R
 
     m2::RectD const pixelRect(screen.PtoP3d(screen.GtoP(r.LeftTop())), screen.PtoP3d(screen.GtoP(r.RightBottom())));
     rect.Inflate(pixelRect.SizeX(), pixelRect.SizeY());
-    targetRect.Inflate(pixelRect.SizeX(), pixelRect.SizeY());
   }
   else
   {
     if (m_overlayTree->IsNeedUpdate())
-      BuildOverlayTree(screen);
+      BuildOverlayTree(m_userEventStream.GetCurrentScreen());
 
     if (!(m_selectionShape->GetSelectedObject() == SelectionShape::OBJECT_POI &&
-          m_overlayTree->GetSelectedFeatureRect(screen, rect) &&
-          m_overlayTree->GetSelectedFeatureRect(targetScreen, targetRect)))
+          m_overlayTree->GetSelectedFeatureRect(screen, rect)))
     {
       double const r = m_selectionShape->GetRadius();
       rect.Inflate(r, r);
-      targetRect.Inflate(r, r);
     }
 
     double const kOffset = 50 * VisualParams::Instance().GetVisualScale();
     rect.Inflate(kOffset, kOffset);
-    targetRect.Inflate(kOffset, kOffset);
   }
 
-  if (newViewport.SizeX() < rect.SizeX() || newViewport.SizeY() < rect.SizeY())
+  auto const pOffset = m_selectionTrackInfo->CalcOffset(oldViewport, newViewport, rect, *pos);
+  if (pOffset == m2::PointD::Zero())
     return false;
-
-  m2::PointD pOffset(0.0, 0.0);
-  if ((oldViewport.IsIntersect(targetRect) && !newViewport.IsRectInside(rect)) ||
-      (newViewport.IsRectInside(rect) && m_selectionTrackInfo->m_snapSides != m2::PointI::Zero()))
-  {
-    // In case the rect of the selection is [partly] hidden, scroll the map to keep it visible.
-    // In case the rect of the selection is visible after the map scrolling,
-    // try to rollback part of that scrolling to return the map to its original position.
-    if (rect.minX() < newViewport.minX() || m_selectionTrackInfo->m_snapSides.x < 0)
-    {
-      pOffset.x = std::max(m_selectionTrackInfo->m_startPos.x - pos->x, newViewport.minX() - rect.minX());
-      m_selectionTrackInfo->m_snapSides.x = -1;
-    }
-    else if (rect.maxX() > newViewport.maxX() || m_selectionTrackInfo->m_snapSides.x > 0)
-    {
-      pOffset.x = std::min(m_selectionTrackInfo->m_startPos.x - pos->x, newViewport.maxX() - rect.maxX());
-      m_selectionTrackInfo->m_snapSides.x = 1;
-    }
-
-    if (rect.minY() < newViewport.minY() || m_selectionTrackInfo->m_snapSides.y < 0)
-    {
-      pOffset.y = std::max(m_selectionTrackInfo->m_startPos.y - pos->y, newViewport.minY() - rect.minY());
-      m_selectionTrackInfo->m_snapSides.y = -1;
-    }
-    else if (rect.maxY() > newViewport.maxY() || m_selectionTrackInfo->m_snapSides.y > 0)
-    {
-      pOffset.y = std::min(m_selectionTrackInfo->m_startPos.y - pos->y, newViewport.maxY() - rect.maxY());
-      m_selectionTrackInfo->m_snapSides.y = 1;
-    }
-  }
 
   double const ptZ = m_selectionShape->GetPositionZ();
   gOffset = screen.PtoG(screen.P3dtoP(*pos + pOffset, ptZ)) - screen.PtoG(screen.P3dtoP(*pos, ptZ));
@@ -2373,10 +2427,7 @@ bool FrontendRenderer::OnNewVisibleViewport(m2::RectD const & oldViewport, m2::R
 
 TTilesCollection FrontendRenderer::ResolveTileKeys(ScreenBase const & screen)
 {
-  m2::RectD rect = screen.ClipRect();
-  double const vs = VisualParams::Instance().GetVisualScale();
-  double const extension = vs * dp::kScreenPixelRectExtension * screen.GetScale();
-  rect.Inflate(extension, extension);
+  auto const rect = GetExtendedClipRect(screen, VisualParams::Instance().GetVisualScale());
   int const dataZoomLevel = ClipTileZoomByMaxDataZoom(GetCurrentZoom());
 
   m_notFinishedTiles.clear();
@@ -2417,8 +2468,11 @@ TTilesCollection FrontendRenderer::ResolveTileKeys(ScreenBase const & screen)
   { return group->GetTileKey().m_zoomLevel != GetCurrentZoom(); });
 
   m_trafficRenderer->OnUpdateViewport(result, GetCurrentZoom(), tilesToDelete);
-  m_tileBackgroundRenderer->OnUpdateViewport(m_context, result, GetCurrentZoom());
-  m_tomTomTrafficTileRenderer->OnUpdateViewport(m_context, result, GetCurrentZoom());
+
+  int const bgZoom = GetTileBackgroundZoom(GetCurrentZoom(), screen.isPerspective());
+  CoverageResult const bgCoverage = CalcTilesCoverage(rect, bgZoom, nullptr /* processTile */);
+  m_tileBackgroundRenderer->OnUpdateViewport(m_context, bgCoverage, base::asserted_cast<uint8_t>(bgZoom));
+  m_tomTomTrafficTileScheduler->OnUpdateViewport(result, GetCurrentZoom());
 
 #if defined(DRAPE_MEASURER_BENCHMARK) && defined(GENERATING_STATISTIC)
   DrapeMeasurer::Instance().StartScenePreparing();
@@ -2430,6 +2484,9 @@ TTilesCollection FrontendRenderer::ResolveTileKeys(ScreenBase const & screen)
 void FrontendRenderer::OnContextDestroy()
 {
   LOG(LINFO, ("On context destroy."));
+#ifdef SCENARIO_ENABLE
+  CompleteScenarioViewport(false);
+#endif
 
   if (m_renderInjectionHandler)
     m_renderInjectionHandler(m_context, m_texMng, make_ref(m_gpuProgramManager), true);
@@ -2458,7 +2515,7 @@ void FrontendRenderer::OnContextDestroy()
   m_gpsTrackRenderer->ClearRenderData();
   m_trafficRenderer->ClearContextDependentResources();
   m_tileBackgroundRenderer->ClearContextDependentResources(m_context);
-  m_tomTomTrafficTileRenderer->ClearContextDependentResources(m_context);
+  m_tomTomTrafficTileScheduler->Clear();
   m_drapeApiRenderer->Clear();
   m_postprocessRenderer->ClearContextDependentResources();
   m_transitSchemeRenderer->ClearContextDependentResources(nullptr /* overlayTree */);
@@ -2477,7 +2534,6 @@ void FrontendRenderer::OnContextDestroy()
 
   m_needRestoreSize = true;
   m_firstTilesReady = false;
-  m_firstLaunchAnimationInterrupted = false;
 
   m_finishTexturesInitialization = false;
 }
@@ -2509,9 +2565,7 @@ void FrontendRenderer::OnContextCreate()
   m_debugRectRenderer->SetEnabled(m_isDebugRectRenderingEnabled);
 
   m_overlayTree->SetDebugRectRenderer(make_ref(m_debugRectRenderer));
-  m_overlayTree->SetVisualScale(VisualParams::Instance().GetVisualScale());
   m_searchMarkTextOverlayTree->SetDebugRectRenderer(make_ref(m_debugRectRenderer));
-  m_searchMarkTextOverlayTree->SetVisualScale(VisualParams::Instance().GetVisualScale());
 
   // Resources recovering.
   m_screenQuadRenderer = make_unique_dp<ScreenQuadRenderer>(m_context);
@@ -2554,6 +2608,9 @@ void FrontendRenderer::OnRenderingEnabled()
 
 void FrontendRenderer::OnRenderingDisabled()
 {
+#ifdef SCENARIO_ENABLE
+  CompleteScenarioViewport(false);
+#endif
 #ifndef DRAPE_MEASURER_BENCHMARK
   DrapeMeasurer::Instance().Stop();
 #endif
@@ -2609,6 +2666,12 @@ void FrontendRenderer::Routine::Do()
 
 void FrontendRenderer::ReleaseResources()
 {
+  auto & gui = gui::DrapeGui::Instance();
+  using CopyrightState = gui::DrapeGui::CopyrightState;
+  // Engine teardown has already stopped delayed work, so the next engine can start a fresh timer.
+  if (gui.GetCopyrightState() == CopyrightState::Visible)
+    gui.SetCopyrightState(CopyrightState::Pending);
+
   for (RenderLayer & layer : m_layers)
     layer.m_renderGroups.clear();
 
@@ -2619,7 +2682,7 @@ void FrontendRenderer::ReleaseResources()
   m_buildingsFramebuffer.reset();
   m_screenQuadRenderer.reset();
   m_tileBackgroundRenderer.reset();
-  m_tomTomTrafficTileRenderer.reset();
+  m_tomTomTrafficTileScheduler.reset();
   m_trafficRenderer.reset();
   m_transitSchemeRenderer.reset();
   m_postprocessRenderer.reset();
@@ -2639,45 +2702,79 @@ void FrontendRenderer::AddUserEvent(drape_ptr<UserEvent> && event)
     return;
 #endif
   m_userEventStream.AddEvent(std::move(event));
-  if (IsInInfinityWaiting())
-    CancelMessageWaiting();
+  // User events bypass the message queue, so a renderer parked in a blocking PopMessage() after a few
+  // idle frames would not see this one. CancelWait() is sticky, so the wake-up also lands when the event
+  // arrives just before the renderer starts waiting.
+  CancelMessageWaiting();
 }
+
+#ifdef SCENARIO_ENABLE
+void FrontendRenderer::RequestScenarioViewport(std::shared_ptr<ScenarioViewportRequest> const & request)
+{
+  m_commutator->PostMessage(ThreadsCommutator::RenderThread,
+                            make_unique_dp<ScenarioViewportMessage>(request, false /* fence */),
+                            MessagePriority::Normal);
+}
+
+void FrontendRenderer::CompleteScenarioViewport(bool ready)
+{
+  if (m_scenarioViewportRequest)
+  {
+    if (!ready)
+    {
+      constexpr char const * kStages[] = {"viewport", "tiles", "fence", "present"};
+      auto const & screen = m_userEventStream.GetCurrentScreen();
+      auto const center = screen.PtoG(screen.P3dtoP(m_userEventStream.GetVisibleViewport().Center()));
+      LOG(LWARNING,
+          ("Drape viewport incomplete:", "stage", kStages[static_cast<size_t>(m_scenarioViewportStage)], "zoom",
+           GetCurrentZoom(), "expected_zoom", m_scenarioViewportRequest->m_zoom, "center", center, "expected_center",
+           m_scenarioViewportRequest->m_center, "viewport_changed",
+           m_scenarioViewportStage != ScenarioViewportStage::WaitViewport && screen != m_scenarioViewportScreen,
+           "force_scene", m_forceUpdateScene, "force_user_marks", m_forceUpdateUserMarks, "animations",
+           m_animationSystem.IsCameraMoving(), "unfinished_tiles", m_notFinishedTiles.size(), "enabled",
+           IsRenderingEnabled()));
+    }
+    m_scenarioViewportRequest->Complete(ready);
+    m_scenarioViewportRequest.reset();
+  }
+}
+#endif
 
 void FrontendRenderer::PositionChanged(m2::PointD const & position, bool hasPosition)
 {
   m_userPositionChangedHandler(position, hasPosition);
+  if (hasPosition)
+    CenterFirstLaunchViewportIfReady();
 }
 
 void FrontendRenderer::ChangeModelView(m2::PointD const & center, int zoomLevel,
-                                       TAnimationCreator const & parallelAnimCreator)
+                                       std::optional<ArrowPose> const & arrowTarget)
 {
   AddUserEvent(make_unique_dp<SetCenterEvent>(center, zoomLevel, true /* isAnim */, false /* trackVisibleViewport */,
-                                              parallelAnimCreator));
+                                              arrowTarget));
 }
 
-void FrontendRenderer::ChangeModelView(double azimuth, TAnimationCreator const & parallelAnimCreator)
+void FrontendRenderer::ChangeModelView(double azimuth, std::optional<ArrowPose> const & arrowTarget)
 {
-  AddUserEvent(make_unique_dp<RotateEvent>(azimuth, true /* isAnim */, parallelAnimCreator));
+  AddUserEvent(make_unique_dp<RotateEvent>(azimuth, true /* isAnim */, arrowTarget));
 }
 
-void FrontendRenderer::ChangeModelView(m2::RectD const & rect, TAnimationCreator const & parallelAnimCreator)
+void FrontendRenderer::ChangeModelView(m2::RectD const & rect, std::optional<ArrowPose> const & arrowTarget)
 {
   AddUserEvent(make_unique_dp<SetRectEvent>(rect, true /* rotate */, kDoNotChangeZoom, true /* isAnim */,
-                                            false /* useVisibleViewport */, parallelAnimCreator));
+                                            false /* useVisibleViewport */, arrowTarget));
 }
 
 void FrontendRenderer::ChangeModelView(m2::PointD const & userPos, double azimuth, m2::PointD const & pxZero,
-                                       int preferredZoomLevel, Animation::TAction const & onFinishAction,
-                                       TAnimationCreator const & parallelAnimCreator)
+                                       int preferredZoomLevel, std::optional<ArrowPose> const & arrowTarget)
 {
-  AddUserEvent(make_unique_dp<FollowAndRotateEvent>(userPos, pxZero, azimuth, preferredZoomLevel, true, onFinishAction,
-                                                    parallelAnimCreator));
+  AddUserEvent(make_unique_dp<FollowAndRotateEvent>(userPos, pxZero, azimuth, preferredZoomLevel, arrowTarget));
 }
 
 void FrontendRenderer::ChangeModelView(double autoScale, m2::PointD const & userPos, double azimuth,
-                                       m2::PointD const & pxZero, TAnimationCreator const & parallelAnimCreator)
+                                       m2::PointD const & pxZero, std::optional<ArrowPose> const & arrowTarget)
 {
-  AddUserEvent(make_unique_dp<FollowAndRotateEvent>(userPos, pxZero, azimuth, autoScale, parallelAnimCreator));
+  AddUserEvent(make_unique_dp<FollowAndRotateEvent>(userPos, pxZero, azimuth, autoScale, arrowTarget));
 }
 
 void FrontendRenderer::OnEnterBackground()
@@ -2686,10 +2783,11 @@ void FrontendRenderer::OnEnterBackground()
 }
 
 ScreenBase const & FrontendRenderer::ProcessEvents(bool & modelViewChanged, bool & viewportChanged,
-                                                   bool & needActiveFrame)
+                                                   bool & needActiveFrame, AnimationClock::time_point now)
 {
   TRACE_SECTION("[drape] ProcessEvents");
-  ScreenBase const & modelView = m_userEventStream.ProcessEvents(modelViewChanged, viewportChanged, needActiveFrame);
+  ScreenBase const & modelView =
+      m_userEventStream.ProcessEvents(modelViewChanged, viewportChanged, needActiveFrame, now);
   gui::DrapeGui::Instance().SetInUserAction(m_userEventStream.IsInUserAction());
 
   // modelViewChanged == false and m_currentZoomLevel == -1 is possible on the first render ..
@@ -2786,15 +2884,18 @@ void FrontendRenderer::CollectShowOverlaysEvents()
   m_overlaysShowStatsCallback(m_overlaysTracker->Collect());
 }
 
-void FrontendRenderer::CheckAndRunFirstLaunchAnimation()
+void FrontendRenderer::CenterFirstLaunchViewportIfReady()
 {
-  if (!m_firstTilesReady || m_firstLaunchAnimationInterrupted || !m_myPositionController->IsModeHasPosition())
+  // Center once, when the first tiles are shown and the position is known, unless the user moved the map before.
+  if (m_firstLaunchViewport != FirstLaunchViewport::WaitingForPosition || !m_firstTilesReady ||
+      !m_myPositionController->IsModeHasPosition())
     return;
+  m_firstLaunchViewport = FirstLaunchViewport::Done;
 
   int constexpr kDesiredZoomLevel = 13;
   m2::PointD const pos = m_myPositionController->GetDrawablePosition();
-  AddUserEvent(make_unique_dp<SetCenterEvent>(pos, kDesiredZoomLevel, true /* isAnim */,
-                                              false /* trackVisibleViewport */, nullptr /* parallelAnimCreator */));
+  AddUserEvent(
+      make_unique_dp<SetCenterEvent>(pos, kDesiredZoomLevel, true /* isAnim */, false /* trackVisibleViewport */));
 }
 
 void FrontendRenderer::ScheduleOverlayCollecting()
@@ -2813,9 +2914,9 @@ void FrontendRenderer::ScheduleTomTomTrafficRefresh()
   // map moves responsive without exceeding 30 tiles per minute.
   m_notifier->Notify(ThreadsCommutator::RenderThread, std::chrono::seconds(2), true /* repeating */, [this](uint64_t)
   {
-    if (!m_tomTomTrafficTileRenderer->IsEnabled())
+    if (!m_tomTomTrafficTileScheduler->IsEnabled())
       return;
-    m_tomTomTrafficTileRenderer->RetryTrafficTiles(m_context);
+    m_tomTomTrafficTileScheduler->RetryTrafficTiles();
     m_forceUpdateScene = true;
   });
 
@@ -2823,9 +2924,9 @@ void FrontendRenderer::ScheduleTomTomTrafficRefresh()
   // until their replacements arrive, so this refresh does not create a blank overlay.
   m_notifier->Notify(ThreadsCommutator::RenderThread, std::chrono::minutes(1), true /* repeating */, [this](uint64_t)
   {
-    if (!m_tomTomTrafficTileRenderer->IsEnabled())
+    if (!m_tomTomTrafficTileScheduler->IsEnabled())
       return;
-    m_tomTomTrafficTileRenderer->RefreshTrafficTiles(m_context);
+    m_tomTomTrafficTileScheduler->RefreshTrafficTiles();
     m_forceUpdateScene = true;
   });
 }

@@ -9,6 +9,9 @@
 "type.aerialway.cable_car" = "Cable Car";
 "type.aerialway.chair_lift" = "Chair Lift";
 "type.aerialway.drag_lift" = "Drag Lift";
+
+/* A cable car for conveying goods, passengers are usually not allowed */
+"type.aerialway.goods" = "กระเช้าขนส่งสินค้า";
 "type.aerialway.gondola" = "Gondola";
 "type.aerialway.mixed_lift" = "Mixed Lift";
 "type.aerialway.station" = "สถานีกระเช้าลอยฟ้า";
@@ -167,6 +170,9 @@
 /* A weather shelter by the public transport stop. */
 "type.amenity.shelter.public_transport" = "ที่อยู่อาศัย";
 
+/* A civil defence shelter that protects people during air raids, missile or drone strikes. */
+"type.amenity.shelter.bomb_shelter" = "หลุมหลบภัย";
+
 /* Compared to wilderness_hut its smaller and simpler, without a fireplace. */
 "type.amenity.shelter.basic_hut" = "กระท่อมพักแรม";
 
@@ -210,6 +216,7 @@
 "type.barrier.city_wall" = "กำแพงเมือง";
 "type.barrier.cycle_barrier" = "Cycle Barrier";
 "type.waterway.ditch" = "คูระบายน้ำ";
+"type.waterway.ditch.intermittent" = "คูระบายน้ำชั่วคราว";
 "type.natural.water.moat" = "คูเมือง";
 "type.natural.water.wastewater" = "น้ำเสีย";
 "type.barrier.entrance" = "ทางเข้า";
@@ -407,28 +414,28 @@
 "type.highway" = "Highway";
 "type.highway.bridleway" = "Bridle Path";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.bridleway.bridge" = "สะพาน";
 "type.highway.bridleway.permissive" = "Bridle Path";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.bridleway.tunnel" = "อุโมงค์";
 "type.highway.busway" = "ถนนทางเดินรถโดยเฉพาะ";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.busway.bridge" = "สะพาน";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.busway.tunnel" = "อุโมงค์";
 "type.highway.bus_stop" = "ป้ายรถเมล์";
 "type.highway.construction" = "ทางกำลังอยู่ในการก่อสร้าง";
 "type.highway.cycleway" = "Cycle Path";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.cycleway.bridge" = "สะพาน";
 "type.highway.cycleway.permissive" = "Cycle Path";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.cycleway.tunnel" = "อุโมงค์";
 "type.highway.elevator" = "Elevator";
 "type.highway.footway" = "เส้นทาง";
@@ -436,33 +443,33 @@
 "type.highway.footway.crossing" = "ทางม้าลาย";
 "type.highway.footway.area" = "เส้นทาง";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.footway.bridge" = "สะพาน";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.footway.tunnel" = "อุโมงค์";
 "type.highway.ford" = "ที่ตื้นของทางน้ำ";
 "type.highway.living_street" = "ถนน";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.living_street.bridge" = "สะพาน";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.living_street.tunnel" = "อุโมงค์";
 "type.highway.motorway" = "ถนน";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.motorway.bridge" = "สะพาน";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.motorway.tunnel" = "อุโมงค์";
 "type.highway.motorway_junction" = "ทางออก";
 "type.highway.motorway_link" = "ถนน";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.motorway_link.bridge" = "สะพาน";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.motorway_link.tunnel" = "อุโมงค์";
 "type.highway.path" = "เส้นทาง";
 
@@ -474,135 +481,137 @@
 "type.highway.path.bicycle" = "เส้นทาง";
 "type.highway.footway.bicycle" = "เส้นทาง";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.path.bridge" = "สะพาน";
 "type.highway.path.horse" = "เส้นทาง";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.path.tunnel" = "อุโมงค์";
 "type.highway.pedestrian" = "ถนน";
 "type.highway.pedestrian.area" = "ถนน";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.pedestrian.bridge" = "สะพาน";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.pedestrian.tunnel" = "อุโมงค์";
-"type.highway.platform" = "Platform";
+
+/* Short label for a place where passengers wait for, board or leave public transport (bus, tram, train, metro, ferry, taxi, aerialway). Also used for highway=platform; keep the label generic. A raised platform may be absent. Do not translate as a software platform or a theatre stage. */
+"type.highway.platform" = "จุดรับส่งผู้โดยสาร";
 "type.highway.primary" = "ถนน";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.primary.bridge" = "สะพาน";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.primary.tunnel" = "อุโมงค์";
 "type.highway.primary_link" = "ถนน";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.primary_link.bridge" = "สะพาน";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.primary_link.tunnel" = "อุโมงค์";
 "type.highway.raceway" = "สนามแข่ง";
 "type.highway.residential" = "ถนน";
 "type.highway.residential.area" = "ถนน";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.residential.bridge" = "สะพาน";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.residential.tunnel" = "อุโมงค์";
 "type.highway.rest_area" = "บริเวณพักผ่อน";
 "type.highway.road" = "ถนน";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.road.bridge" = "สะพาน";
 
 /* A bridge structure outline. */
 "type.man_made.bridge" = "สะพาน";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.road.tunnel" = "อุโมงค์";
 "type.highway.secondary" = "ถนน";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.secondary.bridge" = "สะพาน";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.secondary.tunnel" = "อุโมงค์";
 "type.highway.secondary_link" = "ถนน";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.secondary_link.bridge" = "สะพาน";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.secondary_link.tunnel" = "อุโมงค์";
 "type.highway.service" = "ถนน";
 "type.highway.service.area" = "ถนน";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.service.bridge" = "สะพาน";
 "type.highway.service.driveway" = "ถนน";
 "type.highway.service.parking_aisle" = "ถนน";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.service.tunnel" = "อุโมงค์";
 "type.highway.services" = "Service Area";
 "type.highway.speed_camera" = "กล้องตรวจจับความเร็ว";
 "type.highway.steps" = "เส้นทาง";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.steps.bridge" = "สะพาน";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.steps.tunnel" = "อุโมงค์";
 "type.highway.ladder" = "Ladder";
 "type.highway.tertiary" = "ถนน";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.tertiary.bridge" = "สะพาน";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.tertiary.tunnel" = "อุโมงค์";
 "type.highway.tertiary_link" = "ถนน";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.tertiary_link.bridge" = "สะพาน";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.tertiary_link.tunnel" = "อุโมงค์";
 "type.highway.track" = "ถนน";
 "type.highway.track.area" = "ถนน";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.track.bridge" = "สะพาน";
 "type.highway.track.grade1" = "ถนน";
 "type.highway.track.no.access" = "ถนน";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.track.tunnel" = "อุโมงค์";
 "type.highway.traffic_signals" = "สัญญาณไฟจราจร";
 "type.highway.trunk" = "ถนน";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.trunk.bridge" = "สะพาน";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.trunk.tunnel" = "อุโมงค์";
 "type.highway.trunk_link" = "ถนน";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.trunk_link.bridge" = "สะพาน";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.trunk_link.tunnel" = "อุโมงค์";
 "type.highway.unclassified" = "ถนน";
 "type.highway.unclassified.area" = "ถนน";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.unclassified.bridge" = "สะพาน";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.unclassified.tunnel" = "อุโมงค์";
 "type.area_highway.cycleway" = "Cycle Path";
 "type.area_highway.footway" = "เส้นทาง";
@@ -719,6 +728,7 @@
 "type.landuse" = "Landuse";
 "type.landuse.allotments" = "Allotments";
 "type.landuse.basin" = "อ่างน้ำ";
+"type.landuse.basin.intermittent" = "อ่างน้ำชั่วคราว";
 "type.landuse.brownfield" = "Brownfield";
 
 /* In most (European) countries, сemeteries are usually independent of places of worship (e.g. military cemeteries), while grave yards are usually the yard of a place of worship. */
@@ -751,7 +761,6 @@
 "type.landuse.quarry" = "Quarry";
 "type.landuse.railway" = "ที่ก่อสร้างทางรถไฟ";
 "type.landuse.recreation_ground" = "Recreation Ground";
-"type.landuse.reservoir" = "น้ำ";
 "type.landuse.residential" = "เขตที่อยู่อาศัย";
 "type.landuse.retail" = "Retail Area";
 "type.landuse.salt_pond" = "Salt Pond";
@@ -773,6 +782,7 @@
 "type.leisure.ice_rink" = "Ice Rink";
 "type.leisure.marina" = "Marina";
 "type.leisure.nature_reserve" = "เขตอนุรักษ์ธรรมชาติ";
+"type.leisure.bird_hide" = "ที่ซ่อนดูนก";
 "type.leisure.outdoor_seating" = "ที่นั่งกลางแจ้ง";
 "type.leisure.firepit" = "Firepit";
 "type.leisure.park" = "สวนสาธารณะ";
@@ -807,6 +817,9 @@
 "type.man_made.pier" = "Pier";
 "type.man_made.pipeline" = "Pipeline";
 "type.man_made.pipeline.overground" = "Overground Pipeline";
+
+/* A covered water storage reservoir, usually for drinking water */
+"type.man_made.reservoir_covered" = "อ่างเก็บน้ำแบบปิด";
 "type.man_made.silo" = "Silo";
 "type.man_made.storage_tank" = "Storage Tank";
 "type.man_made.surveillance" = "กล้องวงจรปิด";
@@ -829,6 +842,9 @@
 "type.man_made.water_tower" = "อ่างเก็บน้ำ";
 "type.man_made.water_well" = "บ่อน้ำ";
 "type.man_made.water_well.drinking_water_no" = "บ่อน้ำ";
+
+/* A facility that treats and supplies drinking water */
+"type.man_made.water_works" = "โรงผลิตน้ำประปา";
 "type.man_made.windmill" = "กังหันลม";
 "type.man_made.works" = "Industrial Works";
 
@@ -872,10 +888,13 @@
 "type.natural.water.reservoir" = "อ่างเก็บน้ำ";
 "type.natural.water.basin" = "อ่างน้ำ";
 "type.natural.water.river" = "แม่น้ำ";
+"type.natural.water.intermittent" = "แหล่งน้ำชั่วคราว";
 "type.natural.land" = "พื้นดิน";
 "type.natural.meadow" = "ทุ่งหญ้า";
 "type.natural.orchard" = "สวนผลไม้";
 "type.natural.peak" = "จุดสูงสุด";
+"type.natural.hill" = "เนินเขา";
+"type.natural.arch" = "ซุ้มหิน";
 "type.natural.saddle" = "อานภูเขา";
 "type.natural.rock" = "หิน";
 "type.natural.scrub" = "ป่าละเมาะ";
@@ -973,7 +992,9 @@
 "type.psurface.unpaved_bad" = "psurface-unpaved_bad";
 "type.psurface.unpaved_good" = "psurface-unpaved_good";
 "type.public_transport" = "Public Transport";
-"type.public_transport.platform" = "Platform";
+
+/* Short label for a place where passengers wait for, board or leave public transport (bus, tram, train, metro, ferry, taxi, aerialway). Also used for highway=platform; keep the label generic. A raised platform may be absent. Do not translate as a software platform or a theatre stage. */
+"type.public_transport.platform" = "จุดรับส่งผู้โดยสาร";
 "type.railway" = "Railway";
 "type.railway.abandoned" = "Abandoned Railway";
 "type.railway.abandoned.bridge" = "Abandoned Railway Bridge";
@@ -1334,6 +1355,9 @@
 "type.shop.greengrocer" = "ร้านขายผัด";
 "type.shop.grocery" = "ร้านขายของชำ";
 "type.shop.hairdresser" = "ช่างทำผม";
+
+/* Traditional men's haircuts and beard trimming */
+"type.shop.hairdresser.barber" = "ร้านตัดผมชาย";
 "type.shop.hardware" = "ร้านฮาร์ดแวร์";
 "type.shop.health_food" = "ร้านอาหารเพื่อสุขภาพ";
 "type.shop.hearing_aids" = "ร้านเครื่องช่วยฟัง";
@@ -1459,6 +1483,7 @@
 "type.sport.rugby_union" = "รักบี้ยูเนี่ยน";
 "type.sport.running" = "วิ่ง";
 "type.sport.softball" = "ซอฟต์บอล";
+"type.sport.pilates" = "พิลาทิส";
 "type.tourism" = "Tourism";
 "type.tourism.aquarium" = "พิพิธภัณฑ์สัตว์น้ำ";
 
@@ -1515,23 +1540,26 @@
 "type.waterway" = "Waterway";
 "type.waterway.access_point" = "จุดเข้าถึงทางน้ำ";
 "type.waterway.canal" = "คลอง";
+"type.waterway.canal.intermittent" = "คลองชั่วคราว";
 "type.waterway.canal.tunnel" = "คลอง";
 "type.waterway.fish_pass" = "บันไดปลา";
+"type.waterway.fish_pass.intermittent" = "บันไดปลาชั่วคราว";
 "type.waterway.dam" = "Dam";
 "type.barrier.ditch" = "Ditch";
 "type.natural.water.ditch" = "คูระบายน้ำ";
 "type.waterway.ditch.tunnel" = "ท่อระบายน้ำ";
 "type.waterway.dock" = "Waterway Dock";
-"type.waterway.drain" = "Drain";
-"type.natural.water.drain" = "Drain";
+"type.waterway.drain" = "ร่องระบายน้ำ";
+"type.waterway.drain.intermittent" = "ร่องระบายน้ำชั่วคราว";
+"type.natural.water.drain" = "ร่องระบายน้ำ";
 "type.waterway.drain.tunnel" = "ท่อระบายน้ำ";
 "type.waterway.lock_gate" = "ประตูระบายน้ำ";
 "type.waterway.river" = "แม่น้ำ";
+"type.waterway.river.intermittent" = "แม่น้ำชั่วคราว";
 "type.waterway.river.tunnel" = "แม่น้ำ";
-"type.waterway.stream" = "แม่น้ำ";
-"type.waterway.stream.ephemeral" = "แม่น้ำ";
-"type.waterway.stream.intermittent" = "แม่น้ำ";
-"type.waterway.stream.tunnel" = "แม่น้ำ";
+"type.waterway.stream" = "ลำธาร";
+"type.waterway.stream.intermittent" = "ลำธารชั่วคราว";
+"type.waterway.stream.tunnel" = "ลำธาร";
 "type.waterway.waterfall" = "น้ำตก";
 "type.waterway.weir" = "Weir";
 "type.wheelchair" = "Wheelchair";
@@ -1573,6 +1601,7 @@
 
 /* https://wiki.openstreetmap.org/wiki/Key:social_facility */
 "type.amenity.social_facility" = "สิ่งอำนวยความสะดวกทางสังคม";
+"type.amenity.stage" = "เวที";
 
 /* https://wiki.openstreetmap.org/wiki/Tag:emergency=emergency_ward_entrance */
 "type.emergency.emergency_ward_entrance" = "ทางเข้าแผนกฉุกเฉิน";
@@ -1605,6 +1634,9 @@
 "type.man_made.monitoring_station.weather" = "สถานีตรวจวัดสภาพอากาศ";
 "type.amenity.student_accommodation" = "ที่พักนักศึกษา";
 "type.craft.watchmaker" = "ช่างซ่อมนาฬิกา";
+
+/* A workshop that makes and installs windows */
+"type.craft.window_construction" = "ช่างทำหน้าต่าง";
 "type.xmas_feature.market" = "ตลาดคริสต์มาส";
 "type.xmas_feature.tree" = "ต้นคริสต์มาส";
 "type.amenity.hookah_lounge" = "ร้านบารากู่";

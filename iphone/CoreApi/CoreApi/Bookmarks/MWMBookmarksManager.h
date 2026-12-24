@@ -5,6 +5,7 @@
 #import "MWMBookmarksObserver.h"
 #import "PlacePageBookmarkData.h"
 
+@class MWMArea;
 @class MWMBookmark;
 @class MWMBookmarkGroup;
 @class MWMBookmarksSection;
@@ -75,12 +76,12 @@ NS_SWIFT_NAME(BookmarksManager)
 - (NSString *)getCategoryName:(MWMMarkGroupID)groupId;
 - (uint64_t)getCategoryMarksCount:(MWMMarkGroupID)groupId;
 - (uint64_t)getCategoryTracksCount:(MWMMarkGroupID)groupId;
+- (uint64_t)getCategoryAreasCount:(MWMMarkGroupID)groupId;
 - (MWMBookmarkGroupAccessStatus)getCategoryAccessStatus:(MWMMarkGroupID)groupId;
 - (NSString *)getCategoryAnnotation:(MWMMarkGroupID)groupId;
 - (NSString *)getCategoryDescription:(MWMMarkGroupID)groupId;
 - (NSString *)getCategoryAuthorName:(MWMMarkGroupID)groupId;
 - (NSString *)getCategoryAuthorId:(MWMMarkGroupID)groupId;
-- (MWMBookmarkGroupType)getCategoryGroupType:(MWMMarkGroupID)groupId;
 - (nullable NSURL *)getCategoryImageUrl:(MWMMarkGroupID)groupId;
 - (BOOL)hasExtraInfo:(MWMMarkGroupID)groupId;
 - (BOOL)isHtmlDescription:(MWMMarkGroupID)groupId;
@@ -91,6 +92,8 @@ NS_SWIFT_NAME(BookmarksManager)
 - (BOOL)isCategoryVisible:(MWMMarkGroupID)groupId;
 - (void)setCategory:(MWMMarkGroupID)groupId isVisible:(BOOL)isVisible;
 - (void)setUserCategoriesVisible:(BOOL)isVisible;
+- (void)setTrack:(MWMTrackID)trackId isVisible:(BOOL)isVisible;
+- (void)setArea:(MWMAreaID)areaId isVisible:(BOOL)isVisible;
 - (void)deleteCategory:(MWMMarkGroupID)groupId;
 - (BOOL)checkCategoryName:(NSString *)name;
 - (BOOL)hasCategory:(MWMMarkGroupID)groupId;
@@ -105,16 +108,30 @@ NS_SWIFT_NAME(BookmarksManager)
 - (MWMBookmarksSortingType)lastSortingType:(MWMMarkGroupID)groupId;
 - (void)resetLastSortingType:(MWMMarkGroupID)groupId;
 
-- (NSArray<MWMCarPlayBookmarkObject *> *)bookmarksForCategory:(MWMMarkGroupID)categoryId;
+/// Returns at most limit snapshots, skipping address lookup for bookmarks beyond the limit.
+/// Must be called on the Core thread with a nonnegative limit.
+/// @return an empty array when the category is not loaded.
+- (NSArray<MWMCarPlayBookmarkObject *> *)bookmarksForCategory:(MWMMarkGroupID)categoryId limit:(NSInteger)limit;
 - (MWMMarkIDCollection)bookmarkIdsForCategory:(MWMMarkGroupID)categoryId;
 - (void)deleteBookmark:(MWMMarkID)bookmarkId;
 - (void)deleteTrack:(MWMTrackID)trackId;
+- (void)deleteBookmarks:(MWMMarkIDCollection)bookmarkIds
+                 tracks:(MWMTrackIDCollection)trackIds
+                  areas:(MWMAreaIDCollection)areaIds NS_SWIFT_NAME(delete(bookmarks:tracks:areas:));
+- (void)moveBookmarks:(MWMMarkIDCollection)bookmarkIds
+               tracks:(MWMTrackIDCollection)trackIds
+                areas:(MWMAreaIDCollection)areaIds
+            toGroupId:(MWMMarkGroupID)groupId NS_SWIFT_NAME(move(bookmarks:tracks:areas:toGroupId:));
+- (void)setColor:(UIColor *)color
+    forBookmarks:(MWMMarkIDCollection)bookmarkIds
+          tracks:(MWMTrackIDCollection)trackIds
+           areas:(MWMAreaIDCollection)areaIds NS_SWIFT_NAME(setColor(_:bookmarks:tracks:areas:));
 - (MWMBookmark *)bookmarkWithId:(MWMMarkID)bookmarkId;
 - (MWMTrack *)trackWithId:(MWMTrackID)trackId;
+- (nullable MWMArea *)areaWithId:(MWMAreaID)areaId;
 - (NSArray<MWMBookmark *> *)bookmarksForGroup:(MWMMarkGroupID)groupId;
 - (NSArray<MWMTrack *> *)tracksForGroup:(MWMMarkGroupID)groupId;
-- (NSArray<MWMBookmarkGroup *> *)collectionsForGroup:(MWMMarkGroupID)groupId;
-- (NSArray<MWMBookmarkGroup *> *)categoriesForGroup:(MWMMarkGroupID)groupId;
+- (NSArray<MWMArea *> *)areasForGroup:(MWMMarkGroupID)groupId;
 - (void)searchBookmarksGroup:(MWMMarkGroupID)groupId
                         text:(NSString *)text
                   completion:(SearchBookmarksCompletionBlock)completion;
@@ -173,9 +190,6 @@ NS_SWIFT_NAME(BookmarksManager)
 
 - (void)setCategory:(MWMMarkGroupID)groupId bookmarksColor:(UIColor *)color;
 - (void)setCategory:(MWMMarkGroupID)groupId tracksColor:(UIColor *)color;
-- (void)updateBookmark:(MWMMarkID)bookmarkId setColor:(UIColor *)color;
-
-- (void)moveBookmark:(MWMMarkID)bookmarkId toGroupId:(MWMMarkGroupID)groupId;
 
 - (void)updateTrack:(MWMTrackID)trackId
          setGroupId:(MWMMarkGroupID)groupId
@@ -183,9 +197,13 @@ NS_SWIFT_NAME(BookmarksManager)
               title:(NSString *)title
         description:(NSString *)description;
 
-- (void)updateTrack:(MWMTrackID)trackId setColor:(UIColor *)color;
-
-- (void)moveTrack:(MWMTrackID)trackId toGroupId:(MWMMarkGroupID)groupId;
+/// Returns YES if any area fields changed.
+- (BOOL)updateArea:(MWMAreaID)areaId
+           groupId:(MWMMarkGroupID)groupId
+              name:(NSString *)name
+             notes:(NSString *)notes
+             color:(UIColor *)color
+           visible:(BOOL)visible NS_SWIFT_NAME(updateArea(_:groupId:name:notes:color:visible:));
 
 - (BOOL)hasRecentlyDeletedBookmark;
 

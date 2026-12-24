@@ -1,7 +1,10 @@
 enum RootSettingsSection: String, CaseIterable, Hashable {
   case profile
   case general
+  case map
   case navigation
+  case network
+  case privacy
 }
 
 enum RootSettings: String, Hashable {
@@ -16,7 +19,6 @@ enum RootSettings: String, Hashable {
   case bookmarksTextPlacement
   case largeFont
   case transliteration
-  case compassCalibration
   case appearance
   case iCloud
   case mapTiles
@@ -33,15 +35,17 @@ extension RootSettingsSection {
     switch self {
     case .profile: nil
     case .general: L("general_settings")
+    case .map: L("map")
     case .navigation: L("prefs_group_route")
+    case .network: L("prefs_group_network")
+    case .privacy: L("privacy")
     }
   }
 
   var footer: String? {
     switch self {
-    case .profile: nil
+    case .profile, .map, .navigation, .network, .privacy: nil
     case .general: L("enable_logging_warning_message")
-    case .navigation: nil
     }
   }
 }
@@ -60,7 +64,6 @@ extension RootSettings {
     case .bookmarksTextPlacement: return L("bookmarks_text_placement_title")
     case .largeFont: return L("big_font")
     case .transliteration: return L("transliteration_title")
-    case .compassCalibration: return L("pref_calibration_title")
     case .appearance: return L("pref_appearance_title")
     case .iCloud: return "iCloud Synchronization (Beta)"
     case .mapTiles: return L("pref_bg_tiles_title")
@@ -84,15 +87,14 @@ extension RootSettings {
     case .bookmarksTextPlacement: return .bookmarksTextPlacement
     case .appearance: return .appearance
     case .voiceInstructions: return .voiceInstructions
-    case .routingOptions: return .drivingOptions
     case .mapTiles: return .mapTiles
-    case .zoomButtons,
+    case .routingOptions,
+         .zoomButtons,
          .buildings3D,
          .autoDownload,
          .showDownloadedRegions,
          .largeFont,
          .transliteration,
-         .compassCalibration,
          .iCloud,
          .logging,
          .perspectiveView,
@@ -107,8 +109,8 @@ extension Placement {
   var title: String {
     switch self {
     case .none: return L("hide")
-    case .right: return L("right")
-    case .bottom: return L("bottom")
+    case .right: return L("show_to_the_right")
+    case .bottom: return L("show_at_the_bottom")
     @unknown default: return ""
     }
   }
@@ -178,7 +180,6 @@ struct RootSettingsState {
   let bookmarksTextPlacement: Placement
   let largeFontSize: Bool
   let transliteration: Bool
-  let compassCalibrationEnabled: Bool
   let theme: MWMTheme
   let iCloudSynchronizationEnabled: Bool
   let iCloudSynchronizationState: SynchronizationManagerState?

@@ -1,8 +1,9 @@
-MGA BAGONG TAMPOK:
-• Na-update na user interface para sa paghahanap at pagba-navigate
-• Pag-ruta ng pampublikong transportasyon (bus, tram, subway, light rail)
-• Mga alternatibong pinakamabilis at pinakamaikling ruta
-• Mga babala sa ruta tungkol sa mga baitang, tarangkahan, at lift gate
-• Pumili ng anumang kulay para sa mga bookmark
-• Suporta para sa mga koordinatong UK OS Grid, Irish Grid, ITM
-…marami pa sa omaps.org/news
+• Piliin sa mapa o profile ng taas kung saan susundan ang naka-save na track sa alinmang direksiyon
+• Mas mabilis ang paghahanap, mas tumpak ang mga address sa US at Canada
+• OSM data: 2 Disyembre
+• Iwasan ang hagdan sa paglakad o pagbisikleta at di-aspaltadong daan sa pagbisikleta
+• Nakalagay sa ruta ang mahihirap na landas na puwedeng iwasan
+• Mas maayos na pagrekord ng track at pagbawi ng GPS
+• Mga ayos sa Android Auto
+• Mas mabilis at makinis na galaw ng mapa
+Higit pa: omaps.org/news

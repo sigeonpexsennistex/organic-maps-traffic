@@ -1,41 +1,39 @@
-- NIEUW! Routebepaling voor het openbaar vervoer via metro, lightrail, bus en tram
-- NIEUW! Alternatieve routes: naast de snelste route toont de app nu ook de kortste route
-- NIEUW! Waarschuwingen voor wandel- en fietsroutes over treden, hekken en hefpoorten onderweg
-- NIEUW! Tik om te kiezen tussen overlappende routes en trajecten
-- NIEUW! Kies een willekeurige kleur voor bladwijzers
-- NIEUW! Ondersteuning voor British National Grid (OS Grid), Irish Grid en Irish Transverse Mercator (ITM) coördinaten
-- NIEUW! Ondersteuning voor toegankelijkheid voor Dynamic Type en grote lettertypen
-- EXPERIMENTEEL: Schakel satellietbeelden in de Organic Maps-instellingen in met een aangepaste URL voor de rastertegel-server
-- Een strakkere opmaak van tabellen in de gebruikersinterface
-- Typ `?map-download-server:https://your-server.com/` in het zoekvenster om de Organic Maps-servers voor het downloaden van kaarten te overschrijven. Typ `?no-map-download-server` om de overschrijving ongedaan te maken.
-- Diverse bugfixes en prestatieverbeteringen
+## Tracks & bladwijzers
+• NIEUW! Volg een opgeslagen track. Tik op „Navigeren“ en kies je startpunt op de kaart of het hoogteprofiel
+• Keer de richting om in de planner en bekijk de hoogtewinst en -verlies voor het komende traject
+• Tik op een weergegeven wandel- of fietsroute om deze te volgen zonder deze eerst op te slaan
+• Richtingspijlen verschijnen alleen op het geselecteerde traject of wandelpad
+• Sleep over de hoogtekaart om het geselecteerde punt op de kaart in beeld te houden, zelfs bij lange tracks en routes
+• Problemen met opgenomen tracks opgelost
+• Geïmporteerde tracks behouden bruikbare delen, zelfs wanneer tijdstempels onvolledig zijn
+• Wanneer je een bladwijzer maakt voor een plaats die via een geolink is geopend, behoudt de bladwijzer de aangepaste naam van de link
 
-## Kaartgegevens
+## Routing en navigatie
+• NIEUW! Wandelroutes markeren moeilijke paden en routes die moeilijk te zien zijn. Tik op een waarschuwing om te zien hoe lang het traject is, of schakel ‘Vermijd moeilijke paden’ in
+• Schakel „Vermijd trappen“ in tijdens het wandelen of fietsen. Fietsers kunnen ook onverharde wegen vermijden
+• De hoogtekaart blijft zichtbaar terwijl de app een wandel- of fietsroute herberekent
+• Routes die zijn opgeslagen als KML of gedeeld als KMZ behouden de routevoorkeuren die zijn gebruikt om ze te berekenen
+• Een crash bij het overschakelen naar CarPlay terwijl de kaart volledig was ingezoomd, is verholpen
+• De routebegeleiding stopt als je het parcours dat je volgt of de bladwijzerlijst waarin het is opgenomen, verwijdert
+• Routeberekeningen zijn gecorrigeerd wanneer een route halverwege een weg met een voorwaardelijke snelheidslimiet begint of eindigt
+• Een overbodige vraag om hoogtelijnen tijdens het rijden bij te werken is verwijderd
 
-- OpenStreetMap-gegevens bijgewerkt per 24 juni
-- Wikipedia-gegevens bijgewerkt per 20 juni, inclusief artikelen in het Italiaans
+## Kaart, zoeken & downloads
+• OpenStreetMap-gegevens per 2 december
+• Verbeterde adreszoekfunctie in de VS en Canada. Het zoeken gaat overal sneller
+• Snellere kaartanimaties
+• Het scrollen op de kaart bij de polen en bij het vegen direct na een knijpgebaar is verholpen
+• Wanneer je een track selecteert in een regio die je niet hebt gedownload, kun je via een knop de kaart downloaden
+• Als een download niet opnieuw kan worden gestart, legt de app uit waarom en biedt de app aan om mobiele data in te schakelen indien nodig
+• Een crash verholpen die kon optreden bij het bijwerken of verwijderen van een kaart
+• Als een server tijdens het downloaden van een kaart niet meer reageert, probeert de app eerder de volgende server
+• Verbeterde namen voor gondels, stoeltjesliften en andere liften in het Perzisch, Arabisch, Russisch en Oekraïens
 
-## Weergave en stijlen van kaarten
+## Plaatsen & bewerken
+• De wekelijkse openingstijden beginnen nu met vandaag en tonen aparte tijdsvakken voor locaties die tijdens de lunch gesloten zijn
+• De kaart toont nu de namen van parkeergarages
+• De plaatsnaam blijft zichtbaar in de plaatsgegevens nadat je een bladwijzer hebt bewerkt
+• Het veld „Verdieping“ geeft nu aan dat de begane grond 0 is
+• Crashes verholpen bij het toevoegen van een plaats waarvoor een kaartdownload nodig is en bij het openen van het menu na het sluiten van ‘Layers’
 
-- Mooiere patronen voor stranden, zand, puin, kale rotsen, boomgaarden en wijngaarden, plus arceringen voor beschermde gebieden en wetlands
-- Vloeiender gebogen tekstlabels voor wegen en rivieren
-- Rivieren, beken en moerasgebieden hebben een hoger contrast en zijn beter zichtbaar in de donkere modus
-- Nieuwe en verbeterde pictogrammen voor het zoeken in categorieën en zoekresultaten op de kaart
-- Verbeterde vormgeving en weergave van meertalige tekst
-
-## Trajecten, bladwijzers en routes
-
-- Verbeterde weergave van HTML-beschrijvingen van bladwijzers en routes
-- GeoJSON-trajecten behouden nu hoogtegegevens en tijdstempels bij het importeren en exporteren
-- Een crash verholpen die optrad na het verplaatsen van een route naar een andere lijst
-- Er worden nu websites weergegeven voor erfgoedsites
-- De namen van operators worden nu weergegeven bij naamloze zoekresultaten. Zo wordt bijvoorbeeld bij een naamloze ATM nu de bijbehorende bank weergegeven
-- Redacteur: de beschrijvingstekst voor appartementsgebouwen OpenStreetMap is gecorrigeerd (bewerkingen/wijzigingssets)
-- Verbeterde detectie van HTML in beschrijvingen van bladwijzers en routes
-- Dubbele routes worden nu uitgefilterd
-
-## Vertalingen
-
-- Kantonees stapsgewijze spraakbegeleiding
-- Duitse en Franse vertalingen bijgewerkt
-- Onjuiste vertalingen van de "onto street"-spraakbegeleiding voor het Chinees, Servisch en Catalaans zijn gecorrigeerd
+Volledige versie-informatie op organicmaps.app/nl/news

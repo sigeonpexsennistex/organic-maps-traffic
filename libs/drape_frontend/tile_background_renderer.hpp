@@ -2,7 +2,6 @@
 
 #include "drape_frontend/frame_values.hpp"
 #include "drape_frontend/map_data_provider.hpp"
-#include "drape_frontend/render_state_extension.hpp"
 #include "drape_frontend/tile_utils.hpp"
 
 #include "shaders/program_manager.hpp"
@@ -16,12 +15,9 @@
 #include "geometry/rect2d.hpp"
 #include "geometry/screenbase.hpp"
 
-#include "base/buffer_vector.hpp"
-
 #include <list>
 #include <string>
 #include <unordered_map>
-#include <unordered_set>
 #include <vector>
 
 namespace df
@@ -29,47 +25,49 @@ namespace df
 class TileBackgroundRenderer final
 {
 public:
-  TileBackgroundRenderer(MapDataProvider::TTileBackgroundReadFn tileBackgroundReadFn,
-                         MapDataProvider::TCancelTileBackgroundReadingFn cancelTileBackgroundReadingFn,
-                         dp::BackgroundMode currentMode,
-                         DepthLayer depthLayer = DepthLayer::GeometryLayer);
+  TileBackgroundRenderer(MapDataProvider::TTileBackgroundReadFn && tileBackgroundReadFn,
+                         MapDataProvider::TCancelTileBackgroundReadingFn && cancelTileBackgroundReadingFn,
+                         dp::BackgroundMode currentMode);
 
   // NOT THREAD SAFE!
   void Render(ref_ptr<dp::GraphicsContext> context, ref_ptr<gpu::ProgramManager> mng, ScreenBase const & screen,
-              int zoomLevel, FrameValues const & frameValues);
+              FrameValues const & frameValues);
 
   void ClearContextDependentResources(ref_ptr<dp::GraphicsContext> context);
 
-  void OnUpdateViewport(ref_ptr<dp::GraphicsContext> context, CoverageResult const & coverage, int currentZoomLevel);
+  void OnUpdateViewport(ref_ptr<dp::GraphicsContext> context, CoverageResult coverage, uint8_t currentZoomLevel);
 
-  // Registers an image (uploaded by the backend) with the given uid. The image starts unreferenced;
-  // it lives in the unreferenced LRU until SetTileBackgroundData binds it to a tile.
-  void AssignTileBackgroundImage(ref_ptr<dp::GraphicsContext> context, std::string const & uid,
+  // Registers an uploaded image and keeps it alive until the matching request is bound or cancelled.
+  void AssignTileBackgroundImage(ref_ptr<dp::GraphicsContext> context, TileKey const & tileKey, std::string const & uid,
                                  ref_ptr<dp::TexturePool> texturePool, dp::TexturePool::TextureId textureId,
                                  dp::BackgroundMode mode);
 
-  // Binds a tile to an image with a sub-rect (full image is (0, 0, 1, 1)).
+  // Binds the image sub-rect. An empty uid marks a failed read until coverage exit or layer reset.
   void SetTileBackgroundData(ref_ptr<dp::GraphicsContext> context, TileKey const & tileKey,
                              std::string const & imageUid, m2::RectF const & rect);
-  // Vector traffic received geometry for this tile. It does not replace an image binding; it only
-  // ends the in-flight wait so the next minute refresh can request the tile again.
-  void OnTrafficTileReady(TileKey const & tileKey);
 
   void SetBackgroundMode(ref_ptr<dp::GraphicsContext> context, dp::BackgroundMode mode);
   dp::BackgroundMode GetBackgroundMode() const;
-  void SetEnabled(ref_ptr<dp::GraphicsContext> context, bool enabled);
-  bool IsEnabled() const { return m_enabled; }
-  // Starts a background refresh. Existing traffic remains visible until an updated tile arrives.
-  void RefreshTrafficTiles(ref_ptr<dp::GraphicsContext> context);
-  // Retries queued traffic requests without clearing the currently displayed traffic.
-  void RetryTrafficTiles(ref_ptr<dp::GraphicsContext> context);
+
+  // Registered images can skip duplicate uploads, including over-zoom siblings sharing an ancestor.
+  bool HasImage(std::string const & uid) const { return m_images.find(uid) != m_images.end(); }
+
+  struct TileRect
+  {
+    TileKey m_tileKey;
+    m2::RectF m_textureRect;
+  };
+
+  // Appends the parts not covered by current-level tiles, preserving the image's UV sub-rect.
+  // Splitting coarse fallback tiles prevents transparent imagery from blending twice. Public for tests.
+  void GetTileRects(TileKey const & tileKey, m2::RectF const & textureRect, std::vector<TileRect> & rects) const;
 
 private:
   struct ImageInfo
   {
     ref_ptr<dp::TexturePool> m_texturePool;
     dp::TexturePool::TextureId m_textureId{};
-    dp::BackgroundMode m_mode = dp::BackgroundMode::Default;
+    // Live tile bindings and uploads awaiting their matching bind message.
     uint32_t m_refCount = 0;
   };
 
@@ -90,20 +88,30 @@ private:
   void ReleaseImageRef(ref_ptr<dp::GraphicsContext> context, std::string const & uid);
   // Increments refcount; if it was 0, removes uid from the unreferenced LRU.
   void AcquireImageRef(std::string const & uid);
-  // Drops the per-tile binding (if any) and decrements its image refcount.
-  void ReleaseTileBinding(ref_ptr<dp::GraphicsContext> context, TileKey const & tileKey);
+  // Pending upload/bind pairs hold image references separately from this bounded cache.
+  void TrimUnreferencedImages(ref_ptr<dp::GraphicsContext> context);
+  // Fraction of |viewportRect| covered by the bindings of |zoomLevel| (0 for TileKey::kNoZoom).
+  // Fallback selection compares this value because binding count does not represent screen area.
+  double CoveredFraction(uint8_t zoomLevel, m2::RectD const & viewportRect) const;
+  // Releases the fallback once all accepted current-level reads succeed.
+  void RetireFallbackIfReady(ref_ptr<dp::GraphicsContext> context);
 
   MapDataProvider::TTileBackgroundReadFn m_tileBackgroundReadFn;
   MapDataProvider::TCancelTileBackgroundReadingFn m_cancelTileBackgroundReadingFn;
 
   dp::BackgroundMode m_currentMode = dp::BackgroundMode::Default;
-  bool m_enabled = true;
 
-  std::unordered_set<TileKey> m_awaitingTiles;
-  // Tiles which should be replaced on the next refresh. A tile remains drawn while its replacement
-  // downloads, eliminating the blank flash that raster overlays otherwise show during a refresh.
-  std::unordered_set<TileKey> m_refreshTiles;
-  std::unordered_set<TileKey> m_refreshingTiles;
+  struct TileRequest
+  {
+    uint64_t m_generation;
+    // Image reference held between this request's upload and bind messages; empty before upload.
+    std::string m_imageUid;
+  };
+
+  // Pending or failed requests; failures remain until coverage exit or layer reset.
+  // Coordinate keys ignore m_generation, so check it separately.
+  std::unordered_map<TileKey, TileRequest> m_tileRequests;
+  uint64_t m_nextRequestGeneration = 0;
   std::unordered_map<TileKey, TileBinding> m_tiles;
 
   std::unordered_map<std::string, ImageInfo> m_images;
@@ -111,10 +119,9 @@ private:
   std::list<std::string> m_unreferencedLRU;
 
   CoverageResult m_lastCoverage;
-  CoverageResult m_visibleTrafficCoverage;
-  int m_lastCurrentZoomLevel = 0;
-  CoverageResult m_lastViewportCoverage;
-  int m_lastViewportZoomLevel = 0;
+  uint8_t m_lastCurrentZoomLevel = TileKey::kNoZoom;
+  // Covers pending or failed current-level gaps. TileKey::kNoZoom means no fallback is retained.
+  uint8_t m_fallbackZoomLevel = TileKey::kNoZoom;
 
   dp::RenderState m_state;
   dp::RenderState m_stateArray;
@@ -122,6 +129,7 @@ private:
 
   // Per-frame scratch buffer for Render(); a member to reuse the allocation between frames.
   std::vector<DrawEntry> m_sortedTiles;
+  std::vector<TileRect> m_tileRects;
 
   drape_ptr<dp::Instancing> m_instancing;
 };

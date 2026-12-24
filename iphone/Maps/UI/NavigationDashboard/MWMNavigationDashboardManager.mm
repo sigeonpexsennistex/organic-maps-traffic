@@ -1,5 +1,7 @@
 #import "MWMNavigationDashboardManager.h"
+#import "MWMLocationManager.h"
 #import "MWMNavigationDashboardView.h"
+#import "MWMRouter.h"
 #import "MWMSearch.h"
 #import "MapViewController.h"
 #import "SwiftBridge.h"
@@ -18,8 +20,7 @@
 @property(copy, nonatomic) NSDictionary * etaSecondaryAttributes;
 @property(copy, nonatomic) NSString * errorMessage;
 @property(copy, nonatomic) MWMNavigationDashboardEntity * entity;
-@property(nonatomic, readwrite, nullable) MWMRoutePoint * selectedRoutePoint;
-@property(nonatomic, readwrite) BOOL shouldAppendNewPoints;
+@property(nonatomic, strong, nullable) MWMRoutePointSelection * routePointSelection;
 
 @property(weak, nonatomic) id<NavigationDashboardView> navigationDashboardView;
 @property(weak, nonatomic) MapViewController * parentViewController;
@@ -42,7 +43,7 @@
     _parentViewController = viewController;
     [TrackRecordingManager.shared addObserver:self
             recordingIsActiveDidChangeHandler:^(TrackRecordingState state, TrackInfo * _Nonnull,
-                                                ElevationProfileData * _Nonnull (^_Nullable)()) {
+                                                ElevationProfileData * _Nullable (^)()) {
               __strong __typeof(weakSelf) self = weakSelf;
               if (!self)
                 return;
@@ -65,7 +66,9 @@
   if (navigationDashboardView)
     return navigationDashboardView;
 
-  NavigationDashboardViewController * routePreviewViewController = [NavigationDashboardBuilder buildWithDelegate:self];
+  NavigationDashboardViewController * routePreviewViewController =
+      [NavigationDashboardBuilder buildWithDelegate:self
+                                   usesTabletLayout:self.parentViewController.view.usesTabletLayout];
   [routePreviewViewController addTo:self.parentViewController];
   navigationDashboardView = routePreviewViewController.interactor;
   _navigationDashboardView = navigationDashboardView;
@@ -82,7 +85,7 @@
 {
   if (self.state == MWMNavigationDashboardStateClosed)
     return;
-  [self.navigationDashboardView setRouteBuilderProgress:[MWMRouter type] progress:progress / 100.];
+  [self.navigationDashboardView setRouteBuilderProgress:[MWMRouter renderType] progress:progress / 100.];
 }
 
 #pragma mark - On route updates
@@ -106,6 +109,8 @@
 - (void)onRoutePrepare
 {
   self.state = MWMNavigationDashboardStatePrepare;
+  // A standalone prepare has no rebuild to replace the previous chart.
+  [self.navigationDashboardView clearRouteElevationPreview];
   [self.navigationDashboardView setDrivingOptionState:MWMDrivingOptionsStateNone];
 }
 
@@ -113,6 +118,19 @@
 {
   self.state = MWMNavigationDashboardStatePlanning;
   [self.navigationDashboardView setDrivingOptionState:MWMDrivingOptionsStateNone];
+}
+
+- (void)onRouteCancelled
+{
+  // An open place page hides the plan until it is closed.
+  if (self.state != MWMNavigationDashboardStateHidden)
+  {
+    [self onRoutePrepare];
+    [self onRoutePointsUpdated];
+  }
+  // Nothing is being built and there is no route: finish the loading state and clear the old estimates.
+  [self setRouteBuilderProgress:100.];
+  [self onNavigationInfoUpdated:[[MWMNavigationDashboardEntity alloc] init]];
 }
 
 - (void)onRouteError:(NSString *)error
@@ -177,7 +195,16 @@
 
 - (void)stateClosed
 {
-  [self.navigationDashboardView stateClosed];
+  // Use the cached dashboard to avoid lazy creation; clear it before notifying the retiring view.
+  id<NavigationDashboardView> navigationDashboardView = _navigationDashboardView;
+  _navigationDashboardView = nil;
+  _availableAreaView = nil;
+  BOOL const wasSelectingRoutePoint = self.isRoutePointSelectionActive;
+  [self cancelRoutePointSelection];
+  // A route-point search has no valid target after the route workflow closes.
+  if (wasSelectingRoutePoint)
+    [self.searchManager close];
+  [navigationDashboardView stateClosed];
 }
 
 - (void)stateHidden
@@ -237,10 +264,107 @@
   [[MapViewController sharedController] openDrivingOptions];
 }
 
-- (void)routePreviewDidSelectPoint:(MWMRoutePoint * _Nullable)point shouldAppend:(BOOL)shouldAppend
+- (void)routePreviewDidSelect:(MWMRoutePointSelection *)selection
 {
-  self.selectedRoutePoint = point;
-  self.shouldAppendNewPoints = shouldAppend;
+  self.routePointSelection = selection;
+}
+
+- (void)routePreviewDidCancelPointSelection
+{
+  [self cancelRoutePointSelection];
+}
+
+- (NSString *)routePointSelectionTitle
+{
+  BOOL const isChanging = self.routePointSelection.point != nil;
+  switch (self.routePointSelection.type)
+  {
+  case MWMRoutePointTypeStart: return L(isChanging ? @"change_start_location" : @"choose_start_location");
+  case MWMRoutePointTypeFinish: return L(isChanging ? @"change_destination" : @"choose_destination");
+  case MWMRoutePointTypeIntermediate:
+    if (isChanging)
+      return L(@"change_stop_along_route");
+    return L(self.shouldAppendNewPoints ? @"route_add_destination" : @"placepage_add_stop");
+  }
+}
+
+- (MWMRoutePoint *)selectedRoutePoint
+{
+  return self.routePointSelection.point;
+}
+
+- (BOOL)shouldAppendNewPoints
+{
+  return self.routePointSelection.shouldAppend;
+}
+
+- (BOOL)isRoutePointSelectionActive
+{
+  return self.routePointSelection != nil;
+}
+
+- (BOOL)canSelectCurrentLocation
+{
+  if (!self.isRoutePointSelectionActive || ![MWMLocationManager lastLocation] ||
+      self.parentViewController.currentPositionMode == MWMMyPositionModeNotFollowNoPosition)
+  {
+    return NO;
+  }
+
+  // The core keeps a single current-location route mark, so adding another one would move the existing mark.
+  for (MWMRoutePoint * point in [MWMRouter points])
+    if (point.isMyPosition)
+      return NO;
+  return YES;
+}
+
+- (BOOL)selectCurrentLocationForRoute
+{
+  if (!self.canSelectCurrentLocation)
+    return NO;
+  MWMRoutePoint * point = [[MWMRoutePoint alloc] initWithLastLocationAndType:MWMRoutePointTypeIntermediate
+                                                           intermediateIndex:0];
+  return point && [self selectRoutePoint:point];
+}
+
+- (BOOL)selectRoutePoint:(MWMRoutePoint *)point
+{
+  NSParameterAssert(point);
+  MWMRoutePointSelection * selection = self.routePointSelection;
+  NSAssert(selection != nil, @"A route point can only be selected while the selection is active");
+  if (!point || !selection)
+    return NO;
+
+  // The pending selection is the single source of route placement metadata.
+  point.type = selection.type;
+  point.intermediateIndex = selection.point ? selection.point.intermediateIndex : 0;
+
+  if (selection.shouldAppend)
+  {
+    point.type = MWMRoutePointTypeFinish;
+    [MWMRouter continueRouteToPointAndRebuild:point];
+  }
+  else if (selection.point)
+  {
+    [MWMRouter replacePointAndRebuild:selection.point withPoint:point];
+  }
+  else
+  {
+    switch (selection.type)
+    {
+    case MWMRoutePointTypeStart: [MWMRouter buildFromPoint:point bestRouter:NO]; break;
+    case MWMRoutePointTypeFinish: [MWMRouter buildToPoint:point bestRouter:NO]; break;
+    case MWMRoutePointTypeIntermediate: [MWMRouter addPointAndRebuild:point]; break;
+    }
+  }
+
+  [self cancelRoutePointSelection];
+  return YES;
+}
+
+- (void)cancelRoutePointSelection
+{
+  self.routePointSelection = nil;
 }
 
 - (void)ttsButtonDidTap

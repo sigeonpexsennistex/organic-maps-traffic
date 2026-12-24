@@ -4,35 +4,41 @@ on:
   push:
     branches:
       - master
-    paths-ignore:
-      - .gitignore
-      - .github/**
-      - '!.github/workflows/android-beta.yaml'  # Run check on self change
-      - '**/*_tests/**'
-      - '**/CMakeLists.txt'
-      - CONTRIBUTORS
-      - LICENSE
-      - NOTICE
-      - README.md
-      - iphone/**
-      - data/strings/**
-      - docs/**
-      - generator/**
-      - packaging/**
-      - platform/*apple*
-      - platform/*_ios*
-      - platform/*_linux*
-      - platform/*_mac*
-      - platform/*qt*
-      - platform/*_win*
-      - qt*/**
-      - skin_generator/**
-      - tools/**
-      - track_generator/**
-      - xcode/**
+    # Keep common paths in sync with android-check.yaml, ios-check.yaml and ios-beta.yaml.
+    # Keep Android paths in sync with android-check.yaml, except CI workflow and action files.
+    paths:
+      # Common inputs
+      - .gitattributes
+      - .gitmodules
+      - '*.h'
+      - '*.hpp'
+      - 3party/**
+      - data/**
+      - libs/**
+      # Android inputs
+      - .github/workflows/android-beta.yaml
+      - android/**
+      - CMakeLists.txt
+      - cmake/**
+      - tools/unix/version.sh  # Required by Gradle version generation
+      # Common exclusions
+      - '!**/*.md'
+      - '!**/*_tests/**'
+      - '!data/borders/**'
+      - '!data/organic_maps_emoji/**'
+      - '!data/strings/**'
+      - '!data/test_data/**'
+      # Android exclusions
+      - '!android/app/src/*/play/**'
+      - '!libs/platform/*apple*'
+      - '!libs/platform/*_ios*'
+      - '!libs/platform/*_linux*'
+      - '!libs/platform/*_mac*'
+      - '!libs/platform/*qt*'
+      - '!libs/platform/*_win*'
 
 env:
-  JAVA_HOME: /usr/lib/jvm/temurin-17-jdk-amd64  # Java 17 is required for Android Gradle 8 plugin
+  JAVA_HOME: /usr/lib/jvm/temurin-21-jdk-amd64  # Java 21 is required by Android Gradle plugin lint
 
 jobs:
   android-google-beta:
@@ -50,9 +56,6 @@ jobs:
         uses: actions/checkout@v6
         with:
           fetch-depth: 100 # enough to get all commits for the current day
-
-      - name: Cache Boost submodule
-        uses: ./.github/actions/cache-boost
 
       - name: Parallel submodules checkout
         shell: bash
@@ -73,10 +76,6 @@ jobs:
           SECURE_PROPERTIES: ${{ secrets.SECURE_PROPERTIES }}
           RELEASE_KEYSTORE: ${{ secrets.RELEASE_KEYSTORE }}
 
-      - name: Configure repository
-        shell: bash
-        run: ./configure.sh
-
       - name: Compile
         shell: bash
         working-directory: android
@@ -85,6 +84,13 @@ jobs:
           ninja --version
           echo "ANDROID_CODE=$(../tools/unix/version.sh android_code)" >> "$GITHUB_ENV"
           ./gradlew -Pfirebase assembleGoogleBeta uploadCrashlyticsSymbolFileGoogleBeta uploadCrashlyticsMappingFileGoogleBeta
+
+      - name: Upload beta R8 mapping to GitHub artifacts # Needed to retrace stack traces in user logs.
+        uses: actions/upload-artifact@v7
+        with:
+          name: OrganicMaps-${{ env.ANDROID_CODE }}-google-beta-mapping.txt
+          path: android/app/build/outputs/mapping/googleBeta/mapping.txt
+          if-no-files-found: error
 
       - name: Upload beta apk to App Distribution
         shell: bash

@@ -41,6 +41,7 @@ import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.UiThread;
+import androidx.annotation.VisibleForTesting;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.app.ActivityCompat;
 import androidx.core.graphics.Insets;
@@ -68,6 +69,7 @@ import app.organicmaps.maplayer.MapButtonsViewModel;
 import app.organicmaps.maplayer.ToggleMapLayerFragment;
 import app.organicmaps.routing.NavigationController;
 import app.organicmaps.routing.NavigationService;
+import app.organicmaps.routing.RoutePointLabels;
 import app.organicmaps.routing.RoutingErrorDialogFragment;
 import app.organicmaps.routing.RoutingPlanController;
 import app.organicmaps.routing.RoutingPlanFragment;
@@ -119,6 +121,7 @@ import app.organicmaps.util.Utils;
 import app.organicmaps.util.WindowInsetUtils.BaselinePaddingInsetsListener;
 import app.organicmaps.util.bottomsheet.MenuBottomSheetFragment;
 import app.organicmaps.util.bottomsheet.MenuBottomSheetItem;
+import app.organicmaps.widget.menu.NavMenu;
 import app.organicmaps.widget.placepage.PlacePageController;
 import app.organicmaps.widget.placepage.PlacePageViewModel;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
@@ -130,7 +133,8 @@ public class MwmActivity extends BaseMwmFragmentActivity
     implements PlacePageActivationListener, MapRenderingListener, RoutingController.Container, LocationListener,
                SensorListener, LocationState.ModeChangeListener, BookmarkManager.BookmarksLoadingListener,
                MenuBottomSheetFragment.MenuBottomSheetInterfaceWithHeader, PlacePageController.PlacePageListener,
-               MapButtonsController.MapButtonClickListener, DisplayChangedListener, RoutingPlanController
+               MapButtonsController.MapButtonClickListener, DisplayChangedListener, RoutingPlanController,
+               NavMenu.NavMenuListener
 {
   private static final String TAG = MwmActivity.class.getSimpleName();
 
@@ -138,9 +142,14 @@ public class MwmActivity extends BaseMwmFragmentActivity
   public static final String EXTRA_CATEGORY_ID = "category_id";
   public static final String EXTRA_BOOKMARK_ID = "bookmark_id";
   public static final String EXTRA_TRACK_ID = "track_id";
+  public static final String EXTRA_AREA_ID = "area_id";
   public static final String EXTRA_UPDATE_THEME = "update_theme";
   public static final String EXTRA_FASTER_ROUTE_DEMO = "faster_route_demo";
-  private static final String EXTRA_CONSUMED = "mwm.extra.intent.processed";
+  public static final String EXTRA_START_TRACK_RECORDING = "start_track_recording";
+  public static final String EXTRA_FINISH_TRACK_RECORDING = "finish_track_recording";
+  // Saved in instance state and carried in the intent across core restarts and car display handoffs.
+  // An explicit false keeps Recents from discarding a pending request.
+  static final String EXTRA_CONSUMED = "mwm.extra.intent.processed";
   private boolean mIntentConsumed = false;
   private boolean mPreciseLocationDialogShown = false;
 
@@ -148,6 +157,7 @@ public class MwmActivity extends BaseMwmFragmentActivity
   private static final String LAYERS_MENU_ID = "LAYERS_MENU_BOTTOM_SHEET";
 
   private static final String POWER_SAVE_DISCLAIMER_SHOWN = "POWER_SAVE_DISCLAIMER_SHOWN";
+  private static final String TRACK_RECORDING_PP_OPENED = "TRACK_RECORDING_PP_OPENED";
 
   @SuppressWarnings("NotNullFieldNotInitialized")
   @NonNull
@@ -155,6 +165,8 @@ public class MwmActivity extends BaseMwmFragmentActivity
 
   private View mPointChooser;
   private Toolbar mPointChooserToolbar;
+  private TextView mPointChooserTitle;
+  private TextView mPointChooserHint;
 
   private NavigationController mNavigationController;
   @Nullable
@@ -188,6 +200,8 @@ public class MwmActivity extends BaseMwmFragmentActivity
 
   @SuppressWarnings("NotNullFieldNotInitialized")
   private ActivityResultLauncher<IntentSenderRequest> mLocationResolutionRequest;
+  @SuppressWarnings("NotNullFieldNotInitialized")
+  private ActivityResultLauncher<Intent> mLocationSettingsRequest;
   @SuppressWarnings("NotNullFieldNotInitialized")
   @NonNull
   private ActivityResultLauncher<SharingUtils.SharingIntent> mShareLauncher;
@@ -225,8 +239,6 @@ public class MwmActivity extends BaseMwmFragmentActivity
       restoreRoutingUI(MapButtonsController.LayoutMode.planning);
     else if (RoutingController.get().isNavigating())
       restoreRoutingUI(MapButtonsController.LayoutMode.navigation);
-    else if (RoutingController.get().hasSavedRoute())
-      RoutingController.get().restoreRoute();
     if (mSearchPageViewModel.getSearchEnabled().getValue() == null && mSearchPageViewModel.isSearchPersistedActive())
     {
       mSearchPageViewModel.setSearchPageLastState(mSearchPageViewModel.getPersistedSheetState());
@@ -242,14 +254,24 @@ public class MwmActivity extends BaseMwmFragmentActivity
       saveAndStopTrackRecording();
     }
 
-    processIntent();
+    processStartupIntent();
     migrateOAuthCredentials();
+  }
+
+  void processStartupIntent()
+  {
+    processIntent();
+    // Planning can have no native points yet; it still takes precedence over recovery.
+    final RoutingController routing = RoutingController.get();
+    if (!routing.isPlanning() && !routing.isNavigating())
+      routing.restoreRoute();
   }
 
   /**
    * Process intents AFTER rendering is initialized.
    */
-  private void processIntent()
+  @VisibleForTesting
+  void processIntent()
   {
     if (!Map.isEngineCreated())
       throw new AssertionError("Must be called with initialized Drape");
@@ -264,10 +286,23 @@ public class MwmActivity extends BaseMwmFragmentActivity
       showFasterRouteOffer(12 * 60, true /* demo */);
       return;
     }
+    if (intent.getBooleanExtra(EXTRA_START_TRACK_RECORDING, false))
+    {
+      if (!TrackRecorder.nativeIsTrackRecordingEnabled())
+        startTrackRecording();
+      return;
+    }
+    if (intent.getBooleanExtra(EXTRA_FINISH_TRACK_RECORDING, false))
+    {
+      if (TrackRecorder.nativeIsTrackRecordingEnabled() && !isTrackRecordingPPOpened())
+        showTrackRecordingPP();
+      return;
+    }
 
     final long categoryId = intent.getLongExtra(EXTRA_CATEGORY_ID, -1);
     final long bookmarkId = intent.getLongExtra(EXTRA_BOOKMARK_ID, -1);
     final long trackId = intent.getLongExtra(EXTRA_TRACK_ID, -1);
+    final long areaId = intent.getLongExtra(EXTRA_AREA_ID, -1);
     if (bookmarkId != -1)
     {
       Objects.requireNonNull(BookmarkManager.INSTANCE.getBookmarkInfo(bookmarkId));
@@ -278,6 +313,11 @@ public class MwmActivity extends BaseMwmFragmentActivity
     {
       Objects.requireNonNull(BookmarkManager.INSTANCE.getTrack(trackId));
       Framework.nativeShowTrackRect(trackId);
+      return;
+    }
+    else if (areaId != -1)
+    {
+      Framework.nativeShowAreaRect(areaId);
       return;
     }
     else if (categoryId != -1)
@@ -386,7 +426,7 @@ public class MwmActivity extends BaseMwmFragmentActivity
 
   private void runViewportOnlySearch(@NonNull String query, @Nullable String locale)
   {
-    // Match the pre-refactor flow: clear any prior interactive search + API points before starting.
+    // Clear prior search results and API points so only the new query owns the map markers.
     SearchEngine.INSTANCE.cancel();
 
     final String lang = locale != null ? locale : Language.getKeyboardLocale(this);
@@ -432,11 +472,24 @@ public class MwmActivity extends BaseMwmFragmentActivity
     startActivity(new Intent(this, DownloaderActivity.class).putExtras(args));
   }
 
+  private void returnToStartupForDisplayChoice()
+  {
+    mRemoveDisplayListener = false;
+    final Intent request = mIntentConsumed ? new Intent() : new Intent(getIntent());
+    request.setClass(this, SplashActivity.class);
+    request.setFlags(request.getFlags() & Intent.FLAG_GRANT_READ_URI_PERMISSION);
+    // The waiting DownloadResourcesLegacyActivity receives the new splash's pick result.
+    // Finishing this map cancels a consumed pick.
+    if (Factory.isStartedForApiResult(request) && getCallingActivity() != null)
+      request.addFlags(Intent.FLAG_ACTIVITY_FORWARD_RESULT);
+    request.putExtra(EXTRA_CONSUMED, mIntentConsumed);
+    startActivity(request);
+  }
+
   @Override
   public void onDisplayChangedToCar(@NonNull Runnable onTaskFinishedCallback)
   {
-    mRemoveDisplayListener = false;
-    startActivity(new Intent(this, MapPlaceholderActivity.class));
+    returnToStartupForDisplayChoice();
     mMapController.setOnDestroyListener(onTaskFinishedCallback);
     finish();
   }
@@ -460,6 +513,32 @@ public class MwmActivity extends BaseMwmFragmentActivity
     recreate();
   }
 
+  /**
+   * The new map activity starts without this instance's saved state after the core restarts.
+   */
+  @Override
+  protected void prepareIntentForCoreRestart(@NonNull Intent intent, @Nullable Bundle savedInstanceState)
+  {
+    if (savedInstanceState != null)
+      intent.putExtra(EXTRA_CONSUMED, savedInstanceState.getBoolean(EXTRA_CONSUMED, false));
+  }
+
+  /**
+   * Instance state is newer than the incoming intent. A relaunch from Recents re-delivers the
+   * original request, so assume it was consumed only if neither source records its state.
+   */
+  @VisibleForTesting
+  static boolean isIntentConsumed(@Nullable Bundle savedInstanceState, @Nullable Intent intent)
+  {
+    if (savedInstanceState != null)
+      return savedInstanceState.getBoolean(EXTRA_CONSUMED, false);
+    if (intent == null)
+      return false;
+    if (intent.hasExtra(EXTRA_CONSUMED))
+      return intent.getBooleanExtra(EXTRA_CONSUMED, false);
+    return (intent.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0;
+  }
+
   @SuppressLint("InlinedApi")
   @CallSuper
   @Override
@@ -467,8 +546,7 @@ public class MwmActivity extends BaseMwmFragmentActivity
   {
     super.onSafeCreate(savedInstanceState);
 
-    if (savedInstanceState != null)
-      mIntentConsumed = savedInstanceState.getBoolean(EXTRA_CONSUMED, false);
+    mIntentConsumed = isIntentConsumed(savedInstanceState, getIntent());
 
     setContentView(R.layout.activity_map);
     makeNavigationBarTransparentInLightMode();
@@ -477,20 +555,36 @@ public class MwmActivity extends BaseMwmFragmentActivity
     mPlacePageViewModel = new ViewModelProvider(this).get(PlacePageViewModel.class);
     mSearchPageViewModel = new ViewModelProvider(this).get(SearchPageViewModel.class);
     mMapButtonsViewModel = new ViewModelProvider(this).get(MapButtonsViewModel.class);
+    TrackRecordingService.isRecording().observe(this, recording -> {
+      // Recording can also be started from the widget or stopped from the notification.
+      final boolean uiShown = Boolean.TRUE.equals(mMapButtonsViewModel.getTrackRecorderState().getValue());
+      if (Boolean.TRUE.equals(recording) && !uiShown)
+        showTrackRecordingUi();
+      else if (Boolean.FALSE.equals(recording) && uiShown)
+        stopTrackRecording();
+    });
     // We don't need to manually handle removing the observers it follows the activity lifecycle
     mMapButtonsViewModel.getBottomButtonsHeight().observe(this, this::onMapBottomButtonsHeightChange);
     mMapButtonsViewModel.getLayoutMode().observe(this, this::initNavigationButtons);
     // Bridge search-active state into RoutingPlanViewModel so the routing sheet hides under the search
     // bottom sheet. RoutingPlanFragment stays decoupled from SearchPageViewModel; the activity is the
     // single place that knows about both subsystems.
-    mSearchPageViewModel.getSearchEnabled().observe(
-        this, enabled -> mRoutingPlanViewModel.setIsSearchActive(Boolean.TRUE.equals(enabled)));
+    mSearchPageViewModel.getSearchEnabled().observe(this, enabled -> {
+      mRoutingPlanViewModel.setIsSearchActive(Boolean.TRUE.equals(enabled));
+      // A disabled search page cannot own a pending pick. The map chooser takes ownership before closing
+      // search and cancels the pick when it closes; this also handles search dismissal and activity recreation.
+      if (!Boolean.TRUE.equals(enabled)
+          && !Boolean.TRUE.equals(mRoutingPlanViewModel.getIsPointChooserActive().getValue()))
+        RoutingController.get().cancelPoiPick();
+    });
 
     // Note: You must call registerForActivityResult() before the fragment or activity is created.
     mLocationPermissionRequest = registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(),
                                                            this::onLocationPermissionsResult);
     mLocationResolutionRequest = registerForActivityResult(new ActivityResultContracts.StartIntentSenderForResult(),
                                                            this::onLocationResolutionResult);
+    mLocationSettingsRequest =
+        registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> retryLocation());
     mPostNotificationPermissionRequest = registerForActivityResult(new ActivityResultContracts.RequestPermission(),
                                                                    this::onPostNotificationPermissionResult);
     mPowerSaveSettings =
@@ -501,8 +595,7 @@ public class MwmActivity extends BaseMwmFragmentActivity
     mDisplayManager = MwmApplication.from(this).getDisplayManager();
     if (mDisplayManager.isCarDisplayUsed())
     {
-      mRemoveDisplayListener = false;
-      startActivity(new Intent(this, MapPlaceholderActivity.class));
+      returnToStartupForDisplayChoice();
       finish();
       return;
     }
@@ -584,8 +677,7 @@ public class MwmActivity extends BaseMwmFragmentActivity
 
     initNavigationButtons();
 
-    mNavigationController = new NavigationController(
-        this, v -> onSettingsOptionSelected(), v -> openVoiceInstructionsSettings(), this::updateBottomWidgetsOffset);
+    mNavigationController = new NavigationController(this, this, this::updateBottomWidgetsOffset);
     // TrafficManager.INSTANCE.attach(mNavigationController);
     initOnmapDownloader();
     initPositionChooser();
@@ -593,7 +685,8 @@ public class MwmActivity extends BaseMwmFragmentActivity
 
   private void updateDrivingOptionCount()
   {
-    mRoutingPlanViewModel.setDrivingOptionsCount(RoutingOptions.getActiveRoadTypes().size());
+    mRoutingPlanViewModel.setDrivingOptionsCount(
+        RoutingOptions.getActiveRoadTypes(RoutingController.get().getLastRouterType()).size());
   }
 
   private void initPositionChooser()
@@ -603,6 +696,8 @@ public class MwmActivity extends BaseMwmFragmentActivity
       return;
 
     mPointChooserToolbar = mPointChooser.findViewById(R.id.toolbar_point_chooser);
+    mPointChooserTitle = mPointChooser.findViewById(R.id.title);
+    mPointChooserHint = mPointChooser.findViewById(R.id.hint);
     UiUtils.showHomeUpButton(mPointChooserToolbar);
     mPointChooserToolbar.setNavigationOnClickListener(v -> closePositionChooser());
     mPointChooser.findViewById(R.id.done).setOnClickListener(v -> {
@@ -636,7 +731,13 @@ public class MwmActivity extends BaseMwmFragmentActivity
                              .show();
         }
         break;
-      case None: throw new IllegalStateException("Unexpected Framework.nativeGetChoosePositionMode()");
+      case Routing:
+        final double[] routePoint = Framework.nativeGetScreenRectCenter();
+        // An empty address is fine: the route point then falls back to formatted coordinates.
+        RoutingController.get().onPoiSelected(MapObject.createMapObject(
+            MapObject.POI, Framework.nativeGetAddress(routePoint[0], routePoint[1]), "", routePoint[0], routePoint[1]));
+        break;
+      case None: throw new IllegalStateException("Unexpected position chooser mode");
       }
       closePositionChooser();
     });
@@ -660,7 +761,7 @@ public class MwmActivity extends BaseMwmFragmentActivity
     if (!TextUtils.isEmpty(appName))
     {
       setTitle(appName);
-      ((TextView) mPointChooser.findViewById(R.id.title)).setText(appName);
+      mPointChooserTitle.setText(appName);
     }
   }
 
@@ -669,15 +770,46 @@ public class MwmActivity extends BaseMwmFragmentActivity
     showPositionChooser(ChoosePositionMode.Editor, isBusiness, applyPosition);
   }
 
+  public void showPositionChooserForRoutePoint()
+  {
+    // The shortcut row stays clickable while the search sheet animates away, by which time the other row or
+    // a result may already have consumed the pick, leaving nothing for the crosshair to commit into.
+    if (!RoutingController.get().isWaitingPoiPick())
+      return;
+
+    showPositionChooser(ChoosePositionMode.Routing, false, false);
+  }
+
   private void showPositionChooser(ChoosePositionMode mode, boolean isBusiness, boolean applyPosition)
   {
     if (isFullscreen())
       exitFullscreen();
-    closeFloatingToolbarsAndPanels();
+    // Re-entering the same mode must keep the chooser open: closing Routing would cancel the pending pick.
+    // Mark the chooser active before closing panels so the routing sheet stays hidden as search closes.
+    if (ChoosePositionMode.get() != mode)
+      closePositionChooser();
+    mRoutingPlanViewModel.setIsPointChooserActive(true);
+    closeFloatingPanels();
+    updatePositionChooserText(mode);
     UiUtils.show(mPointChooser);
     mMapButtonsViewModel.setButtonsHidden(true);
     ChoosePositionMode.set(mode, isBusiness, applyPosition);
     refreshLightStatusBar();
+  }
+
+  private void updatePositionChooserText(ChoosePositionMode mode)
+  {
+    if (mode != ChoosePositionMode.Routing)
+    {
+      mPointChooserTitle.setText(R.string.editor_add_select_location);
+      mPointChooserHint.setText(R.string.editor_focus_map_on_location);
+      return;
+    }
+
+    final RoutingController controller = RoutingController.get();
+    mPointChooserTitle.setText(
+        RoutePointLabels.pickTitle(controller.getWaitingPoiPickType(), controller.isPoiPickReplaceStop()));
+    mPointChooserHint.setText(R.string.choose_point_on_map_hint);
   }
 
   private void hidePositionChooser()
@@ -686,10 +818,14 @@ public class MwmActivity extends BaseMwmFragmentActivity
     ChoosePositionMode mode = ChoosePositionMode.get();
     ChoosePositionMode.set(ChoosePositionMode.None, false, false);
     mMapButtonsViewModel.setButtonsHidden(false);
+    mRoutingPlanViewModel.setIsPointChooserActive(false);
     Framework.nativeDeactivatePopup();
     refreshLightStatusBar();
     if (mode == ChoosePositionMode.Api)
       finish();
+    // No-op once Done committed the point; cancels the pick on every other way out.
+    else if (mode == ChoosePositionMode.Routing)
+      RoutingController.get().cancelPoiPick();
   }
 
   private void initNavigationButtons()
@@ -712,8 +848,15 @@ public class MwmActivity extends BaseMwmFragmentActivity
   @Override
   public void onSearchCanceled()
   {
-    mMapButtonsViewModel.setSearchOption(null);
+    cancelNavigationSearch();
     forceCloseSearchFragment();
+  }
+
+  private void cancelNavigationSearch()
+  {
+    mMapButtonsViewModel.setSearchOption(null);
+    // The navigation search wheel runs a viewport search without the sheet, so closing the sheet doesn't cancel it.
+    SearchEngine.INSTANCE.cancelInteractiveSearch();
   }
 
   @Override
@@ -836,7 +979,7 @@ public class MwmActivity extends BaseMwmFragmentActivity
   @Override
   protected void onSaveInstanceState(@NonNull Bundle outState)
   {
-    RoutingController.get().onSaveState();
+    RoutingController.get().onSaveState(this);
 
     Integer sheetState = mSearchPageViewModel.getSearchPageLastState().getValue();
     boolean isSearchActive = Boolean.TRUE.equals(mSearchPageViewModel.getSearchEnabled().getValue())
@@ -846,14 +989,10 @@ public class MwmActivity extends BaseMwmFragmentActivity
     mSearchPageViewModel.persistSearchState(isSearchActive, query != null ? query : "",
                                             isSearchActive ? sheetState : BottomSheetBehavior.STATE_HIDDEN, isCategory);
 
-    if (!isChangingConfigurations())
-      RoutingController.get().saveRoute();
-    else
-      // We no longer need in a saved route if it's a configuration changing: theme switching,
-      // orientation changing, etc. Otherwise, the saved route might be restored at undesirable moment.
-      RoutingController.get().deleteSavedRoute();
+    RoutingController.get().saveRoute();
 
     outState.putBoolean(POWER_SAVE_DISCLAIMER_SHOWN, mPowerSaveDisclaimerShown);
+    outState.putBoolean(TRACK_RECORDING_PP_OPENED, isTrackRecordingPPOpened());
     outState.putBoolean(EXTRA_CONSUMED, mIntentConsumed);
     super.onSaveInstanceState(outState);
   }
@@ -865,6 +1004,10 @@ public class MwmActivity extends BaseMwmFragmentActivity
     // The routing plan fragment is restored by the FragmentManager and re-applies its own saved sheet state,
     // so there is nothing routing-related to restore here.
     mPowerSaveDisclaimerShown = savedInstanceState.getBoolean(POWER_SAVE_DISCLAIMER_SHOWN, false);
+    // Unlike a POI selection, the core doesn't replay the recording PP. On rotation the ViewModel still has it.
+    if (savedInstanceState.getBoolean(TRACK_RECORDING_PP_OPENED, false) && TrackRecorder.nativeIsTrackRecordingEnabled()
+        && !isTrackRecordingPPOpened())
+      showTrackRecordingPP();
   }
 
   private void rebuildLastRoute()
@@ -875,38 +1018,19 @@ public class MwmActivity extends BaseMwmFragmentActivity
 
   private void onIsolinesStateChanged(@NonNull IsolinesState type)
   {
-    if (type == IsolinesState.NODATA)
-    {
-      Toast.makeText(this, R.string.isolines_location_error_dialog, Toast.LENGTH_SHORT).show();
-    }
-
-    if (type == IsolinesState.EXPIREDDATA)
-    {
-      mAlertDialog = new MaterialAlertDialogBuilder(this, R.style.MwmTheme_AlertDialog)
-                         .setTitle(R.string.downloader_update_maps)
-                         .setMessage(R.string.isolines_activation_error_dialog)
-                         .setPositiveButton(
-                             R.string.ok, (dialog, which) -> startActivity(new Intent(this, DownloaderActivity.class)))
-                         .setNegativeButton(R.string.cancel, null)
-                         .setOnDismissListener(dialog -> mAlertDialog = null)
-                         .show();
-    }
+    if (type != IsolinesState.NODATA)
+      return;
+    Toast.makeText(this, R.string.isolines_location_error_dialog, Toast.LENGTH_SHORT).show();
   }
 
   @Override
   protected void onNewIntent(Intent intent)
   {
     setIntent(intent);
-    mIntentConsumed = false;
+    mIntentConsumed = isIntentConsumed(null, intent);
     super.onNewIntent(intent);
-    if (mMapController.isRenderingActive())
+    if (!mIntentConsumed && mMapController.isRenderingActive())
       processIntent();
-    if (intent.getAction() != null && intent.getAction().equals(TrackRecordingService.STOP_TRACK_RECORDING))
-    {
-      // closes the bottom sheet in case it is opened to deal with updates of track recording status in bottom sheet.
-      closeBottomSheet(MAIN_MENU_ID);
-      toggleTrackRecordingPP();
-    }
   }
 
   @CallSuper
@@ -917,10 +1041,23 @@ public class MwmActivity extends BaseMwmFragmentActivity
     ThemeSwitcher.INSTANCE.synchronizeApplicationTheme();
     ThemeSwitcher.INSTANCE.synchronizeMapStyle(this, mMapController.isRenderingActive());
     makeNavigationBarTransparentInLightMode();
-    if (ChoosePositionMode.get() != ChoosePositionMode.None)
+    // The pick lives in RoutingController, which clears it without touching the chooser, and can do so while
+    // this Activity is stopped and detached from it. Only the mode survives, so re-check it on the way in.
+    ChoosePositionMode mode = ChoosePositionMode.get();
+    if (mode == ChoosePositionMode.Routing && !RoutingController.get().isWaitingPoiPick())
     {
+      hidePositionChooser();
+      mode = ChoosePositionMode.None;
+    }
+
+    if (mode != ChoosePositionMode.None)
+    {
+      // Only the routing title is derived from state that outlives the view; Editor and Api use the layout default.
+      if (mode == ChoosePositionMode.Routing)
+        updatePositionChooserText(ChoosePositionMode.Routing);
       UiUtils.show(mPointChooser);
       mMapButtonsViewModel.setButtonsHidden(true);
+      mRoutingPlanViewModel.setIsPointChooserActive(true);
     }
     else if (isFullscreen())
       setFullscreen(true);
@@ -939,7 +1076,27 @@ public class MwmActivity extends BaseMwmFragmentActivity
   protected void onResumeFragments()
   {
     super.onResumeFragments();
-    RoutingController.get().restore();
+    final RoutingController routing = RoutingController.get();
+    routing.restore();
+    if (routing.isPlanning())
+    {
+      // Navigation can return to planning while this activity is detached.
+      if (mMapButtonsViewModel.getLayoutMode().getValue() == MapButtonsController.LayoutMode.navigation)
+        onResetToPlanningState();
+      return;
+    }
+    if (routing.isNavigating())
+      return;
+
+    // Routing can end while this activity is detached, e.g. when its track is deleted from Bookmarks or Stop is tapped
+    // in the navigation notification. Nothing reset the controls this activity kept for it then.
+    if (mMapButtonsViewModel.getLayoutMode().getValue() == MapButtonsController.LayoutMode.navigation)
+      onNavigationCancelled();
+    if (getSupportFragmentManager().findFragmentByTag(RoutingPlanFragment.TAG) != null)
+    {
+      showRoutePlan(false);
+      onPlanningCancelled();
+    }
   }
 
   @Override
@@ -963,6 +1120,7 @@ public class MwmActivity extends BaseMwmFragmentActivity
     BookmarkManager.INSTANCE.addLoadingListener(this);
     MwmApplication.from(getApplicationContext()).getIsolinesManager().attach(this::onIsolinesStateChanged);
     updateDrivingOptionCount();
+    RoutingController.get().applyPendingRoutingOptions();
     LocationState.nativeSetListener(this);
     MwmApplication.from(this).getLocationHelper().addListener(this);
     Utils.keepScreenOn(Config.isKeepScreenOnEnabled() || RoutingController.get().isNavigating(), getWindow());
@@ -978,8 +1136,7 @@ public class MwmActivity extends BaseMwmFragmentActivity
     MwmApplication.from(this).getLocationHelper().removeListener(this);
     if (mDisplayManager.isDeviceDisplayUsed() && !RoutingController.get().isNavigating())
       LocationState.nativeRemoveListener();
-    // Attached unconditionally in onStart()
-    RoutingController.get().detach();
+    RoutingController.get().detach(this);
     MwmApplication.from(getApplicationContext()).getIsolinesManager().detach();
     Utils.keepScreenOn(false, getWindow());
 
@@ -997,6 +1154,8 @@ public class MwmActivity extends BaseMwmFragmentActivity
     mLocationPermissionRequest = null;
     mLocationResolutionRequest.unregister();
     mLocationResolutionRequest = null;
+    mLocationSettingsRequest.unregister();
+    mLocationSettingsRequest = null;
     mPostNotificationPermissionRequest.unregister();
     mPostNotificationPermissionRequest = null;
     mPowerSaveSettings.unregister();
@@ -1215,21 +1374,11 @@ public class MwmActivity extends BaseMwmFragmentActivity
   }
 
   @Override
-  public void showRoutePlan(boolean show, @Nullable Runnable completionListener)
+  public void showRoutePlan(boolean show)
   {
-    if (show)
-    {
-      setRoutingBottomSheetActive(true);
-      if (completionListener != null)
-        completionListener.run();
-    }
-    else
-    {
-      setRoutingBottomSheetActive(false);
+    setRoutingBottomSheetActive(show);
+    if (!show)
       mRoutingPlanViewModel.setShowRoutingBottomSheet(false);
-      if (completionListener != null)
-        completionListener.run();
-    }
   }
 
   @Override
@@ -1262,8 +1411,7 @@ public class MwmActivity extends BaseMwmFragmentActivity
     closeFloatingToolbarsAndPanels();
     ThemeSwitcher.INSTANCE.synchronizeApplicationTheme();
     ThemeSwitcher.INSTANCE.synchronizeMapStyle(this, mMapController.isRenderingActive());
-    NavigationService.stopService(this);
-    mMapButtonsViewModel.setSearchOption(null);
+    cancelNavigationSearch();
     mMapButtonsViewModel.setLayoutMode(MapButtonsController.LayoutMode.regular);
     refreshLightStatusBar();
     Utils.keepScreenOn(Config.isKeepScreenOnEnabled(), getWindow());
@@ -1303,11 +1451,25 @@ public class MwmActivity extends BaseMwmFragmentActivity
   }
 
   @Override
+  public void onNavigationStartPending()
+  {
+    // Navigation can begin after the phone is locked, when the foreground service can no longer be started.
+    if (LocationUtils.checkFineLocationPermission(this))
+      NavigationService.startForegroundService(this);
+  }
+
+  @Override
   public void onPlanningCancelled()
   {
     closeFloatingToolbarsAndPanels();
     mMapButtonsViewModel.setLayoutMode(MapButtonsController.LayoutMode.regular);
     refreshLightStatusBar();
+  }
+
+  @Override
+  public void onNavigationStartFailed()
+  {
+    Toast.makeText(this, R.string.navigation_start_error, Toast.LENGTH_LONG).show();
   }
 
   @Override
@@ -1324,10 +1486,14 @@ public class MwmActivity extends BaseMwmFragmentActivity
     closeFloatingToolbarsAndPanels();
     ThemeSwitcher.INSTANCE.synchronizeApplicationTheme();
     ThemeSwitcher.INSTANCE.synchronizeMapStyle(this, mMapController.isRenderingActive());
-    NavigationService.stopService(this);
-    mMapButtonsViewModel.setSearchOption(null);
+    // Route edits while planning land here too. The routing state is already PREPARE, hence the layout check.
+    if (mMapButtonsViewModel.getLayoutMode().getValue() == MapButtonsController.LayoutMode.navigation)
+      cancelNavigationSearch();
+    else
+      mMapButtonsViewModel.setSearchOption(null);
     mMapButtonsViewModel.setLayoutMode(MapButtonsController.LayoutMode.planning);
     refreshLightStatusBar();
+    Utils.keepScreenOn(Config.isKeepScreenOnEnabled(), getWindow());
   }
 
   @Override
@@ -1342,6 +1508,12 @@ public class MwmActivity extends BaseMwmFragmentActivity
   {
     forceCloseSearchFragment();
     closePlacePage();
+  }
+
+  @Override
+  public void onStopPointLimitReached()
+  {
+    Toast.makeText(this, R.string.routing_max_stops_reached, Toast.LENGTH_LONG).show();
   }
 
   @Override
@@ -1449,6 +1621,16 @@ public class MwmActivity extends BaseMwmFragmentActivity
     // +S+F-L -> Hide
     // +S+F+L -> Hide
     final MapObject myPosition = MwmApplication.from(this).getLocationHelper().getMyPosition();
+
+    // Track navigation needs a position for its approach; show the existing notice until GPS is available.
+    if (controller.isFollowingTrack())
+    {
+      if (myPosition != null)
+        return true;
+      showStartFromCurrentPositionNotice(null /* rerouteAction */);
+      return false;
+    }
+
     if (myPosition != null && controller.getEndPoint() == null)
       return false;
     if (controller.getStartPoint() == null)
@@ -1461,22 +1643,31 @@ public class MwmActivity extends BaseMwmFragmentActivity
       return true;
 
     final MapObject endPoint = Objects.requireNonNull(controller.getEndPoint());
+    showStartFromCurrentPositionNotice(
+        endPoint.isMyPosition() ? (dialog, which) -> controller.swapPoints() : (dialog, which) -> {
+          // The current location may change while this dialog is still shown on the screen.
+          controller.setStartPoint(myPosition);
+        });
+    return false;
+  }
+
+  /**
+   * The standard "navigation is only available from your current location" notice.
+   *
+   * @param rerouteAction what the OK button does, or {@code null} when there is nothing to
+   *                      reroute (no location fix at all): the notice is then informational.
+   */
+  private void showStartFromCurrentPositionNotice(@Nullable DialogInterface.OnClickListener rerouteAction)
+  {
     final MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(this, R.style.MwmTheme_AlertDialog)
-        .setTitle(R.string.p2p_only_from_current)
-        .setMessage(R.string.p2p_reroute_from_current)
-        .setCancelable(false)
-        .setNegativeButton(R.string.cancel, null)
-        .setPositiveButton(R.string.ok, endPoint.isMyPosition() ?
-            (dialog, which) -> controller.swapPoints() :
-            (dialog, which) -> {
-              // The current location may change while this dialog is still shown on the screen.
-              controller.setStartPoint(myPosition);
-            }
-        )
-        .setOnDismissListener(dialog -> mAlertDialog = null);
+                                                   .setTitle(R.string.p2p_only_from_current)
+                                                   .setCancelable(false)
+                                                   .setPositiveButton(R.string.ok, rerouteAction)
+                                                   .setOnDismissListener(dialog -> mAlertDialog = null);
+    if (rerouteAction != null)
+      builder.setMessage(R.string.p2p_reroute_from_current).setNegativeButton(R.string.cancel, null);
     dismissAlertDialog();
     mAlertDialog = builder.show();
-    return false;
   }
 
   @Override
@@ -1567,6 +1758,44 @@ public class MwmActivity extends BaseMwmFragmentActivity
     requestBatterySaverPermission();
   }
 
+  @Override
+  @UiThread
+  public void onLocationUnavailable()
+  {
+    if (mLocationErrorDialog != null && mLocationErrorDialog.isShowing())
+      return;
+
+    final boolean precise = LocationUtils.checkFineLocationPermission(this);
+    final MaterialAlertDialogBuilder builder =
+        new MaterialAlertDialogBuilder(this, R.style.MwmTheme_AlertDialog)
+            .setTitle(R.string.current_location_unknown_error_title)
+            .setMessage(precise ? R.string.dialog_routing_location_turn_wifi
+                                : R.string.precise_location_is_disabled_long_text)
+            .setNegativeButton(R.string.close, null)
+            .setOnDismissListener(dialog -> mLocationErrorDialog = null);
+    if (precise)
+      builder.setPositiveButton(R.string.try_again, (dialog, which) -> retryLocation());
+    else
+      builder.setPositiveButton(R.string.aa_grant_permissions, (dialog, which) -> {
+        mLocationPermissionRequest.launch(new String[] {ACCESS_COARSE_LOCATION, ACCESS_FINE_LOCATION});
+      });
+    final Intent settings = Utils.makeSystemLocationSettingIntent(this);
+    if (settings != null)
+      builder.setNeutralButton(R.string.location_settings,
+                               (dialog, which) -> mLocationSettingsRequest.launch(settings));
+    mLocationErrorDialog = builder.show();
+  }
+
+  private void retryLocation()
+  {
+    if (!LocationUtils.checkLocationPermission(this) || !LocationUtils.areLocationServicesTurnedOn(this))
+      return;
+    if (Map.isEngineCreated() && LocationState.getMode() == LocationState.NOT_FOLLOW_NO_POSITION)
+      LocationState.nativeSwitchToNextMode();
+    else
+      MwmApplication.from(this).getLocationHelper().resumeLocationInForeground();
+  }
+
   /**
    * Called when compass data is updated.
    * @param north offset from the north
@@ -1640,6 +1869,7 @@ public class MwmActivity extends BaseMwmFragmentActivity
       if (hasFineLocationPermission)
       {
         Logger.i(LOCATION_TAG, "ACCESS_FINE_LOCATION permission granted");
+        MwmApplication.from(this).getLocationHelper().resumeLocationInForeground();
       }
       else
       {
@@ -1763,7 +1993,7 @@ public class MwmActivity extends BaseMwmFragmentActivity
   }
 
   /**
-   * Called by AndroidNativeLocationProvider when no suitable location methods are available.
+   * Called when system location is turned off.
    */
   @Override
   @UiThread
@@ -1962,15 +2192,21 @@ public class MwmActivity extends BaseMwmFragmentActivity
 
     requestPostNotificationsPermission();
 
+    showTrackRecordingUi();
+    Toast.makeText(this, R.string.track_recording, Toast.LENGTH_SHORT).show();
+    TrackRecordingService.startForegroundService(getApplicationContext());
+    Utils.showBatteryOptimizationWarningIfNeeded(this);
+    return true;
+  }
+
+  private void showTrackRecordingUi()
+  {
     if (mCurrentWindowInsets != null)
     {
       final int offset = mCurrentWindowInsets.getInsets(WindowInsetsCompat.Type.systemBars()).top;
       updateCompassOffset(offset + dimen(this, R.dimen.map_button_size));
     }
-    Toast.makeText(this, R.string.track_recording, Toast.LENGTH_SHORT).show();
-    TrackRecordingService.startForegroundService(getApplicationContext());
     mMapButtonsViewModel.setTrackRecorderState(true);
-    return true;
   }
 
   private void stopTrackRecording()
@@ -1981,21 +2217,19 @@ public class MwmActivity extends BaseMwmFragmentActivity
       final int offsetX = mCurrentWindowInsets.getInsets(WindowInsetsCompat.Type.systemBars()).right;
       updateCompassOffset(offsetY, offsetX);
     }
-    TrackRecordingService.stopService(getApplicationContext());
+    // Reset the state before stopping the service: its observer re-enters this method while the state is on.
     mMapButtonsViewModel.setTrackRecorderState(false);
-    if (mPlacePageViewModel.getMapObject().getValue() != null
-        && mPlacePageViewModel.getMapObject().getValue().isTrackRecording())
+    TrackRecordingService.stopService(getApplicationContext());
+    closeBottomSheet(MAIN_MENU_ID);
+    if (isTrackRecordingPPOpened())
       closePlacePage();
   }
 
-  private void saveAndStopTrackRecording()
+  private boolean saveAndStopTrackRecording()
   {
-    // we are detaching the listener before saving the track to stop getting updates and fetching data from wrong
-    // mapObject
-    TrackRecorder.nativeSetTrackRecordingStatsListener(null);
-    if (!TrackRecorder.nativeIsTrackRecordingEmpty())
-      TrackRecorder.nativeSaveTrackRecordingWithName("");
+    final boolean saved = TrackRecorder.saveAndStop();
     stopTrackRecording();
+    return saved;
   }
 
   private void onTrackRecordingOptionSelected()
@@ -2006,17 +2240,51 @@ public class MwmActivity extends BaseMwmFragmentActivity
       startTrackRecording();
   }
 
+  @Override
+  public void onStopClicked()
+  {
+    RoutingController.get().cancel();
+  }
+
+  @Override
+  public void onSettingsClicked()
+  {
+    onSettingsOptionSelected();
+  }
+
+  @Override
+  public void onTtsVoiceSettingsClicked()
+  {
+    openVoiceInstructionsSettings();
+  }
+
+  @Override
+  public void onTrackRecordingClicked()
+  {
+    if (TrackRecorder.nativeIsTrackRecordingEnabled())
+      mNavigationController.collapseNavMenu();
+    onTrackRecordingOptionSelected();
+  }
+
   private void toggleTrackRecordingPP()
   {
-    if (mPlacePageViewModel.getMapObject().getValue() != null
-        && mPlacePageViewModel.getMapObject().getValue().isTrackRecording())
+    if (isTrackRecordingPPOpened())
       mPlacePageViewModel.setMapObject(null);
     else
-    {
-      String title = StringUtils.nativeFormatDistance(0).toString(this) + " • "
-                   + Utils.formatRoutingTime(this, 0, R.dimen.text_size_body_3);
-      mPlacePageViewModel.setMapObject(new TrackRecording(title, getString(R.string.track_recording_title)));
-    }
+      showTrackRecordingPP();
+  }
+
+  private boolean isTrackRecordingPPOpened()
+  {
+    final MapObject mapObject = mPlacePageViewModel.getMapObject().getValue();
+    return mapObject != null && mapObject.isTrackRecording();
+  }
+
+  private void showTrackRecordingPP()
+  {
+    String title = StringUtils.nativeFormatDistance(0).toString(this) + " • "
+                 + Utils.formatDuration(this, 0, R.dimen.text_size_body_3);
+    mPlacePageViewModel.setMapObject(new TrackRecording(title, getString(R.string.track_recording_title)));
   }
 
   public void onShareLocationOptionSelected()
@@ -2063,7 +2331,7 @@ public class MwmActivity extends BaseMwmFragmentActivity
   {
     forceCloseSearchFragment();
     closePlacePage();
-    RoutingOptions.addOption(roadType);
+    RoutingOptions.addOption(RoutingController.get().getLastRouterType(), roadType);
     rebuildLastRoute();
     updateDrivingOptionCount();
   }
@@ -2071,11 +2339,13 @@ public class MwmActivity extends BaseMwmFragmentActivity
   @Override
   public void onTrackRecordingSaved()
   {
-    saveAndStopTrackRecording();
+    if (!saveAndStopTrackRecording())
+      Toast.makeText(this, R.string.track_recording_toast_nothing_to_save, Toast.LENGTH_SHORT).show();
   }
 
   public void onTrackRecordingCancelled()
   {
+    TrackRecorder.nativeDiscardTrackRecording();
     stopTrackRecording();
   }
 

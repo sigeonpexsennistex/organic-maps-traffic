@@ -1,41 +1,39 @@
-- NEW! Public transport routing by subway, light rail, bus, and tram
-- NEW! Alternative routes: in addition to the fastest route, the app now shows the shortest route
-- NEW! Walking and cycling route warnings about steps, gates, and lift gates along the way
-- NEW! Tap to choose between overlapping tracks and routes
-- NEW! Select any colour for bookmarks
-- NEW! Support for British National Grid (OS Grid), Irish Grid, and Irish Transverse Mercator (ITM) coordinates
-- NEW! Accessibility support for Dynamic Type and large fonts
-- EXPERIMENTAL: Enable Satellite Imagery in Organic Maps settings with a custom raster tile server URL
-- Cleaner table styling in the UI
-- Type `?map-download-server:https://your-server.com/` in the search window to override the Organic Maps map download servers. Type `?no-map-download-server` to remove the override.
-- Various bug fixes and performance improvements
+## Tracks & bookmarks
+• NEW! Follow a saved track. Tap “Navigate” and pick your starting point on the map or elevation chart
+• Reverse direction in the planner and see the elevation gain and loss for the section ahead
+• Tap a mapped hiking or cycling route to follow it without saving it first
+• Direction arrows appear only on the selected track or trail
+• Drag along the elevation chart to keep the selected point in view on the map, even on long tracks and routes
+• Fixed issues with recorded tracks
+• Imported tracks keep usable sections even when timestamps are incomplete
+• When you bookmark a place opened from a geo link, the bookmark keeps the custom name from the link
 
-## Map Data
+## Routing & navigation
+• NEW! Walking routes mark difficult trails and paths that are hard to see. Tap a warning to see how long the section is, or turn on “Avoid difficult trails”
+• Turn on “Avoid stairs” when walking or cycling. Cyclists can also avoid unpaved roads
+• The elevation chart stays visible while the app recalculates a walking or cycling route
+• Routes saved as KML or shared as KMZ keep the routing preferences used to calculate them
+• Fixed a crash when switching to CarPlay with the map fully zoomed in
+• Guidance ends if you delete the track you’re following or the bookmark list that contains it
+• Fixed route calculations when a route starts or ends partway along a road with a conditional speed limit
+• Removed an unnecessary prompt to update contour lines while driving
 
-- OpenStreetMap data updated as of June 24
-- Wikipedia data updated as of June 20, including articles in Italian
+## Map, search & downloads
+• OpenStreetMap data as of December 2
+• Improved address search in the US and Canada. Search is faster everywhere
+• Faster map animations
+• Fixed map scrolling near the poles and when swiping immediately after a pinch gesture
+• When you select a track in a region you haven’t downloaded, a button lets you download the map
+• If a download can’t restart, the app explains why and offers to enable mobile data when needed
+• Fixed a crash that could occur when updating or deleting a map
+• If a server stops responding during a map download, the app tries the next server sooner
+• Improved names for gondolas, chairlifts, and other lifts in Persian, Arabic, Russian, and Ukrainian
 
-## Map rendering & styles
+## Places & editing
+• Weekly opening hours now start with today and show separate time ranges for places that close for lunch
+• The map now shows the names of garage complexes
+• Place details keep the title in view after you edit a bookmark
+• The “Floor” field now explains that the ground floor is 0
+• Fixed crashes when adding a place that needs a map download and when opening the menu after closing Layers
 
-- Better-looking patterns for beach, sand, scree, bare rock, orchard, and vineyard areas, plus protected area and wetland hatching
-- Smoother curved text labels for roads and rivers
-- Rivers, streams, and wetlands have higher contrast and are more visible in dark mode
-- New and improved icons for category search and search results on the map
-- Improved multilingual text shaping and rendering
-
-## Tracks, bookmarks & routes
-
-- Improved HTML rendering of bookmark and track descriptions
-- GeoJSON tracks now keep elevation and timestamps on import and export
-- Fixed a crash after moving a track to another list
-- Websites are now shown for heritage sites
-- Operator names are now shown for unnamed search results. For example, an unnamed ATM now shows its bank
-- Editor: corrected the description text for apartment-building OpenStreetMap edits/changesets
-- Improved HTML detection in bookmark and track descriptions
-- Duplicate routes are now filtered out
-
-## Translations
-
-- Cantonese turn-by-turn voice guidance
-- Updated German and French translations
-- Fixed incorrect "onto street" voice guidance translations for Chinese, Serbian, and Catalan
+See the detailed release notes at organicmaps.app/news

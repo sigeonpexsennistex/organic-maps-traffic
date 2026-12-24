@@ -14,6 +14,7 @@
 
 #include "base/assert.hpp"
 
+#include <cmath>
 #include <limits>
 #include <memory>
 #include <set>
@@ -134,7 +135,8 @@ void CrossBorderGraphSerializer::Serialize(CrossBorderGraph const & graph, Sink 
   {
     WriteVarUint(sink, segId);
 
-    WriteVarUint(sink, static_cast<uint64_t>(std::lround(seg.m_weight * kDouble2Int)));
+    // llround: the value does not fit into the 32-bit long of Windows.
+    WriteVarUint(sink, static_cast<uint64_t>(std::llround(seg.m_weight * kDouble2Int)));
 
     writeSegEnding(seg.m_start);
     writeSegEnding(seg.m_end);
@@ -176,7 +178,7 @@ void CrossBorderGraphSerializer::Deserialize(CrossBorderGraph & graph, Source & 
                                       kBitsForDouble);
     double const lon = Uint32ToDouble(ReadPrimitiveFromSource<uint32_t>(src), ms::LatLon::kMinLon, ms::LatLon::kMaxLon,
                                       kBitsForDouble);
-    ending.m_point = LatLonWithAltitude(ms::LatLon(lat, lon), geometry::kDefaultAltitudeMeters);
+    ending.m_point = LatLonWithAltitude(ms::LatLon(lat, lon));
 
     NumMwmId index = ReadPrimitiveFromSource<uint16_t>(src);
     CHECK_LESS(index, mwmNameHashes.size(), ());

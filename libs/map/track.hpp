@@ -9,7 +9,9 @@
 
 #include "geometry/any_rect2d.hpp"
 
+#include <optional>
 #include <string>
+#include <utility>
 
 class Track : public df::UserLineMark
 {
@@ -19,13 +21,13 @@ class Track : public df::UserLineMark
 public:
   Track(kml::TrackData && data);
 
+  // Rendering owner; temporary relation tracks use a runtime user-mark group, not a bookmark category.
   kml::MarkGroupId GetGroupId() const override { return m_groupID; }
 
   bool IsDirty() const override { return m_isDirty; }
   void ResetChanges() const override { m_isDirty = false; }
 
   kml::TrackData const & GetData() const { return m_data; }
-  void SetData(kml::TrackData const & data);
 
   std::string GetName() const;
   void SetName(std::string const & name);
@@ -34,9 +36,13 @@ public:
 
   m2::RectD GetLimitRect() const;
   double GetLengthMeters() const;
+  // One cumulative distance per vertex, measured from the beginning of the full track, excluding gaps.
+  std::vector<Lengths> const & GetCumulativeLengths() const;
   double GetDurationInSeconds() const;
 
-  TrackStatistics GetStatistics() const;
+  // A section limits the elevation totals and extrema. Length, duration and the profile cover the full track.
+  std::pair<TrackStatistics, ElevationInfo const *> GetStatisticsAndElevationInfo(
+      ElevationInfo::Section const * elevationSection = nullptr) const;
   ElevationInfo const * GetElevationInfo() const;
 
   std::pair<m2::PointD, double> GetCenterPoint() const;
@@ -65,6 +71,9 @@ public:
     /// @return true  Data is initialized and correct (after UpdateSelectionInfo call).
     /// Can be false if input m_squareDist filtered all track's segments.
     bool IsValid() const { return m_trackId != kml::kInvalidTrackId; }
+    /// @return true if the relation metadata to (re)build the temporary track is here. Stronger than
+    /// "this selection is the temporary relation track": a selection restored from a
+    /// TrackSelectionMark keeps m_trackId only (see BookmarkManager::GetTrackSelectionInfo).
     bool IsRelation() const { return m_trackId == kml::kTempRelationTrackId && m_relationId.IsValid(); }
 
     kml::TrackId m_trackId = kml::kInvalidTrackId;
@@ -73,7 +82,7 @@ public:
     std::string m_title;
     dp::Color m_color = dp::Color::Transparent();
 
-    // Distance in meters from the beginning to m_trackPoint.
+    // Cumulative chart distance in meters at m_trackPoint.
     double m_distFromBegM;
     // Mercator square distance, used to select nearest track.
     double m_squareDist = std::numeric_limits<double>::max();
@@ -91,13 +100,22 @@ public:
   float GetWidth(size_t layerIndex) const override;
   float GetDepth(size_t layerIndex) const override;
   void ForEachGeometry(GeometryFnT && fn) const override;
+  bool IsVisible() const override;
+  void SetVisibility(bool visible);
+
+  // Runtime-only; BookmarkManager sends the rendering notification without saving the track.
+  bool IsSelected() const { return m_isSelected; }
+  void SetSelected(bool selected) { m_isSelected = selected; }
 
   void Attach(kml::MarkGroupId groupId);
   void Detach();
 
+  // Clamp a distance to the source endpoints, using the preceding section at a gap.
   m2::PointD GetPoint(double distanceInMeters) const;
 
   kml::MultiGeometry::LineT GetGeometry() const;
+  /// Elevation charts and totals require complete heights, with at least one nonzero height.
+  /// Incomplete saved tracks retain measured heights for export and still show distance and available duration.
   bool HasAltitudes() const;
 
 private:
@@ -105,8 +123,6 @@ private:
   m2::RectD GetLimitRectImpl() const;
 
   void CacheDataForInteraction() const;
-
-  double GetLengthMetersImpl(size_t lineIndex, size_t ptIdx) const;
 
   kml::TrackData m_data;
   kml::MarkGroupId m_groupID = kml::kInvalidMarkGroupId;
@@ -120,4 +136,5 @@ private:
   mutable std::optional<InteractionData> m_interactionData;
 
   mutable bool m_isDirty = true;
+  bool m_isSelected = false;
 };

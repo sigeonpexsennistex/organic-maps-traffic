@@ -11,7 +11,7 @@
 - Flavors: `google` (Play Store), `fdroid`, `web`, `huawei`
 - Types: `debug`, `release`, `beta`
 - Architecture flags: `-Parm64` (default), `-Parm32`, `-Px86`, `-Px86_64`
-- Build: `./gradlew assembleGoogleDebug -Parm64`
+- Build: `cd android && ./gradlew assembleGoogleDebug -Parm64`
 - Dependency versions: `gradle/libs.versions.toml`
 
 ## JNI bridge pattern
@@ -31,8 +31,9 @@ JNIEXPORT jint Java_app_organicmaps_sdk_Framework_nativeGetDrawScale(JNIEnv * en
 ```
 
 ## Activity lifecycle
-- Extend `BaseMwmFragmentActivity` and override `onSafeCreate()` (not `onCreate()`)
-  -- ensures C++ core is initialized before activity code runs
+- Extend `BaseMwmFragmentActivity` and put screen setup in `onSafeCreate()`.
+  Feature screens opened before maps load redirect through `SplashActivity` and start fresh.
+  Setup-only screens can return `false` from `requiresMapsReady()` to open after C++ core initialization.
 - Use `BaseMwmFragment` with `OnBackPressListener` interface
 - Thread safety: use `Handler(Looper.getMainLooper())` for UI updates from native callbacks
 
@@ -40,7 +41,7 @@ JNIEXPORT jint Java_app_organicmaps_sdk_Framework_nativeGetDrawScale(JNIEnv * en
 - `MwmApplication` -- Application singleton, lifecycle management
 - `SplashActivity` -- startup/initialization entry point
 - `MwmActivity` -- main map activity (hosts fragments for search, routing, editor, etc.)
-- `Framework.java` -- 200+ native methods bridging to C++ Framework
+- `Framework.java` -- native methods bridging to the C++ `Framework`
 - `OrganicMaps.java` -- SDK initialization and platform setup
 - `Map.java` -- surface rendering, touch events, widget management
 
@@ -54,6 +55,7 @@ JNIEXPORT jint Java_app_organicmaps_sdk_Framework_nativeGetDrawScale(JNIEnv * en
 - JUnit 4 with Mockito
 - Unit tests: `app/src/test/java/`, `sdk/src/test/java/`
 - Instrumentation tests: `sdk/src/androidTest/java/`
+- If applicable, test and review landscape/portrait, dark/light mode, LTR/RTL, phone/tablet layouts, and activity state restoration ("Don't keep activities")
 
 ## Java to Kotlin porting
 - Readability over brevity — don't chain multiple scope functions or use clever one-liners that obscure intent
@@ -77,9 +79,10 @@ JNIEXPORT jint Java_app_organicmaps_sdk_Framework_nativeGetDrawScale(JNIEnv * en
 - Minimum SDK: 21; target SDK: latest stable
 - Java 17 source/target; Kotlin enabled in `app` module, other modules can opt in via `enableKotlin = true` in `build.gradle`
 - Run `ktlint --editorconfig=android/.editorconfig --format <file.kt>` after creating or editing Kotlin files
-- Run `./gradlew :app:detektCheck` to verify Kotlin naming and code quality; config in `android/detekt.yml`
+- Run `cd android && ./gradlew :app:detektCheck` to verify Kotlin naming and code quality; config in `android/detekt.yml`
 - NDK version: 29+; CMake: 3.22.1+
 - Deep link schemes: `geo://`, `om://`, `ge0://`, `ge0.me` (HTTP/HTTPS)
 - Permissions validated at build time via `permission-checker.gradle`
-- ProGuard: obfuscation disabled (`-dontobfuscate`), line numbers preserved
-- When editing translations in `app/src/main/res/values*/strings.xml` or store metadata, follow the translation rules in `data/CLAUDE.md`
+- R8: Google Play builds are optimized and obfuscate only third-party code; their stack traces and log lines need `mapping.txt` (see [docs/RELEASE_MANAGEMENT.md](../docs/RELEASE_MANAGEMENT.md)). Web, F-Droid and Huawei builds use `-dontobfuscate -dontoptimize` (`app/proguard-rules-readable.pro`)
+- When editing translations in `app/src/main/res/values*/strings.xml` or store metadata, follow the translation rules in [data/CLAUDE.md](../data/CLAUDE.md)
+- Referencing a new `R.string.some_id` before its string resources are regenerated is allowed when a following `[strings] Regenerated` commit in the same PR supplies them. Do not flag this commit ordering as a missing-resource or compilation issue during review.

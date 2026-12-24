@@ -1,15 +1,18 @@
 #include "kml/serdes_gpx.hpp"
 #include "kml/color_parser.hpp"
 #include "kml/serdes_common.hpp"
+#include "kml/type_utils.hpp"
 
 #include "coding/hex.hpp"
-#include "coding/point_coding.hpp"
 
 #include "geometry/mercator.hpp"
 
 #include "base/assert.hpp"
-#include "base/stl_helpers.hpp"
 #include "base/string_utils.hpp"
+#include "base/timer.hpp"
+
+#include <limits>
+#include <utility>
 
 namespace kml
 {
@@ -46,10 +49,7 @@ std::string_view constexpr kGpxFooter = "</gpx>";
 int constexpr kInvalidColor = 0;
 }  // namespace
 
-GpxParser::GpxParser(FileData & data)
-  : m_data{data}
-  , m_categoryData{&m_data.m_categoryData}
-  , m_globalColor{kInvalidColor}
+GpxParser::GpxParser(FileData & data) : m_data{data}, m_globalColor{kInvalidColor}
 {
   ResetPoint();
 }
@@ -61,21 +61,30 @@ void GpxParser::ResetPoint()
   m_comment.clear();
   m_org = {};
   m_color = kInvalidColor;
-  m_customName.clear();
   m_geometry.Clear();
   m_geometryType = GEOMETRY_TYPE_UNKNOWN;
-  m_lat = 0.;
-  m_lon = 0.;
+  ResetCoordinates();
   m_altitude = geometry::kInvalidAltitude;
-  m_timestamp = base::INVALID_TIME_STAMP;
+  m_timestamp.reset();
+  m_rteptName.clear();
+  m_stopCandidates.clear();
+  m_rteptOrdinal = 0;
+}
+
+// A <wpt>/<trkpt>/<rtept> with a missing or unparseable lat/lon attribute must be skipped instead
+// of silently reusing the previous point's coordinates. AddAttr writes m_lat/m_lon only on a
+// successful parse, so this out-of-range sentinel survives and IsValidLatLon rejects the point.
+void GpxParser::ResetCoordinates()
+{
+  m_lat = std::numeric_limits<double>::max();
+  m_lon = std::numeric_limits<double>::max();
 }
 
 bool GpxParser::MakeValid()
 {
   if (GEOMETRY_TYPE_POINT == m_geometryType)
   {
-    m2::PointD const & pt = m_org.GetPoint();
-    if (mercator::ValidX(pt.x) && mercator::ValidY(pt.y))
+    if (IsValidLatLon(m_lat, m_lon))
     {
       // Set default name.
       if (m_name.empty())
@@ -86,7 +95,7 @@ bool GpxParser::MakeValid()
   }
   else if (GEOMETRY_TYPE_LINE == m_geometryType)
   {
-    return m_geometry.IsValid();
+    return m_geometry.HasLines();
   }
 
   return false;
@@ -95,9 +104,19 @@ bool GpxParser::MakeValid()
 bool GpxParser::Push(std::string tag)
 {
   if (tag == gpx::kWpt)
+  {
     m_geometryType = GEOMETRY_TYPE_POINT;
+    ResetCoordinates();
+  }
   else if (tag == gpx::kTrkPt || tag == gpx::kRtePt)
+  {
     m_geometryType = GEOMETRY_TYPE_LINE;
+    ResetCoordinates();
+  }
+  else if (tag == gpx::kTime && !m_tags.empty() && (m_tags.back() == gpx::kTrkPt || m_tags.back() == gpx::kRtePt))
+  {
+    m_timestamp = base::INVALID_TIME_STAMP;
+  }
 
   m_tags.emplace_back(std::move(tag));
 
@@ -176,91 +195,42 @@ void GpxParser::ParseGarminColor(std::string const & v)
     m_color = *res;
 }
 
-void GpxParser::CheckAndCorrectTimestamps()
-{
-  ASSERT_EQUAL(m_line.size(), m_timestamps.size(), ());
-
-  size_t const numInvalid = std::count(m_timestamps.begin(), m_timestamps.end(), base::INVALID_TIME_STAMP);
-  if (numInvalid * 2 > m_timestamps.size())
-  {
-    // >50% invalid
-    m_timestamps.clear();
-  }
-  else if (numInvalid > 0)
-  {
-    LOG(LDEBUG, ("Invalid timestamps count =", numInvalid, "; Total timestamps count =", m_timestamps.size()));
-
-    // Find INVALID_TIME_STAMP ranges and interpolate them.
-    for (size_t i = 0; i < m_timestamps.size();)
-    {
-      if (m_timestamps[i] == base::INVALID_TIME_STAMP)
-      {
-        size_t j = i + 1;
-        for (; j < m_timestamps.size(); ++j)
-        {
-          if (m_timestamps[j] != base::INVALID_TIME_STAMP)
-          {
-            if (i == 0)
-            {
-              // Beginning range assign to the first valid timestamp.
-              while (i < j)
-                m_timestamps[i++] = m_timestamps[j];
-            }
-            else
-            {
-              // naive interpolation
-              auto const last = m_timestamps[i - 1];
-              auto count = j - i + 1;
-              double const delta = (m_timestamps[j] - last) / double(count);
-              for (size_t k = 1; k < count; ++k)
-                m_timestamps[i++] = last + k * delta;
-            }
-            break;
-          }
-        }
-
-        if (j == m_timestamps.size())
-        {
-          // Ending range assign to the last valid timestamp.
-          ASSERT(i > 0, ());
-          auto const last = m_timestamps[i - 1];
-          while (i < j)
-            m_timestamps[i++] = last;
-        }
-
-        i = j + 1;
-      }
-      else
-        ++i;
-    }
-  }
-}
-
 void GpxParser::Pop(std::string_view tag)
 {
   ASSERT_EQUAL(m_tags.back(), tag, ());
 
   if (tag == gpx::kTrkPt || tag == gpx::kRtePt)
   {
-    m2::PointD const p = mercator::FromLatLon(m_lat, m_lon);
-    if (m_line.empty() || !AlmostEqualAbs(m_line.back().GetPoint(), p, kMwmPointAccuracy))
+    if (!IsValidLatLon(m_lat, m_lon))
+      LOG(LWARNING, ("Skipping gpx point with invalid coordinates:", m_lat, m_lon));
+    else
     {
+      auto const p = mercator::FromLatLon(m_lat, m_lon);
       m_line.emplace_back(p, m_altitude);
+      if (!m_timestamps.empty() || m_timestamp)
+      {
+        // Keep optional times aligned so compaction can remove gaps on duplicate positions.
+        if (m_timestamps.empty())
+          m_timestamps.resize(m_line.size() - 1, base::INVALID_TIME_STAMP);
+        m_timestamps.push_back(m_timestamp.value_or(base::INVALID_TIME_STAMP));
+      }
 
-      if (!m_timestamps.empty() && m_timestamp != base::INVALID_TIME_STAMP)
-        ASSERT_LESS_OR_EQUAL(m_timestamps.back(), m_timestamp, ());
-      m_timestamps.emplace_back(m_timestamp);
+      if (tag == gpx::kRtePt && GetTagFromEnd(1) == gpx::kRte)
+      {
+        if (!m_rteptName.empty())
+          m_stopCandidates.push_back({m_rteptOrdinal, {p, std::move(m_rteptName)}});
+        ++m_rteptOrdinal;
+      }
     }
 
     m_altitude = geometry::kInvalidAltitude;
-    m_timestamp = base::INVALID_TIME_STAMP;
+    m_timestamp.reset();
+    m_rteptName.clear();
   }
   else if (tag == gpx::kTrkSeg || tag == gpx::kRte)
   {
     if (m_line.size() > 1)
     {
-      CheckAndCorrectTimestamps();
-
       m_geometry.m_lines.push_back(std::move(m_line));
       m_geometry.m_timestamps.push_back(std::move(m_timestamps));
     }
@@ -271,8 +241,13 @@ void GpxParser::Pop(std::string_view tag)
   }
   else if (tag == gpx::kWpt)
   {
-    m_org.SetPoint(mercator::FromLatLon(m_lat, m_lon));
-    m_org.SetAltitude(m_altitude);
+    if (IsValidLatLon(m_lat, m_lon))
+    {
+      m_org.SetPoint(mercator::FromLatLon(m_lat, m_lon));
+      m_org.SetAltitude(m_altitude);
+    }
+    else
+      LOG(LWARNING, ("Skipping gpx waypoint with invalid coordinates:", m_lat, m_lon));
     m_altitude = geometry::kInvalidAltitude;
   }
 
@@ -291,28 +266,17 @@ void GpxParser::Pop(std::string_view tag)
         // one gets the default preset. See NormalizeBookmarkColorData.
         data.m_color = NormalizeBookmarkColorData({PredefinedColor::None, m_color});
         data.m_point = m_org;
-        if (!m_customName.empty())
-          data.m_customName[kDefaultLang] = std::move(m_customName);
-        else if (!data.m_name.empty())
-        {
-          // Here we set custom name from 'name' field for KML-files exported from 3rd-party services.
-          data.m_customName = data.m_name;
-        }
+        // A GPX file carries no OM extended data, so its <name> is the only name it has. Store it
+        // in m_customName as well: that is the field the place page, search and every exporter
+        // treat as the user's own name, and a later rename replaces it instead of leaving two
+        // competing names behind. The KML parser copies the name for the same reason, but only for
+        // a plain single-language one - which is all this parser ever produces.
+        data.m_customName = data.m_name;
 
         m_data.m_bookmarksData.push_back(std::move(data));
       }
       else if (GEOMETRY_TYPE_LINE == m_geometryType)
       {
-#ifdef DEBUG
-        // Default gpx parser doesn't check points and timestamps count as the kml parser does.
-        for (size_t lineIndex = 0; lineIndex < m_geometry.m_lines.size(); ++lineIndex)
-        {
-          auto const pointsSize = m_geometry.m_lines[lineIndex].size();
-          auto const timestampsSize = m_geometry.m_timestamps[lineIndex].size();
-          ASSERT(!m_geometry.HasTimestampsFor(lineIndex) || pointsSize == timestampsSize, (pointsSize, timestampsSize));
-        }
-#endif
-
         TrackLayer layer;
         layer.m_lineWidth = kml::kDefaultTrackWidth;
         if (m_color != kInvalidColor)
@@ -330,16 +294,17 @@ void GpxParser::Pop(std::string_view tag)
         data.m_layers.push_back(layer);
         data.m_geometry = std::move(m_geometry);
 
+        // Only intermediate route points become stops: the first and the last valid rtept are the
+        // route's start/finish -- already the geometry's endpoints. Filter by position, not by
+        // coordinates, so a loop route's middle stop coinciding with the start survives.
+        for (auto & [ordinal, stop] : m_stopCandidates)
+          if (ordinal != 0 && ordinal + 1 != m_rteptOrdinal)
+            data.m_stops.push_back(std::move(stop));
+
         m_data.m_tracksData.push_back(std::move(data));
       }
     }
     ResetPoint();
-  }
-
-  if (tag == gpx::kMetadata)
-  {
-    /// @todo(KK): Process the <metadata><time> tag.
-    m_timestamp = base::INVALID_TIME_STAMP;
   }
 
   m_tags.pop_back();
@@ -365,12 +330,12 @@ void GpxParser::CharData(std::string & value)
       ParseOsmandColor(value);
     else if (currTag == gpx::kColor)
       ParseColor(value);
-    else if (currTag == gpx::kEle)
+    else if (currTag == gpx::kEle && (prevTag == gpx::kTrkPt || prevTag == gpx::kRtePt || prevTag == gpx::kWpt))
       ParseAltitude(value);
     else if (currTag == gpx::kCmt)
       m_comment = value;
-    else if (currTag == gpx::kTime)
-      ParseTimestamp(value);
+    else if (currTag == gpx::kTime && (prevTag == gpx::kTrkPt || prevTag == gpx::kRtePt))
+      m_timestamp = base::StringToTimestamp(value);
   }
 }
 
@@ -383,12 +348,12 @@ void GpxParser::ParseDescription(std::string const & value, std::string const & 
   else if (prevTag == kTrk || prevTag == kRte)
   {
     m_description = value;
-    if (m_categoryData->m_description[kDefaultLang].empty())
-      m_categoryData->m_description[kDefaultLang] = value;
+    if (m_data.m_categoryData.m_description[kDefaultLang].empty())
+      m_data.m_categoryData.m_description[kDefaultLang] = value;
   }
   else if (prevTag == kMetadata)
   {
-    m_categoryData->m_description[kDefaultLang] = value;
+    m_data.m_categoryData.m_description[kDefaultLang] = value;
   }
 }
 
@@ -398,15 +363,20 @@ void GpxParser::ParseName(std::string const & value, std::string const & prevTag
   {
     m_name = value;
   }
+  else if (prevTag == kRtePt)
+  {
+    // A named route point becomes a stop of the track (see Pop).
+    m_rteptName = value;
+  }
   else if (prevTag == kTrk || prevTag == kRte)
   {
     m_name = value;
-    if (m_categoryData->m_name[kDefaultLang].empty())
-      m_categoryData->m_name[kDefaultLang] = value;
+    if (m_data.m_categoryData.m_name[kDefaultLang].empty())
+      m_data.m_categoryData.m_name[kDefaultLang] = value;
   }
   else if (prevTag == kMetadata)
   {
-    m_categoryData->m_name[kDefaultLang] = value;
+    m_data.m_categoryData.m_name[kDefaultLang] = value;
   }
 }
 
@@ -414,14 +384,9 @@ void GpxParser::ParseAltitude(std::string const & value)
 {
   double rawAltitude;
   if (strings::to_double(value, rawAltitude))
-    m_altitude = static_cast<geometry::Altitude>(std::round(rawAltitude));
+    m_altitude = ToAltitude(rawAltitude);
   else
     m_altitude = geometry::kInvalidAltitude;
-}
-
-void GpxParser::ParseTimestamp(std::string const & value)
-{
-  m_timestamp = base::StringToTimestamp(value);
 }
 
 std::string GpxParser::BuildDescription() const
@@ -436,12 +401,10 @@ std::string GpxParser::BuildDescription() const
 namespace
 {
 
-std::string CoordToString(double c)
+std::string CoordToString(double coordinate)
 {
-  std::ostringstream ss;
-  ss.precision(8);
-  ss << c;
-  return ss.str();
+  // GPX coordinates use xsd:decimal, which requires plain decimal notation.
+  return strings::to_string_dac(coordinate, 6);
 }
 
 void SaveColorToRGB(Writer & writer, uint32_t rgba)
@@ -459,16 +422,16 @@ void SaveColorToARGB(Writer & writer, uint32_t rgba)
 void SaveCategoryData(Writer & writer, CategoryData const & categoryData)
 {
   writer << "<metadata>\n";
-  if (auto const name = GetDefaultLanguage(categoryData.m_name))
+  if (auto const name = GetStringForExport(categoryData.m_name); !name.empty())
   {
     writer << kIndent2 << "<name>";
-    SaveStringWithCDATA(writer, *name);
+    SaveStringWithCDATA(writer, name);
     writer << "</name>\n";
   }
-  if (auto const description = GetDefaultLanguage(categoryData.m_description))
+  if (auto const description = GetStringForExport(categoryData.m_description); !description.empty())
   {
     writer << kIndent2 << "<desc>";
-    SaveStringWithCDATA(writer, *description);
+    SaveStringWithCDATA(writer, description);
     writer << "</desc>\n";
   }
   writer << "</metadata>\n";
@@ -488,20 +451,16 @@ void SaveBookmarkData(Writer & writer, BookmarkData const & bookmarkData)
 {
   auto const [lat, lon] = mercator::ToLatLon(bookmarkData.m_point);
   writer << "<wpt lat=\"" << CoordToString(lat) << "\" lon=\"" << CoordToString(lon) << "\">\n";
-  // If user customized the default bookmark name, it's saved in m_customName.
-  auto name = GetDefaultLanguage(bookmarkData.m_customName);
-  if (!name)
-    name = GetDefaultLanguage(bookmarkData.m_name);  // Original POI name stored when bookmark was created.
-  if (name)
+  if (auto const name = GetPreferredBookmarkName(bookmarkData, "default"); !name.empty())
   {
     writer << kIndent2 << "<name>";
-    SaveStringWithCDATA(writer, *name);
+    SaveStringWithCDATA(writer, name);
     writer << "</name>\n";
   }
-  if (auto const description = GetDefaultLanguage(bookmarkData.m_description))
+  if (auto const description = GetStringForExport(bookmarkData.m_description); !description.empty())
   {
     writer << kIndent2 << "<desc>";
-    SaveStringWithCDATA(writer, *description);
+    SaveStringWithCDATA(writer, description);
     writer << "</desc>\n";
   }
   if (auto const color = BookmarkColor(bookmarkData); color != kInvalidColor)
@@ -515,12 +474,14 @@ void SaveBookmarkData(Writer & writer, BookmarkData const & bookmarkData)
   writer << "</wpt>\n";
 }
 
-// True if any line in the track carries real elevation (see LineHasAltitude). Scanning every
-// point (not just the first) keeps GPX export consistent with the elevation chart
-// (Track::HasAltitudes) for mixed tracks whose first point lacks altitude.
-bool TrackHasAltitudes(TrackData const & trackData)
+// Track stops are exported as plain waypoints readable by other apps (GPX has no notion of
+// per-track stops), so reimporting yields bookmarks, not stops. KML keeps full fidelity.
+void SaveTrackStopData(Writer & writer, TrackStopData const & stop)
 {
-  return base::AnyOf(trackData.m_geometry.m_lines, LineHasAltitude);
+  BookmarkData bookmarkData;
+  bookmarkData.m_point = stop.m_point;
+  SetDefaultStr(bookmarkData.m_name, stop.m_name);
+  SaveBookmarkData(writer, bookmarkData);
 }
 
 uint32_t TrackColor(TrackData const & trackData)
@@ -533,17 +494,16 @@ uint32_t TrackColor(TrackData const & trackData)
 void SaveTrackData(Writer & writer, TrackData const & trackData)
 {
   writer << "<trk>\n";
-  auto name = GetDefaultLanguage(trackData.m_name);
-  if (name)
+  if (auto const name = GetStringForExport(trackData.m_name); !name.empty())
   {
     writer << kIndent2 << "<name>";
-    SaveStringWithCDATA(writer, *name);
+    SaveStringWithCDATA(writer, name);
     writer << "</name>\n";
   }
-  if (auto const description = GetDefaultLanguage(trackData.m_description))
+  if (auto const description = GetStringForExport(trackData.m_description); !description.empty())
   {
     writer << kIndent2 << "<desc>";
-    SaveStringWithCDATA(writer, *description);
+    SaveStringWithCDATA(writer, description);
     writer << "</desc>\n";
   }
   if (auto const color = TrackColor(trackData); color != kDefaultTrackColor)
@@ -560,17 +520,12 @@ void SaveTrackData(Writer & writer, TrackData const & trackData)
     writer << "</color></xsi:gpx>\n";
     writer << kIndent2 << "</extensions>\n";
   }
-  bool const trackHasAltitude = TrackHasAltitudes(trackData);
   auto const & geom = trackData.m_geometry;
+  ASSERT(geom.IsValid(), ());
   for (size_t lineIndex = 0; lineIndex < geom.m_lines.size(); ++lineIndex)
   {
     auto const & line = geom.m_lines[lineIndex];
     auto const & timestampsForLine = geom.m_timestamps[lineIndex];
-    auto const lineHasTimestamps = geom.HasTimestampsFor(lineIndex);
-
-    if (lineHasTimestamps)
-      CHECK_EQUAL(line.size(), timestampsForLine.size(), ());
-
     writer << kIndent2 << "<trkseg>\n";
 
     for (size_t pointIndex = 0; pointIndex < line.size(); ++pointIndex)
@@ -580,10 +535,9 @@ void SaveTrackData(Writer & writer, TrackData const & trackData)
 
       writer << kIndent4 << "<trkpt lat=\"" << CoordToString(lat) << "\" lon=\"" << CoordToString(lon) << "\">\n";
 
-      if (trackHasAltitude && point.GetAltitude() != geometry::kInvalidAltitude)
-        writer << kIndent6 << "<ele>" << CoordToString(point.GetAltitude()) << "</ele>\n";
-
-      if (lineHasTimestamps && timestampsForLine[pointIndex] != base::INVALID_TIME_STAMP)
+      if (auto const altitude = point.GetAltitude(); altitude != geometry::kInvalidAltitude)
+        writer << kIndent6 << "<ele>" << std::to_string(altitude) << "</ele>\n";
+      if (!timestampsForLine.empty())
         writer << kIndent6 << "<time>" << base::SecondsSinceEpochToString(timestampsForLine[pointIndex]) << "</time>\n";
 
       writer << kIndent4 << "</trkpt>\n";
@@ -596,10 +550,16 @@ void SaveTrackData(Writer & writer, TrackData const & trackData)
 
 void GpxWriter::Write(FileData const & fileData)
 {
+  if (!fileData.m_areasData.empty())
+    MYTHROW(WriteGpxException, ("GPX cannot store polygon areas. Use KML or KMZ."));
   m_writer << kGpxHeader;
   SaveCategoryData(m_writer, fileData.m_categoryData);
   for (auto const & bookmarkData : fileData.m_bookmarksData)
     SaveBookmarkData(m_writer, bookmarkData);
+  // The GPX schema requires wpt* elements before trk*, so track stops are written here.
+  for (auto const & trackData : fileData.m_tracksData)
+    for (auto const & stop : trackData.m_stops)
+      SaveTrackStopData(m_writer, stop);
   for (auto const & trackData : fileData.m_tracksData)
     SaveTrackData(m_writer, trackData);
   m_writer << kGpxFooter;

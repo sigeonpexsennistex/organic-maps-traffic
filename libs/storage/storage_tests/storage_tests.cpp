@@ -12,11 +12,6 @@
 
 #include "storage/storage_integration_tests/test_defines.hpp"
 
-#if defined(OMIM_OS_DESKTOP)
-#include "generator/generator_tests_support/test_mwm_builder.hpp"
-#endif  // defined(OMIM_OS_DESKTOP)
-
-#include "indexer/classificator_loader.hpp"
 #include "indexer/indexer_tests/test_mwm_set.hpp"
 
 #include "platform/country_file.hpp"
@@ -273,16 +268,16 @@ protected:
     }
   }
 
-  virtual void OnCountryDownloadingProgress(CountryId const & countryId, downloader::Progress const & progress)
+  virtual void OnCountryDownloadingProgress(CountryId const & countryId, storage::Progress const & progress)
   {
     if (countryId != m_countryId)
       return;
 
     LOG(LINFO, (m_countryFile, "downloading progress:", progress));
 
-    TEST_GREATER(progress.m_bytesDownloaded, static_cast<decltype(progress.m_bytesDownloaded)>(m_bytesDownloaded),
-                 (m_countryFile));
-    m_bytesDownloaded = progress.m_bytesDownloaded;
+    TEST_GREATER_OR_EQUAL(progress.m_mwmDownloaded, static_cast<decltype(progress.m_mwmDownloaded)>(m_bytesDownloaded),
+                          (m_countryFile));
+    m_bytesDownloaded = progress.m_mwmDownloaded;
     TEST_LESS_OR_EQUAL(m_bytesDownloaded, m_totalBytesToDownload, (m_countryFile));
 
     LocalAndRemoteSize localAndRemoteSize = m_storage.CountrySizeInBytes(m_countryId);
@@ -314,12 +309,14 @@ public:
 
 protected:
   // CountryDownloaderChecker overrides:
-  void OnCountryDownloadingProgress(CountryId const & countryId, downloader::Progress const & progress) override
+  void OnCountryDownloadingProgress(CountryId const & countryId, storage::Progress const & progress) override
   {
+    if (countryId != m_countryId)
+      return;
     CountryDownloaderChecker::OnCountryDownloadingProgress(countryId, progress);
 
     // Cancel downloading when almost done.
-    if (progress.m_bytesDownloaded + 2 * FakeMapFilesDownloader::kBlockSize >= progress.m_bytesTotal)
+    if (progress.m_mwmDownloaded + 2 * FakeMapFilesDownloader::kBlockSize >= progress.m_mwmTotal)
       m_runner.PostTask([&]() { m_storage.CancelDownloadNode(m_countryId); });
   }
 
@@ -376,7 +373,7 @@ private:
     m_triggered = true;
   }
 
-  void OnCountryDownloadingProgress(CountryId const & /* countryId */, downloader::Progress const & /* progress */)
+  void OnCountryDownloadingProgress(CountryId const & countryId, storage::Progress const & /* progress */)
   {
     TEST(false, ("Unexpected country downloading progress."));
   }
@@ -426,7 +423,7 @@ public:
     testing::StopEventLoop();
   }
 
-  void OnProgress(CountryId const & /* countryId */, downloader::Progress const & /* progress */) {}
+  void OnProgress(CountryId const & /* countryId */, storage::Progress const & /* progress */) {}
 
 private:
   Storage & m_storage;
@@ -474,7 +471,7 @@ public:
   StorageTest() : writableDirChanger(kMapTestDir) { InitStorage(storage, runner); }
 
 protected:
-  Storage storage;
+  Storage storage{ReadCountriesJson(), GetDownloader()};
   TaskRunner runner;
   WritableDirChanger writableDirChanger;
 };
@@ -991,45 +988,25 @@ UNIT_TEST(StorageTest_GetNodeAttrsSingleMwm)
   TEST(!nodeAttrs.m_present, ());
 }
 
-#if defined(OMIM_OS_DESKTOP)
 UNIT_TEST(StorageTest_GetUpdateInfoSingleMwm)
 {
-  classificator::Load();
-  WritableDirChanger writableDirChanger(kMapTestDir);
-
-  string const kVersion1Dir = base::JoinPath(GetPlatform().WritableDir(), "1");
-  CHECK_EQUAL(Platform::MkDir(kVersion1Dir), Platform::ERR_OK, ());
-
-  LocalCountryFile country1(kVersion1Dir, CountryFile("OutdatedCountry1"), 1);
-  LocalCountryFile country2(kVersion1Dir, CountryFile("OutdatedCountry2"), 1);
-
-  using namespace generator::tests_support;
-  {
-    TestMwmBuilder builder(country1, feature::DataHeader::MapType::Country);
-  }
-  {
-    TestMwmBuilder builder(country2, feature::DataHeader::MapType::Country);
-  }
-
+  WritableDirChanger const writableDirChanger(kMapTestDir);
   Storage storage(kCountriesTxt, make_unique<TestMapFilesDownloader>());
+  for (auto const * id : {"OutdatedCountry1", "OutdatedCountry2"})
+    CreateDummyMapFile(storage.GetCountryFile(id), 1 /* version */, 1 /* size */);
   storage.RegisterAllLocalMaps();
-
-  country1.SyncWithDisk();
-  country2.SyncWithDisk();
-  auto const country1Size = country1.GetSize(MapFileType::Map);
-  auto const country2Size = country2.GetSize(MapFileType::Map);
 
   Storage::UpdateInfo updateInfo;
 
   storage.GetUpdateInfo("OutdatedCountry1", updateInfo);
   TEST_EQUAL(updateInfo.m_numberOfMwmFilesToUpdate, 1, ());
   TEST_EQUAL(updateInfo.m_totalDownloadSizeInBytes, 50, ());
-  TEST_EQUAL(updateInfo.m_sizeDifference, 50 - static_cast<int64_t>(country1Size), ());
+  TEST_EQUAL(updateInfo.m_maxFileSpaceInBytes, 50, ());
 
   storage.GetUpdateInfo("OutdatedCountry2", updateInfo);
   TEST_EQUAL(updateInfo.m_numberOfMwmFilesToUpdate, 1, ());
   TEST_EQUAL(updateInfo.m_totalDownloadSizeInBytes, 1000, ());
-  TEST_EQUAL(updateInfo.m_sizeDifference, 1000 - static_cast<int64_t>(country2Size), ());
+  TEST_EQUAL(updateInfo.m_maxFileSpaceInBytes, 1000, ());
 
   storage.GetUpdateInfo("Abkhazia", updateInfo);
   TEST_EQUAL(updateInfo.m_numberOfMwmFilesToUpdate, 0, ());
@@ -1046,9 +1023,31 @@ UNIT_TEST(StorageTest_GetUpdateInfoSingleMwm)
   storage.GetUpdateInfo(storage.GetRootId(), updateInfo);
   TEST_EQUAL(updateInfo.m_numberOfMwmFilesToUpdate, 2, ());
   TEST_EQUAL(updateInfo.m_totalDownloadSizeInBytes, 1050, ());
-  TEST_EQUAL(updateInfo.m_sizeDifference, (1000 + 50) - static_cast<int64_t>((country1Size + country2Size)), ());
 }
-#endif  // defined(OMIM_OS_DESKTOP)
+
+UNIT_TEST(StorageTest_GetUpdateInfoDisputedMwm)
+{
+  WritableDirChanger const writableDirChanger(kMapTestDir);
+  Storage storage(kCountriesTxt, make_unique<TestMapFilesDownloader>());
+  CreateDummyMapFile(storage.GetCountryFile("Disputable Territory"), 1 /* version */, 20 /* size */);
+  CreateDummyMapFile(storage.GetCountryFile("OutdatedCountry1"), 1 /* version */, 10 /* size */);
+  storage.RegisterAllLocalMaps();
+
+  Storage::UpdateInfo info;
+  for (auto const & id : {"Disputable Territory", "Country1", "Country2"})
+  {
+    TEST(storage.GetUpdateInfo(id, info), (id));
+    TEST_EQUAL(info.m_numberOfMwmFilesToUpdate, 1, (id));
+    TEST_EQUAL(info.m_totalDownloadSizeInBytes, 1234, (id));
+    TEST_EQUAL(info.m_maxFileSpaceInBytes, 1234, (id));
+  }
+
+  TEST(storage.GetUpdateInfo(storage.GetRootId(), info), ());
+  TEST_EQUAL(info.m_numberOfMwmFilesToUpdate, 2, ());
+  TEST_EQUAL(info.m_totalDownloadSizeInBytes, 1284, ());
+  TEST_EQUAL(info.m_totalSpaceInBytes, 1284, ());
+  TEST_EQUAL(info.m_maxFileSpaceInBytes, 1234, ());
+}
 
 UNIT_TEST(StorageTest_ParseStatus)
 {
@@ -1395,7 +1394,7 @@ UNIT_CLASS_TEST(StorageTest, MultipleMaps)
   TEST(is_sorted(failedRequests.begin(), failedRequests.end()), ());
 
   SometimesFailingDownloadingPolicy policy(failedRequests);
-  Storage storage;
+  Storage storage(ReadCountriesJson(), GetDownloader());
   storage.SetDownloadingPolicy(&policy);
 
   auto const nodeId = storage.FindCountryIdByFile("Russian Federation");
@@ -1416,7 +1415,7 @@ UNIT_CLASS_TEST(StorageTest, MultipleMaps)
     downloaded[distance(children.cbegin(), it)] = true;
   };
 
-  auto const onProgress = [&](CountryId const & /* countryId */, downloader::Progress const & /* progress */) {};
+  auto const onProgress = [&](CountryId const & /* countryId */, storage::Progress const & /* progress */) {};
 
   auto const slot = storage.Subscribe(onStatusChange, onProgress);
   SCOPE_GUARD(cleanup, [&]() { storage.Unsubscribe(slot); });

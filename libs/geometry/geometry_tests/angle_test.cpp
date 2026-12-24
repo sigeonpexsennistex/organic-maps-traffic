@@ -69,6 +69,11 @@ UNIT_TEST(ShortestDistance)
 
   TEST_ALMOST_EQUAL_ULPS(ang::GetShortestDistance(math::pi - 1, 0), -math::pi + 1, ());
   TEST_ALMOST_EQUAL_ULPS(ang::GetShortestDistance(math::pi + 1, 0), math::pi - 1, ());
+
+  // Angles of different signs.
+  TEST_ALMOST_EQUAL_ABS(ang::GetShortestDistance(5.5, -5.5), 4 * math::pi - 11, 1e-12, ());
+  TEST_ALMOST_EQUAL_ABS(ang::GetShortestDistance(-5.5, 5.5), 11 - 4 * math::pi, 1e-12, ());
+  TEST_ALMOST_EQUAL_ABS(ang::GetShortestDistance(-0.1, 2 * math::pi + 0.1), 0.2, 1e-12, ());
 }
 
 UNIT_TEST(TwoVectorsAngle)
@@ -89,6 +94,15 @@ UNIT_TEST(TwoVectorsAngle)
   TEST(AlmostEqualAbs(ang::TwoVectorsAngle(m2::Point<double>(0, 0) /* p */, m2::Point<double>(1, 0) /* p1 */,
                                            m2::Point<double>(-1, 0)) /* p2 */,
                       math::pi, eps),
+       ());
+  // Almost equal vectors on opposite sides of AngleTo()'s -pi/pi cut give differences near +/-2*pi.
+  TEST(AlmostEqualAbs(ang::TwoVectorsAngle(m2::Point<double>(0, 0) /* p */, m2::Point<double>(-1, 0) /* p1 */,
+                                           m2::Point<double>(-1, -1e-12)) /* p2 */,
+                      0.0, eps),
+       ());
+  TEST(AlmostEqualAbs(ang::TwoVectorsAngle(m2::Point<double>(0, 0) /* p */, m2::Point<double>(-1, -1e-12) /* p1 */,
+                                           m2::Point<double>(-1, 0)) /* p2 */,
+                      2 * math::pi, eps),
        ());
 }
 

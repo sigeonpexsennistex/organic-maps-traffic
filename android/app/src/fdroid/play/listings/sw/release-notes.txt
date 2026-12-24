@@ -1,8 +1,9 @@
-VIPENGELE VIPYA:
-• Kiolesura cha mtumiaji cha utafutaji na upangaji njia kimesasishwa
-• Mpangilio wa usafiri wa umma (basi, tramu, treni ya chini ya ardhi, reli nyepesi)
-• Njia mbadala za haraka zaidi na fupi zaidi
-• Maonyo ya njia kuhusu ngazi, milango, na milango ya kuinua
-• Chagua rangi yoyote kwa alamisho
-• Uungaji mkono kwa kuratibu za UK OS Grid, Irish Grid, ITM
-…zaidi katika omaps.org/news
+• Njia iliyohifadhiwa: chagua mwanzo kwenye ramani au wasifu wa juu. Fuata njia yoyote.
+• Utafutaji wa haraka zaidi, matokeo bora ya anwani nchini Marekani na Kanada
+• Data za OSM: 2 Desemba
+• Epuka ngazi ukiwa kwa miguu au kwa baiskeli, na barabara zisizo na lami ukiwa kwa baiskeli
+• Njia za kutembea huashiria njia ngumu ili uziiepuke
+• Rekodi bora ya njia na urejeshaji wa GPS
+• Marekebisho ya Android Auto
+• Uhuishaji wa ramani wa haraka na laini zaidi
+Soma zaidi kwenye omaps.org/news

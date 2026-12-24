@@ -11,8 +11,11 @@ typedef struct
   packed_float2 u_contrastGamma;
   float u_opacity;
   float u_zScale;
-  float u_interpolation;
   float u_isOutlinePass;
+  float u_bookmarkScale;
+  float u_dummy1;
+  float u_dummy2;
+  float4 u_terrainLightDir;
 } Uniforms_T;
 
 // Area/AreaOutline
@@ -46,6 +49,49 @@ vertex AreaFragment_T vsArea(const AreaVertex_T in [[stage_in]],
 fragment half4 fsArea(const AreaFragment_T in [[stage_in]])
 {
   return in.color;
+}
+
+// TerrainShade
+
+typedef struct
+{
+  float3 a_position [[attribute(0)]];
+  float3 a_normal [[attribute(1)]];
+} TerrainShadeVertex_T;
+
+typedef struct
+{
+  float4 position [[position]];
+  float intensity;
+} TerrainShadeFragment_T;
+
+vertex TerrainShadeFragment_T vsTerrainShade(const TerrainShadeVertex_T in [[stage_in]],
+                                             constant Uniforms_T & uniforms [[buffer(1)]])
+{
+  TerrainShadeFragment_T out;
+  float4 pos = float4(in.a_position, 1.0) * uniforms.u_modelView * uniforms.u_projection;
+  out.position = ApplyPivotTransform(pos, uniforms.u_pivotTransform, 0.0);
+  // See terrain_shade.vsh.glsl: relative to the flat ground under the current light,
+  // the shadow half gamma-lifted by u_terrainLightDir.w.
+  float const intensity = dot(normalize(in.a_normal), uniforms.u_terrainLightDir.xyz);
+  float const flatIntensity = uniforms.u_terrainLightDir.z;
+  float const rel =
+      (intensity - flatIntensity) / (intensity < flatIntensity ? flatIntensity : 1.0 - flatIntensity);
+  out.intensity = rel < 0.0 ? -pow(-rel, uniforms.u_terrainLightDir.w) : rel;
+  return out;
+}
+
+fragment half4 fsTerrainShade(const TerrainShadeFragment_T in [[stage_in]],
+                              constant Uniforms_T & uniforms [[buffer(0)]])
+{
+  // See terrain_shade.fsh.glsl: shadow/highlight relative to the flat ground.
+  constexpr float kShadowMaxAlpha = 0.376;
+  constexpr float kHighlightMaxAlpha = 0.157;
+  float const shadow = clamp(-in.intensity, 0.0, 1.0);
+  float const highlight = clamp(in.intensity, 0.0, 1.0);
+  half4 color = half4(half3(step(0.0, in.intensity)), half(shadow * kShadowMaxAlpha + highlight * kHighlightMaxAlpha));
+  color.a *= half(uniforms.u_opacity);
+  return color;
 }
 
 // Area3d
@@ -180,7 +226,9 @@ fragment half4 fsHatchingArea(const HatchingAreaFragment_T in [[stage_in]])
   float dist = min(m, kPeriodPx - m);
   float aa = fwidth(diag);
   float coverage = 1.0 - smoothstep(kHalfWidthPx - aa, kHalfWidthPx + aa, dist);
-  return in.color * half(coverage);
+  // coverage is the line's alpha, rgb stays the surface colour: blending is straight
+  // (SourceAlpha, OneMinusSourceAlpha), so scaling rgb would apply coverage a second time.
+  return half4(in.color.rgb, in.color.a * half(coverage));
 }
 
 // Analytic dashed hatch (see GL/hatching_area_dash.fsh.glsl).
@@ -204,7 +252,8 @@ fragment half4 fsHatchingAreaDash(const HatchingAreaFragment_T in [[stage_in]])
   float aaX = fwidth(px.x);
   float onDash = 1.0 - smoothstep(kDashHalfPx - aaX, kDashHalfPx + aaX, xDist);
 
-  return in.color * half(onRow * onDash);
+  // Alpha only - see the note in fsHatchingArea.
+  return half4(in.color.rgb, in.color.a * half(onRow * onDash));
 }
 
 // AreaPattern hash for jittered solid-fill patterns (stipple/speckle).
@@ -215,7 +264,16 @@ static float AreaPatternHash(float2 p)
   return fract(p.x * p.y);
 }
 
-// Analytic stipple (see GL/area_stipple.fsh.glsl): single-pass solid fill modulated by darker dots.
+// Shades a fill under an area pattern dot (see ModulateByPatternDots in GL/shaders_lib.glsl).
+static half3 ModulateByPatternDots(half3 color, float darken, float coverage)
+{
+  constexpr float kLighten = 0.075;
+  if (dot(float3(color), float3(0.2126, 0.7152, 0.0722)) < 0.5)
+    return color + half(coverage * kLighten);
+  return color * half(mix(1.0, darken, coverage));
+}
+
+// Analytic stipple (see GL/area_stipple.fsh.glsl): single-pass solid fill modulated by dots.
 fragment half4 fsAreaStipple(const HatchingAreaFragment_T in [[stage_in]])
 {
   constexpr float kCellPx = 8.0;
@@ -230,7 +288,7 @@ fragment half4 fsAreaStipple(const HatchingAreaFragment_T in [[stage_in]])
   float aa = max(fwidth(px.x), fwidth(px.y));
   float coverage = 1.0 - smoothstep(kRadiusPx - aa, kRadiusPx + aa, d);
   half4 color = in.color;
-  color.rgb *= half(mix(1.0, kDarken, coverage));
+  color.rgb = ModulateByPatternDots(color.rgb, kDarken, coverage);
   return color;
 }
 
@@ -251,7 +309,7 @@ fragment half4 fsAreaSpeckle(const HatchingAreaFragment_T in [[stage_in]])
   float aa = max(fwidth(px.x), fwidth(px.y));
   float coverage = 1.0 - smoothstep(radius - aa, radius + aa, d);
   half4 color = in.color;
-  color.rgb *= half(mix(1.0, kDarken, coverage));
+  color.rgb = ModulateByPatternDots(color.rgb, kDarken, coverage);
   return color;
 }
 
@@ -267,7 +325,7 @@ fragment half4 fsAreaGrid(const HatchingAreaFragment_T in [[stage_in]])
   float aa = max(fwidth(px.x), fwidth(px.y));
   float coverage = 1.0 - smoothstep(kRadiusPx - aa, kRadiusPx + aa, d);
   half4 color = in.color;
-  color.rgb *= half(mix(1.0, kDarken, coverage));
+  color.rgb = ModulateByPatternDots(color.rgb, kDarken, coverage);
   return color;
 }
 
@@ -858,7 +916,7 @@ fragment float4 fsMaskedTexturing(const MaskedTexturingFragment_T in [[stage_in]
 typedef struct
 {
   float3 a_position [[attribute(0)]];
-  float3 a_normalAndAnimateOrZ [[attribute(1)]];
+  float3 a_normalAndDefaultDepth [[attribute(1)]];
   float4 a_texCoords [[attribute(2)]];
   float4 a_color [[attribute(3)]];
 } UserMarkVertex_T;
@@ -881,16 +939,14 @@ vertex UserMarkFragment_T vsUserMark(const UserMarkVertex_T in [[stage_in]],
 {
   UserMarkFragment_T out;
   
-  float2 normal = in.a_normalAndAnimateOrZ.xy;
-  if (in.a_normalAndAnimateOrZ.z > 0.0)
-    normal = uniforms.u_interpolation * normal;
+  float2 normal = uniforms.u_bookmarkScale * in.a_normalAndDefaultDepth.xy;
   
   float4 p = float4(in.a_position, 1.0) * uniforms.u_modelView;
   float4 pos = float4(normal, 0.0, 0.0) + p;
   float4 projectedPivot = p * uniforms.u_projection;
   out.position = ApplyPivotTransform(pos * uniforms.u_projection, uniforms.u_pivotTransform, 0.0);
   float newZ = projectedPivot.y / projectedPivot.w * 0.5 + 0.5;
-  out.position.z = abs(in.a_normalAndAnimateOrZ.z) * newZ  + (1.0 - abs(in.a_normalAndAnimateOrZ.z)) * out.position.z;
+  out.position.z = mix(out.position.z, newZ, in.a_normalAndDefaultDepth.z);
 
   out.texCoords = in.a_texCoords;
   out.maskColor = in.a_color;
@@ -903,16 +959,14 @@ vertex UserMarkFragment_T vsUserMarkBillboard(const UserMarkVertex_T in [[stage_
 {
   UserMarkFragment_T out;
   
-  float2 normal = in.a_normalAndAnimateOrZ.xy;
-  if (in.a_normalAndAnimateOrZ.z > 0.0)
-    normal = uniforms.u_interpolation * normal;
+  float2 normal = uniforms.u_bookmarkScale * in.a_normalAndDefaultDepth.xy;
   
   float4 pivot = float4(in.a_position.xyz, 1.0) * uniforms.u_modelView;
   float4 offset = float4(normal, 0.0, 0.0) * uniforms.u_projection;
   float4 projectedPivot = pivot * uniforms.u_projection;
   out.position = ApplyBillboardPivotTransform(projectedPivot, uniforms.u_pivotTransform, 0.0, offset.xy);
   float newZ = projectedPivot.y / projectedPivot.w * 0.5 + 0.5;
-  out.position.z = abs(in.a_normalAndAnimateOrZ.z) * newZ  + (1.0 - abs(in.a_normalAndAnimateOrZ.z)) * out.position.z;
+  out.position.z = mix(out.position.z, newZ, in.a_normalAndDefaultDepth.z);
 
   out.texCoords = in.a_texCoords;
   out.maskColor = in.a_color;

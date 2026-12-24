@@ -43,7 +43,7 @@ public:
 
   using SegmentEdgeListT = SmallList<SegmentEdge>;
   using JointEdgeListT = SmallList<JointEdge>;
-  using WeightListT = SmallList<RouteWeight>;
+  using WeightListT = SmallList<SegmentEdgeWeight>;
   using SegmentListT = SmallList<Segment>;
   using PointIdListT = SmallList<uint32_t>;
 
@@ -137,6 +137,10 @@ public:
   }
 
 private:
+  SegmentEdgeWeight CalculateEdgeWeightComponents(EdgeEstimator::Purpose purpose, bool isOutgoing, Segment const & from,
+                                                  Segment const & to,
+                                                  std::optional<RouteWeight> const & prevWeight) const;
+
   void GetEdgeListImpl(astar::VertexData<Segment, RouteWeight> const & vertexData, bool isOutgoing,
                        bool useRoutingOptions, bool useAccessConditional, SegmentEdgeListT & edges,
                        Parents<Segment> const & parents) const;
@@ -154,9 +158,7 @@ private:
 
   struct PenaltyData
   {
-    PenaltyData(bool passThroughAllowed, bool isFerry) : m_passThroughAllowed(passThroughAllowed), m_isFerry(isFerry) {}
-
-    bool m_passThroughAllowed;
+    std::optional<HighwayType> m_highwayType;
     bool m_isFerry;
   };
 
@@ -168,6 +170,8 @@ private:
   /// path until |u|.
   RouteWeight GetPenalties(EdgeEstimator::Purpose purpose, Segment const & u, Segment const & v,
                            std::optional<RouteWeight> const & prevWeight) const;
+  /// \returns true if |v| of another feature turns from |u|, rather than continues it straight.
+  bool IsTurn(Segment const & u, Segment const & v) const;
 
   void GetSegmentCandidateForRoadPoint(RoadPoint const & rp, NumMwmId numMwmId, bool isOutgoing,
                                        SegmentListT & children) const;

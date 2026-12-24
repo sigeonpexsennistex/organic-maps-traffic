@@ -25,9 +25,6 @@ import java.util.List;
 public enum BookmarkManager {
   INSTANCE;
 
-  // These values have to match the values of kml::CompilationType from kml/types.hpp
-  public static final int CATEGORY = 0;
-
   private static final String[] BOOKMARKS_EXTENSIONS = Framework.nativeGetBookmarksFilesExts();
 
   private static final String TAG = BookmarkManager.class.getSimpleName();
@@ -39,6 +36,8 @@ public enum BookmarkManager {
   private BookmarkCategoriesDataProvider mCurrentDataProvider = mCategoriesCoreDataProvider;
 
   private final BookmarkCategoriesCache mBookmarkCategoriesCache = new BookmarkCategoriesCache();
+
+  private int mLoadingGeneration;
 
   @NonNull
   private final List<BookmarksLoadingListener> mListeners = new ArrayList<>();
@@ -126,10 +125,23 @@ public enum BookmarkManager {
   @MainThread
   private void onBookmarksLoadingFinished()
   {
+    ++mLoadingGeneration;
     updateCache();
     mCurrentDataProvider = new CacheBookmarkCategoriesDataProvider();
     for (BookmarksLoadingListener listener : mListeners)
       listener.onBookmarksLoadingFinished();
+  }
+
+  /**
+   * Counts the loads of the bookmark files that have completed. A load rebuilds every category from its file and
+   * hands out fresh ids, so a screen holding ids has to notice one even when it happened while the screen was
+   * not registered as a listener - between {@code onViewCreated()} and {@code onStart()}, or while stopped.
+   * Comparing a snapshot of this against the current value is the only way: the callback above reaches
+   * registered listeners only.
+   */
+  public int getLoadingGeneration()
+  {
+    return mLoadingGeneration;
   }
 
   // Called from JNI.
@@ -259,6 +271,69 @@ public enum BookmarkManager {
   public void deleteBookmark(long bmkId)
   {
     nativeDeleteBookmark(bmkId);
+  }
+
+  /**
+   * Unlike {@link #getTrack(long)}, it does not assert on an already deleted track.
+   */
+  public boolean hasTrack(long trackId)
+  {
+    return nativeHasTrack(trackId);
+  }
+
+  /**
+   * @return null if the area is already deleted.
+   */
+  @Nullable
+  public AreaInfo getAreaInfo(long areaId)
+  {
+    return nativeGetAreaInfo(areaId);
+  }
+
+  public void deleteArea(long areaId)
+  {
+    nativeDeleteArea(areaId);
+  }
+
+  public void setAreaVisibility(long areaId, boolean visible)
+  {
+    nativeSetAreaVisibility(areaId, visible);
+  }
+
+  /**
+   * A null name or description is kept as is. A non-null one replaces the text in every language.
+   */
+  public void setAreaParams(long areaId, @Nullable String name, @Nullable String description, @ColorInt int color)
+  {
+    nativeSetAreaParams(areaId, name, description, color);
+  }
+
+  /**
+   * Deletes several bookmarks, tracks and areas at once. Ids that no longer exist are skipped.
+   */
+  public void deleteBookmarksAndTracks(@NonNull long[] bookmarkIds, @NonNull long[] trackIds, @NonNull long[] areaIds)
+  {
+    nativeDeleteBookmarksAndTracks(bookmarkIds, trackIds, areaIds);
+  }
+
+  /**
+   * Moves several bookmarks, tracks and areas into {@code newCategoryId} at once. Ids that no longer exist and items
+   * that already belong to the destination category are skipped.
+   */
+  public void moveBookmarksAndTracks(@NonNull long[] bookmarkIds, @NonNull long[] trackIds, @NonNull long[] areaIds,
+                                     long newCategoryId)
+  {
+    nativeMoveBookmarksAndTracks(bookmarkIds, trackIds, areaIds, newCategoryId);
+  }
+
+  /**
+   * Applies a custom color to several bookmarks, tracks and areas at once. Ids that no longer exist are skipped.
+   * Areas keep the opacities of their fill and outline.
+   */
+  public void changeBookmarksAndTracksColor(@NonNull long[] bookmarkIds, @NonNull long[] trackIds,
+                                            @NonNull long[] areaIds, @ColorInt int color)
+  {
+    nativeChangeBookmarksAndTracksColor(bookmarkIds, trackIds, areaIds, color);
   }
 
   public long createCategory(@NonNull String name)
@@ -523,6 +598,13 @@ public enum BookmarkManager {
     nativeSetAllCategoriesVisibility(visible);
   }
 
+  /// Sets individual track visibility. Uses EditSession internally for thread safety.
+  /// Category visibility takes precedence: a track renders only if both category and track are visible.
+  public void setTrackVisibility(long trackId, boolean visible)
+  {
+    nativeSetTrackVisibility(trackId, visible);
+  }
+
   public void prepareCategoriesForSharing(long[] catIds, @NonNull FileType fileType)
   {
     nativePrepareFileForSharing(catIds, fileType.ordinal());
@@ -545,21 +627,12 @@ public enum BookmarkManager {
   }
 
   @NonNull
-  public List<BookmarkCategory> getChildrenCategories(long catId)
-  {
-    return mCurrentDataProvider.getChildrenCategories(catId);
-  }
-
-  @NonNull
   native BookmarkCategory nativeGetBookmarkCategory(long catId);
 
   @NonNull
   native BookmarkCategory[] nativeGetBookmarkCategories();
 
   native int nativeGetBookmarkCategoriesCount();
-
-  @NonNull
-  native BookmarkCategory[] nativeGetChildrenCategories(long catId);
 
   public void setElevationActivePoint(long trackId, double distance)
   {
@@ -584,6 +657,27 @@ public enum BookmarkManager {
   private native void nativeDeleteTrack(long trackId);
 
   private native void nativeDeleteBookmark(long bmkId);
+
+  private static native boolean nativeHasTrack(long trackId);
+
+  @Nullable
+  private static native AreaInfo nativeGetAreaInfo(long areaId);
+
+  private static native void nativeDeleteArea(long areaId);
+
+  private static native void nativeSetAreaVisibility(long areaId, boolean visible);
+
+  private static native void nativeSetAreaParams(long areaId, @Nullable String name, @Nullable String description,
+                                                 @ColorInt int color);
+
+  private static native void nativeDeleteBookmarksAndTracks(@NonNull long[] bookmarkIds, @NonNull long[] trackIds,
+                                                            @NonNull long[] areaIds);
+
+  private static native void nativeMoveBookmarksAndTracks(@NonNull long[] bookmarkIds, @NonNull long[] trackIds,
+                                                          @NonNull long[] areaIds, long newCatId);
+
+  private static native void nativeChangeBookmarksAndTracksColor(@NonNull long[] bookmarkIds, @NonNull long[] trackIds,
+                                                                 @NonNull long[] areaIds, @ColorInt int color);
 
   /**
    * @return category Id
@@ -613,6 +707,8 @@ public enum BookmarkManager {
   private static native boolean nativeAreAllCategoriesInvisible();
 
   private static native void nativeSetAllCategoriesVisibility(boolean visible);
+
+  private static native void nativeSetTrackVisibility(long trackId, boolean visible);
 
   private static native void nativePrepareFileForSharing(long[] catIds, int fileType);
 

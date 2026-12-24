@@ -18,6 +18,7 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
+import app.organicmaps.MwmActivity;
 import app.organicmaps.R;
 import app.organicmaps.maplayer.MapButtonsViewModel;
 import app.organicmaps.sdk.bookmarks.data.MapObject;
@@ -51,10 +52,11 @@ public class SearchFragmentController extends Fragment implements SearchFragment
         // Only restore search page if search is actually enabled
         Boolean searchEnabled = mViewModel.getSearchEnabled().getValue();
         Integer lastState = mViewModel.getSearchPageLastState().getValue();
-        if (searchEnabled != null && searchEnabled && lastState != null && lastState != BottomSheetBehavior.STATE_HIDDEN
-            && mViewModel.isHiddenByPlacePage())
+        if (searchEnabled != null && searchEnabled && mViewModel.isHiddenByPlacePage())
         {
-          showSearchSheet(lastState);
+          // HIDDEN: the place page interrupted the first slide up to EXPANDED.
+          showSearchSheet(lastState != BottomSheetBehavior.STATE_HIDDEN ? lastState
+                                                                        : BottomSheetBehavior.STATE_EXPANDED);
           mViewModel.setHiddenByPlacePage(false);
         }
       }
@@ -110,7 +112,9 @@ public class SearchFragmentController extends Fragment implements SearchFragment
             return;
           }
 
-          if (!RoutingController.get().isNavigating() && !RoutingController.get().isPlanning())
+          // A sheet hidden by the place page must not override the viewport the place page reports.
+          if (!mViewModel.isHiddenByPlacePage() && !RoutingController.get().isNavigating()
+              && !RoutingController.get().isPlanning())
             PlacePageUtils.updateMapViewport(mCoordinator, mDistanceToTop, mViewportMinHeight);
 
           if (PlacePageUtils.isHiddenState(newState))
@@ -369,9 +373,22 @@ public class SearchFragmentController extends Fragment implements SearchFragment
   }
 
   @Override
+  public void onQuerySubmitted()
+  {
+    showSearchSheet(BottomSheetBehavior.STATE_COLLAPSED);
+  }
+
+  @Override
   public void closeSearch()
   {
     hideSearchSheet();
+  }
+
+  @Override
+  public void onChooseOnMapClicked()
+  {
+    // Closes the search sheet on its way in; the pending POI pick survives and the crosshair commits into it.
+    ((MwmActivity) requireActivity()).showPositionChooserForRoutePoint();
   }
 
   // The sheet is kept non-hideable while visible so a swipe can't dismiss it. Re-enable hideable here so

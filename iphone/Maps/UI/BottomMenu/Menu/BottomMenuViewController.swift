@@ -47,7 +47,21 @@ final class BottomMenuViewController: MWMViewController {
 
   override func viewDidAppear(_ animated: Bool) {
     super.viewDidAppear(animated)
+    highlightCellIfNeeded()
+  }
+
+  /// Highlights the item requested by a link that arrives while the menu is open.
+  @objc func highlightRequestedItem() {
+    highlightCellIfNeeded()
+  }
+
+  private func highlightCellIfNeeded() {
     if let cellToHighlight = presenter?.cellToHighlightIndexPath() {
+      let visibleRect = tableView.bounds.inset(by: tableView.adjustedContentInset)
+      if !visibleRect.contains(tableView.rectForRow(at: cellToHighlight)) {
+        tableView.scrollToRow(at: cellToHighlight, at: .middle, animated: false)
+        tableView.layoutIfNeeded()
+      }
       tableView.cellForRow(at: cellToHighlight)?.highlight()
     }
   }
@@ -99,7 +113,7 @@ final class BottomMenuViewController: MWMViewController {
       if yVelocity > 0 || (yVelocity == 0 && alpha < 0.8) {
         presenter?.onClosePressed()
       } else {
-        let duration = min(kDefaultAnimationDuration, TimeInterval(bottomConstraint.constant / yVelocity))
+        let duration = min(AppConstants.defaultAnimationDuration, TimeInterval(bottomConstraint.constant / yVelocity))
         view.layoutIfNeeded()
         UIView.animate(withDuration: duration) {
           self.chromeView.alpha = 1
@@ -113,6 +127,11 @@ final class BottomMenuViewController: MWMViewController {
   override var transitioningDelegate: UIViewControllerTransitioningDelegate? {
     get { transitioningManager }
     set {}
+  }
+
+  @available(iOS 27.1, *)
+  override var preferredVerticalBarBehavior: UIVerticalBarBehavior {
+    .disabled
   }
 
   override var modalPresentationStyle: UIModalPresentationStyle {

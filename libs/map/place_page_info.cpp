@@ -246,9 +246,9 @@ void Info::SetFromFeatureType(FeatureType & ft)
   if (emptyTitle)
     m_uiTitle = GetLocalizedType();
 
-  // Append local_ref tag into main title.
+  // Keep explicit names verbatim; a cleared name can retain an empty localized entry.
   auto const lRef = GetMetadata(feature::Metadata::FMD_LOCAL_REF);
-  if (!lRef.empty())
+  if (!lRef.empty() && (!IsBookmark() || kml::GetStringForExport(m_bookmarkData.m_customName).empty()))
   {
     if (IsPublicTransportStop())
       m_uiTitle.append(" (").append(lRef).append(")");
@@ -524,11 +524,13 @@ bool Info::ShouldShowEditPlace() const
   return !IsMyPosition() && IsFeature();
 }
 
-kml::LocalizableString Info::FormatNewBookmarkName() const
+kml::BookmarkData Info::MakeBookmarkData() const
 {
-  kml::LocalizableString bookmarkName;
+  kml::BookmarkData data;
+  auto & bookmarkName = data.m_name;
   if (IsFeature())
   {
+    SaveFeatureTypes(GetTypes(), data);
     m_name.ForEach([&bookmarkName](int8_t langCode, std::string_view localName)
     {
       if (!localName.empty())
@@ -546,12 +548,33 @@ kml::LocalizableString Info::FormatNewBookmarkName() const
       kml::SetDefaultStr(bookmarkName, m_uiTitle);
   }
 
-  return bookmarkName;
+  // Keep link labels separate so the original feature names remain searchable.
+  if (!m_customName.empty() && !IsMyPosition())
+    kml::SetDefaultStr(data.m_customName, m_customName);
+
+  return data;
 }
 
 std::string Info::GetFormattedCoordinate(CoordinatesFormat format) const
 {
   return FormatCoordinateDisplay(format, GetLatLon(), GetCountryId());
+}
+
+std::string Info::GetFormattedTerrainElevation() const
+{
+  return m_terrainElevation ? platform::Distance::FormatAltitude(*m_terrainElevation) : std::string{};
+}
+
+std::string Info::GetPreviewSubtitle() const
+{
+  // The OSM elevation is already in the subtitle and has priority.
+  if (!m_terrainElevation || !GetMetadata(MetadataID::FMD_ELE).empty())
+    return m_uiSubtitle;
+
+  auto subtitle = m_uiSubtitle;
+  if (!subtitle.empty())
+    subtitle += feature::kFieldsSeparator;
+  return subtitle.append(feature::FormatElevation(*m_terrainElevation));
 }
 
 void Info::SetRoadType(RoadWarningMarkType type, std::string const & localizedType, std::string const & distance)
@@ -615,31 +638,13 @@ void Info::SetRoadType(FeatureType & ft, RoadWarningMarkType type, std::string c
     if (!operatorName.empty())
       addSubtitle(operatorName);
   }
-  else  // Dirty / Steps / Gate / LiftGate
+  else
   {
     m_uiTitle = localizedType;
     // Point warnings (gate/lift_gate) carry no span length.
     if (!distance.empty())
       addSubtitle(distance);
   }
-}
-
-std::string Info::FormatRouteRefs() const
-{
-  std::string res;
-  std::string_view last;
-  for (auto const & r : m_routes)
-  {
-    // routes are sorted by ref
-    if (r.m_ref != last)
-    {
-      if (!res.empty())
-        res += feature::kFieldsSeparator;
-      res += r.m_ref;
-      last = r.m_ref;
-    }
-  }
-  return res;
 }
 
 }  // namespace place_page

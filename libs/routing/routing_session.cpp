@@ -8,6 +8,10 @@
 #include "geometry/angles.hpp"
 #include "geometry/mercator.hpp"
 
+#include "base/checked_cast.hpp"
+
+#include <utility>
+
 namespace
 {
 int constexpr kOnRouteMissedCount = 10;
@@ -20,8 +24,6 @@ double constexpr kShowPedestrianTurnInMeters = 20.0;
 double constexpr kRunawayDistanceSensitivityMeters = 0.01;
 
 double constexpr kCompletionPercentAccuracy = 5;
-
-double constexpr kMinimumETASec = 60.0;
 }  // namespace
 
 namespace routing
@@ -69,6 +71,7 @@ void RoutingSession::BuildRoute(Checkpoints const & checkpoints, uint32_t timeou
   m_isFollowing = false;
   m_routingRebuildCount = -1;  // -1 for the first rebuild.
   m_routingRebuildAnnounceCount = 0;
+  ResetTrackGuidance();
 
   RebuildRoute(checkpoints.GetStart(), m_buildReadyCallback, m_needMoreMapsCallback, m_removeRouteCallback, timeoutSec,
                SessionState::RouteBuilding, false /* adjust */);
@@ -81,6 +84,15 @@ void RoutingSession::RebuildRoute(m2::PointD const & startPoint, ReadyCallback c
 {
   CHECK_THREAD_CHECKER(m_threadChecker, ());
   CHECK(m_router, ());
+  // Rebuilds replace adjustment caches, so the retained result must expose only the followed
+  // variant until a new result supplies usable alternatives.
+  if (m_lastResult && m_lastResult->m_routes.size() > 1)
+  {
+    if (m_lastResult->m_activeIdx != 0)
+      m_lastResult->m_routes.front() = std::move(m_lastResult->GetActive());
+    m_lastResult->m_routes.resize(1);
+    m_lastResult->m_activeIdx = 0;
+  }
   SetState(routeRebuildingState);
 
   ++m_routingRebuildCount;
@@ -91,10 +103,15 @@ void RoutingSession::RebuildRoute(m2::PointD const & startPoint, ReadyCallback c
 
   Checkpoints checkpoints(m_checkpoints);
   checkpoints.SetPointFrom(startPoint);
-  // Use old-style callback construction, because lambda constructs buggy function on Android
-  // (callback param isn't captured by value).
-  m_router->CalculateRoute(checkpoints, direction, adjustToPrevRoute, DoReadyCallback(*this, readyCallback),
-                           needMoreMapsCallback, removeRouteCallback, m_progressCallback, timeoutSec);
+  // Traffic updates reuse the preview options. Rerouting during navigation uses current settings.
+  auto const options = m_isFollowing ? std::nullopt : m_routePlanningOptions;
+  // RoutingManager::InsertRoute draws alternatives only outside navigation, don't pay for them.
+  m_router->CalculateRoute(checkpoints, direction, adjustToPrevRoute, !m_isFollowing /* needAlternatives */,
+                           [this, readyCallback](std::shared_ptr<RoutesResult> const & result, RouterResultCode code)
+  {
+    AssignRoute(result, code);
+    readyCallback(result ? *result : RoutesResult{}, code);
+  }, needMoreMapsCallback, removeRouteCallback, m_progressCallback, timeoutSec, options);
 }
 
 void RoutingSession::RefreshRoute(m2::PointD const & startPoint, ReadyCallbackOwnership const & readyCallback)
@@ -110,9 +127,11 @@ void RoutingSession::RefreshRoute(m2::PointD const & startPoint, ReadyCallbackOw
 
   Checkpoints checkpoints(m_checkpoints);
   checkpoints.SetPointFrom(startPoint);
-  m_router->CalculateRoute(checkpoints, direction, false /* adjustToPrevRoute */, readyCallback,
-                           nullptr /* needMoreMapsCallback */, nullptr /* removeRouteCallback */, m_progressCallback,
-                           RouterDelegate::kNoTimeout);
+  auto const options = m_isFollowing ? std::nullopt : m_routePlanningOptions;
+  m_router->CalculateRoute(checkpoints, direction, false /* adjustToPrevRoute */,
+                           !m_isFollowing /* needAlternatives */, readyCallback,
+                           nullptr /* needMoreMapsCallback */, nullptr /* removeRouteCallback */,
+                           m_progressCallback, RouterDelegate::kNoTimeout, options);
 }
 
 void RoutingSession::ApplyRouteRefresh(std::shared_ptr<RoutesResult> const & result, RouterResultCode code)
@@ -130,22 +149,10 @@ void RoutingSession::CancelRouteRefresh()
   SetState(IsRouteValid() && m_isFollowing ? SessionState::OnRoute : SessionState::RouteNotStarted);
 }
 
-m2::PointD RoutingSession::GetStartPoint() const
-{
-  CHECK_THREAD_CHECKER(m_threadChecker, ());
-  return m_checkpoints.GetStart();
-}
-
 m2::PointD RoutingSession::GetEndPoint() const
 {
   CHECK_THREAD_CHECKER(m_threadChecker, ());
   return m_checkpoints.GetFinish();
-}
-
-void RoutingSession::DoReadyCallback::operator()(std::shared_ptr<RoutesResult> const & result, RouterResultCode e)
-{
-  m_rs.AssignRoute(result, e);
-  m_callback(result ? *result : RoutesResult{}, e);
 }
 
 void RoutingSession::RemoveRoute()
@@ -165,6 +172,9 @@ void RoutingSession::RemoveRoute()
 void RoutingSession::RebuildRouteOnTrafficUpdate()
 {
   CHECK_THREAD_CHECKER(m_threadChecker, ());
+  if (!m_router->IsTrafficSensitive())
+    return;
+
   m2::PointD startPoint;
 
   {
@@ -203,7 +213,7 @@ bool RoutingSession::IsNavigable() const
 {
   CHECK_THREAD_CHECKER(m_threadChecker, ());
   return (m_state == SessionState::RouteNotStarted || m_state == SessionState::OnRoute ||
-          m_state == SessionState::RouteFinished);
+          m_state == SessionState::RouteFinished || IsOffTrack());
 }
 
 bool RoutingSession::IsBuilt() const
@@ -262,6 +272,7 @@ void RoutingSession::Reset()
   RemoveRoute();
   SetState(SessionState::NoValidRoute);
   m_router->ClearState();
+  m_routePlanningOptions.reset();
 
   m_passedDistanceOnRouteMeters = 0.0;
   m_isFollowing = false;
@@ -270,6 +281,23 @@ void RoutingSession::Reset()
   // reset announcement counters
   m_routingRebuildCount = -1;
   m_routingRebuildAnnounceCount = 0;
+  ResetTrackGuidance();
+}
+
+bool RoutingSession::IsTrackRoute() const
+{
+  return m_route && m_route->IsTrack();
+}
+
+bool RoutingSession::IsOffTrack() const
+{
+  return m_state == SessionState::RouteNeedRebuild && IsTrackRoute();
+}
+
+void RoutingSession::ResetTrackGuidance()
+{
+  m_reachedFollowedTrack = false;
+  m_pendingTrackNotification = TrackNotification::None;
 }
 
 void RoutingSession::SetState(SessionState state)
@@ -298,6 +326,10 @@ SessionState RoutingSession::OnLocationPositionChanged(GpsInfo const & info)
   if (!IsRouteValid())
     return m_state;
 
+  // Preview and uncertain fixes must not establish source progress, visits or arrivals.
+  if (IsTrackRoute() && (!m_isFollowing || info.m_horizontalAccuracy > m_routingSettings.m_matchingThresholdM))
+    return m_state;
+
   m_turnNotificationsMgr.SetSpeedMetersPerSecond(info.m_speed);
 
   auto const formerIter = m_route->GetCurrentIteratorTurn();
@@ -305,6 +337,12 @@ SessionState RoutingSession::OnLocationPositionChanged(GpsInfo const & info)
   {
     m_moveAwayCounter = 0;
     m_lastDistance = 0.0;
+
+    if (IsTrackRoute() && m_route->GetCurrentDistanceFromBeginMeters() >= *m_route->GetTrackStartDistanceMeters())
+    {
+      m_reachedFollowedTrack = true;
+      m_pendingTrackNotification = TrackNotification::None;
+    }
 
     PassCheckpoints();
 
@@ -350,7 +388,15 @@ SessionState RoutingSession::OnLocationPositionChanged(GpsInfo const & info)
 
     if (m_moveAwayCounter > kOnRouteMissedCount)
     {
-      m_passedDistanceOnRouteMeters += m_route->GetCurrentDistanceFromBeginMeters();
+      // A frozen track retains its prefix; adding it here would count that distance twice.
+      if (!IsTrackRoute())
+        m_passedDistanceOnRouteMeters += m_route->GetCurrentDistanceFromBeginMeters();
+      if (m_reachedFollowedTrack)
+      {
+        if (m_isFollowing && m_turnNotificationsMgr.IsEnabled())
+          m_pendingTrackNotification = TrackNotification::Departure;
+        m_reachedFollowedTrack = false;
+      }
       SetState(SessionState::RouteNeedRebuild);
     }
   }
@@ -395,7 +441,7 @@ void GetFullRoadName(RouteSegment::RoadNameInfo const & road, FollowingInfo::Roa
     if (!roadShields.m_junctionInfo.empty())
     {
       name += GetRoadShieldsText(roadShields.m_junctionInfo, /* withBraces */ false);
-      roadShields.m_junctionInfoPosition = {0, strings::Utf8Length(name)};
+      roadShields.m_junctionInfoPosition = {0, base::asserted_cast<uint16_t>(strings::Utf8Length(name))};
     }
 
     if (!roadShields.m_targetRoadShields.empty())
@@ -403,9 +449,9 @@ void GetFullRoadName(RouteSegment::RoadNameInfo const & road, FollowingInfo::Roa
       std::string const & shieldsText = GetRoadShieldsText(roadShields.m_targetRoadShields);
       if (!name.empty())
         name += " : ";
-      roadShields.m_targetRoadShieldsPosition.first = strings::Utf8Length(name);
+      roadShields.m_targetRoadShieldsPosition.first = base::asserted_cast<uint16_t>(strings::Utf8Length(name));
       name += shieldsText;
-      roadShields.m_targetRoadShieldsPosition.second = strings::Utf8Length(name);
+      roadShields.m_targetRoadShieldsPosition.second = base::asserted_cast<uint16_t>(strings::Utf8Length(name));
     }
 
     if (!road.m_destination.empty())
@@ -418,7 +464,7 @@ void GetFullRoadName(RouteSegment::RoadNameInfo const & road, FollowingInfo::Roa
     if (!roadShields.m_targetRoadShields.empty())
     {
       name = GetRoadShieldsText(roadShields.m_targetRoadShields);
-      roadShields.m_targetRoadShieldsPosition = {0, strings::Utf8Length(name)};
+      roadShields.m_targetRoadShieldsPosition = {0, base::asserted_cast<uint16_t>(strings::Utf8Length(name))};
     }
     if (!road.m_name.empty())
       name += (name.empty() ? "" : " ") + road.m_name;
@@ -440,11 +486,20 @@ void RoutingSession::GetRouteFollowingInfo(FollowingInfo & info) const
   {
     info = FollowingInfo();
     info.m_distToTarget = platform::Distance::CreateFormatted(m_route->GetTotalDistanceMeters());
-    info.m_time = static_cast<int>(std::max(kMinimumETASec, m_route->GetCurrentTimeToEndSec()));
+    info.m_time = static_cast<int>(m_route->GetCurrentTimeToEndSec());
     return;
   }
 
+  bool const offTrack = IsOffTrack();
+  // Clear guidance from the frozen iterator while retaining off-track metrics.
+  if (offTrack)
+    info = FollowingInfo();
+
   info.m_distToTarget = platform::Distance::CreateFormatted(m_route->GetCurrentDistanceToEndMeters());
+  info.m_time = static_cast<int>(m_route->GetCurrentTimeToEndSec());
+  info.m_completionPercent = GetCompletionPercent();
+  if (offTrack)
+    return;
 
   double distanceToTurnMeters = 0.;
   turns::TurnItem turn;
@@ -467,7 +522,6 @@ void RoutingSession::GetRouteFollowingInfo(FollowingInfo & info) const
     info.m_nextTurn = routing::turns::CarDirection::None;
 
   info.m_exitNum = turn.m_exitNum;
-  info.m_time = static_cast<int>(std::max(kMinimumETASec, m_route->GetCurrentTimeToEndSec()));
 
   RouteSegment::RoadNameInfo currentRoadNameInfo;
   m_route->GetCurrentStreetName(currentRoadNameInfo);
@@ -480,8 +534,6 @@ void RoutingSession::GetRouteFollowingInfo(FollowingInfo & info) const
   RouteSegment::RoadNameInfo nextNextRoadNameInfo;
   m_route->GetNextNextTurnStreetName(nextNextRoadNameInfo);
   GetFullRoadName(nextNextRoadNameInfo, info.m_nextNextStreetShields, info.m_nextNextStreetName);
-
-  info.m_completionPercent = GetCompletionPercent();
 
   // Lane information
   info.m_lanes.clear();
@@ -532,24 +584,43 @@ void RoutingSession::PassCheckpoints()
   }
 }
 
+std::string RoutingSession::GenerateTrackApproachNotification()
+{
+  CHECK_THREAD_CHECKER(m_threadChecker, ());
+  if (m_pendingTrackNotification != TrackNotification::Approach)
+    return {};
+  m_pendingTrackNotification = TrackNotification::None;
+  ASSERT(m_isFollowing && IsTrackRoute() && m_turnNotificationsMgr.IsEnabled(), ());
+  auto text = m_turnNotificationsMgr.GenerateTrackApproachText();
+  ASSERT(!text.empty(), ());
+  return text;
+}
+
 void RoutingSession::GenerateNotifications(std::vector<std::string> & notifications, bool announceStreets)
 {
   CHECK_THREAD_CHECKER(m_threadChecker, ());
   notifications.clear();
 
-  // Generate recalculating notification if needed and reset
-  if (m_routingRebuildCount > m_routingRebuildAnnounceCount)
+  auto const trackNotification = std::exchange(m_pendingTrackNotification, TrackNotification::None);
+  if (trackNotification != TrackNotification::None)
+  {
+    ASSERT(m_isFollowing && IsTrackRoute() && m_turnNotificationsMgr.IsEnabled(), ());
+    auto text = trackNotification == TrackNotification::Approach ? m_turnNotificationsMgr.GenerateTrackApproachText()
+                                                                 : m_turnNotificationsMgr.GenerateOffTrackText();
+    ASSERT(!text.empty(), ());
+    notifications.emplace_back(std::move(text));
+    return;
+  }
+  // Geometric rebuilds keep following the track rather than calculating a new road route.
+  if (!IsTrackRoute() && m_routingRebuildCount > m_routingRebuildAnnounceCount)
   {
     m_routingRebuildAnnounceCount = m_routingRebuildCount;
     notifications.emplace_back(m_turnNotificationsMgr.GenerateRecalculatingText());
     return;
   }
 
-  // Voice turn notifications.
-  if (!m_routingSettings.m_soundDirection)
-    return;
-
-  if (!IsRouteValid() || !IsNavigable())
+  // Off-track metrics remain available, but turn guidance waits for a rejoin.
+  if (!m_routingSettings.m_soundDirection || !IsRouteValid() || !IsNavigable() || IsOffTrack())
     return;
 
   // Generate turns notifications.
@@ -587,15 +658,21 @@ void RoutingSession::AssignRoute(std::shared_ptr<RoutesResult> const & result, R
     return;
   }
 
+  // Promote the active alternative (RouteBase) to a followed Route.
+  auto route = std::make_shared<Route>(result->GetActive());
+  // A rebuild can finish after a rejoin; an off-track rebuild needs a fresh approach.
+  if (m_isFollowing && m_reachedFollowedTrack && IsTrackRoute() && route->IsTrack())
+    route->CopyTrackMatchingState(*m_route);
+
   RemoveRoute();
   SetState(SessionState::RouteNotStarted);
   m_lastCompletionPercent = 0;
 
-  // Promote the active alternative (RouteBase) to a followed Route.
-  auto route = std::make_shared<Route>(result->GetActive());
   m_checkpoints.SetPointFrom(route->GetPoly().Front());
   route->SetRoutingSettings(m_routingSettings);
   m_route = route;
+  // Navigation may have matched a rejoin on the retained route during calculation.
+  m_reachedFollowedTrack = m_reachedFollowedTrack && IsTrackRoute();
 
   m_lastResult = result;
 
@@ -607,6 +684,10 @@ bool RoutingSession::SwapActiveAlternative(size_t idx)
 {
   CHECK_THREAD_CHECKER(m_threadChecker, ());
   if (!m_lastResult || idx >= m_lastResult->m_routes.size() || idx == m_lastResult->m_activeIdx)
+    return false;
+
+  // Validate the cache generation before changing the GUI-owned selection.
+  if (!m_router || !m_router->SwapAltRouteToActive(m_lastResult->m_routesId))
     return false;
 
   m_lastResult->m_activeIdx = idx;
@@ -623,12 +704,11 @@ bool RoutingSession::SwapActiveAlternative(size_t idx)
   m_lastCompletionPercent = 0;
   m_passedDistanceOnRouteMeters = 0.0;
   m_turnNotificationsMgr.Reset();
+  ResetTrackGuidance();
   m_checkpoints.SetPointFrom(m_route->GetPoly().Front());
 
   m_speedCameraManager.Reset();
   m_speedCameraManager.SetRoute(m_route);
-  if (m_router)
-    m_router->SwapAltRouteToActive();
   return true;
 }
 
@@ -727,6 +807,7 @@ bool RoutingSession::DisableFollowMode()
   {
     SetState(SessionState::RouteNoFollowing);
     m_isFollowing = false;
+    ResetTrackGuidance();
     return true;
   }
   return false;
@@ -738,6 +819,16 @@ bool RoutingSession::EnableFollowMode()
   LOG(LINFO, ("Routing enables a following mode. SessionState: ", m_state));
   if (m_state == SessionState::RouteNotStarted || m_state == SessionState::OnRoute)
   {
+    if (!m_isFollowing && IsTrackRoute() && !m_reachedFollowedTrack)
+    {
+      // Starting within the entry corridor confirms reach without waiting for another GPS fix.
+      double const distanceToTrack =
+          *m_route->GetTrackStartDistanceMeters() - m_route->GetCurrentDistanceFromBeginMeters();
+      if (distanceToTrack <= m_routingSettings.m_matchingThresholdM)
+        m_reachedFollowedTrack = true;
+      else if (m_turnNotificationsMgr.IsEnabled())
+        m_pendingTrackNotification = TrackNotification::Approach;
+    }
     SetState(SessionState::OnRoute);
     m_isFollowing = true;
   }
@@ -823,6 +914,8 @@ void RoutingSession::EnableTurnNotifications(bool enable)
 {
   CHECK_THREAD_CHECKER(m_threadChecker, ());
   m_turnNotificationsMgr.Enable(enable);
+  if (!enable)
+    m_pendingTrackNotification = TrackNotification::None;
 }
 
 bool RoutingSession::AreTurnNotificationsEnabled() const
@@ -895,11 +988,6 @@ bool RoutingSession::UpdateRouteTraffic(std::vector<traffic::SpeedGroup> const &
   return changed;
 }
 
-bool RoutingSession::HasRouteAltitude() const
-{
-  CHECK_THREAD_CHECKER(m_threadChecker, ());
-  return m_route && m_route->HaveAltitudes();
-}
 
 bool RoutingSession::IsRouteId(uint64_t routeId) const
 {
@@ -919,12 +1007,8 @@ bool RoutingSession::GetRouteJunctionPoints(RouteJunctions & routeJunctionPoints
   if (!IsRouteValid())
     return false;
 
-  auto const & segments = m_route->GetRouteSegments();
-  CHECK(!segments.empty(), ());
-
-  routeJunctionPoints.reserve(segments.size());
-  for (auto const & s : segments)
-    routeJunctionPoints.push_back(s.GetJunction());
+  routeJunctionPoints.reserve(m_route->GetRouteSegments().size() + 1);
+  m_route->ForEachPoint([&](geometry::PointWithAltitude const & point) { routeJunctionPoints.push_back(point); });
 
   return true;
 }

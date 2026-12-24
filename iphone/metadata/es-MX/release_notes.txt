@@ -1,41 +1,39 @@
-- ¡NUEVO! Rutas de transporte público en metro, tren ligero, autobús y tranvía
-- ¡NUEVO! Rutas alternativas: además de la ruta más rápida, la aplicación ahora muestra la ruta más corta
-- ¡NUEVO! Advertencias en rutas para peatones y ciclistas sobre escalones, portones y compuertas elevables a lo largo del camino
-- ¡NUEVO! Toque para elegir entre trayectorias y rutas superpuestas
-- ¡NUEVO! Seleccione cualquier color para los marcadores
-- ¡NUEVO! Compatibilidad con coordenadas British National Grid (OS Grid), Irish Grid y Irish Transverse Mercator (ITM)
-- ¡NUEVO! Compatibilidad con accesibilidad para Dynamic Type y fuentes grandes
-- EXPERIMENTAL: Habilite las imágenes satelitales en la configuración de Organic Maps con una URL personalizada del servidor de mosaicos ráster
-- Estilo de tabla más limpio en la interfaz de usuario
-- Escriba `?map-download-server:https://your-server.com/` en la ventana de búsqueda para anular los servidores de descarga de mapas Organic Maps. Escriba `?no-map-download-server` para eliminar la anulación.
-- Varias correcciones de errores y mejoras de rendimiento
+## Recorridos y marcadores
+• ¡NUEVO! Sigue un recorrido guardado. Toca «Navegar» y elige tu punto de partida en el mapa o en el gráfico de elevación
+• Inversa la dirección en el planificador y observa el ascenso y descenso para el tramo que tienes por delante
+• Toca una ruta de senderismo o ciclismo en el mapa para seguirla sin guardarla primero
+• Las flechas de dirección aparecen solo en el recorrido o sendero seleccionado
+• Arrastra el cursor por el gráfico de elevación para mantener el punto seleccionado a la vista en el mapa, incluso en trazas y rutas largas
+• Se corrigieron problemas con los trazos grabados
+• Los recorridos importados conservan las secciones utilizables incluso cuando las marcas de tiempo están incompletas
+• Cuando marcas como favorito un lugar abierto desde un enlace geográfico, el marcador conserva el nombre personalizado del enlace
 
-## Datos de mapas
+## Rutas y navegación
+• ¡NUEVO! Las rutas de caminata marcan senderos difíciles y caminos que son difíciles de ver. Toca una advertencia para ver qué tan largo es el tramo, o activa «Evitar senderos difíciles»
+• Activa «Evitar escaleras» cuando camines o andes en bicicleta. Los ciclistas también pueden evitar los caminos sin pavimentar
+• El gráfico de elevación permanece visible mientras la app recalcula una ruta para caminar o andar en bicicleta
+• Las rutas guardadas como KML o compartidas como KMZ conservan las preferencias de ruta utilizadas para calcularlas
+• Se corrigió un error que provocaba que la aplicación se cerrara al cambiar a CarPlay con el mapa totalmente ampliado
+• La guía finaliza si eliminas el recorrido que estás siguiendo o la lista de marcadores que lo contiene
+• Se corrigieron los cálculos de ruta cuando una ruta comienza o termina a mitad de una vía con un límite de velocidad condicional
+• Se eliminó un mensaje innecesario que solicitaba actualizar las curvas de nivel mientras se conduce
 
-- Datos de OpenStreetMap actualizados al 24 de junio
-- Datos de Wikipedia actualizados al 20 de junio, incluyendo artículos en italiano
+## Mapa, búsqueda y descargas
+• Datos de OpenStreetMap al 2 de diciembre
+• Búsqueda de direcciones mejorada en EE. UU. y Canadá. La búsqueda es más rápida en todas partes
+• Animaciones de mapas más rápidas
+• Se corrigió el desplazamiento del mapa cerca de los polos y al deslizar inmediatamente después de un gesto de pellizco
+• Cuando seleccionas un recorrido en una región que no has descargado, un botón te permite descargar el mapa
+• Si una descarga no puede reiniciarse, la app explica por qué y ofrece la opción de habilitar los datos móviles cuando sea necesario
+• Se corrigió un error que podía provocar que la aplicación se cerrara al actualizar o eliminar un mapa
+• Si un servidor deja de responder durante la descarga de un mapa, la app intenta conectarse al siguiente servidor lo antes posible
+• Se mejoraron los nombres de las telecabinas, las telesillas y otros medios de elevación en persa, árabe, ruso y ucraniano
 
-## Representación y estilos de los mapas
+## Lugares y edición
+• El horario semanal de atención al público ahora comienza con el día de hoy y muestra intervalos de tiempo separados para los lugares que cierran para el almuerzo
+• El mapa ahora muestra los nombres de los complejos de estacionamientos
+• Los detalles del lugar mantienen el título visible después de editar un marcador
+• El campo «Piso» ahora aclara que la planta baja corresponde al nivel 0
+• Se corrigieron las fallas al agregar un lugar que requiere la descarga de un mapa y al abrir el menú después de cerrar Capas
 
-- Patrones más atractivos para las zonas de playa, arena, pedregal, roca desnuda, huertos y viñedos, además de sombreados para áreas protegidas y humedales
-- Etiquetas de texto con curvas más suaves para carreteras y ríos
-- Los ríos, arroyos y humedales presentan un mayor contraste y son más visibles en el modo oscuro
-- Iconos nuevos y mejorados para la búsqueda por categoría y los resultados de búsqueda en el mapa
-- Se ha mejorado el formato y la visualización del texto multilingüe
-
-## Rutas, marcadores y recorridos
-
-- Se ha mejorado la representación de HTML en las descripciones de marcadores y trazas
-- Los trazos de GeoJSON ahora conservan la elevación y las marcas de tiempo al importarlos y exportarlos
-- Se corrigió un fallo que provocaba que la aplicación se cerrara inesperadamente al mover un recorrido a otra lista
-- Ahora se muestran los sitios web de los sitios patrimoniales
-- Ahora se muestran los nombres de los operadores en los resultados de búsqueda sin nombre. Por ejemplo, un ATM sin nombre ahora muestra su banco
-- Editor: se corrigió el texto de la descripción para el edificio de apartamentos OpenStreetMap ediciones/conjuntos de cambios
-- Se ha mejorado la detección de HTML en las descripciones de marcadores y trazas
-- Ahora se filtran las rutas duplicadas
-
-## Traducciones
-
-- Guía de voz paso a paso en cantonés
-- Se han actualizado las traducciones al alemán y al francés
-- Se corrigieron traducciones incorrectas de la guía de voz "onto street" para chino, serbio y catalán
+Notas completas de la versión en organicmaps.app/es/news

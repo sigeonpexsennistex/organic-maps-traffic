@@ -16,7 +16,7 @@
 /* Choose measurement on first launch alert - choose metric system button */
 "kilometres" = "کیلومتر";
 
-/* Choose measurement on first launch alert - choose imperial system button */
+/* Imperial measurement option: 1 mile = 1609.344 m; Swedish/Norwegian "mil" = 10 km */
 "miles" = "مایل";
 
 /* Update maps later button text */
@@ -45,9 +45,6 @@
 "close" = "بستن";
 "download" = "دانلود";
 
-/* REMOVE THIS STRING AFTER REFACTORING */
-"continue_button" = "ادامه";
-
 /* "Add new bookmark list" dialog title */
 "add_new_set" = "افزودن فهرست جدید";
 
@@ -59,6 +56,9 @@
 
 /* "Bookmarks and Tracks" dialog title. Also used in iPhone home screen quick actions. */
 "bookmarks_and_tracks" = "نشانک‌ها و مسیرها";
+
+/* Add bookmark dialog - bookmark name */
+"name" = "نام";
 
 /* Editor title above street and house number, duplicates [type.building.address] in types_strings.txt */
 "address" = "نشانی";
@@ -115,7 +115,7 @@
 /* Search category sight seeings and touristic attractions; any changes should be duplicated in categories.txt @category_tourism! */
 "category_tourism" = "منظره";
 
-/* Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! */
+/* Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! Also a bookmarks list group header when sorting by type. */
 "category_entertainment" = "سرگرمی";
 
 /* Search category for ATMs; any changes should be duplicated in categories.txt @category_atm! */
@@ -148,7 +148,7 @@
 /* Search category for recycling; any changes should be duplicated in categories.txt @category_recycling! */
 "category_recycling" = "بازیافت";
 
-/* Search category for water; any changes should be duplicated in categories.txt @category_water! also used to sort bookmarks by type */
+/* Search category for water; any changes should be duplicated in categories.txt @category_water! Also a bookmarks list group header when sorting by type. */
 "category_water" = "آب";
 
 /* Search category for RV facilities; any changes should be duplicated in categories.txt @category_rv! */
@@ -174,11 +174,23 @@
 /* Warning message when doing search around current position */
 "unknown_current_position" = "مکان شما هنوز مشخص نشده است";
 
-/* Subject for emailed bookmark */
-"bookmark_share_email_subject" = "سلام، مکان من را در Organic Maps بررسی کن!";
+/* Text shown before a shared "my position" link, and the email subject when sharing the current location. */
+"share_my_position" = "من اینجا در Organic Maps هستم";
 
-/* Subject for emailed position */
-"my_position_share_email_subject" = "سلام، مکان فعلی من را روی نقشه Organic Maps بررسی کن!";
+/* Email subject when sharing a place. %1$@ is the place name or address. */
+"share_place_subject" = "%1$@ در Organic Maps";
+
+/* Email subject when sharing a place that has no name or address. */
+"share_place_subject_default" = "مکانی در Organic Maps";
+
+/* Shared email link text; opens the shared place in Organic Maps or in a web browser. */
+"share_open_in_om_or_browser" = "در Organic Maps یا مرورگر باز کنید";
+
+/* Shared email link text; leads to the Organic Maps download page. */
+"share_get_om" = "Organic Maps را دریافت کنید";
+
+/* Title for the "Open in Another App" button on the PlacePage; also shared email link text: opens the shared place in another (geo:) maps app. */
+"open_in_app" = "در یک برنامه دیگر باز کنید";
 
 /* Share by email button text, also used in editor and About. */
 "email" = "ایمیل";
@@ -192,9 +204,16 @@
 /* Title for tracks category in bookmarks manager */
 "tracks_title" = "مسیرها";
 
+/* Title for the section of imported polygon areas (zones or regions) in a bookmark list */
+"areas_title" = "ناحیه‌ها";
+
+/* Placeholder for an imported polygon area without a name. */
+"unnamed_area" = "بدون نام";
+
 /* Length of track in cell that describes route */
 "length" = "طول";
 "share_my_location" = "هم‌رسانی موقعیت مکانی من";
+"prefs_group_network" = "شبکه";
 "prefs_group_route" = "مسیریابی";
 
 /* Setting name which enables or disables zoom buttons on the map screen. */
@@ -251,8 +270,14 @@
 /* Settings «Navigation» category: «Voice language» footer */
 "pref_tts_download_voices_description" = "برای دانلود صدای باکیفیت‌تر، برنامه تنظیمات را باز کنید و به دسترس‌پذیری → VoiceOver → گفتار → صدا بروید.";
 
-/* Settings «Route» category: «Test Voice Directions» title */
-"pref_tts_test_voice_title" = "تست مسیرهای صوتی (TTS، تبدیل متن به گفتار)";
+/* Header above Apple's group of novelty text-to-speech voices (Bells, Bubbles, Zarvox...), shown after the regional voice sections and Eloquence group. Use Apple's term for this group from Settings > Accessibility > VoiceOver > Speech. */
+"pref_tts_voice_group_novelty" = "Novelty";
+
+/* Accessibility label of the button that plays a sample of a text-to-speech voice. */
+"pref_tts_voice_preview_play" = "Play sample";
+
+/* Accessibility label of the button that stops the sample of a text-to-speech voice being played. */
+"pref_tts_voice_preview_stop" = "Stop sample";
 "pref_map_auto_zoom" = "بزرگنمایی خودکار";
 "placepage_distance" = "مسافت";
 "search_show_on_map" = "مشاهده بر روی نقشه";
@@ -373,9 +398,6 @@
 /* blue gray color */
 "blue_gray" = "خاکستری کبود";
 
-/* place preview title */
-"info" = "اطلاعات";
-
 /* Prints version number in About dialog */
 "version" = "نسخه Organic Maps: %@";
 
@@ -387,9 +409,6 @@
 
 /* Settings "Appearance" category: "Dark" title, should be consistent with the pref_appearance_title translation. */
 "pref_appearance_dark" = "تیره";
-
-/* Title for "Other" section in TTS settings. */
-"pref_tts_other_section_title" = "بیشتر";
 
 /* Tex label above the Donate button */
 "donate_description" = "نقشه‌های رایگان و بدون تبلیغات را به میلیون‌ها کاربر هدیه دهید!";
@@ -408,9 +427,6 @@
 
 /* Alert title */
 "email_error_title" = "خطا در ارسال ایمیل";
-
-/* Settings item title */
-"pref_calibration_title" = "تنظیم کردن قطب نما";
 
 /* Downloaded maps category */
 "downloader_available_maps" = "موجود";
@@ -509,6 +525,8 @@
 "twentyfour_seven" = "شبانه روزی";
 "day_off_today" = "امروز تعطیل است";
 "day_off" = "تعطیل است";
+"midnight" = "نیمه‌شب";
+"noon" = "ظهر";
 "today" = "امروز";
 "opens_in" = "در %@ باز می‌شود";
 "closes_in" = "در %@ بسته می‌شود";
@@ -535,7 +553,6 @@
 
 /* login text field */
 "email_or_username" = "ایمیل یا نام کاربری";
-"level" = "طبقه";
 "downloader_delete_map_dialog" = "تمام ویرایش‌های که بر روی نقشه انجام داده اید به همراه نقشه حذف شد.";
 "downloader_update_maps" = "به‌روزرسانی نقشه‌ها";
 "downloader_search_field_hint" = "یافتن نقشه";
@@ -586,15 +603,22 @@
 
 /* abbreviation for kilometers per hour */
 "kilometers_per_hour" = "کیلومتربرساعت (km/h)";
+
+/* Short label for miles per hour (1 mile = 1609.344 m), placed after a number; e.g. mph or mi/h */
 "miles_per_hour" = "مایل بر ساعت (mph)";
+
+/* Short label for hours (time unit), placed after a number */
 "hour" = "ساعت";
+
+/* Short label for minutes (time unit), placed after a number */
 "minute" = "دقیقه";
+
+/* Short label for days (time unit), placed after a number */
 "day" = "روز";
+
+/* Short label for seconds (time unit), placed after a number */
 "second" = "ثانیه";
 "placepage_more_button" = "بیشتر";
-
-/* A disable button text in the explanation dialog that opens hotel details page on Kayak website. */
-"placepage_edit_bookmark_button" = "ویرایش نشانک‌ها";
 "placepage_personal_notes_hint" = "یادداشت های شخصی (متن یا html)";
 "editor_comment_hint" = "دیدگاه…";
 "editor_reset_edits_message" = "آیا تغییرات محلی را نادیده می گیرید؟";
@@ -639,11 +663,13 @@
 "traffic_data_unavailable" = "اطلاعات ترافیکی موجود نیست";
 "enable_logging" = "ورود به سیستم را فعال کنید";
 "transliteration_title" = "ترجمه به الفبای لاتین";
-"planning_route_manage_route" = "مدیریت مسیر";
-"button_plan" = "برنامه";
 "placepage_remove_stop" = "توقف را حذف کنید";
-"placepage_add_stop" = "اضافه کردن توقف";
-"saved" = "ذخیره شد";
+
+/* Keep it short: route planner button below the destination, PlacePage button, search field hint and full-screen map point picker title shown while choosing another destination. The picked place becomes the new destination, the previous one becomes a stop. */
+"route_add_destination" = "افزودن مقصد";
+
+/* Keep it short: PlacePage button, search field hint and full-screen map point picker title shown while choosing a new intermediate stop of a route. */
+"placepage_add_stop" = "افزودن توقف";
 "error_enter_correct_name" = "لطفا نام صحیح را وارد کنید";
 "bookmark_lists" = "فهرست‌ها";
 
@@ -661,6 +687,9 @@
 "bookmarks_error_title_list_name_already_taken" = "این اسم قبلا انتخاب شده است";
 "profile" = "نمایه OpenStreetMap";
 "restore" = "بازیابی";
+
+/* Settings privacy group in settings screen */
+"privacy" = "حریم شخصی";
 "privacy_policy" = "سیاست حریم خصوصی";
 "terms_of_use" = "شرایط استفاده";
 
@@ -672,6 +701,8 @@
 
 /* Map layers menu: toggle button for the satellite imagery layer */
 "button_layer_satellite" = "ماهواره";
+
+/* Subway map layer button; also the spoken name of the subway (metro, underground) transport type, read by screen readers before a line number on transit line badges. */
 "button_layer_subway" = "مترو";
 "layers_title" = "سبک ها و لایه های نقشه";
 
@@ -710,10 +741,28 @@
 /* Settings/Bookmark Text Placement */
 "bookmarks_text_placement_title" = "نام‌ها را روی نقشه نشانه‌گذاری کنید";
 "bookmarks_text_placement_description" = "اگر نشانک‌ها زیاد باشند، نمایش نام آن‌ها روی نقشه ممکن است باعث کند شدن برنامه شود.";
-"show_to_the_right" = "نمایش به سمت راست";
+"show_to_the_right" = "در سمت راست نمایش دهید";
 "show_at_the_bottom" = "در پایین نمایش دهید";
 "enable_logging_warning_message" = "این گزینه ثبت گزارش را برای اهداف تشخیصی فعال می‌کند. برای کارکنان بخش پشتیبانی که مشکلات برنامه را عیب یابی می‌کنند، مفید باشد. این گزینه را تنها در صورت درخواست پشتیبانی Organic Maps فعال کنید.";
+
+/* Driving profile in routing options settings. */
+"routing_options_driving" = "رانندگی";
+
+/* Cycling profile in routing options settings. */
+"routing_options_cycling" = "دوچرخه‌سواری";
+
+/* Walking profile in routing options settings; also the label of a walking leg in transit route details. */
+"routing_options_walking" = "پیاده‌روی";
+
+/* Section heading for routing settings shared by every routing mode. */
+"routing_options_all_modes" = "همه روش‌های جابه‌جایی";
 "driving_options_title" = "گزینه‌های رانندگی";
+
+/* Routing setting that automatically reorders intermediate stops */
+"route_optimization" = "بهینه‌سازی مسیر";
+
+/* Explains that route optimization automatically reorders intermediate stops */
+"route_optimization_description" = "توقف‌های میانی را به‌طور خودکار جابه‌جا می‌کند تا مسیر بهینه‌تری ایجاد شود.";
 
 /* Recommended length for CarPlay and Android Auto is around 25-27 characters */
 "avoid_tolls" = "از جاده های عوارضی خودداری کنید";
@@ -723,17 +772,21 @@
 
 /* Recommended length for CarPlay and Android Auto is around 25-27 characters */
 "avoid_ferry" = "اجتناب از گذرگاه‌های کشتی";
+
+/* Walking routing option to avoid paths mapped as difficult, expert, or hard to see. */
+"avoid_difficult_trails" = "پرهیز از پاکوب‌های دشوار";
+
+/* Routing option to avoid stairs on walking and cycling routes */
+"avoid_steps" = "اجتناب از پله‌ها";
 "avoid_motorways" = "از بزرگراه دوری کنید";
 "unable_to_calc_alert_title" = "امکان محاسبه مسیر نیست";
 "unable_to_calc_alert_subtitle" = "مسیر یافت نشد. این مشکل ممکن است به دلیل تنظیمات مسیر‌یابی شما یا داده‌های ناقص OpenStreetMap باشد. لطفا تنظیمات مسیر‌یابی خود را تغییر دهید و دوباره امتحان کنید.";
-"define_to_avoid_btn" = "جاده‌های لغو شده را تعریف نمایید";
-"change_driving_options_btn" = "گزینه‌های مسیریابی فعال شد";
 "toll_road" = "جاده دارای عوارض";
 "unpaved_road" = "جاده آسفالت نشده";
 "ferry_crossing" = "گذرگاه جاده‌ای";
 
 /* Route warning shown on the map for this obstacle type. */
-"road_warning_steps" = "مسیر";
+"road_warning_steps" = "پله‌ها";
 
 /* Route warning shown on the map for this obstacle type. */
 "road_warning_gate" = "دروازه";
@@ -771,10 +824,7 @@
 "others_sorttype" = "دیگران";
 
 /* Failed planning route message in navigation view */
-"routing_planning_error" = "برنامه ریزی مسیر ناموفق";
-
-/* Arrive routing message in navigation view */
-"routing_arrive" = "ورود به: %@";
+"routing_planning_error" = "برنامه‌ریزی مسیر ناموفق";
 
 /* Text for routing::RouterResultCode::FileTooOld dialog. */
 "dialog_routing_download_and_update_maps" = "برای محاسبه مسیر، همه نقشه‌های مسیر پیش‌بینی‌شده را دانلود و به‌روزرسانی کنید.";
@@ -800,7 +850,6 @@
 "please_note" = "لطفا توجه داشته باشد";
 "migration_download_error_dialog" = "خطا در دانلود";
 "editor_add_select_category" = "انتخاب دسته بندی";
-"editor_add_select_category_popular_subtitle" = "پرطرفدار";
 "editor_add_select_category_all_subtitle" = "همه دسته‌بندی‌ها";
 "whatsnew_editor_message_1" = "اضافه کردن مکان به نقشه و ویرایش آن مستقیما از طریق این اپلیکیشن.";
 "dialog_incorrect_feature_position" = "تغییر موقعیت";
@@ -822,29 +871,18 @@
 "location_services_disabled_on_device_3" = "3. Location Services را انتخاب کنید";
 "location_services_disabled_on_device_4" = "4. Location Services را روشن کنید";
 "location_services_disabled_on_device_additional_message" = "یا به استفاده از Organic Maps بدون موقعیت مکانی ادامه دهید";
-"book_button" = "رزرو";
 "placepage_call_button" = "تماس";
 "placepage_bookmark_name_hint" = "نام نشانک";
 "placepage_delete_bookmark_button" = "حذف نشانه";
 "editor_edits_sent_message" = "یادداشت شما به OpenStreetMap ارسال خواهد شد";
 "text_more_button" = "…بیشتر";
 "refresh" = "به‌روزرسانی";
-
-/* iOS dialog for the case when recent track recording is on and the app comes back from background */
-"recent_track_background_dialog_title" = "ضبط مسیر طی‌شده اخیر، غیرفعال شود؟";
-"off_recent_track_background_button" = "غیرفعال";
-
-/* For sharing via SMS and so on */
-"sharing_call_action_look" = "بررسی کنید";
-"recent_track_background_dialog_message" = "Organic Maps از اطلاعات موقعیت مکانی شما در پس ضمینه برای ذخیره مسیر‌هایی که اخیرا سفر کرده اید استفاده می کند.";
 "general_settings" = "تنظیمات عمومی";
 
 /* "traffic" as in road congestion */
 "traffic_update_app_message" = "برای نمایش ترافیک باید اپلیکیشن را بروزرسانی کنید.";
 "log_file_size" = "اندازه فایل گزارش: %@";
-"planning_route_remove_title" = "برای حذف اینجا بکشید";
 "placepage_replace_stop" = "جایگزین Stop";
-"start_from_my_position" = "شروع از";
 
 /* For iOS message 'alert_reauth_message' should be splitted in two parts: message + link. Here's first part */
 "alert_reauth_message_ios" = "لطفا به OpenStreetMap وارد شوید تا تمامی ویرایش‌های نقشه شما به‌ صورت خودکار به‌روزرسانی شوند. بیشتر بدانید";
@@ -864,15 +902,8 @@
 "popular_place" = "مشهور";
 "hide_from_map" = "پنهان کردن از نقشه";
 "tags_loading_error_subtitle" = "هنگام بارگذاری برچسب خطایی رخ داد، لطفا دوباره امتحان کنید";
-
-/* Position of the name label on the map relative to the bookmark pin (on the right) */
-"right" = "درست";
-
-/* Position of the name label on the map relative to the bookmark pin (at the bottom) */
-"bottom" = "پایین";
 "trip_start" = "برویم";
 "pick_destination" = "مقصد";
-"follow_my_position" = "نشان دادن مجدد در مرکز";
 "search_results" = "نتایج جستجو";
 "then_turn" = "سپس";
 "redirect_route_alert" = "آیا می خواهید مسیر را دوباره ایجاد کنید?";
@@ -918,24 +949,31 @@
 "medicine" = "پزشکی";
 "search_in_the_list" = "جستجو در فهرست";
 "religious_places" = "اماکن مقدس";
+
+/* Button that starts multi-selection in a bookmark list. */
+"select" = "انتخاب";
+
+/* Action that selects every bookmark and track in a bookmark list. */
+"select_all" = "انتخاب همه";
+
+/* Action that clears the multi-selection in a bookmark list. */
+"deselect_all" = "لغو انتخاب همه";
 "transit_not_found" = "راهنمای مترو در این منطقه هنوز دردسترس نیست";
 "dialog_pedestrian_route_is_long_header" = "مسیر مترو یافت نشد";
 "dialog_pedestrian_route_is_long_message" = "لطفا نقطه آغاز و پایان نزدیک تری به ایستگاه مترو انتخاب کنید";
-"button_layer_isolines" = "خط تراز";
-"isolines_activation_error_dialog" = "برای فعال سازی و استفاده از لایه توپوگرافی نقشه منطقه را به روزرسانی یا دانلود کنید";
-"isolines_location_error_dialog" = "لایه توپوگرافی هنوز برای این منطقه در دسترس نیست";
+
+/* Layers menu: label of the 3D terrain layer button */
+"button_layer_terrain" = "ناهمواری سه‌بعدی";
+"isolines_location_error_dialog" = "برای دیدن خطوط تراز، این منطقه را به‌روزرسانی کنید";
 "elevation_profile_ascent" = "بالا رفتن";
 "elevation_profile_descent" = "پایین آمدن";
 "elevation_profile_min_elevation" = "کم ارتفاع";
 "elevation_profile_max_elevation" = "بیش ارتفاع";
-
-/* Displayed in the elevation profile chart while track recording has fewer than two points. */
-"elevation_profile_placeholder" = "برای دیدن نمایه ارتفاع حرکت را شروع کنید";
 "isolines_toast_zooms_1_10" = "برای بررسی خطوط تراز زوم کنید";
 "downloader_loading_ios" = "در حال دانلود";
 
 /* Telegram group url for the "?" About page */
-"telegram_url" = "https://t.me/OrganicMapsApp";
+"telegram_url" = "https://t.me/OrganicMapsPersian";
 
 /* Instagram account url for the "?" About page */
 "instagram_url" = "https://www.instagram.com/organicmaps.app";
@@ -995,11 +1033,14 @@
 "bookmarks_export" = "صادر کردن همه نشانک‌ها و مسیرها";
 "drive_through" = "رانندگی از طریق";
 
+/* Accessibility text for the zoom-in button on the map and visible title for the CarPlay dashboard button. Keep it short. */
+"zoom_in" = "بزرگنمایی";
+
+/* Accessibility text for the zoom-out button on the map and visible title for the CarPlay dashboard button. Keep it short. */
+"zoom_out" = "کوچک نمایی";
+
 /* Restaurant or other food place's menu URL field in the Editor */
 "website_menu" = "لینک منو";
-
-/* Title for the "Open in Another App" button on the PlacePage. */
-"open_in_app" = "در یک برنامه دیگر باز کنید";
 
 /* To indicate if the place proposed self service… */
 "self_service" = "سلف سرویس";
@@ -1015,11 +1056,9 @@
 
 /* Message for the toast when saving the track recording is finished but nothing to save. */
 "track_recording_toast_nothing_to_save" = "مسیر خالی است - چیزی برای ذخیره کردن وجود ندارد";
-"edit_track" = "ویرایش مسیر";
-"elevation_profile_diff_level" = "سطح دشواری";
-"elevation_profile_diff_level_easy" = "آسان";
-"elevation_profile_diff_level_moderate" = "متوسط";
-"elevation_profile_diff_level_hard" = "دشوار";
+
+/* Title of the screen editing an imported polygon area (zone or region) of a bookmark list */
+"edit_area" = "ویرایش ناحیه";
 "downloader_updating_ios" = "در حال به‌روزرسانی";
 
 /* Autoupdate dialog on start */
@@ -1040,6 +1079,12 @@
 /* The track deletion confirmaion alert message. */
 "placepage_delete_track_confirmation_alert_message" = "آیا مطمئن هستید که می خواهید این آهنگ را حذف کنید؟";
 
+/* Confirmation alert title when deleting an ongoing track recording. */
+"placepage_delete_track_recording_confirmation_alert_title" = "این مسیر ضبط‌شده حذف شود؟";
+
+/* Button that dismisses the deletion alert and keeps the track recording running. */
+"continue_track_recording" = "ادامهٔ ضبط";
+
 /* Placeholder for track name input on track edit screen */
 "placepage_track_name_hint" = "نام مسیر";
 
@@ -1051,6 +1096,18 @@
 
 /* Text for the editing the Track's color button. */
 "change_color" = "تغییر رنگ";
+
+/* Text for the hiding track. */
+"hide_track" = "مخفی کردن مسیر";
+
+/* Text for the showing track. */
+"show_track" = "نمایش مسیر";
+
+/* Button or menu item that hides an imported polygon area (zone or region) of a bookmark list on the map */
+"hide_area" = "مخفی کردن ناحیه";
+
+/* Button or menu item that shows a hidden imported polygon area (zone or region) of a bookmark list on the map */
+"show_area" = "نمایش ناحیه";
 
 /* Main screen title "Map" displayed in the navigation back button's menu. */
 "map" = "نقشه";
@@ -1070,7 +1127,7 @@
 /* Message for the "iCloud is Disabled" alert. */
 "icloud_disabled_message" = "لطفاً iCloud را در تنظیمات دستگاه خود فعال کنید تا از این ویژگی استفاده کنید.";
 
-/* Title for the "Enable iCloud Syncronization" alert's "Enable" action button. */
+/* Action button that enables a disabled feature, such as iCloud synchronization or location services. */
 "enable" = "فعال کردن";
 
 /* Title for the "Enable iCloud Syncronization" alert's "Backup" action button. */
@@ -1132,10 +1189,10 @@
 /* abbreviation for kilometers */
 "km" = "کیلومتر";
 
-/* abbreviation for mile(s) */
+/* Short label for miles (length unit, 1 mi = 1609.344 m), placed after a number */
 "mi" = "مایل";
 
-/* A unit of measure */
+/* Short label for feet (1 ft = 0.3048 m), after numbers; local abbreviations and uninflected unit names are allowed */
 "ft" = "فوت";
 
 /* Toast text when the maps version should be updated to display the OSM hiking and cycling routes */
@@ -1167,3 +1224,60 @@
 
 /* Toast message shown when track colors are changed in category settings */
 "toast_tracks_color_changed" = "رنگ مسیرها تغییر کرد";
+
+/* Accessibility label of the icon-only button beside the search field, shown while choosing or replacing a route point; it opens a full-screen map picker with a crosshair */
+"choose_on_map" = "انتخاب از نقشه";
+
+/* Search field hint and full-screen map point picker title shown while choosing the starting point of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"choose_start_location" = "نقطه شروع";
+
+/* Search field hint and full-screen map point picker title shown while choosing the destination of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"choose_destination" = "مقصد";
+
+/* Search field hint and full-screen map point picker title shown while replacing the already set starting point of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"change_start_location" = "تغییر نقطه شروع";
+
+/* Search field hint and full-screen map point picker title shown while replacing the already set destination of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"change_destination" = "تغییر مقصد";
+
+/* Search field hint and full-screen map point picker title shown while replacing an already added intermediate stop of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"change_stop_along_route" = "تغییر توقف";
+
+/* Toast shown when the user tries to add one more intermediate stop to a route that already holds the maximum allowed number */
+"routing_max_stops_reached" = "حداکثر تعداد توقف‌ها رسیده است";
+
+/* Toast shown when saving a planned route as a bookmark track fails */
+"routing_save_route_error" = "مسیر به‌عنوان مسیر ثبت‌شده ذخیره نشد";
+
+/* Hint under the title of the full-screen route point picker: a crosshair stays fixed in the centre of the screen while the user moves the map under it */
+"choose_point_on_map_hint" = "نقشه را جابجا و بزرگنمایی کنید تا صلیب را قرار دهید";
+
+/* Accessibility label for the button that reverses the complete planned route, including intermediate stops. */
+"reverse_route" = "معکوس کردن مسیر";
+
+/* Error message in Editor when a user enters an invalid floor (level) of a place */
+"error_enter_correct_level" = "یک شماره طبقه معتبر وارد کنید";
+
+/* Hint for the floor (level) field in the place editor. In OpenStreetMap the ground floor is level 0, basements are negative */
+"editor_level" = "طبقه (همکف 0 است)";
+
+/* Start navigation along the selected track. */
+"navigate_track" = "مسیریابی";
+
+/* Route planner label for the selected entry point on an unnamed track. */
+"navigate_track_entry" = "نقطهٔ انتخاب‌شده";
+
+/* Destination when following a track backwards to the start of a section after a gap. */
+"navigate_track_section_start" = "آغاز بخش";
+
+/* Destination when following a track forwards to the end of a section before a gap. */
+"navigate_track_section_finish" = "پایان بخش";
+
+/* Track start point label. */
+"navigate_track_start" = "آغاز مسیر";
+
+/* Track finish point label. */
+"navigate_track_finish" = "پایان مسیر";
+
+/* Error when the selected connected track section has no geometry left in the requested direction. */
+"track_no_remaining_geometry" = "در این جهت مسیری باقی نمانده است. نقطهٔ دیگری را انتخاب کنید.";

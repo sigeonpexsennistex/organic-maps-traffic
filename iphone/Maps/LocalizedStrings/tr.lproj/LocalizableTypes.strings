@@ -9,6 +9,9 @@
 "type.aerialway.cable_car" = "Teleferik";
 "type.aerialway.chair_lift" = "Telesiyej";
 "type.aerialway.drag_lift" = "Kayak Teleferiği";
+
+/* A cable car for conveying goods, passengers are usually not allowed */
+"type.aerialway.goods" = "Yük teleferiği";
 "type.aerialway.gondola" = "Telekabin";
 "type.aerialway.mixed_lift" = "Karışık Teleferik";
 "type.aerialway.station" = "Teleferik İstasyonu";
@@ -167,6 +170,9 @@
 /* A weather shelter by the public transport stop. */
 "type.amenity.shelter.public_transport" = "Barınak";
 
+/* A civil defence shelter that protects people during air raids, missile or drone strikes. */
+"type.amenity.shelter.bomb_shelter" = "Sığınak";
+
 /* Compared to wilderness_hut its smaller and simpler, without a fireplace. */
 "type.amenity.shelter.basic_hut" = "Bivouac Kulübe";
 
@@ -209,7 +215,8 @@
 "type.barrier.chain" = "Zincir";
 "type.barrier.city_wall" = "Şehir Duvarı";
 "type.barrier.cycle_barrier" = "Bisiklet Bariyeri";
-"type.waterway.ditch" = "Drenaj Çukuru";
+"type.waterway.ditch" = "Drenaj hendeği";
+"type.waterway.ditch.intermittent" = "Geçici drenaj hendeği";
 "type.natural.water.moat" = "Hendek";
 "type.natural.water.wastewater" = "Atık Su";
 "type.barrier.entrance" = "Giriş";
@@ -407,28 +414,28 @@
 "type.highway" = "Otoyol";
 "type.highway.bridleway" = "Atlı Yolu";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.bridleway.bridge" = "Köprü";
 "type.highway.bridleway.permissive" = "Atlı Yolu";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.bridleway.tunnel" = "Tünel";
 "type.highway.busway" = "Ayrık Otobüs Yolu";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.busway.bridge" = "Köprü";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.busway.tunnel" = "Tünel";
 "type.highway.bus_stop" = "Otobüs Durağı";
 "type.highway.construction" = "Yapım Aşamasında Yol";
 "type.highway.cycleway" = "Bisiklet Yolu";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.cycleway.bridge" = "Köprü";
 "type.highway.cycleway.permissive" = "Bisiklet Yolu";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.cycleway.tunnel" = "Tünel";
 "type.highway.elevator" = "Asansör";
 "type.highway.footway" = "Yaya Yolu";
@@ -436,33 +443,33 @@
 "type.highway.footway.crossing" = "Yaya Geçidi";
 "type.highway.footway.area" = "Yaya Alanı";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.footway.bridge" = "Yaya Köprüsü";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.footway.tunnel" = "Yaya Tüneli";
 "type.highway.ford" = "Sığ Geçit";
 "type.highway.living_street" = "Cadde";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.living_street.bridge" = "Köprü";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.living_street.tunnel" = "Tünel";
 "type.highway.motorway" = "Otoyol";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.motorway.bridge" = "Otoyol Köprüsü";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.motorway.tunnel" = "Otoyol Tüneli";
 "type.highway.motorway_junction" = "Yol Çıkışı";
 "type.highway.motorway_link" = "Otoyol Rampası";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.motorway_link.bridge" = "Köprü";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.motorway_link.tunnel" = "Tünel";
 "type.highway.path" = "Yol";
 
@@ -474,135 +481,137 @@
 "type.highway.path.bicycle" = "Bisiklet ve Yürüyüş Yolu";
 "type.highway.footway.bicycle" = "Bisiklet ve Yürüyüş Yolu";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.path.bridge" = "Köprü";
 "type.highway.path.horse" = "Atlı Yolu";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.path.tunnel" = "Tünel";
 "type.highway.pedestrian" = "Yaya Caddesi";
 "type.highway.pedestrian.area" = "Yaya Alanı";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.pedestrian.bridge" = "Yaya Köprüsü";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.pedestrian.tunnel" = "Yaya Tüneli";
-"type.highway.platform" = "Platform";
+
+/* Short label for a place where passengers wait for, board or leave public transport (bus, tram, train, metro, ferry, taxi, aerialway). Also used for highway=platform; keep the label generic. A raised platform may be absent. Do not translate as a software platform or a theatre stage. */
+"type.highway.platform" = "Peron";
 "type.highway.primary" = "Ana Yol";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.primary.bridge" = "Köprü";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.primary.tunnel" = "Tünel";
 "type.highway.primary_link" = "Ana Yol Rampası";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.primary_link.bridge" = "Köprü";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.primary_link.tunnel" = "Tünel";
 "type.highway.raceway" = "Yarış Pisti";
 "type.highway.residential" = "Sokak";
 "type.highway.residential.area" = "Sokak";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.residential.bridge" = "Köprü";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.residential.tunnel" = "Tünel";
 "type.highway.rest_area" = "Dinlenme Alanı";
 "type.highway.road" = "Yol";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.road.bridge" = "Köprü";
 
 /* A bridge structure outline. */
 "type.man_made.bridge" = "Köprü";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.road.tunnel" = "Tünel";
 "type.highway.secondary" = "Tali Yol";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.secondary.bridge" = "Köprü";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.secondary.tunnel" = "Tünel";
 "type.highway.secondary_link" = "Tali Yol Rampası";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.secondary_link.bridge" = "Köprü";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.secondary_link.tunnel" = "Tünel";
 "type.highway.service" = "Servis Yolu";
 "type.highway.service.area" = "Servis Yolu";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.service.bridge" = "Köprü";
 "type.highway.service.driveway" = "Servis Yolu";
 "type.highway.service.parking_aisle" = "Park Koridoru";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.service.tunnel" = "Tünel";
 "type.highway.services" = "Servis Alanı";
 "type.highway.speed_camera" = "Hız Kamerası";
 "type.highway.steps" = "Merdiven";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.steps.bridge" = "Köprü";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.steps.tunnel" = "Tünel";
 "type.highway.ladder" = "Basamak";
 "type.highway.tertiary" = "Üçüncül Yol";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.tertiary.bridge" = "Köprü";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.tertiary.tunnel" = "Tünel";
 "type.highway.tertiary_link" = "Üçüncül Yol Rampası";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.tertiary_link.bridge" = "Köprü";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.tertiary_link.tunnel" = "Tünel";
 "type.highway.track" = "Pist";
 "type.highway.track.area" = "Pist";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.track.bridge" = "Köprü";
 "type.highway.track.grade1" = "Pist";
 "type.highway.track.no.access" = "Pist";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.track.tunnel" = "Tünel";
 "type.highway.traffic_signals" = "Trafik Işıkları";
 "type.highway.trunk" = "Devlet Yolu";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.trunk.bridge" = "Köprü";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.trunk.tunnel" = "Tünel";
 "type.highway.trunk_link" = "Devlet Yolu Rampası";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.trunk_link.bridge" = "Köprü";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.trunk_link.tunnel" = "Tünel";
 "type.highway.unclassified" = "Tali Yol";
 "type.highway.unclassified.area" = "Tali Yol";
 
-/* These translations are used for all type.highway.*.bridge. */
+/* Default translation for type.highway.*.bridge aliases; individual types can override it. */
 "type.highway.unclassified.bridge" = "Köprü";
 
-/* These translations are used for all type.highway.*.tunnel. */
+/* Default translation for type.highway.*.tunnel aliases; individual types can override it. */
 "type.highway.unclassified.tunnel" = "Tünel";
 "type.area_highway.cycleway" = "Bisiklet Yolu";
 "type.area_highway.footway" = "Yaya Yolu";
@@ -719,6 +728,7 @@
 "type.landuse" = "Arazi Kullanımı";
 "type.landuse.allotments" = "Tahsisler";
 "type.landuse.basin" = "Havza";
+"type.landuse.basin.intermittent" = "Geçici havza";
 "type.landuse.brownfield" = "Terkedilmiş Endüstri Bölgesi";
 
 /* In most (European) countries, сemeteries are usually independent of places of worship (e.g. military cemeteries), while grave yards are usually the yard of a place of worship. */
@@ -751,7 +761,6 @@
 "type.landuse.quarry" = "Taş Ocağı";
 "type.landuse.railway" = "Demiryolu Tesisleri";
 "type.landuse.recreation_ground" = "Dinlenme Alanı";
-"type.landuse.reservoir" = "Su";
 "type.landuse.residential" = "Yerleşim Alanı";
 "type.landuse.retail" = "Perakende Satış Alanı";
 "type.landuse.salt_pond" = "Tuzla";
@@ -773,6 +782,7 @@
 "type.leisure.ice_rink" = "Buz Pateni Pisti";
 "type.leisure.marina" = "Liman";
 "type.leisure.nature_reserve" = "Doğal Koruma Alanı";
+"type.leisure.bird_hide" = "Kuş gözlem kulübesi";
 "type.leisure.outdoor_seating" = "Dış Mekan Oturağı";
 "type.leisure.firepit" = "Ateş Çukuru";
 "type.leisure.park" = "Park";
@@ -807,6 +817,9 @@
 "type.man_made.pier" = "İskele";
 "type.man_made.pipeline" = "Boru Hattı";
 "type.man_made.pipeline.overground" = "Yerüstü Boru Hattı";
+
+/* A covered water storage reservoir, usually for drinking water */
+"type.man_made.reservoir_covered" = "Kapalı Su Deposu";
 "type.man_made.silo" = "Ambar";
 "type.man_made.storage_tank" = "Depolama Tankı";
 "type.man_made.surveillance" = "Güvenlik Kamerası";
@@ -829,6 +842,9 @@
 "type.man_made.water_tower" = "Su Kulesi";
 "type.man_made.water_well" = "Su Kuyusu";
 "type.man_made.water_well.drinking_water_no" = "Su Kuyusu";
+
+/* A facility that treats and supplies drinking water */
+"type.man_made.water_works" = "Su Arıtma Tesisi";
 "type.man_made.windmill" = "Yel Değirmeni";
 "type.man_made.works" = "Sanayi İşleri";
 
@@ -872,10 +888,13 @@
 "type.natural.water.reservoir" = "Rezervuar";
 "type.natural.water.basin" = "Havza";
 "type.natural.water.river" = "Nehir";
+"type.natural.water.intermittent" = "Geçici su";
 "type.natural.land" = "Arazi";
 "type.natural.meadow" = "Çayır";
 "type.natural.orchard" = "Meyve Bahçesi";
 "type.natural.peak" = "Zirve";
+"type.natural.hill" = "Tepe";
+"type.natural.arch" = "Kaya Kemeri";
 "type.natural.saddle" = "Dağ Eyeri";
 "type.natural.rock" = "Kaya";
 "type.natural.scrub" = "Çalılık";
@@ -973,7 +992,9 @@
 "type.psurface.unpaved_bad" = "psurface-unpaved_bad";
 "type.psurface.unpaved_good" = "psurface-unpaved_good";
 "type.public_transport" = "Toplu Taşıma";
-"type.public_transport.platform" = "Platform";
+
+/* Short label for a place where passengers wait for, board or leave public transport (bus, tram, train, metro, ferry, taxi, aerialway). Also used for highway=platform; keep the label generic. A raised platform may be absent. Do not translate as a software platform or a theatre stage. */
+"type.public_transport.platform" = "Peron";
 "type.railway" = "Demiryolu";
 "type.railway.abandoned" = "Terk Edilmiş Demir Yolu";
 "type.railway.abandoned.bridge" = "Terk Edilmiş Demir Yolu Köprüsü";
@@ -997,7 +1018,7 @@
 "type.railway.narrow_gauge" = "Dar Hat Rayı";
 "type.railway.narrow_gauge.bridge" = "Dar Hat Rayı Köprüsü";
 "type.railway.narrow_gauge.tunnel" = "Dar Hat Rayı Tüneli";
-"type.railway.platform" = "Demir Yolu Platformu";
+"type.railway.platform" = "Demiryolu peronu";
 "type.railway.preserved" = "Korunmuş Ray";
 "type.railway.preserved.bridge" = "Korunmuş Ray Köprüsü";
 "type.railway.preserved.tunnel" = "Korunmuş Ray Tüneli";
@@ -1334,6 +1355,9 @@
 "type.shop.greengrocer" = "Manav";
 "type.shop.grocery" = "Market";
 "type.shop.hairdresser" = "Kuaför";
+
+/* Traditional men's haircuts and beard trimming */
+"type.shop.hairdresser.barber" = "Berber";
 "type.shop.hardware" = "Donanım mağazası";
 "type.shop.health_food" = "Sağlık Gıda Mağazası";
 "type.shop.hearing_aids" = "İşitme cihazı mağazası";
@@ -1459,6 +1483,7 @@
 "type.sport.rugby_union" = "Ragbi";
 "type.sport.running" = "Koşu";
 "type.sport.softball" = "Softbol";
+"type.sport.pilates" = "Pilates";
 "type.tourism" = "Turizm";
 "type.tourism.aquarium" = "Akvaryum";
 
@@ -1515,23 +1540,26 @@
 "type.waterway" = "Su Yolu";
 "type.waterway.access_point" = "Su Yolu Erişim Noktası";
 "type.waterway.canal" = "Kanal";
+"type.waterway.canal.intermittent" = "Geçici kanal";
 "type.waterway.canal.tunnel" = "Kanal";
 "type.waterway.fish_pass" = "Balık Geçidi";
+"type.waterway.fish_pass.intermittent" = "Geçici balık geçidi";
 "type.waterway.dam" = "Baraj";
 "type.barrier.ditch" = "Hendek";
-"type.natural.water.ditch" = "Drenaj çukuru";
+"type.natural.water.ditch" = "Drenaj hendeği";
 "type.waterway.ditch.tunnel" = "Menfez";
 "type.waterway.dock" = "Rıhtım";
-"type.waterway.drain" = "Lağım";
-"type.natural.water.drain" = "Lağım";
+"type.waterway.drain" = "Drenaj kanalı";
+"type.waterway.drain.intermittent" = "Geçici drenaj kanalı";
+"type.natural.water.drain" = "Drenaj kanalı";
 "type.waterway.drain.tunnel" = "Menfez";
 "type.waterway.lock_gate" = "Eklüz Kapağı";
 "type.waterway.river" = "Nehir";
+"type.waterway.river.intermittent" = "Geçici nehir";
 "type.waterway.river.tunnel" = "Nehir";
-"type.waterway.stream" = "Nehir";
-"type.waterway.stream.ephemeral" = "Nehir";
-"type.waterway.stream.intermittent" = "Nehir";
-"type.waterway.stream.tunnel" = "Nehir";
+"type.waterway.stream" = "Dere";
+"type.waterway.stream.intermittent" = "Geçici dere";
+"type.waterway.stream.tunnel" = "Dere";
 "type.waterway.waterfall" = "Şelale";
 "type.waterway.weir" = "Su Bendi";
 "type.wheelchair" = "Tekerlekli sandalye";
@@ -1573,6 +1601,7 @@
 
 /* https://wiki.openstreetmap.org/wiki/Key:social_facility */
 "type.amenity.social_facility" = "Sosyal Tesis";
+"type.amenity.stage" = "Sahne";
 
 /* https://wiki.openstreetmap.org/wiki/Tag:emergency=emergency_ward_entrance */
 "type.emergency.emergency_ward_entrance" = "Acil Servis Girişi";
@@ -1605,6 +1634,9 @@
 "type.man_made.monitoring_station.weather" = "Hava Durumu İzleme İstasyonu";
 "type.amenity.student_accommodation" = "Öğrenci Konaklama";
 "type.craft.watchmaker" = "Saatçi";
+
+/* A workshop that makes and installs windows */
+"type.craft.window_construction" = "Pencere İmalatı";
 "type.xmas_feature.market" = "Noel Pazarı";
 "type.xmas_feature.tree" = "Noel Ağacı";
 "type.amenity.hookah_lounge" = "Nargile salonu";

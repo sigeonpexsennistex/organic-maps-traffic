@@ -7,7 +7,6 @@
 #import "MWMOsmAuthAlert.h"
 #import "MWMOsmReauthAlert.h"
 #import "MWMPlaceDoesntExistAlert.h"
-#import "MWMRoutingDisclaimerAlert.h"
 
 #import "SwiftBridge.h"
 
@@ -21,11 +20,6 @@
 + (MWMAlert *)point2PointAlertWithOkBlock:(MWMVoidBlock)block needToRebuild:(BOOL)needToRebuild
 {
   return [MWMDefaultAlert point2PointAlertWithOkBlock:block needToRebuild:needToRebuild];
-}
-
-+ (MWMAlert *)routingDisclaimerAlertWithOkBlock:(MWMVoidBlock)block
-{
-  return [MWMRoutingDisclaimerAlert alertWithOkBlock:block];
 }
 
 + (MWMAlert *)disabledLocationAlert
@@ -88,10 +82,8 @@
   case routing::RouterResultCode::TransitRouteNotFoundTooLongPedestrian:
     return [MWMDefaultAlert routeNotFoundTooLongPedestrianAlert];
   case routing::RouterResultCode::RouteNotFoundRedressRouteError:
-  case routing::RouterResultCode::RouteNotFound:
-  case routing::RouterResultCode::InconsistentMWMandRoute: return [MWMDefaultAlert routeNotFoundAlert];
-  case routing::RouterResultCode::RouteFileNotExist:
-  case routing::RouterResultCode::FileTooOld: return [MWMDefaultAlert routeFileNotExistAlert];
+  case routing::RouterResultCode::RouteNotFound: return [MWMDefaultAlert routeNotFoundAlert];
+  case routing::RouterResultCode::FileTooOld: return [MWMDefaultAlert routeFileTooOldAlert];
   case routing::RouterResultCode::InternalError: return [MWMDefaultAlert internalRoutingErrorAlert];
   case routing::RouterResultCode::Cancelled:
   case routing::RouterResultCode::NoError:
@@ -101,9 +93,9 @@
   }
 }
 
-+ (MWMAlert *)incorrectFeaturePositionAlert
++ (MWMAlert *)incorrectFeaturePositionAlertWithOkBlock:(MWMVoidBlock)okBlock
 {
-  return [MWMDefaultAlert incorrectFeaturePositionAlert];
+  return [MWMDefaultAlert incorrectFeaturePositionAlertWithOkBlock:okBlock];
 }
 
 + (MWMAlert *)notEnoughSpaceAlert
@@ -160,11 +152,6 @@
 + (MWMAlert *)personalInfoWarningAlertWithBlock:(MWMVoidBlock)block
 {
   return [MWMDefaultAlert personalInfoWarningAlertWithBlock:block];
-}
-
-+ (MWMAlert *)trackWarningAlertWithCancelBlock:(MWMVoidBlock)block
-{
-  return [MWMDefaultAlert trackWarningAlertWithCancelBlock:block];
 }
 
 + (MWMAlert *)infoAlert:(NSString *)title text:(NSString *)text

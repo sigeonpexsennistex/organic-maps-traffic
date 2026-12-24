@@ -1,7 +1,8 @@
 enum PlacePageStyleSheet: String, CaseIterable {
   case ppTitlePopularView = "PPTitlePopularView"
   case ppActionBarTitle = "PPActionBarTitle"
-  case ppActionBarTitlePartner = "PPActionBarTitlePartner"
+  case ppActionBarTitleBlue = "PPActionBarTitleBlue"
+  case ppActionBarTitleRed = "PPActionBarTitleRed"
   case ppElevationProfileDescriptionCell = "ElevationProfileDescriptionCell"
   case ppElevationProfileExtendedDifficulty = "ElevationProfileExtendedDifficulty"
   case ppRouteBasePreview = "RouteBasePreview"
@@ -11,6 +12,7 @@ enum PlacePageStyleSheet: String, CaseIterable {
   case ppRatingSummaryView12User = "RatingSummaryView12User"
   case ppHeaderView = "PPHeaderView"
   case ppNavigationShadowView = "PPNavigationShadowView"
+  case ppActionBarShadowView = "PPActionBarShadowView"
   case ppBackgroundView = "PPBackgroundView"
   case ppView = "PPView"
   case ppHeaderCircleIcon = "PPHeaderCircleIcon"
@@ -37,10 +39,13 @@ extension PlacePageStyleSheet: IStyleSheet {
         s.fontStyle = .fixed(.regular10)
         s.fontColor = .blackSecondaryText
       }
-    case .ppActionBarTitlePartner:
-      return .add { s in
-        s.fontStyle = .fixed(.regular10)
-        s.fontColor = UIColor.whitePrimary
+    case .ppActionBarTitleBlue:
+      return .addFrom(Self.ppActionBarTitle) { s in
+        s.fontColor = .linkBlue
+      }
+    case .ppActionBarTitleRed:
+      return .addFrom(Self.ppActionBarTitle) { s in
+        s.fontColor = .redPrimary
       }
     case .ppElevationProfileDescriptionCell:
       return .add { s in
@@ -117,10 +122,14 @@ extension PlacePageStyleSheet: IStyleSheet {
       return .add { s in
         s.backgroundColor = .whitePrimary
         s.shadowColor = UIColor.black
-        s.shadowOffset = CGSize(width: 0, height: 1)
-        s.shadowOpacity = 0.3
-        s.shadowRadius = 6
+        s.shadowOffset = CGSize(width: 0, height: 3)
+        s.shadowOpacity = 0.1
+        s.shadowRadius = 3
         s.clip = false
+      }
+    case .ppActionBarShadowView:
+      return .addFrom(Self.ppNavigationShadowView) { s in
+        s.shadowOffset = CGSize(width: 0, height: -3)
       }
     case .ppBackgroundView:
       return .addFrom(GlobalStyleSheet.modalSheetBackground) { s in
@@ -146,8 +155,6 @@ extension PlacePageStyleSheet: IStyleSheet {
         // Chart view labels should use a static font size to avoid layout issues caused by insufficient space.
         s.fontStyle = .fixed(.regular12)
         s.gridColor = .blackDividers
-        s.previewSelectorColor = .elevationPreviewSelector
-        s.previewTintColor = .elevationPreviewTint
         s.shadowOpacity = 0.25
         s.shadowColor = .shadow
         s.infoBackground = .pressBackground

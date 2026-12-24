@@ -68,9 +68,12 @@
     <string name="editor_time_open">正在营业</string>
     <string name="twentyfour_seven">24/7 全天候营业</string>
     <string name="day_off_today">今天不营业</string>
+    <string name="midnight">午夜</string>
+    <string name="noon">中午</string>
     <string name="opens_in">将于 %s 后营业</string>
     <string name="closes_in">将于 %s 后不营业</string>
     <string name="closed">已停止营业</string>
+    <!-- Short label for minutes (time unit), placed after a number -->
     <string name="minute">分钟</string>
     <string name="big_font">增大地图上的字体大小</string>
     <string name="transliteration_title">拉丁字母音译</string>
@@ -98,6 +101,8 @@
     <string name="by_date">按时间</string>
     <!-- Android -->
     <string name="by_name">按名称</string>
+    <!-- Shown when Android refuses to start navigation; the route remains available for retry -->
+    <string name="navigation_start_error">无法启动导航。请重试。</string>
 
     <!-- SECTION: Bookmark types used for sorting -->
     <string name="downloader_loading_ios">正在下载</string>
@@ -106,4 +111,14 @@
     <string name="aa_request_permission_activity_text">Android Auto 中的 Organic Maps 需要位置权限才能有效工作</string>
     <!-- Grant Permissions button. -->
     <string name="aa_grant_permissions">授予权限</string>
+
+    <!-- SECTION: gps strings -->
+    <!-- Destination when following a track backwards to the start of a section after a gap. -->
+    <string name="navigate_track_section_start">路段起点</string>
+    <!-- Destination when following a track forwards to the end of a section before a gap. -->
+    <string name="navigate_track_section_finish">路段终点</string>
+    <!-- Track start point label. -->
+    <string name="navigate_track_start">轨迹起点</string>
+    <!-- Track finish point label. -->
+    <string name="navigate_track_finish">轨迹终点</string>
 </resources>

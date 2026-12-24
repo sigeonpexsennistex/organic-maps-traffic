@@ -1,10 +1,9 @@
-NUWE FUNKSIES:
-• Opgedateerde soek- en roeteringsgebruikerskoppelvlak
-• Openbare vervoerroutes (bus, tram, metro, ligspoor)
-• Alternatiewe vinnigste en kortste roetes
-• Roetewaarskuwings oor trappe, hekke en hysbakhekke
-• Kies enige kleur vir boekmerke
-• Ondersteuning vir UK OS Grid, Irish Grid, ITM-koördinate
-• Aktiveer satellietbeelde in Organic Maps-instellings met 'n pasgemaakte rasterteëlbediener-URL
-• OSM-data vanaf 24 Junie
-…meer by omaps.org/af/news
+• Kies waar om op die kaart of hoogtediagram by 'n gestoorde roete aan te sluit. Volg dit in enige rigting.
+• Beter adresopsporing in die VSA en Kanada. Vinniger soektog oral
+• OpenStreetMap-data per 2 Desember
+• Vermy trappe te voet of per fiets, en onverharde paaie per fiets
+• Staproetes merk moeilike roetes sodat jy dit kan vermy
+• Verbeterde spooropname en GPS-herstel
+• Android Auto-regstellings
+• Vinniger, gladder kaartanimasies
+Meer by omaps.org/af/news

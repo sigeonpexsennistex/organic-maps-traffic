@@ -12,26 +12,24 @@ public:
   static GpsTracker & Instance();
 
   bool IsEnabled() const;
-  void SetEnabled(bool enabled);
+  void Start();
+  // Flush pending fixes and return the number of accepted points.
+  size_t Stop();
   void Clear();
-
-  bool IsEmpty() const;
 
   TrackStatistics GetTrackStatistics();
   ElevationInfo const & GetElevationInfo();
 
-  using TGpsTrackDiffCallback =
-      std::function<void(std::vector<std::pair<size_t, location::GpsInfo>> && toAdd,
-                         std::pair<size_t, size_t> const & toRemove, TrackStatistics const & trackStatistics)>;
+  using TGpsTrackDiffCallback = GpsTrack::TGpsTrackDiffCallback;
 
   void Connect(TGpsTrackDiffCallback const & fn);
   void Disconnect();
 
+  void SetStatisticsCallback(GpsTrack::TGpsTrackStatisticsCallback const & fn);
+
   void OnLocationUpdated(location::GpsInfo const & info);
 
-  size_t Finalize() { return m_track.Finalize(); }
-
-  /// @pre Finalize should be called before.
+  /// @pre Stop should be called before.
   template <class FnT>
   void ForEachTrackPoint(FnT && fn)
   {

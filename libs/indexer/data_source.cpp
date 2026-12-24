@@ -40,7 +40,7 @@ public:
     /// - Refactor FeatureSource with ASSERT/CHECK inside instead of the silent skip.
     auto src = m_factory(handle);
 
-    MwmValue const * mwmValue = handle.GetValue();
+    MwmValue * mwmValue = handle.GetValue();
     if (mwmValue)
     {
       // Untouched (original) features reading. Applies covering |cov| to geometry index, gets
@@ -56,12 +56,12 @@ public:
 
       // Use last coding scale for covering (see index_builder.cpp).
       covering::Intervals const & intervals = cov.Get(lastScale);
-      ScaleIndex<ModelReaderPtr> index(mwmValue->m_cont.GetReader(INDEX_FILE_TAG));
+      auto const & index = mwmValue->GetScaleIndex();
 
       // iterate through intervals
       for (auto const & i : intervals)
       {
-        index.ForEachInIntervalAndScale(i.first, i.second, scale, [&](uint64_t /* key */, uint32_t value)
+        index.ForEachInIntervalAndScale(i.first, i.second, scale, [&](uint32_t value)
         {
           if (checkUnique(value))
             m_fn(value, *src);
@@ -135,13 +135,6 @@ bool FeaturesLoaderGuard::IsWorld() const
 {
   ASSERT(m_handle.IsAlive(), ());
   return m_handle.GetValue()->GetHeader().GetType() == feature::DataHeader::MapType::World;
-}
-
-std::unique_ptr<FeatureType> FeaturesLoaderGuard::GetOriginalOrEditedFeatureByIndex(uint32_t index) const
-{
-  ASSERT(m_handle.IsAlive(), ());
-  ASSERT_NOT_EQUAL(m_source->GetFeatureStatus(index), FeatureStatus::Created, ());
-  return GetFeatureByIndex(index);
 }
 
 std::unique_ptr<FeatureType> FeaturesLoaderGuard::GetFeatureByIndex(uint32_t index) const

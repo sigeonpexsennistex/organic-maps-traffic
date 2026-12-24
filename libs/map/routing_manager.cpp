@@ -1,16 +1,20 @@
 #include "routing_manager.hpp"
 
+#include "map/road_warning_spans.hpp"
 #include "map/routing_mark.hpp"
 #include "map/tomtom_router.hpp"
 #include "map/tomtom_traffic_tile_provider.hpp"
+#include "map/track.hpp"
 
 #include "routing/absent_regions_finder.hpp"
 #include "routing/checkpoint_predictor.hpp"
 #include "routing/index_router.hpp"
 #include "routing/route.hpp"
 #include "routing/routing_callbacks.hpp"
+#include "routing/routing_options.hpp"
 #include "routing/ruler_router.hpp"
 #include "routing/speed_camera.hpp"
+#include "routing/track_router.hpp"
 
 #include "storage/country_info_getter.hpp"
 #include "storage/routing_helpers.hpp"
@@ -34,7 +38,7 @@
 #include "map/tomtom_traffic_helpers.hpp"
 
 #include "geometry/algorithm.hpp"
-#include "geometry/mercator.hpp"  // kPointEqualityEps
+#include "geometry/mercator.hpp"
 #include "geometry/parametrized_segment.hpp"
 
 #include "coding/file_writer.hpp"
@@ -49,7 +53,9 @@
 
 #include <cmath>
 #include <limits>
+#include <algorithm>
 #include <map>
+#include <utility>
 
 using namespace routing;
 
@@ -210,16 +216,23 @@ std::vector<RouteMarkData> DeserializeRoutePoints(std::string const & data)
   return result;
 }
 
-VehicleType GetVehicleType(RouterType routerType)
+class TrackRouteMark : public RouteMarkPoint
+{
+public:
+  explicit TrackRouteMark(m2::PointD const & point) : RouteMarkPoint(point, TRACK_ROUTE) {}
+};
+
+// The router type a track is followed (and its route rendered) as.
+RouterType GetFollowTrackRouterType(RouterType routerType)
 {
   switch (routerType)
   {
-  case RouterType::Pedestrian: return VehicleType::Pedestrian;
-  case RouterType::Bicycle: return VehicleType::Bicycle;
-  case RouterType::Vehicle: return VehicleType::Car;
-  case RouterType::Transit: return VehicleType::Transit;
-  case RouterType::Ruler: return VehicleType::Transit;
-  case RouterType::Count: CHECK(false, ("Invalid type", routerType)); return VehicleType::Count;
+  case RouterType::Vehicle:
+  case RouterType::Bicycle:
+  case RouterType::Pedestrian: return routerType;
+  case RouterType::Transit:
+  case RouterType::Ruler: return RouterType::Pedestrian;
+  case RouterType::Count: break;
   }
   UNREACHABLE();
 }
@@ -263,7 +276,8 @@ private:
 };
 
 drape_ptr<df::Subroute> CreateDrapeSubroute(std::vector<RouteSegment> const & segments, m2::PointD const & startPt,
-                                            double baseDistance, double baseDepth, routing::RouterType routerType)
+                                            double baseDistance, double baseDepth, routing::RouterType routerType,
+                                            bool isGeometric, double approachMerc)
 {
   auto subroute = make_unique_dp<df::Subroute>();
   subroute->m_baseDistance = baseDistance;
@@ -291,11 +305,12 @@ drape_ptr<df::Subroute> CreateDrapeSubroute(std::vector<RouteSegment> const & se
     return nullptr;
   }
 
-  if (routerType == RouterType::Ruler)
+  // Geometry-only routes use real-segment styling; ordinary connectors keep their fake-edge style.
+  if (isGeometric)
   {
-    auto const subrouteLen = segments.back().GetDistFromBeginningMerc() - baseDistance;
-    subroute->m_headFakeDistance = -kBias;
-    subroute->m_tailFakeDistance = subrouteLen + kBias;
+    // Only the straight approach uses the off-road connector color.
+    subroute->m_headFakeDistance = approachMerc > 0.0 ? approachMerc : -kBias;
+    subroute->m_tailFakeDistance = segments.back().GetDistFromBeginningMerc() - baseDistance + kBias;
     subroute->m_polyline = m2::PolylineD(std::move(points));
     return subroute;
   }
@@ -322,9 +337,6 @@ drape_ptr<df::Subroute> CreateDrapeSubroute(std::vector<RouteSegment> const & se
   }
   else
   {
-    CHECK_NOT_EQUAL(firstReal, kInvalidId, ());
-    CHECK_NOT_EQUAL(lastReal, kInvalidId, ());
-
     auto constexpr kEps = 1e-5;
 
     // To prevent visual artefacts, in the case when all head segments are real
@@ -349,6 +361,19 @@ drape_ptr<df::Subroute> CreateDrapeSubroute(std::vector<RouteSegment> const & se
   return subroute;
 }
 }  // namespace
+
+std::string DebugPrint(FollowTrackResult result)
+{
+  switch (result)
+  {
+  case FollowTrackResult::Ok: return "Ok";
+  case FollowTrackResult::NoTrack: return "NoTrack";
+  case FollowTrackResult::Busy: return "Busy";
+  case FollowTrackResult::InvalidSelection: return "InvalidSelection";
+  case FollowTrackResult::NoRemainingGeometry: return "NoRemainingGeometry";
+  }
+  UNREACHABLE();
+}
 
 RoutingManager::RoutingManager(Callbacks && callbacks, Delegate & delegate)
   : m_callbacks(std::move(callbacks))
@@ -375,26 +400,29 @@ RoutingManager::RoutingManager(Callbacks && callbacks, Delegate & delegate)
   { OnRebuildRouteReady(result, code); }, [this](uint64_t routeId, storage::CountriesSet const & absentCountries)
   { OnNeedMoreMaps(routeId, absentCountries); }, [this](RouterResultCode code) { OnRemoveRoute(code); });
 
+  m_routingSession.SetChangeSessionStateCallback([this](SessionState, SessionState state)
+  {
+    if (state == SessionState::RouteBuilding || state == SessionState::RouteRebuilding)
+      ClearAlternativeRoutes();
+  });
+
   m_routingSession.SetCheckpointCallback([this](size_t passedCheckpointIdx)
   {
-    GetPlatform().RunTask(Platform::Thread::Gui, [this, passedCheckpointIdx]()
+    CHECK_GREATER(passedCheckpointIdx, 0, ());
+    if (IsFollowingTrack())
     {
-      size_t const pointsCount = GetRoutePointsCount();
-
-      // TODO(@bykoianko). Since routing system may invoke callbacks from different threads and here
-      // we have to use gui thread, ASSERT is not correct. Uncomment it and delete condition after
-      // refactoring of threads usage in routing system.
-      // ASSERT_LESS(passedCheckpointIdx, pointsCount, ());
-      if (passedCheckpointIdx >= pointsCount)
-        return;
-
-      if (passedCheckpointIdx == 0)
-        OnRoutePointPassed(RouteMarkType::Start, 0);
-      else if (passedCheckpointIdx + 1 == pointsCount)
-        OnRoutePointPassed(RouteMarkType::Finish, 0);
-      else
-        OnRoutePointPassed(RouteMarkType::Intermediate, passedCheckpointIdx - 1);
-    });
+      HideTrackRouteMark(passedCheckpointIdx);
+      return;
+    }
+    size_t const pointsCount = GetRoutePointsCount();
+    // Raw point edits leave the followed session active until the caller rebuilds.
+    // A removed checkpoint must not mark or save the edited itinerary.
+    if (passedCheckpointIdx >= pointsCount)
+      return;
+    if (passedCheckpointIdx + 1 == pointsCount)
+      OnRoutePointPassed(RouteMarkType::Finish, 0);
+    else
+      OnRoutePointPassed(RouteMarkType::Intermediate, passedCheckpointIdx - 1);
   });
 
   m_routingSession.SetSpeedCamShowCallback([this](m2::PointD const & point, double cameraSpeedKmPH)
@@ -451,13 +479,22 @@ void RoutingManager::OnBuildRouteReady(RoutesResult const & result, RouterResult
   if (m_tomTomTrafficRoutingEnabled && m_currentRouterType == RouterType::Vehicle)
     m_lastTomTomTrafficRouteRefresh = std::chrono::steady_clock::now();
   m_delegate.OnRoutePreviewStateChanged(true /* active */);
-  m_drapeEngine.SafeCall(&df::DrapeEngine::StopLocationFollow);
+
+  bool const followsTrack = IsFollowingTrack();
+  bool keepViewport = false;
+  if (followsTrack)
+    keepViewport = std::exchange(m_followSession->m_keepViewport, false);
+  if (!keepViewport)
+    m_drapeEngine.SafeCall(&df::DrapeEngine::StopLocationFollow);
 
   // Validate route (in case of bicycle routing it can be invalid).
   ASSERT(result.IsValid(), ());
   auto const & active = result.GetActive();
-  // Do not show the full route if one or more stops were added, for easier multi-stop trip planning.
-  if (active.IsValid() && active.GetSubrouteCount() < 2 && m_currentRouterType != routing::RouterType::Ruler)
+
+  // An overview helps plan a track even when it contains stops. When adding stops to a road
+  // route, keep the local view so the user can continue editing.
+  if (active.IsValid() && !keepViewport &&
+      (followsTrack || (active.GetSubrouteCount() < 2 && m_currentRouterType != routing::RouterType::Ruler)))
   {
     m2::RectD routeRect = active.GetLimitRect();
     routeRect.Scale(kRouteScaleMultiplier);
@@ -465,6 +502,13 @@ void RoutingManager::OnBuildRouteReady(RoutesResult const & result, RouterResult
                            true /* isAnim */, true /* useVisibleViewport */);
   }
 
+  if (followsTrack && std::exchange(m_followSession->m_startWhenReady, false))
+  {
+    FollowRoute();
+    // A fresh fix can require another approach build before the requested Start is ready.
+    if (IsRouteBuilding())
+      return;
+  }
   CallRouteBuilded(hasWarnings ? RouterResultCode::HasWarnings : code, storage::CountriesSet());
 }
 
@@ -496,6 +540,8 @@ void RoutingManager::OnNeedMoreMaps(uint64_t routeId, storage::CountriesSet cons
 
 void RoutingManager::OnRemoveRoute(routing::RouterResultCode code)
 {
+  if (m_followSession)
+    m_followSession->m_startWhenReady = false;
   HidePreviewSegments();
   RemoveRoute(true /* deactivateFollowing */);
   m_delegate.OnRoutePreviewStateChanged(false /* active */);
@@ -504,7 +550,6 @@ void RoutingManager::OnRemoveRoute(routing::RouterResultCode code)
 
 void RoutingManager::OnRoutePointPassed(RouteMarkType type, size_t intermediateIndex)
 {
-  // Remove route point.
   ASSERT(m_bmManager != nullptr, ());
   RoutePointsLayout routePoints(*m_bmManager);
   routePoints.PassRoutePoint(type, intermediateIndex);
@@ -523,6 +568,20 @@ void RoutingManager::OnLocationUpdate(location::GpsInfo const & info)
   m_extrapolator.OnLocationUpdate(info);
 }
 
+void RoutingManager::OnLocationLost()
+{
+  m_extrapolator.Reset();
+  m_gpsInfoCache.reset();
+}
+
+std::optional<m2::PointD> RoutingManager::GetLatestGpsPosition() const
+{
+  auto const fix = m_extrapolator.GetLastGpsInfo();
+  if (!fix.IsValid())
+    return std::nullopt;
+  return mercator::FromLatLon(fix.GetLatLon());
+}
+
 RouterType RoutingManager::GetBestRouter(m2::PointD const & startPoint, m2::PointD const & finalPoint) const
 {
   // todo Implement something more sophisticated here (or delete the method).
@@ -532,19 +591,8 @@ RouterType RoutingManager::GetBestRouter(m2::PointD const & startPoint, m2::Poin
 RouterType RoutingManager::GetLastUsedRouter() const
 {
   std::string routerTypeStr;
-  if (!settings::Get(kRouterTypeKey, routerTypeStr))
-    return RouterType::Vehicle;
-
-  auto const routerType = FromString(routerTypeStr);
-
-  switch (routerType)
-  {
-  case RouterType::Pedestrian:
-  case RouterType::Bicycle:
-  case RouterType::Transit:
-  case RouterType::Ruler: return routerType;
-  default: return RouterType::Vehicle;
-  }
+  settings::TryGet(kRouterTypeKey, routerTypeStr);
+  return FromString(routerTypeStr);
 }
 
 void RoutingManager::Init(std::shared_ptr<routing::NumMwmIds> ptr)
@@ -759,9 +807,10 @@ void RoutingManager::RefineTrafficFromTomTomTiles(df::Subroute & subroute) const
 
 void RoutingManager::SetRouterImpl(RouterType type)
 {
-  VehicleType const vehicleType = GetVehicleType(type);
+  // Ruler has no road profile and uses Transit session settings.
+  VehicleType const vehicleType = RoutingOptions::GetVehicleType(type).value_or(VehicleType::Transit);
 
-  m_loadAltitudes = vehicleType != VehicleType::Car;
+  bool const loadAltitudes = vehicleType != VehicleType::Car;
 
   std::unique_ptr<IRouter> router;
   std::unique_ptr<AbsentRegionsFinder> absentFinder;
@@ -795,7 +844,7 @@ void RoutingManager::SetRouterImpl(RouterType type)
     auto const getMwmRectByName = [this](std::string const & countryId)
     { return m_callbacks.m_countryInfoGetter().GetLimitRectForLeaf(countryId); };
 
-    router = std::make_unique<IndexRouter>(vehicleType, m_loadAltitudes, m_callbacks.m_countryParentNameGetterFn,
+    router = std::make_unique<IndexRouter>(vehicleType, loadAltitudes, m_callbacks.m_countryParentNameGetterFn,
                                            countryFileGetter, getMwmRectByName, m_numMwmIDs, m_numMwmTree,
                                            m_routingSession, dataSource);
     absentFinder = std::make_unique<AbsentRegionsFinder>(countryFileGetter, localFileChecker, m_numMwmIDs, dataSource);
@@ -855,40 +904,6 @@ void RoutingManager::ClearAlternativeRoutes()
   m_drapeEngine.SafeCall(&df::DrapeEngine::RemoveAlternativeSubroutes);
 }
 
-void RoutingManager::CollectRoadWarnings(std::vector<routing::RouteSegment> const & segments,
-                                         m2::PointD const & startPt, double baseDistance,
-                                         RoadWarningsCollection & roadWarnings)
-{
-  double currentDistance = baseDistance;
-  double startDistance = baseDistance;
-  RoadWarningMarkType lastWarn = RoadWarningMarkType::Count;
-  for (size_t i = 0; i < segments.size(); ++i)
-  {
-    auto const currentWarn = ChooseRoadWarning(segments[i].GetRoadTypes(), m_currentRouterType);
-    if (currentWarn != lastWarn)
-    {
-      if (lastWarn != RoadWarningMarkType::Count)
-      {
-        ASSERT(!roadWarnings[lastWarn].empty(), ());
-        roadWarnings[lastWarn].back().m_distance = segments[i].GetDistFromBeginningMeters() - startDistance;
-      }
-
-      if (currentWarn != RoadWarningMarkType::Count)
-      {
-        startDistance = currentDistance;
-        auto const featureId =
-            FeatureID(GetMwmId(segments[i].GetSegment().GetMwmId()), segments[i].GetSegment().GetFeatureId());
-        auto const markPoint = i == 0 ? startPt : segments[i - 1].GetJunction().GetPoint();
-        roadWarnings[currentWarn].push_back(RoadInfo(markPoint, featureId));
-      }
-      lastWarn = currentWarn;
-    }
-    currentDistance = segments[i].GetDistFromBeginningMeters();
-  }
-  if (lastWarn != RoadWarningMarkType::Count)
-    roadWarnings[lastWarn].back().m_distance = segments.back().GetDistFromBeginningMeters() - startDistance;
-}
-
 void RoutingManager::CollectRoadPointWarnings(RouteBase const & route, RoadWarningsCollection & roadWarnings)
 {
   // The heavy barrier lookup already ran on the routing thread (IndexRouter::RedressRoute);
@@ -901,7 +916,7 @@ void RoutingManager::CollectRoadPointWarnings(RouteBase const & route, RoadWarni
       continue;
 
     // Check for duplicates (from alt routes).
-    RoadInfo const toInsert(warning.m_point, warning.m_featureId);
+    RoadInfo const toInsert{warning.m_point, warning.m_featureId};
     auto & resVec = roadWarnings[markType];
     if (!base::IsExistIf(resVec, [&toInsert](RoadInfo const & ri)
     {
@@ -972,12 +987,18 @@ void RoutingManager::CreateRouteAltMarks(routing::RoutesResult const & result)
     // to the geometric midpoint of the whole route.
     auto const & diffMid = r.GetDiffMidpoint();
     m2::PointD const pivot = diffMid ? *diffMid : r.GetMidpoint();
-    infos.push_back({pivot, platform::Duration(std::lround(r.GetTotalTimeSec())).GetHoursMinutesString(), i,
-                     i == result.m_activeIdx});
+    infos.push_back({pivot, platform::Duration(r.GetTotalTimeSec()).GetRoutingString(), i, i == result.m_activeIdx});
   }
 
-  GetPlatform().RunTask(Platform::Thread::Gui, [this, infos = std::move(infos)]()
+  GetPlatform().RunTask(Platform::Thread::Gui, [this, routesId = result.m_routesId, infos = std::move(infos)]()
   {
+    // A rebuild or navigation can hide choices before this queued task runs.
+    bool hasAlternatives = false;
+    m_routingSession.RouteCall([&](RoutesResult const & current)
+    { hasAlternatives = current.m_routesId == routesId && current.m_routes.size() > 1; });
+    if (!hasAlternatives || m_routingSession.IsFollowing())
+      return;
+
     // Place each balloon up or down based on the midpoint's latitude relative to the others:
     // the northern midpoint (larger mercator y) gets the up balloon, the southern one goes down.
     // +y in drape vertex-normal space is downward, so (0, -N) lifts the body above the pivot.
@@ -1005,6 +1026,11 @@ MwmSet::MwmId RoutingManager::GetMwmId(routing::NumMwmId numMwmId) const
   return m_callbacks.m_dataSourceGetter().GetMwmIdByCountryFile(m_numMwmIDs->GetFile(numMwmId));
 }
 
+RouterType RoutingManager::GetRenderRouterType() const
+{
+  return m_followSession ? m_followSession->m_info.m_profile : m_currentRouterType;
+}
+
 bool RoutingManager::InsertRoute(RoutesResult const & result)
 {
   if (!m_drapeEngine || result.m_routes.empty())
@@ -1015,7 +1041,7 @@ bool RoutingManager::InsertRoute(RoutesResult const & result)
 
   RoadWarningsCollection roadWarnings;
 
-  bool const isTransitRoute = (m_currentRouterType == RouterType::Transit);
+  bool const isTransitRoute = (GetRenderRouterType() == RouterType::Transit);
   auto const makeTransitRouteDisplay = [this]()
   {
     // clang-format off
@@ -1050,7 +1076,7 @@ bool RoutingManager::InsertRoute(RoutesResult const & result)
   // The offset must exceed the per-route subroute count (count is typically 1, so 10 is plenty).
   InsertSingleRoute(result.GetActive(), true /* isActive */, 10.0 /* depthOffset */, transitRouteDisplay, roadWarnings);
 
-  if (!isFollowing && m_currentRouterType != RouterType::Ruler && result.m_routes.size() >= 2)
+  if (!isFollowing && GetRenderRouterType() != RouterType::Ruler && result.m_routes.size() >= 2)
     CreateRouteAltMarks(result);
 
   {
@@ -1064,9 +1090,7 @@ bool RoutingManager::InsertRoute(RoutesResult const & result)
     { transitRouteDisplay->CreateTransitMarks(); });
   }
 
-  // We render marks for every warning, but only an avoidable warning (toll/ferry/dirty) on a car
-  // route should surface the "driving options" affordance via RouterResultCode::HasWarnings.
-  // Steps/gate/lift_gate have no avoid option, and non-car routes have no driving options at all.
+  // HasWarnings signals avoidable warnings for driving. All profiles still render their warning marks.
   bool const hasDrivingOptionsWarning =
       m_currentRouterType == RouterType::Vehicle &&
       base::AnyOf(roadWarnings, [](auto const & w) { return IsAvoidableRoadWarning(w.first); });
@@ -1085,23 +1109,26 @@ void RoutingManager::InsertSingleRoute(RouteBase const & route, bool isActive, d
     return;
 
   float const alphaMul = isActive ? 1.0f : kAlternativeRouteAlphaMul;
+  auto const renderRouterType = GetRenderRouterType();
+  bool const isGeometric = renderRouterType == RouterType::Ruler || route.IsTrack();
 
   std::vector<RouteSegment> segments;
-  double distance = 0.0;
   auto const subroutesCount = route.GetSubrouteCount();
   for (size_t subrouteIndex = route.GetCurrentSubrouteIdx(); subrouteIndex < subroutesCount; ++subrouteIndex)
   {
     route.GetSubrouteInfo(subrouteIndex, segments);
 
-    auto const startPt = route.GetSubrouteAttrs(subrouteIndex).GetStart().GetPoint();
-    auto subroute =
-        CreateDrapeSubroute(segments, startPt, distance,
-                            static_cast<double>(subroutesCount - subrouteIndex - 1) + depthOffset, m_currentRouterType);
+    auto const & attrs = route.GetSubrouteAttrs(subrouteIndex);
+    auto const startPt = attrs.GetStart().GetPoint();
+    auto const begin = attrs.GetBeginSegmentIdx();
+    double const approachMerc = begin == 0 && route.IsTrack() ? segments.front().GetDistFromBeginningMerc() : 0.0;
+    auto subroute = CreateDrapeSubroute(segments, startPt, route.GetSegmentStartDistanceMerc(begin),
+                                        static_cast<double>(subroutesCount - subrouteIndex - 1) + depthOffset,
+                                        renderRouterType, isGeometric, approachMerc);
     if (!subroute)
       continue;
     subroute->m_alphaMul = alphaMul;
-    distance = segments.back().GetDistFromBeginningMerc();
-    switch (m_currentRouterType)
+    switch (renderRouterType)
     {
     case RouterType::Vehicle:
     {
@@ -1149,7 +1176,13 @@ void RoutingManager::InsertSingleRoute(RouteBase const & route, bool isActive, d
     default: CHECK(false, ("Unknown router type"));
     }
 
-    CollectRoadWarnings(segments, startPt, subroute->m_baseDistance, roadWarnings);
+    ForEachRoadWarningSpan(
+        route.GetRouteSegments(), attrs, renderRouterType,
+        [&](RoadWarningMarkType type, Segment const & segment, m2::PointD const & startPoint, double distanceMeters)
+    {
+      FeatureID const featureId(GetMwmId(segment.GetMwmId()), segment.GetFeatureId());
+      roadWarnings[type].push_back({startPoint, featureId, distanceMeters});
+    });
 
     auto const subrouteId =
         m_drapeEngine.SafeCallWithResult(&df::DrapeEngine::AddSubroute, df::SubrouteConstPtr(subroute.release()));
@@ -1165,17 +1198,51 @@ void RoutingManager::InsertSingleRoute(RouteBase const & route, bool isActive, d
 
 void RoutingManager::FollowRoute()
 {
+  if (IsFollowingTrack())
+  {
+    auto const position = GetLatestGpsPosition();
+    if (!position)
+      return;
+    if (IsRouteBuilding())
+    {
+      m_followSession->m_startWhenReady = true;
+      return;
+    }
+    if (!IsRouteBuilt())
+      return;
+    if (!IsRoutingFollowing())
+    {
+      auto const & route = *m_routingSession.GetRoute();
+      auto const & start = route.GetPoly().Front();
+      auto const vehicleType = RoutingOptions::GetVehicleType(m_followSession->m_info.m_profile).value();
+      auto const threshold = GetRoutingSettings(vehicleType).m_matchingThresholdM;
+      auto const entry = m_followSession->m_data->m_points.front().GetPoint();
+      bool const previewIsNear = *route.GetTrackStartDistanceMeters() <= threshold;
+      bool const startIsNear = mercator::DistanceOnEarth(*position, entry) <= threshold;
+      if (previewIsNear != startIsNear || mercator::DistanceOnEarth(start, *position) > threshold)
+      {
+        m_followSession->m_keepViewport = true;
+        m_followSession->m_startWhenReady = true;
+        BuildFollowedTrackPreview(m_followSession->GetCheckpoints(), position);
+        return;
+      }
+    }
+  }
   if (!m_routingSession.EnableFollowMode())
     return;
 
   m_transitReadManager->BlockTransitSchemeMode(true /* isBlocked */);
 
+  auto const renderRouterType = GetRenderRouterType();
   // Switching on the extrapolator only for following mode in car and bicycle navigation.
-  m_extrapolator.Enable(m_currentRouterType == RouterType::Vehicle || m_currentRouterType == RouterType::Bicycle);
-  m_delegate.OnRouteFollow(m_currentRouterType);
+  m_extrapolator.Enable(renderRouterType == RouterType::Vehicle || renderRouterType == RouterType::Bicycle);
+  m_delegate.OnRouteFollow(renderRouterType);
 
   m_bmManager->GetEditSession().ClearGroup(UserMark::Type::ROAD_WARNING);
-  HideRoutePoint(RouteMarkType::Start);
+  if (!IsFollowingTrack())
+    HideRoutePoint(RouteMarkType::Start);
+  else if (m_routingSession.HasReachedFollowedTrack())
+    HideTrackRouteMark(0);
   SetPointsFollowingMode(true /* enabled */);
 
   ClearAlternativeRoutes();
@@ -1245,6 +1312,19 @@ bool RoutingManager::TryTapOnAlternativeRoute(m2::PointD const & mercator, doubl
   return targetIdx >= 0 ? SwapActiveAlternative(targetIdx) : false;
 }
 
+void RoutingManager::ResetRoutingSession()
+{
+  // Track following and Ruler are geometric and independent of downloaded map data.
+  if (IsFollowingTrack() || m_currentRouterType == RouterType::Ruler)
+    return;
+
+  // The reset cancels a pending build with its callbacks: clear the preview, even a failed one, and tell the planner.
+  bool const isPreview = IsRoutingActive() && !IsRoutingFollowing();
+  m_routingSession.Reset();
+  if (isPreview)
+    OnRemoveRoute(RouterResultCode::Cancelled);
+}
+
 void RoutingManager::CloseRouting(bool removeRoutePoints)
 {
   DeclineFasterRoute();
@@ -1259,11 +1339,247 @@ void RoutingManager::CloseRouting(bool removeRoutePoints)
   RemoveRoute(true /* deactivateFollowing */);
   m_delegate.OnRoutePreviewStateChanged(false /* active */);
 
-  if (removeRoutePoints)
+  if (!m_trackRouteMarks.empty())
   {
-    m_bmManager->GetEditSession().ClearGroup(UserMark::Type::ROUTING);
-    CancelRecommendation(Recommendation::RebuildAfterPointsLoading);
+    auto edit = m_bmManager->GetEditSession();
+    edit.ClearGroup(UserMark::TRACK_ROUTE);
+    m_trackRouteMarks.clear();
   }
+
+  if (removeRoutePoints)
+    RemoveRoutePoints();
+
+  // Restore the regular router unless InstallFollowedTrack() or SetRouter() is replacing it.
+  if (IsFollowingTrack())
+  {
+    m_followSession.reset();
+    SetRouterImpl(m_currentRouterType);
+  }
+}
+
+FollowTrackResult RoutingManager::BuildFollowedTrack(std::shared_ptr<Track const> source, TrackSourcePosition entry,
+                                                     double entryDistanceM, bool reverse, RouterType profile,
+                                                     bool keepViewport)
+{
+  TrackSourcePosition destination;
+  auto prepared = BuildTrackFollowingData(source->GetData(), entry, reverse, &destination);
+  if (!prepared)
+    return FollowTrackResult::NoRemainingGeometry;
+
+  FollowedTrackInfo info;
+  info.m_id = source->GetId();
+  info.m_name = source->GetName();
+  info.m_entryDistanceM = entryDistanceM;
+  info.m_reversed = reverse;
+  info.m_endsAtGap =
+      reverse ? destination.m_line != 0 : destination.m_line + 1 < source->GetData().m_geometry.m_lines.size();
+  auto const reverseEntry = GetReverseTrackEntry(*source, entry, destination);
+  info.m_canReverse = reverseEntry.has_value();
+  info.m_profile = profile;
+
+  InstallFollowedTrack({std::move(info), std::move(source), entry, destination.m_line, reverseEntry,
+                        std::make_shared<routing::TrackFollowingData const>(std::move(*prepared))},
+                       keepViewport);
+  return FollowTrackResult::Ok;
+}
+
+void RoutingManager::InstallFollowedTrack(FollowSession session, bool keepViewport)
+{
+#ifdef DEBUG
+  // Map selection allows 1 cm of rounding before the source position is normalized to a vertex.
+  double const sourceDistanceM = session.m_entry.GetDistanceMeters(*session.m_source);
+  ASSERT(AlmostEqualAbs(sourceDistanceM, session.m_info.m_entryDistanceM, 0.011),
+         (sourceDistanceM, session.m_info.m_entryDistanceM));
+#endif
+  auto const vehicleType = RoutingOptions::GetVehicleType(session.m_info.m_profile).value();
+  auto router = std::make_unique<TrackRouter>(vehicleType, session.m_data);
+
+  // Publish removal of the old marks and creation of the new ones in one renderer update.
+  auto edit = m_bmManager->GetEditSession();
+  m_followSession.reset();
+  m_routePointsTransactions.clear();
+  CloseRouting(true /* removeRoutePoints */);
+  DeleteSavedRoutePoints();
+  m_routingSession.SetRoutingSettings(GetRoutingSettings(vehicleType));
+  m_routingSession.SetRouter(std::move(router), nullptr);
+  session.m_keepViewport = keepViewport;
+  session.m_startWhenReady = false;
+  m_followSession = std::move(session);
+  auto checkpoints = m_followSession->GetCheckpoints();
+  m_trackRouteMarks.reserve(checkpoints.size());
+  for (size_t i = 0; i < checkpoints.size(); ++i)
+  {
+    auto * mark = edit.CreateUserMark<TrackRouteMark>(checkpoints[i]);
+    if (i + 1 == checkpoints.size())
+      mark->SetRoutePointType(RouteMarkType::Finish);
+    else if (i > 0)
+      mark->SetRoutePointFullType(RouteMarkType::Intermediate, i - 1);
+    m_trackRouteMarks.push_back(mark->GetId());
+  }
+  BuildFollowedTrackPreview(std::move(checkpoints), GetLatestGpsPosition());
+}
+
+void RoutingManager::HideTrackRouteMark(size_t checkpointIndex)
+{
+  ASSERT_LESS(checkpointIndex, m_trackRouteMarks.size(), ());
+  auto edit = m_bmManager->GetEditSession();
+  edit.GetMarkForEdit<TrackRouteMark>(m_trackRouteMarks[checkpointIndex])->SetIsVisible(false);
+}
+
+std::vector<m2::PointD> RoutingManager::FollowSession::GetCheckpoints() const
+{
+  std::vector<m2::PointD> checkpoints;
+  checkpoints.reserve(m_data->m_stopPointIndexes.size() + 2);
+  checkpoints.push_back(m_data->m_points.front().GetPoint());
+  for (auto const index : m_data->m_stopPointIndexes)
+    checkpoints.push_back(m_data->m_points[index].GetPoint());
+  checkpoints.push_back(m_data->m_points.back().GetPoint());
+  return checkpoints;
+}
+
+void RoutingManager::BuildFollowedTrackPreview(std::vector<m2::PointD> checkpoints,
+                                               std::optional<m2::PointD> const & position)
+{
+  m_routingSession.ClearPositionAccumulator();
+  if (position)
+  {
+    checkpoints.front() = *position;
+    m_routingSession.SetUserCurrentPosition(*position);
+  }
+  m_routingSession.BuildRoute(Checkpoints(std::move(checkpoints)), RouterDelegate::kNoTimeout);
+}
+
+FollowTrackResult RoutingManager::CheckFollowedTrackEditable(bool allowFollowing) const
+{
+  CHECK(m_followSession, ("A captured track session is required"));
+  // A requested Start must complete against its captured profile and entry.
+  if (m_followSession->m_startWhenReady || (!allowFollowing && IsRoutingFollowing()))
+    return FollowTrackResult::Busy;
+  return FollowTrackResult::Ok;
+}
+
+FollowTrackResult RoutingManager::ResetFollowedTrackToPlanning()
+{
+  CHECK_THREAD_CHECKER(m_threadChecker, ());
+  if (auto const result = CheckFollowedTrackEditable(true /* allowFollowing */); result != FollowTrackResult::Ok)
+    return result;
+  InstallFollowedTrack(*m_followSession);
+  return FollowTrackResult::Ok;
+}
+
+FollowTrackResult RoutingManager::UpdateFollowedTrackEntryAt(double distanceM)
+{
+  CHECK_THREAD_CHECKER(m_threadChecker, ());
+  if (auto const result = CheckFollowedTrackEditable(); result != FollowTrackResult::Ok)
+    return result;
+
+  auto const & session = *m_followSession;
+  distanceM = std::clamp(distanceM, 0.0, session.m_source->GetLengthMeters());
+  auto const entry = distanceM == session.m_info.m_entryDistanceM ? session.m_entry
+                                                                  : ResolveTrackEntryAt(*session.m_source, distanceM);
+  return UpdateFollowedTrackEntry(entry, distanceM);
+}
+
+bool RoutingManager::TryTapOnFollowedTrack(m2::RectD const & touchRect)
+{
+  CHECK_THREAD_CHECKER(m_threadChecker, ());
+  // Navigation and a pending Start keep their entry, so the tap opens the place page as usual.
+  if (!m_followSession || CheckFollowedTrackEditable() != FollowTrackResult::Ok)
+    return false;
+
+  auto const & session = *m_followSession;
+  auto const & source = *session.m_source;
+  Track::TrackSelectionInfo selection;
+  selection.SetDistanceFilter(touchRect);
+  source.UpdateSelectionInfo(touchRect.Center(), selection);
+  if (!selection.IsValid())
+    return false;
+
+  // Unlike a chart distance, the tapped point identifies its side of a gap.
+  auto const entry = ResolveTrackEntry(source, selection.m_trackPoint, selection.m_distFromBegM);
+  // The selection comes from the same source, so only a bug can leave it unresolved.
+  CHECK(entry, (selection.m_trackPoint, selection.m_distFromBegM));
+  // A repeat tap keeps the current preview. Both sides of a gap share the distance, so the position is compared too.
+  if (*entry == session.m_entry && selection.m_distFromBegM == session.m_info.m_entryDistanceM)
+    return true;
+  if (UpdateFollowedTrackEntry(*entry, selection.m_distFromBegM) != FollowTrackResult::Ok)
+    return false;
+  if (m_trackEntryTapCallback)
+    m_trackEntryTapCallback();
+  return true;
+}
+
+FollowTrackResult RoutingManager::UpdateFollowedTrackEntry(TrackSourcePosition const & entry, double entryDistanceM)
+{
+  auto const & session = *m_followSession;
+  if (entry == session.m_entry)
+  {
+    auto updated = session;
+    updated.m_info.m_entryDistanceM = entryDistanceM;
+    InstallFollowedTrack(std::move(updated), true /* keepViewport */);
+    return FollowTrackResult::Ok;
+  }
+  bool reverse = session.m_info.m_reversed;
+  if (!HasRemainingTrackGeometry(session.m_source->GetData().m_geometry, entry, reverse))
+    reverse = !reverse;
+  return BuildFollowedTrack(session.m_source, entry, entryDistanceM, reverse, session.m_info.m_profile,
+                            true /* keepViewport */);
+}
+
+FollowTrackResult RoutingManager::ReverseFollowedTrack()
+{
+  CHECK_THREAD_CHECKER(m_threadChecker, ());
+  if (auto const result = CheckFollowedTrackEditable(); result != FollowTrackResult::Ok)
+    return result;
+  if (!IsRouteBuilt())
+    return FollowTrackResult::Busy;
+
+  auto const & session = *m_followSession;
+  if (!session.m_reverseEntry)
+    return FollowTrackResult::NoRemainingGeometry;
+
+  auto const & entry = *session.m_reverseEntry;
+  double const distance =
+      entry == session.m_entry ? session.m_info.m_entryDistanceM : entry.GetDistanceMeters(*session.m_source);
+  return BuildFollowedTrack(session.m_source, entry, distance, !session.m_info.m_reversed, session.m_info.m_profile);
+}
+
+FollowTrackResult RoutingManager::SetFollowTrackProfile(RouterType type)
+{
+  CHECK_THREAD_CHECKER(m_threadChecker, ());
+  CHECK(type == RouterType::Vehicle || type == RouterType::Bicycle || type == RouterType::Pedestrian, (type));
+  if (auto const result = CheckFollowedTrackEditable(); result != FollowTrackResult::Ok)
+    return result;
+  auto session = *m_followSession;
+  session.m_info.m_profile = type;
+  InstallFollowedTrack(std::move(session));
+  m_lastTrackProfile = type;
+  return FollowTrackResult::Ok;
+}
+
+FollowTrackResult RoutingManager::NavigateTrack(kml::TrackId trackId)
+{
+  CHECK_THREAD_CHECKER(m_threadChecker, ());
+  CHECK(m_numMwmIDs, ("Initialize routing before navigating a track", trackId));
+  if (IsRoutingFollowing() || IsStartingFollowedTrack())
+    return FollowTrackResult::Busy;
+  auto const * track = m_bmManager->GetTrack(trackId);
+  if (!track)
+    return FollowTrackResult::NoTrack;
+  auto const selection = m_bmManager->GetTrackSelectionInfo(trackId);
+  if (!selection.IsValid())
+    return FollowTrackResult::InvalidSelection;
+  auto const entry = ResolveTrackEntry(*track, selection.m_trackPoint, selection.m_distFromBegM);
+  if (!entry)
+    return FollowTrackResult::InvalidSelection;
+
+  auto const & source = track->GetData();
+  bool const reverse = !HasRemainingTrackGeometry(source.m_geometry, *entry);
+
+  auto const fallback = m_lastTrackProfile.value_or(m_currentRouterType);
+  auto const profile = GetFollowTrackRouterType(FromString(source.m_routerType, fallback));
+  return BuildFollowedTrack(std::make_shared<Track const>(kml::TrackData(source)), *entry, selection.m_distFromBegM,
+                            reverse, profile);
 }
 
 void RoutingManager::SetLastUsedRouter(RouterType type)
@@ -1303,33 +1619,83 @@ size_t RoutingManager::GetRoutePointsCount() const
 
 bool RoutingManager::CouldAddIntermediatePoint() const
 {
-  if (!IsRoutingActive())
+  if (!IsRoutingActive() || IsFollowingTrack())
     return false;
 
   return m_bmManager->GetUserMarkIds(UserMark::Type::ROUTING).size() < RoutePointsLayout::kMaxRoutePointsCount;
 }
 
-void RoutingManager::AddRoutePoint(RouteMarkData && markData, bool reorderIntermediatePoints)
+bool RoutingManager::AddRoutePoint(RouteMarkData && markData, bool optimize)
 {
+  CHECK(!IsFollowingTrack(), ("Leave track following before editing route points"));
   ASSERT(m_bmManager != nullptr, ());
   RoutePointsLayout routePoints(*m_bmManager);
+  bool const isIntermediate = markData.m_pointType == RouteMarkType::Intermediate;
 
-  // Always replace start and finish points.
-  if (markData.m_pointType == RouteMarkType::Start || markData.m_pointType == RouteMarkType::Finish)
+  if (!isIntermediate)
     routePoints.RemoveRoutePoint(markData.m_pointType);
 
   if (markData.m_isMyPosition)
   {
-    RouteMarkPoint const * mark = routePoints.GetMyPositionPoint();
-    if (mark != nullptr)
-      routePoints.RemoveRoutePoint(mark->GetRoutePointType(), mark->GetIntermediateIndex());
+    if (auto const * staleMyPosition = routePoints.GetMyPositionPoint())
+      routePoints.RemoveRoutePoint(staleMyPosition->GetRoutePointType(), staleMyPosition->GetIntermediateIndex());
   }
 
-  markData.m_isVisible = !markData.m_isMyPosition;
-  routePoints.AddRoutePoint(std::move(markData));
+  bool const hasStart = routePoints.GetRoutePoint(RouteMarkType::Start) != nullptr;
+  bool const hasFinish = routePoints.GetRoutePoint(RouteMarkType::Finish) != nullptr;
+  if (isIntermediate)
+    markData.m_intermediateIndex = routePoints.GetRoutePointsCount() - hasStart - hasFinish;
 
-  if (reorderIntermediatePoints)
-    ReorderIntermediatePoints();
+  markData.m_isVisible = !markData.m_isMyPosition;
+  auto const * addedPoint = routePoints.AddRoutePoint(std::move(markData));
+  if (addedPoint == nullptr)
+    return false;
+
+  // Ruler points describe the user's measurement, not a route to optimize.
+  if (isIntermediate && optimize && hasStart && hasFinish && m_currentRouterType != RouterType::Ruler)
+    ReorderIntermediatePoints(routePoints, addedPoint);
+  return true;
+}
+
+void RoutingManager::ReplaceRoutePoint(RouteMarkType type, size_t intermediateIndex, RouteMarkData && markData)
+{
+  CHECK(!IsFollowingTrack(), ("Leave track following before editing route points"));
+  ASSERT(m_bmManager != nullptr, ());
+  RoutePointsLayout routePoints(*m_bmManager);
+  auto * target = routePoints.GetRoutePointForEdit(type, intermediateIndex);
+  if (target == nullptr)
+  {
+    markData.m_pointType = type;
+    AddRoutePoint(std::move(markData), false /* optimize */);
+    return;
+  }
+
+  if (markData.m_isMyPosition)
+  {
+    if (auto const * staleMyPosition = routePoints.GetMyPositionPoint();
+        staleMyPosition != nullptr && staleMyPosition != target)
+    {
+      routePoints.RemoveRoutePoint(staleMyPosition->GetRoutePointType(), staleMyPosition->GetIntermediateIndex());
+    }
+  }
+
+  // Removing another My Position mark may have changed the target's type or index.
+  markData.m_pointType = target->GetRoutePointType();
+  markData.m_intermediateIndex = target->GetIntermediateIndex();
+  markData.m_isVisible = !markData.m_isMyPosition;
+  target->SetMarkData(std::move(markData));
+}
+
+bool RoutingManager::OptimizeRoutePoints()
+{
+  ASSERT(m_bmManager != nullptr, ());
+  if (IsRoutingFollowing() || m_currentRouterType == RouterType::Ruler ||
+      m_bmManager->GetUserMarkIds(UserMark::Type::ROUTING).size() < 3)
+    return false;
+  RoutePointsLayout layout(*m_bmManager);
+  if (layout.GetRoutePoint(RouteMarkType::Start) == nullptr || layout.GetRoutePoint(RouteMarkType::Finish) == nullptr)
+    return false;
+  return ReorderIntermediatePoints(layout, nullptr /* added */);
 }
 
 bool RoutingManager::ContinueRouteToPoint(RouteMarkData && markData)
@@ -1376,6 +1742,7 @@ void RoutingManager::RemoveRoutePoint(RouteMarkType type, size_t intermediateInd
 
 void RoutingManager::RemoveRoutePoints()
 {
+  CancelRecommendation(Recommendation::RebuildAfterPointsLoading);
   ASSERT(m_bmManager != nullptr, ());
   RoutePointsLayout routePoints(*m_bmManager);
   routePoints.RemoveRoutePoints();
@@ -1421,6 +1788,18 @@ void RoutingManager::MoveRoutePoint(size_t currentIndex, size_t targetIndex)
 
   RoutePointsLayout routePoints(*m_bmManager);
   size_t const sz = routePoints.GetRoutePointsCount();
+  if (sz == 1)
+  {
+    auto * point = routePoints.GetRoutePoints().front();
+    auto const currentType = point->GetRoutePointType();
+    ASSERT(currentType != RouteMarkType::Intermediate, ());
+    ASSERT_LESS(currentIndex, 2, ());
+    ASSERT_LESS(targetIndex, 2, ());
+    ASSERT_NOT_EQUAL(currentIndex, targetIndex, ());
+    // Either endpoint slot may be dragged, so flip the real point regardless of drag direction.
+    point->SetRoutePointFullType(currentType == RouteMarkType::Start ? RouteMarkType::Finish : RouteMarkType::Start, 0);
+    return;
+  }
   auto const convertIndex = [sz](RouteMarkType & type, size_t & index)
   {
     if (index == 0)
@@ -1448,6 +1827,32 @@ void RoutingManager::MoveRoutePoint(size_t currentIndex, size_t targetIndex)
   routePoints.MoveRoutePoint(currentType, currentIndex, targetType, targetIndex);
 }
 
+bool RoutingManager::ReverseRoutePoints()
+{
+  ASSERT(m_bmManager != nullptr, ());
+  RoutePointsLayout routePoints(*m_bmManager);
+  auto const points = routePoints.GetRoutePoints();
+  if (points.size() < 2 || points.front()->GetRoutePointType() != RouteMarkType::Start ||
+      points.back()->GetRoutePointType() != RouteMarkType::Finish)
+    return false;
+
+  for (size_t i = 0; i < points.size(); ++i)
+  {
+    size_t const reversedIndex = points.size() - 1 - i;
+    auto * point = points[i];
+    if (reversedIndex == 0)
+      point->SetRoutePointFullType(RouteMarkType::Start, 0);
+    else if (reversedIndex + 1 == points.size())
+      point->SetRoutePointFullType(RouteMarkType::Finish, 0);
+    else
+      point->SetRoutePointFullType(RouteMarkType::Intermediate, reversedIndex - 1);
+
+    point->SetPassed(false);
+    point->SetIsVisible(!point->IsMyPosition());
+  }
+  return true;
+}
+
 void RoutingManager::SetPointsFollowingMode(bool enabled)
 {
   ASSERT(m_bmManager != nullptr, ());
@@ -1455,46 +1860,75 @@ void RoutingManager::SetPointsFollowingMode(bool enabled)
   routePoints.SetFollowingMode(enabled);
 }
 
-void RoutingManager::ReorderIntermediatePoints()
+bool RoutingManager::ReorderIntermediatePoints(RoutePointsLayout & layout, RouteMarkPoint const * added)
 {
-  RoutePointsLayout routePoints(*m_bmManager);
-  size_t const reserveCount = routePoints.GetRoutePointsCount();
+  auto const points = layout.GetRoutePoints();
+  ASSERT_GREATER_OR_EQUAL(points.size(), 3, ());
+  ASSERT(points.front()->GetRoutePointType() == RouteMarkType::Start, ());
+  ASSERT(points.back()->GetRoutePointType() == RouteMarkType::Finish, ());
 
-  std::vector<RouteMarkPoint *> prevPoints;
-  std::vector<m2::PointD> prevPositions;
-  prevPoints.reserve(reserveCount);
-  prevPositions.reserve(reserveCount);
+  // Passed stops keep their slots; the rest of the route starts from the last of them.
+  size_t lastPassedIndex = 0;
+  for (size_t i = 1; i + 1 < points.size(); ++i)
+    if (points[i]->IsPassed())
+      lastPassedIndex = i;
 
-  RouteMarkPoint * addedPoint = nullptr;
-  m2::PointD addedPosition;
-  for (auto const & p : routePoints.GetRoutePoints())
+  std::vector<RouteMarkPoint *> ordered;
+  std::vector<RouteMarkPoint *> toPlace;
+  for (size_t i = lastPassedIndex + 1; i + 1 < points.size(); ++i)
+    if (added == nullptr || points[i] == added)
+      toPlace.push_back(points[i]);
+    else
+      ordered.push_back(points[i]);
+
+  std::vector<m2::PointD> positions;
+  for (auto const * point : ordered)
+    positions.push_back(point->GetPivot());
+
+  CheckpointPredictor const predictor(points[lastPassedIndex]->GetPivot(), points.back()->GetPivot());
+  for (auto * point : toPlace)
   {
-    CHECK(p, ());
-    if (p->GetRoutePointType() == RouteMarkType::Intermediate)
+    size_t const index = predictor.PredictPosition(positions, point->GetPivot());
+    positions.insert(positions.begin() + index, point->GetPivot());
+    ordered.insert(ordered.begin() + index, point);
+  }
+
+  // Greedy re-insertion depends on the current order and may produce a longer route. Commit only a strictly shorter
+  // one to prevent repeated optimization from flipping between orders.
+  if (added == nullptr)
+  {
+    double currentLength = 0.0;
+    for (size_t i = lastPassedIndex; i + 1 < points.size(); ++i)
+      currentLength += mercator::DistanceOnEarth(points[i]->GetPivot(), points[i + 1]->GetPivot());
+
+    double optimizedLength = 0.0;
+    m2::PointD const * previous = &points[lastPassedIndex]->GetPivot();
+    for (auto const & position : positions)
     {
-      // Note. An added (new) intermediate point is the first intermediate point at |routePoints.GetRoutePoints()|.
-      // The other intermediate points are former ones.
-      if (addedPoint == nullptr)
-      {
-        addedPoint = p;
-        addedPosition = p->GetPivot();
-      }
-      else
-      {
-        prevPoints.push_back(p);
-        prevPositions.push_back(p->GetPivot());
-      }
+      optimizedLength += mercator::DistanceOnEarth(*previous, position);
+      previous = &position;
+    }
+    optimizedLength += mercator::DistanceOnEarth(*previous, points.back()->GetPivot());
+    if (optimizedLength >= currentLength)
+      return false;
+  }
+
+  bool changed = false;
+  for (size_t i = 0; i < ordered.size(); ++i)
+  {
+    size_t const index = lastPassedIndex + i;
+    if (ordered[i]->GetIntermediateIndex() != index)
+    {
+      ordered[i]->SetIntermediateIndex(index);
+      changed = true;
     }
   }
-  if (addedPoint == nullptr)
-    return;
+  return changed;
+}
 
-  CheckpointPredictor predictor(m_routingSession.GetStartPoint(), m_routingSession.GetEndPoint());
-
-  size_t const insertIndex = predictor.PredictPosition(prevPositions, addedPosition);
-  addedPoint->SetIntermediateIndex(insertIndex);
-  for (size_t i = 0; i < prevPoints.size(); ++i)
-    prevPoints[i]->SetIntermediateIndex(i < insertIndex ? i : i + 1);
+std::string RoutingManager::GenerateTrackApproachNotification()
+{
+  return m_routingSession.GenerateTrackApproachNotification();
 }
 
 void RoutingManager::GenerateNotifications(std::vector<std::string> & turnNotifications, bool announceStreets)
@@ -1502,10 +1936,30 @@ void RoutingManager::GenerateNotifications(std::vector<std::string> & turnNotifi
   m_routingSession.GenerateNotifications(turnNotifications, announceStreets);
 }
 
+namespace
+{
+RoutingOptions LoadRoutePlanningOptions(RouterType router)
+{
+  auto const vehicle = RoutingOptions::GetVehicleType(router);
+  return vehicle ? RoutingOptions::LoadFromSettings(*vehicle) : RoutingOptions{};
+}
+}  // namespace
+
+bool RoutingManager::HaveRoutePlanningOptionsChanged() const
+{
+  auto const options = m_routingSession.GetRoutePlanningOptions();
+  return options && options->GetOptions() != LoadRoutePlanningOptions(m_currentRouterType).GetOptions();
+}
+
 void RoutingManager::BuildRoute(uint32_t timeoutSec)
 {
   CHECK_THREAD_CHECKER(m_threadChecker, ("BuildRoute"));
+  CHECK(m_numMwmIDs, ("Initialize routing before building a route"));
+  CHECK(!IsFollowingTrack(), ("Select a regular routing mode before BuildRoute"));
 
+  // Retire the previous build before notifying observers, including on validation failures.
+  CloseRouting(false /* remove route points */);
+  m_routingSession.SetRoutePlanningOptions(LoadRoutePlanningOptions(m_currentRouterType));
   m_bmManager->GetEditSession().ClearGroup(UserMark::Type::TRANSIT);
 
   // Remove already passed intermediate points so they don't affect the new route.
@@ -1518,7 +1972,6 @@ void RoutingManager::BuildRoute(uint32_t timeoutSec)
   if (routePoints.size() < 2)
   {
     CallRouteBuilded(RouterResultCode::Cancelled, storage::CountriesSet());
-    CloseRouting(false /* remove route points */);
     return;
   }
 
@@ -1535,6 +1988,11 @@ void RoutingManager::BuildRoute(uint32_t timeoutSec)
       return;
     }
     p.m_position = myPosition.GetPivot();
+    // Saved stops must use the fix that produced this route, even if GPS moves before Save.
+    RoutePointsLayout layout(*m_bmManager);
+    auto * mark = layout.GetRoutePointForEdit(p.m_pointType, p.m_intermediateIndex);
+    CHECK(mark != nullptr, (static_cast<int>(p.m_pointType), p.m_intermediateIndex));
+    mark->SetPosition(p.m_position);
   }
 
   // Check for equal points.
@@ -1545,14 +2003,10 @@ void RoutingManager::BuildRoute(uint32_t timeoutSec)
       if (routePoints[i].m_position.EqualDxDy(routePoints[j].m_position, mercator::kPointEqualityEps))
       {
         CallRouteBuilded(RouterResultCode::Cancelled, storage::CountriesSet());
-        CloseRouting(false /* remove route points */);
         return;
       }
     }
   }
-
-  if (IsRoutingActive())
-    CloseRouting(false /* remove route points */);
 
   ShowPreviewSegments(routePoints);
 
@@ -1606,18 +2060,33 @@ static std::string GetNameFromPoint(RouteMarkData const & rmd)
 
 kml::TrackId RoutingManager::SaveRoute()
 {
+  auto const routePoints = GetRoutePoints();
+  // RemoveRoutePoints() leaves the built route valid after clearing its editable marks.
+  if (routePoints.size() < 2)
+    return kml::kInvalidTrackId;
+
   RouteJunctions junctions;
   if (!RoutingSession().GetRouteJunctionPoints(junctions))
     return kml::kInvalidTrackId;
 
-  base::Unique(junctions, [](geometry::PointWithAltitude const & p1, geometry::PointWithAltitude const & p2)
-  { return AlmostEqualAbs(p1, p2, kMwmPointAccuracy); });
+  kml::MultiGeometry::TimeT times;
+  kml::MultiGeometry::RemoveDuplicatePoints(junctions, times);
+  if (junctions.size() < 2)
+    return kml::kInvalidTrackId;
 
-  auto const routePoints = GetRoutePoints();
   std::string const from = GetNameFromPoint(routePoints.front());
   std::string const to = GetNameFromPoint(routePoints.back());
 
-  return m_bmManager->SaveRoute(std::move(junctions), from, to);
+  // GetRoutePoints() preserves stop order. A stop title needs no subtitle: imported stops have
+  // plain names, whereas from/to use the subtitle guard to filter unnamed-pin placeholders.
+  std::vector<kml::TrackStopData> stops;
+  for (auto const & point : routePoints)
+    if (point.m_pointType == RouteMarkType::Intermediate)
+      stops.push_back({point.m_position, point.m_title});
+
+  auto const & preferences = m_routingSession.GetRoute()->GetRoadRoutingPreferences();
+  return m_bmManager->SaveRoute(std::move(junctions), from, to, std::move(stops), ToString(m_currentRouterType),
+                                preferences ? preferences->ToTrackProperties() : kml::Properties{});
 }
 
 bool RoutingManager::DisableFollowMode()
@@ -1636,8 +2105,11 @@ void RoutingManager::CheckLocationForRouting(location::GpsInfo const & info)
   if (!IsRoutingActive())
     return;
 
+  bool const hadReachedTrack = m_routingSession.HasReachedFollowedTrack();
   SessionState const state = m_routingSession.OnLocationPositionChanged(info);
-  if (state == SessionState::RouteNeedRebuild)
+  if (IsFollowingTrack() && !hadReachedTrack && m_routingSession.HasReachedFollowedTrack())
+    HideTrackRouteMark(0);
+  if (state == SessionState::RouteNeedRebuild && !IsFollowingTrack())
   {
     DeclineFasterRoute();
     if (m_tomTomTrafficRoutingEnabled && m_currentRouterType == RouterType::Vehicle)
@@ -1730,6 +2202,7 @@ void RoutingManager::MatchLocationToRoute(location::GpsInfo & location, location
 
   bool const matchedToRoute = m_routingSession.MatchLocationToRoute(location, routeMatchingInfo);
 
+  // TrackRouter rejects road-graph projections; ordinary car routes may use this fallback.
   if (!matchedToRoute && m_currentRouterType == RouterType::Vehicle)
     m_routingSession.MatchLocationToRoadGraph(location);
 }
@@ -1784,57 +2257,117 @@ void RoutingManager::SetDrapeEngine(ref_ptr<df::DrapeEngine> engine, bool is3dAl
   });
 }
 
-bool RoutingManager::HasRouteAltitude() const
+std::optional<RouteElevationData> RoutingManager::GetRouteElevationData() const
 {
-  return m_loadAltitudes && m_routingSession.HasRouteAltitude();
-}
+  RouteElevationData data;
+  if (IsPreviewingTrack())
+  {
+    auto const & session = *m_followSession;
+    auto const & source = *session.m_source;
+    auto const entryLine = session.m_entry.m_line;
+    bool const reverse = session.m_info.m_reversed;
+    double const distanceOnLine = session.m_info.m_entryDistanceM - source.GetCumulativeLengths()[entryLine].front();
+    ElevationInfo::Section const section{entryLine, distanceOnLine, session.m_destinationLine, reverse};
+    auto const [statistics, elevationInfo] = source.GetStatisticsAndElevationInfo(&section);
+    if (!elevationInfo)
+      return std::nullopt;
+    data.m_followedSection = elevationInfo->GetChartSection(section);
+    data.m_elevationInfo = *elevationInfo;
+    data.m_statistics = statistics;
+    return data;
+  }
 
-bool RoutingManager::GetRouteElevationInfo(ElevationInfo & ei) const
-{
   auto const * route = m_routingSession.GetRoute();
   if (!route || !route->IsValid() || !route->HaveAltitudes())
-    return false;
+    return std::nullopt;
 
   geometry::Altitudes altitudes;
   route->GetAltitudes(altitudes);
 
-  ei.Assign(route->GetSegDistanceMeters(), altitudes);
-  ei.Simplify();
-  return true;
+  data.m_elevationInfo.Assign(route->GetSegDistanceMeters(), altitudes);
+  data.m_elevationInfo.Simplify();
+  if (!std::ranges::any_of(data.m_elevationInfo.GetLines().front(),
+                           [](auto const & point) { return point.m_altitude != geometry::kDefaultAltitudeMeters; }))
+  {
+    return std::nullopt;
+  }
+  auto const info = data.m_elevationInfo.CalculateAltitudesInfo(ElevationInfo::kDefThresholdMWM);
+  data.m_statistics.m_ascent = info.GetTotalAscent();
+  data.m_statistics.m_descent = info.GetTotalDescent();
+  data.m_statistics.m_minElevation = info.m_minAltitude;
+  data.m_statistics.m_maxElevation = info.m_maxAltitude;
+  return data;
+}
+
+std::optional<ElevationInfo::ChartSection> RoutingManager::GetTrackPreviewSectionAt(double distanceMeters) const
+{
+  CHECK_THREAD_CHECKER(m_threadChecker, ());
+  if (!IsPreviewingTrack())
+    return std::nullopt;
+  auto const & session = *m_followSession;
+  auto const & source = *session.m_source;
+  auto const * elevation = source.GetElevationInfo();
+  if (!elevation)
+    return std::nullopt;
+  distanceMeters = std::clamp(distanceMeters, 0.0, source.GetLengthMeters());
+  // Keep the accepted side when two lines share a chart distance at a gap.
+  auto const entry =
+      distanceMeters == session.m_info.m_entryDistanceM ? session.m_entry : ResolveTrackEntryAt(source, distanceMeters);
+  bool reverse = session.m_info.m_reversed;
+  size_t destinationLine = session.m_destinationLine;
+  if (entry != session.m_entry)
+  {
+    if (!HasRemainingTrackGeometry(source.GetData().m_geometry, entry, reverse))
+      reverse = !reverse;
+    destinationLine = GetTrackSectionEnd(source.GetData().m_geometry, entry.m_line, reverse).m_line;
+  }
+  double const distanceOnLine = distanceMeters - source.GetCumulativeLengths()[entry.m_line].front();
+  return elevation->GetChartSection({entry.m_line, distanceOnLine, destinationLine, reverse});
 }
 
 std::optional<m2::PointD> RoutingManager::GetRoutePointAtDistance(double distanceMeters) const
 {
+  if (IsPreviewingTrack())
+  {
+    if (distanceMeters == m_followSession->m_info.m_entryDistanceM)
+      return m_followSession->m_data->m_points.front().GetPoint();
+    return m_followSession->m_source->GetPoint(distanceMeters);
+  }
   auto const * route = m_routingSession.GetRoute();
   if (!route || !route->IsValid())
     return std::nullopt;
 
   auto const & distances = route->GetSegDistanceMeters();
   auto const & points = route->GetPoly().GetPoints();
-  return m2::InterpolatePointAtDistance(distances, points, distanceMeters);
+  auto const point = m2::InterpolatePointAtDistance(distances, points, distanceMeters);
+  return route->IsTrack() ? mercator::NearestWorldCopy(point, 0.0) : point;
 }
 
 void RoutingManager::SetRouter(RouterType type)
 {
   CHECK_THREAD_CHECKER(m_threadChecker, ("SetRouter"));
 
-  if (m_currentRouterType == type)
+  // A profile preference can be saved after SDK setup, before asynchronous routing initialization.
+  // Init() installs GetLastUsedRouter().
+  if (!m_numMwmIDs)
+  {
+    SetLastUsedRouter(type);
+    return;
+  }
+
+  // Close track navigation before installing the regular router, even when its type is unchanged.
+  if (IsFollowingTrack())
+  {
+    m_followSession.reset();
+    CloseRouting(false /* removeRoutePoints */);
+  }
+  else if (m_currentRouterType == type)
     return;
 
   // Hide preview.
   HidePreviewSegments();
 
   SetLastUsedRouter(type);
-
-  // m_numMwmIDs is initialized in Init(), which runs on the GUI thread after async map loading
-  // completes (Framework::InitRouting). SetRouter() can be called earlier (e.g. route restoration
-  // triggers onRoutePointsLoaded → RoutingController.prepare → Router.set before maps finish loading).
-  // Deferring is safe: Init() calls SetRouterImpl(GetLastUsedRouter()), picking up the type saved above.
-  /// @TODO(AB): The proper fix is to not set mFrameworkInitialized=true in Android's OrganicMaps.java
-  /// until the async native callback fires, so Java subsystems never see a half-initialized core.
-  if (!m_numMwmIDs)
-    return;
-
   SetRouterImpl(type);
 }
 
@@ -1852,6 +2385,7 @@ uint32_t RoutingManager::GenerateRoutePointsTransactionId() const
 
 uint32_t RoutingManager::OpenRoutePointsTransaction()
 {
+  CHECK(!IsFollowingTrack(), ("Route-point transactions require regular route planning"));
   auto const id = GenerateRoutePointsTransactionId();
   m_routePointsTransactions[id].m_routeMarks = GetRoutePoints();
   return id;
@@ -1863,7 +2397,7 @@ void RoutingManager::ApplyRoutePointsTransaction(uint32_t transactionId)
     return;
 
   // If we apply a transaction we can remove all earlier transactions.
-  // All older transactions must be kept since they can be applied or cancelled later.
+  // Newer transactions remain available to be applied or cancelled.
   for (auto it = m_routePointsTransactions.begin(); it != m_routePointsTransactions.end();)
     if (it->first <= transactionId)
       it = m_routePointsTransactions.erase(it);
@@ -1900,82 +2434,71 @@ bool RoutingManager::HasSavedRoutePoints() const
   return GetPlatform().IsFileExistsByFullPath(fileName);
 }
 
-void RoutingManager::LoadRoutePoints(LoadRouteHandler const & handler)
+std::vector<RouteMarkData> RoutingManager::ReadAndDeleteSavedRoutePoints() const
 {
-  GetPlatform().RunTask(Platform::Thread::File, [this, handler]()
+  if (!HasSavedRoutePoints())
+    return {};
+
+  auto const fileName = GetPlatform().SettingsPathForFile(kRoutePointsFile);
+  // Consume the file before applying points and notifying mark observers.
+  SCOPE_GUARD(routePointsFileGuard, [&fileName] { FileWriter::DeleteFileX(fileName); });
+  try
   {
-    if (!HasSavedRoutePoints())
-    {
-      if (handler)
-        handler(false /* success */);
-      return;
-    }
-
-    // Delete file after loading.
-    auto const fileName = GetPlatform().SettingsPathForFile(kRoutePointsFile);
-    SCOPE_GUARD(routePointsFileGuard, std::bind(&FileWriter::DeleteFileX, std::cref(fileName)));
-
     std::string data;
-    try
+    ReaderPtr<Reader>(GetPlatform().GetReader(fileName)).ReadAsString(data);
+    return DeserializeRoutePoints(data);
+  }
+  catch (RootException const & ex)
+  {
+    // Recovery is optional; file read errors must not prevent opening the map.
+    LOG(LWARNING, ("Loading route points failed:", ex.Msg()));
+    return {};
+  }
+}
+
+bool RoutingManager::LoadRoutePoints()
+{
+  CHECK_THREAD_CHECKER(m_threadChecker, ());
+  ASSERT(m_bmManager != nullptr, ());
+  if (IsRoutingActive() || !m_bmManager->GetUserMarkIds(UserMark::Type::ROUTING).empty())
+    return false;
+
+  auto points = ReadAndDeleteSavedRoutePoints();
+  if (points.empty())
+    return false;
+
+  bool routeUsedPosition = false;
+  auto const & myPosMark = m_bmManager->MyPositionMark();
+  auto editSession = m_bmManager->GetEditSession();
+  // Saved points have no intermediate indices; replay their order without optimization.
+  for (auto & p : points)
+  {
+    bool const positionStart = p.m_replaceWithMyPositionAfterRestart && p.m_pointType == RouteMarkType::Start;
+    routeUsedPosition |= positionStart;
+    if (positionStart && myPosMark.HasPosition())
     {
-      ReaderPtr<Reader>(GetPlatform().GetReader(fileName)).ReadAsString(data);
+      RouteMarkData startPt;
+      startPt.m_pointType = RouteMarkType::Start;
+      startPt.m_isMyPosition = true;
+      startPt.m_title = m_callbacks.m_stringsBundleGetter().GetString("core_my_position");
+      startPt.m_position = myPosMark.GetPivot();
+      AddRoutePoint(std::move(startPt), false /* optimize */);
     }
-    catch (RootException const & ex)
+    else
     {
-      LOG(LWARNING, ("Loading road points failed:", ex.Msg()));
-      if (handler)
-        handler(false /* success */);
-      return;
+      AddRoutePoint(std::move(p), false /* optimize */);
     }
+  }
 
-    auto points = DeserializeRoutePoints(data);
-    if (handler && points.empty())
-    {
-      handler(false /* success */);
-      return;
-    }
-
-    GetPlatform().RunTask(Platform::Thread::Gui, [this, handler, points = std::move(points)]() mutable
-    {
-      ASSERT(m_bmManager != nullptr, ());
-      // If we have found my position and the saved route used the user's position, we use my position as start point.
-      bool routeUsedPosition = false;
-      auto const & myPosMark = m_bmManager->MyPositionMark();
-      auto editSession = m_bmManager->GetEditSession();
-      editSession.ClearGroup(UserMark::Type::ROUTING);
-      for (auto & p : points)
-      {
-        // Check if the saved route used the user's position
-        if (p.m_replaceWithMyPositionAfterRestart && p.m_pointType == RouteMarkType::Start)
-          routeUsedPosition = true;
-
-        if (p.m_replaceWithMyPositionAfterRestart && p.m_pointType == RouteMarkType::Start && myPosMark.HasPosition())
-        {
-          RouteMarkData startPt;
-          startPt.m_pointType = RouteMarkType::Start;
-          startPt.m_isMyPosition = true;
-          startPt.m_position = myPosMark.GetPivot();
-          AddRoutePoint(std::move(startPt));
-        }
-        else
-        {
-          AddRoutePoint(std::move(p));
-        }
-      }
-
-      // If we don't have my position and the saved route used it, save loading timestamp.
-      // Probably we will get my position soon.
-      if (routeUsedPosition && !myPosMark.HasPosition())
-        m_loadRoutePointsTimestamp = std::chrono::steady_clock::now();
-
-      if (handler)
-        handler(true /* success */);
-    });
-  });
+  // An imminent first position fix can replace the saved My Position origin.
+  if (routeUsedPosition && !myPosMark.HasPosition())
+    m_loadRoutePointsTimestamp = std::chrono::steady_clock::now();
+  return true;
 }
 
 void RoutingManager::SaveRoutePoints()
 {
+  CHECK_THREAD_CHECKER(m_threadChecker, ());
   auto points = GetRoutePointsToSave();
   if (points.empty())
   {
@@ -1983,20 +2506,17 @@ void RoutingManager::SaveRoutePoints()
     return;
   }
 
-  GetPlatform().RunTask(Platform::Thread::File, [points = std::move(points)]()
+  try
   {
-    try
-    {
-      auto const fileName = GetPlatform().SettingsPathForFile(kRoutePointsFile);
-      FileWriter writer(fileName);
-      std::string const pointsData = SerializeRoutePoints(points);
-      writer.Write(pointsData.c_str(), pointsData.length());
-    }
-    catch (RootException const & ex)
-    {
-      LOG(LWARNING, ("Saving road points failed:", ex.Msg()));
-    }
-  });
+    auto const fileName = GetPlatform().SettingsPathForFile(kRoutePointsFile);
+    FileWriter writer(fileName);
+    std::string const pointsData = SerializeRoutePoints(points);
+    writer.Write(pointsData.c_str(), pointsData.length());
+  }
+  catch (RootException const & ex)
+  {
+    LOG(LWARNING, ("Saving route points failed:", ex.Msg()));
+  }
 }
 
 std::vector<RouteMarkData> RoutingManager::GetRoutePointsToSave() const
@@ -2008,8 +2528,7 @@ std::vector<RouteMarkData> RoutingManager::GetRoutePointsToSave() const
   std::vector<RouteMarkData> result;
   result.reserve(points.size());
 
-  // Save last passed point. It will be used on points loading if my position
-  // isn't determined.
+  // Resume from the last passed point, or the original start when none was passed.
   result.emplace_back(GetLastPassedPoint(m_bmManager, points));
 
   for (auto & p : points)
@@ -2039,14 +2558,8 @@ void RoutingManager::OnExtrapolatedLocationUpdate(location::GpsInfo const & info
 
 void RoutingManager::DeleteSavedRoutePoints()
 {
-  if (!HasSavedRoutePoints())
-    return;
-
-  GetPlatform().RunTask(Platform::Thread::File, []()
-  {
-    auto const fileName = GetPlatform().SettingsPathForFile(kRoutePointsFile);
-    FileWriter::DeleteFileX(fileName);
-  });
+  CHECK_THREAD_CHECKER(m_threadChecker, ());
+  Platform::RemoveFileIfExists(GetPlatform().SettingsPathForFile(kRoutePointsFile));
 }
 
 void RoutingManager::UpdatePreviewMode()

@@ -1,9 +1,9 @@
-CÁC TÍNH NĂNG MỚI:
-• Cập nhật giao diện người dùng cho tính năng tìm kiếm và chỉ đường
-• Tính năng tìm lộ trình giao thông công cộng (xe buýt, xe điện, tàu điện ngầm, tàu điện nhẹ)
-• Các lộ trình thay thế nhanh nhất và ngắn nhất
-• Cảnh báo trên lộ trình về các bậc thang, cổng và cổng nâng
-• Chọn bất kỳ màu nào cho dấu trang
-• Hỗ trợ tọa độ UK OS Grid, Irish Grid, ITM
-• Kích hoạt hình ảnh vệ tinh trong cài đặt Organic Maps bằng URL máy chủ ô raster tùy chỉnh
-…xem thêm tại omaps.org/news
+• Chọn điểm đầu trên bản đồ hoặc biểu đồ độ cao và đi theo vệt đã lưu theo cả hai chiều
+• Tìm kiếm nhanh hơn, kết quả địa chỉ chính xác hơn tại Mỹ và Canada
+• Dữ liệu OSM: 2 tháng 12
+• Tránh cầu thang khi đi bộ hoặc đạp xe, và tránh đường chưa trải nhựa khi đạp xe
+• Các con đường khó đi khi đi bộ: cảnh báo và tùy chọn để tránh chúng
+• Ghi lại dấu vết và khôi phục GPS tốt hơn
+• Các bản sửa lỗi cho Android Auto
+• Hiệu ứng chuyển động bản đồ nhanh hơn, mượt mà hơn
+Xem thêm tại omaps.org/news

@@ -18,6 +18,11 @@ Copyright: 2003-2008, Yuta Mori
            2016, Samuel Huang <huangs@chromium.org>
 License: MIT
 
+Files: 3party/earcut/*
+Copyright: 2015, Mapbox
+License: ISC
+Comment: https://github.com/mapbox/earcut.hpp v2.2.4, with infinity replaced by max() and an unused variable removed
+
 Files: 3party/liboauthcpp/*
 Copyright: 2004-2008, René Nyffenegger
            2011, Stanford University
@@ -58,6 +63,10 @@ Files: 3party/skarupke/__bytell_hash_map.hpp
 Copyright: 2017, Malte Skarupke
 License: BSL-1.0
 
+Files: 3party/sperr/*
+Copyright: University Corporation for Atmospheric Research
+License: Apache-2.0
+
 Files: 3party/stb_image/stb_image.h
        3party/stb_image/stb_image_write.h
 Copyright: 2010-2017, Sean Barrett and others
@@ -66,6 +75,10 @@ License: MIT
 Files: 3party/succinct/*
 Copyright: 2011, Giuseppe Ottaviano <giuott@gmail.com>
 License: Apache-2.0
+
+Files: 3party/sz3/*
+Copyright: 2016, UChicago Argonne, LLC
+License: LicenseRef-SZ3
 
 Files: 3party/vulkan_wrapper/vulkan_wrapper.*
 Copyright: 2018 The Android Open Source Project
@@ -83,13 +96,3 @@ License: BSD-3-Clause
 Files: tools/python/transit/bezier_curves.py
 Copyright: 2015, Emilia Petrisor
 License: BSD-2-Clause
-
-Files: debian/patches/010-embed-just_gtfs.patch
-Copyright: 2020-2021, Olga Khlopkova <mesozoic.drones@gmail.com>
-           2021-2021, Tatiana Ian <tatiana.kondakova@gmail.com>
-           2021-2021, Victor <victormartin96@outlook.com>
-           2020, ldo2 <ldo2.msiu@gmail.com>
-           2020, Vlad Vesa <vlad.vesa89@gmail.com>
-           2020, Vladimir Byko-Ianko <bykoianko@gmail.com>
-           2020, mesozoic-drones <mesozoic.drones@gmail.com>
-License: MIT

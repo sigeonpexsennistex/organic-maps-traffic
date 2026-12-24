@@ -15,7 +15,7 @@
     <string name="downloading">Преузимање…</string>
     <!-- Choose measurement on first launch alert - choose metric system button -->
     <string name="kilometres">Километри</string>
-    <!-- Choose measurement on first launch alert - choose imperial system button -->
+    <!-- Imperial measurement option: 1 mile = 1609.344 m; Swedish/Norwegian "mil" = 10 km -->
     <string name="miles">Миље</string>
     <!-- Update maps later button text -->
     <string name="later">Касније</string>
@@ -120,7 +120,7 @@
     <string name="category_hotel">Хотел</string>
     <!-- Search category sight seeings and touristic attractions; any changes should be duplicated in categories.txt @category_tourism! -->
     <string name="category_tourism">Туристичка атракција</string>
-    <!-- Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! -->
+    <!-- Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! Also a bookmarks list group header when sorting by type. -->
     <string name="category_entertainment">Забава</string>
     <!-- Search category for ATMs; any changes should be duplicated in categories.txt @category_atm! -->
     <string name="category_atm">Банкомат</string>
@@ -142,7 +142,7 @@
     <string name="category_police">Полиција</string>
     <!-- Search category for recycling; any changes should be duplicated in categories.txt @category_recycling! -->
     <string name="category_recycling">Рециклажа</string>
-    <!-- Search category for water; any changes should be duplicated in categories.txt @category_water! also used to sort bookmarks by type -->
+    <!-- Search category for water; any changes should be duplicated in categories.txt @category_water! Also a bookmarks list group header when sorting by type. -->
     <string name="category_water">Вода</string>
     <!-- Search category for RV facilities; any changes should be duplicated in categories.txt @category_rv! -->
     <string name="category_rv">За кампер возила</string>
@@ -171,16 +171,12 @@
     <string name="cant_change_this_setting">Извините, подешавање локације за чување мапа је тренутно онемогућено.</string>
     <!-- Alert message that downloading is in progress. -->
     <string name="downloading_is_active">Преузимање мапа је у току.</string>
-    <!-- Share my position using SMS, %1$@ contains om:// and %2$@ https://omaps.app link WITHOUT NAME. @NOTE non-ascii symbols in the link will result in max 70 characters SMS instead of 140. -->
-    <string name="my_position_share_sms">Види моју тренутну локацију у Organic Maps-у! %1$s или %2$s Још не користиш offline мапе? Преузми их овде: https://omaps.app/get</string>
-    <!-- Subject for emailed bookmark -->
-    <string name="bookmark_share_email_subject">Хеј, види мој маркер у Organic Maps-у!</string>
-    <!-- Subject for emailed position -->
-    <string name="my_position_share_email_subject">Хеј, види моју тренутну локацију на Organic Maps мапи!</string>
-    <!-- Share my position using EMail, %1$@ is om:// and %2$@ is https://omaps.app link WITHOUT NAME -->
-    <string name="my_position_share_email">Здраво,\n\nЈа сам овде: %1$s. Кликни на овај %2$s или овај линк %3$s да би видео то место на мапи.\n\nХвала.</string>
     <!-- Share button text which opens menu with more buttons, like Message, EMail, Facebook etc. -->
     <string name="share">Подели</string>
+    <!-- Email subject when sharing a place. %1$@ is the place name or address. -->
+    <string name="share_place_subject">%1$s у Organic Maps</string>
+    <!-- Email subject when sharing a place that has no name or address. -->
+    <string name="share_place_subject_default">Место у Organic Maps</string>
     <!-- Share by email button text, also used in editor and About. -->
     <string name="email">Email</string>
     <!-- Text for message when used successfully copied something -->
@@ -193,6 +189,10 @@
     <string name="osm_log_out_confirmation">Да ли сте сигурни да желите да се одјавите са OpenStreetMap налога?</string>
     <!-- Title for tracks category in bookmarks manager -->
     <string name="tracks_title">Путање</string>
+    <!-- Title for the section of imported polygon areas (zones or regions) in a bookmark list -->
+    <string name="areas_title">Зоне</string>
+    <!-- Placeholder for an imported polygon area without a name. -->
+    <string name="unnamed_area">Без имена</string>
     <!-- Length of track in cell that describes route -->
     <string name="length">Дужина</string>
     <string name="share_my_location">Подели моју локацију</string>
@@ -312,38 +312,6 @@
     <string name="enable_location_services">Молим вас укључите Локацијске сервисе</string>
     <string name="save">Сачувај</string>
     <string name="create">креирај</string>
-    <!-- red color -->
-    <string name="red">Црвена</string>
-    <!-- yellow color -->
-    <string name="yellow">Жута</string>
-    <!-- blue color -->
-    <string name="blue">Плава</string>
-    <!-- green color -->
-    <string name="green">Зелена</string>
-    <!-- purple color -->
-    <string name="purple">Љубичаста</string>
-    <!-- orange color -->
-    <string name="orange">Наранџаста</string>
-    <!-- brown color -->
-    <string name="brown">Браон</string>
-    <!-- pink color -->
-    <string name="pink">Розе</string>
-    <!-- deep purple color -->
-    <string name="deep_purple">Тамно љубичаста</string>
-    <!-- light blue color -->
-    <string name="light_blue">Светло плава</string>
-    <!-- cyan color -->
-    <string name="cyan">Цијан</string>
-    <!-- teal color -->
-    <string name="teal">Теал</string>
-    <!-- lime color -->
-    <string name="lime">Лимета</string>
-    <!-- deep orange color -->
-    <string name="deep_orange">Тамно наранџаста</string>
-    <!-- gray color -->
-    <string name="gray">Сива</string>
-    <!-- blue gray color -->
-    <string name="blue_gray">Плаво сива</string>
     <!-- Settings «Map» category: «Appearance» title -->
     <string name="pref_appearance_title">Изглед</string>
     <!-- Settings "Appearance" category: "Light" title, should be consistent with the pref_appearance_title translation. -->
@@ -379,6 +347,10 @@
     <!-- The message when user did not find anything in the search. -->
     <string name="search_not_found_query">Преузмите регион где вршите претрагу, или пробајте да додате име оближњег насеља.</string>
     <string name="search_history_title">Историја претраге</string>
+    <!-- Tracks are recorded or imported GPS paths. -->
+    <string name="bookmarks_backup_title">Резервна копија маркера и путања</string>
+    <!-- Tracks are recorded or imported GPS paths. -->
+    <string name="bookmarks_backup_description">Маркери и путање могу бити укључени у резервне копије система Android ако је на овом уређају укључено прављење резервних копија и не прелазе његово ограничење величине.</string>
     <string name="search_history_text">Погледајте ваше недавне претраге.</string>
     <string name="clear_search">Обриши историју претраге</string>
     <!-- Place Page link to Wikipedia article (if map object has it). -->
@@ -413,20 +385,15 @@
     <string name="editor_example_values">Примери</string>
     <string name="editor_correct_mistake">Исправи грешку</string>
     <string name="editor_add_select_location">Изаберите локацију</string>
-    <string name="editor_report_problem_desription_1">Молим Вас да детаљно опишете проблем како би OpenStreetMap заједница могла да га поправи.</string>
-    <string name="editor_report_problem_desription_2">Или то учините сами на https://www.openstreetmap.org/</string>
     <string name="editor_report_problem_send_button">Пошаљи</string>
-    <string name="editor_report_problem_title">Проблем</string>
-    <string name="editor_report_problem_no_place_title">Ово место не постоји</string>
-    <string name="editor_report_problem_under_construction_title">Затворено због одржавања</string>
-    <string name="editor_report_problem_duplicate_place_title">Дуплирано место</string>
     <string name="autodownload">Аутоматско преузимање мапа</string>
     <!-- Place Page opening hours text -->
     <string name="daily">Сваки дан</string>
     <string name="twentyfour_seven">24/7</string>
     <string name="day_off_today">Данас не ради</string>
     <string name="day_off">Затворено</string>
-    <string name="today">Данас</string>
+    <string name="midnight">Поноћ</string>
+    <string name="noon">Подне</string>
     <string name="opens_in">Отвара се за %s</string>
     <string name="closes_in">Затвара се за %s</string>
     <string name="closed">Затворено</string>
@@ -458,8 +425,6 @@
     <string name="select_cuisine">Изаберите кухињу</string>
     <!-- login text field -->
     <string name="email_or_username">Email или корисничко име</string>
-    <string name="editor_add_phone">Додај број телефона</string>
-    <string name="level">Спрат</string>
     <!-- Building level -->
     <string name="level_value_generic">Спрат: %s</string>
     <string name="downloader_delete_map_dialog">Све ваше промене на мапи ће бити обрисане заједно са мапом.</string>
@@ -469,7 +434,6 @@
     <string name="downloader_no_space_title">Нема довољно простора</string>
     <!-- Message shown when there is not enough space to download maps -->
     <string name="downloader_no_space_message">Молим Вас да обришете непотребне податке</string>
-    <string name="editor_login_error_dialog">Грешка приликом пријаве.</string>
     <string name="editor_profile_changes">Верификоване промене</string>
     <string name="editor_focus_map_on_location">Превуците мапу да поставите крст на локацију места или посла.</string>
     <string name="editor_edit_place_title">Измена</string>
@@ -478,8 +442,6 @@
     <!-- The second part of the editor_edit_place_name_hint to explain that name should be entered in a local language, see https://wiki.openstreetmap.org/wiki/Key:name -->
     <string name="editor_default_language_hint">Као што је написано на локалном језику</string>
     <string name="editor_edit_place_category_title">Категорија</string>
-    <string name="detailed_problem_description">Детаљан опис проблема</string>
-    <string name="editor_report_problem_other_title">Други проблем</string>
     <string name="placepage_add_business_button">Додај фирму</string>
     <string name="message_invalid_feature_position">Објекат не може бити на овом месту</string>
     <!-- Text in About and OSM Login screens. First %@ is replaced by a local, human readable date. -->
@@ -516,13 +478,18 @@
     <string name="current_location_unknown_error_title">Тренутна локација није позната.</string>
     <!-- abbreviation for kilometers per hour -->
     <string name="kilometers_per_hour">км/ч</string>
+    <!-- Short label for miles per hour (1 mile = 1609.344 m), placed after a number; e.g. mph or mi/h -->
     <string name="miles_per_hour">ми/ч</string>
+    <!-- Short label for hours (time unit), placed after a number -->
     <string name="hour">ч</string>
+    <!-- Short label for minutes (time unit), placed after a number -->
     <string name="minute">мин</string>
+    <!-- Short label for days (time unit), placed after a number -->
     <string name="day">д</string>
+    <!-- Short label for seconds (time unit), placed after a number -->
     <string name="second">с</string>
     <string name="placepage_more_button">Више</string>
-    <!-- A disable button text in the explanation dialog that opens hotel details page on Kayak website. -->
+    <!-- Toolbar title of the Edit Bookmark screen. -->
     <string name="placepage_edit_bookmark_button">Измени маркер</string>
     <string name="placepage_personal_notes_hint">Личне белешке (текст или хтмл)</string>
     <string name="editor_comment_hint">Коментар…</string>
@@ -551,7 +518,7 @@
     <string name="editor_share_to_all_dialog_message_1">Проверите да нисте унели приватне или личне податке.</string>
     <string name="editor_share_to_all_dialog_message_2">OpenStreetMap мапери ће проверити промене и контактирати Вас уколико буду имали питања.</string>
     <string name="navigation_stop_button">Стоп</string>
-    <!-- Shown as toast when starting the recent track recording -->
+    <!-- Shown while a track is being recorded: the start toast, the notification title and the home screen widget status. -->
     <string name="track_recording">Снимање путање</string>
     <!-- For the first routing -->
     <string name="accept">Прихвати</string>
@@ -566,11 +533,7 @@
     <string name="mobile_data_description">Мобилни интернет је потребан за обавештења о ажурирању мапе и за слање измена.</string>
     <string name="mobile_data_option_never">Никад не користи</string>
     <string name="mobile_data_option_ask">Увек ме питај</string>
-    <string name="traffic_update_maps_text">Да би се приказали подаци о саобраћају, мапа мора да се ажурира.</string>
     <string name="big_font">Увећана слова на мапи</string>
-    <string name="traffic_update_app">Молим Вас да ажурирате Organic Maps</string>
-    <!-- "traffic" as in "road congestion" -->
-    <string name="traffic_data_unavailable">Подаци о саобраћају нису доступни</string>
     <string name="enable_logging">Снимање лог фајлова</string>
     <!-- Settings: "Send general feedback" button -->
     <string name="feedback_general">Ваше мишљење</string>
@@ -579,12 +542,12 @@
     <string name="prefs_languages_information_off_link">За више информација погледајте ово упутство.</string>
     <string name="transliteration_title">Транслитерација у латиницу</string>
     <string name="learn_more">Сазнај више</string>
-    <string name="planning_route_manage_route">Измени руту</string>
-    <string name="button_plan">План</string>
     <string name="placepage_remove_stop">Уклони међуодредиште</string>
-    <string name="placepage_add_stop">Међуодредиште</string>
+    <!-- Keep it short: route planner button below the destination, PlacePage button, search field hint and full-screen map point picker title shown while choosing another destination. The picked place becomes the new destination, the previous one becomes a stop. -->
+    <string name="route_add_destination">Додај одредиште</string>
+    <!-- Keep it short: PlacePage button, search field hint and full-screen map point picker title shown while choosing a new intermediate stop of a route. -->
+    <string name="placepage_add_stop">Додај међуодредиште</string>
     <string name="drag_to_reorder">Преуредити</string>
-    <string name="saved">Сачувано</string>
     <!-- Alert to ask user relogin to OpenStreetMap with OAuth2 flow after OAuth1 authentication is deprecated. -->
     <string name="alert_reauth_message">Молим Вас да се пријавите на OpenStreetMap да бисте аутоматски послали своје промене на мапи. Сазнајте више о томе <a href="https://github.com/organicmaps/organicmaps/issues/6144">овде</a>.</string>
     <string name="dialog_error_storage_title">Проблем са приступом меморији</string>
@@ -612,6 +575,7 @@
     <string name="bookmarks_error_title_list_name_already_taken">Овај назив већ постоји</string>
     <string name="bookmarks_error_message_list_name_already_taken">Молим Вас изаберите други назив</string>
     <string name="please_wait">Молим Вас сачекајте…</string>
+    <!-- Placeholder for phone input in editor UI -->
     <string name="phone_number">Број телефона</string>
     <string name="profile">OpenStreetMap профил</string>
     <plurals name="bookmarks_detect_message">
@@ -620,6 +584,12 @@
         <item quantity="other">%d фајлова је пронађено. Можете да их погледате након конверзије.</item>
     </plurals>
     <string name="restore">Реконструиши</string>
+    <!-- Number of imported polygon areas (zones or regions) saved in a bookmark list, not their surface size. -->
+    <plurals name="areas">
+        <item quantity="one">%d зона</item>
+        <item quantity="few">%d зоне</item>
+        <item quantity="other">%d зона</item>
+    </plurals>
     <plurals name="tracks">
         <item quantity="one">%d путања</item>
         <item quantity="few">%d путање</item>
@@ -636,6 +606,7 @@
     <string name="button_layer_cycling">Бициклизам</string>
     <!-- Map layers menu: toggle button for the satellite imagery layer -->
     <string name="button_layer_satellite">Сателит</string>
+    <!-- Subway map layer button; also the spoken name of the subway (metro, underground) transport type, read by screen readers before a line number on transit line badges. -->
     <string name="button_layer_subway">Метро</string>
     <string name="layers_title">Стилови мапе и слојеви</string>
     <string name="bookmarks_empty_list_title">Ова листа је празна</string>
@@ -673,18 +644,32 @@
     <string name="show_to_the_right">Прикажи десно</string>
     <string name="show_at_the_bottom">Прикажи на дну</string>
     <string name="enable_logging_warning_message">Привремено укључите ову опцију да бисте сачували детаљне дијагностичке логове уколико имате неки проблем. Логове можете да нам пошаљете коришћењем опције \"Пријавите проблем\" у прозору Помоћ. Напомена: Логови могу да садрже информације о вашој локацији.</string>
+    <!-- Driving profile in routing options settings. -->
+    <string name="routing_options_driving">Аутомобилом</string>
+    <!-- Cycling profile in routing options settings. -->
+    <string name="routing_options_cycling">Бициклом</string>
+    <!-- Walking profile in routing options settings; also the label of a walking leg in transit route details. -->
+    <string name="routing_options_walking">Пешке</string>
+    <!-- Section heading for routing settings shared by every routing mode. -->
+    <string name="routing_options_all_modes">Сви начини кретања</string>
     <string name="driving_options_title">Опције рутирања</string>
+    <!-- Routing setting that automatically reorders intermediate stops -->
+    <string name="route_optimization">Оптимизација руте</string>
+    <!-- Explains that route optimization automatically reorders intermediate stops -->
+    <string name="route_optimization_description">Аутоматски мења редослед међуодредишта ради ефикасније руте.</string>
     <!-- Recommended length for CarPlay and Android Auto is around 25-27 characters -->
     <string name="avoid_tolls">Избегавај путарине</string>
     <!-- Recommended length for CarPlay and Android Auto is around 25-27 characters -->
     <string name="avoid_unpaved">Избегавај неасфалтиране путеве</string>
     <!-- Recommended length for CarPlay and Android Auto is around 25-27 characters -->
     <string name="avoid_ferry">Избегавај трајекте</string>
+    <!-- Walking routing option to avoid paths mapped as difficult, expert, or hard to see. -->
+    <string name="avoid_difficult_trails">Избегавај тешке стазе</string>
+    <!-- Routing option to avoid stairs on walking and cycling routes -->
+    <string name="avoid_steps">Избегавај степенице</string>
     <string name="avoid_motorways">Избегавај аутопутеве</string>
     <string name="unable_to_calc_alert_title">Није могуће израчунати руту</string>
     <string name="unable_to_calc_alert_subtitle">Рута није пронађена. Узрок могу бити опције рутирања или непотпуни OpenStreetMap подаци. Молим Вас да промените ваше опције рутирања и покушате поново.</string>
-    <string name="define_to_avoid_btn">Изабери путеве за избегавање</string>
-    <string name="change_driving_options_btn">Опције рутирања су укључене</string>
     <string name="toll_road">Путеви са путаринама</string>
     <string name="unpaved_road">Неасфалтирани путеви</string>
     <string name="ferry_crossing">Линије трајекта</string>
@@ -728,6 +713,10 @@
     <string name="moreyear_ago_sorttype">Пре више од годину дана</string>
     <string name="near_me_sorttype">Близу мене</string>
     <string name="others_sorttype">Остали</string>
+    <!-- Shown when Android refuses to start navigation; the route remains available for retry -->
+    <string name="navigation_start_error">Немогуће је покренути навигацију. Молимо покушајте поново.</string>
+    <!-- Failed planning route message in navigation view -->
+    <string name="routing_planning_error">Планирање руте није успело</string>
     <!-- Place Page opening hours text -->
     <string name="closed_now">Затворено сада</string>
     <string name="opens_tomorrow_at">Отвара се сутра у %s</string>
@@ -754,17 +743,21 @@
     <string name="medicine">Медицина</string>
     <string name="search_in_the_list">Претражи листу</string>
     <string name="religious_places">Верска места</string>
+    <!-- Button that starts multi-selection in a bookmark list. -->
+    <string name="select">Изабери</string>
+    <!-- Action that selects every bookmark and track in a bookmark list. -->
+    <string name="select_all">Изабери све</string>
+    <!-- Action that clears the multi-selection in a bookmark list. -->
+    <string name="deselect_all">Поништи избор</string>
     <string name="select_list">Изаберите листу</string>
-    <string name="button_layer_isolines">Изолиније</string>
-    <string name="isolines_activation_error_dialog">Приказивање изолинија захтева преузмање података са мапе за ову област</string>
-    <string name="isolines_location_error_dialog">Изолиније нису доступне за ову област</string>
+    <!-- Layers menu: label of the 3D terrain layer button -->
+    <string name="button_layer_terrain">3D терен</string>
+    <string name="isolines_location_error_dialog">Ажурирајте ову област да бисте видели изолиније</string>
     <string name="elevation_profile_ascent">Успон</string>
     <string name="elevation_profile_descent">Спуст</string>
     <string name="elevation_profile_min_elevation">Минимална висина</string>
     <string name="elevation_profile_max_elevation">Максимална висина</string>
     <string name="elevation_profile_difficulty">Тежина</string>
-    <string name="elevation_profile_distance">Удаљ.:</string>
-    <string name="elevation_profile_time">Време:</string>
     <string name="isolines_toast_zooms_1_10">Увећајте да бисте видели изолиније</string>
     <string name="downloader_loading_ios">Преузимање</string>
     <string name="download_map_title">Преузми мапу света</string>
@@ -846,15 +839,14 @@
     <string name="pref_tts_no_system_tts">Синтеза говора није пронађена, да ли сте сигурни да је ваш уређај подржава?</string>
     <string name="drive_through">Пролаз за возила</string>
     <string name="clear_the_search">Обриши претрагу</string>
+    <!-- Accessibility text for the zoom-in button on the map and visible title for the CarPlay dashboard button. Keep it short. -->
     <string name="zoom_in">Увећај</string>
-    <!-- Accessibility text for the zoom-out button on the map -->
+    <!-- Accessibility text for the zoom-out button on the map and visible title for the CarPlay dashboard button. Keep it short. -->
     <string name="zoom_out">Умањи</string>
     <!-- Restaurant or other food place's menu URL field in the Editor -->
     <string name="website_menu">Линк менија</string>
     <!-- Button in the Place Page which opens a restaurant or other food place's menu in a browser -->
     <string name="view_menu">Прикажи мени</string>
-    <!-- Title for the "Open in Another App" button on the PlacePage. -->
-    <string name="open_in_app">Отвори у другој апликацији</string>
     <!-- To indicate if the place proposed self service… -->
     <string name="self_service">Самопослуживање</string>
     <string name="select_option">Изаберите опцију</string>
@@ -862,39 +854,61 @@
     <string name="outdoor_seating">Башта</string>
     <!-- Disclaimer summary shown when Power Saving Mode is enabled -->
     <string name="power_save_dialog_summary">За прецизнију навигацију препоручујемо да се искључи режим чувања батерије у Подешавањима везаним за бетерију телефона.</string>
+    <!-- Title of the one-time Android dialog shown when starting track recording, warning that battery restrictions may interrupt it. -->
+    <string name="background_recording_warning_title">Снимање путање може да се прекине</string>
+    <!-- One-time warning when starting track recording on Android. "Never sleeping apps" is a Samsung setting. The Settings button opens Samsung's list when available, with fallbacks to Android battery optimization settings or general settings. -->
+    <string name="background_recording_warning_message">Да се снимање путање не би прекинуло када је екран искључен, изузмите Organic Maps из оптимизације батерије. На Samsung уређајима додајте апликацију на листу „Апликације које никада не спавају“.</string>
     <!-- Prompt to start recording a track. -->
     <string name="start_track_recording">Сними путању</string>
     <!-- Prompt for stopping a track recording. -->
     <string name="stop_track_recording">Заустави снимање путање</string>
-    <!-- Title for the "Stop Without Saving" action for the alert when saving a track recording. -->
+    <!-- Subtitle of the place page of the track being recorded, and the name and title of the home screen widget. -->
     <string name="track_recording_title">Снимање путање</string>
-    <!-- Title for the "Stop Without Saving" action for the alert when saving a track recording. -->
-    <string name="stop_without_saving">Заустави без чувања</string>
-    <!-- Title for the "Stop Without Saving" action for the alert when saving a track recording. -->
-    <string name="continue_recording">Настави снимање</string>
-    <!-- Title for the alert when saving a track recording. -->
-    <string name="track_recording_alert_title">Сачувати у маркерима и путањама?</string>
     <!-- Message for the toast when saving the track recording is finished but nothing to save. -->
     <string name="track_recording_toast_nothing_to_save">Путања је празна, нема шта да се сачува</string>
     <!-- Error message when there are no File Manager apps installed to select a folder when importing Bookmarks and Tracks -->
     <string name="error_no_file_manager_app">Дијалог за избор фолдера није могуће приказати пошто на уређају није инсталирана одговарајућа апликација. Молим Вас да инсталирате апликацију за управљање фајловима и покушате поново.</string>
     <string name="choose_color">Изаберите боју</string>
     <string name="edit_track">Измените путању</string>
+    <!-- Title of the screen editing an imported polygon area (zone or region) of a bookmark list -->
+    <string name="edit_area">Измените зону</string>
     <string name="uri_open_location_failed">Нема инсталираних апликација које могу да отворе локацију.</string>
-    <!-- preference string for using auto theme only in navigation mode -->
-    <string name="nav_auto">Аутоматски у навигацији</string>
     <!-- Setting option to sync the app's theme with the operating system's dark/light mode -->
     <string name="follow_system">Прати систем</string>
     <!-- Title of the bottom sheet when sharing the track -->
     <string name="share_track">Подели стазу</string>
-    <!-- Title for the dialog when deleting a track with the track name passed in %@ -->
-    <string name="delete_track_dialog_title">Избриши %s?</string>
+    <!-- Title for the dialog when deleting a track or an area with its name passed in %@ -->
+    <string name="delete_item_dialog_title">Избриши %s?</string>
+    <!-- Bookmark list title in multi-selection mode. %d is the number of selected bookmarks, tracks and areas. -->
+    <plurals name="n_items_selected">
+        <item quantity="one">Изабрано: %d</item>
+        <item quantity="few">Изабрано: %d</item>
+        <item quantity="other">Изабрано: %d</item>
+    </plurals>
+    <!-- Title for the dialog when deleting several bookmarks, tracks and areas at once. %d is their number. -->
+    <plurals name="delete_n_items_dialog_title">
+        <item quantity="one">Обрисати %d ставку?</item>
+        <item quantity="few">Обрисати %d ставке?</item>
+        <item quantity="other">Обрисати %d ставки?</item>
+    </plurals>
+    <!-- move track or bookmark from the list button text -->
+    <string name="move">Премести</string>
+    <!-- Text for the editing the Track's color button. -->
+    <string name="change_color">Промени боју</string>
+    <!-- Text for the hiding track. -->
+    <string name="hide_track">Сакриј путању</string>
+    <!-- Text for the showing track. -->
+    <string name="show_track">Прикажи путању</string>
+    <!-- Button or menu item that hides an imported polygon area (zone or region) of a bookmark list on the map -->
+    <string name="hide_area">Сакриј зону</string>
+    <!-- Button or menu item that shows a hidden imported polygon area (zone or region) of a bookmark list on the map -->
+    <string name="show_area">Прикажи зону</string>
+
+    <!-- SECTION: Uncategorized -->
+    <!-- Short label of the user's position marker on the elevation profile chart. Where a bare pronoun would be unnatural or gendered, a location noun ("My location") is preferred. -->
+    <string name="you">Ви</string>
 
     <!-- SECTION: gps strings -->
-    <!-- Login to OSM button text -->
-    <string name="login_osm_credentials">Пријава са лозинком</string>
-    <!-- Login to OSM button text -->
-    <string name="login_osm_browser">Пријава преко прегледача</string>
     <!-- Editor section title that shows recently used categories (types of objects) when adding a place on the map -->
     <string name="editor_add_select_category_recent_subtitle">Недавно коришћено</string>
     <!-- Toast message shown when bookmark colors are changed in category settings -->
@@ -917,4 +931,62 @@
     <string name="color_picker_grid">Решетка</string>
     <!-- Accessibility label for the voice-search mic button in the search bar -->
     <string name="voice_search">Претрага гласом</string>
+    <!-- Accessibility label of the icon-only button beside the search field, shown while choosing or replacing a route point; it opens a full-screen map picker with a crosshair -->
+    <string name="choose_on_map">Изабери на мапи</string>
+    <!-- Search field hint and full-screen map point picker title shown while choosing the starting point of a route. Kept short because shortcut and voice-search buttons narrow the field -->
+    <string name="choose_start_location">Полазак</string>
+    <!-- Search field hint and full-screen map point picker title shown while choosing the destination of a route. Kept short because shortcut and voice-search buttons narrow the field -->
+    <string name="choose_destination">Одредиште</string>
+    <!-- Search field hint and full-screen map point picker title shown while replacing the already set starting point of a route. Kept short because shortcut and voice-search buttons narrow the field -->
+    <string name="change_start_location">Промени полазак</string>
+    <!-- Search field hint and full-screen map point picker title shown while replacing the already set destination of a route. Kept short because shortcut and voice-search buttons narrow the field -->
+    <string name="change_destination">Промени одредиште</string>
+    <!-- Search field hint and full-screen map point picker title shown while replacing an already added intermediate stop of a route. Kept short because shortcut and voice-search buttons narrow the field -->
+    <string name="change_stop_along_route">Промени међуодредиште</string>
+    <!-- Toast shown when the user tries to add one more intermediate stop to a route that already holds the maximum allowed number -->
+    <string name="routing_max_stops_reached">Постигнут максималан број међуодредишта</string>
+    <!-- Toast shown when saving a planned route as a bookmark track fails -->
+    <string name="routing_save_route_error">Рута није могла да се сачува као траг</string>
+    <!-- Hint under the title of the full-screen route point picker: a crosshair stays fixed in the centre of the screen while the user moves the map under it -->
+    <string name="choose_point_on_map_hint">Померите и зумирајте мапу да бисте поставили крст</string>
+    <!-- Track recording notification button: stops the recording and saves the recorded track. -->
+    <string name="track_recording_stop_and_save">Заустави и сачувај</string>
+    <!-- Track recording home screen widget button: opens the app to save or delete the recorded track. -->
+    <string name="track_recording_finish">Заврши</string>
+    <!-- Accessibility label for the button that reverses the complete planned route, including intermediate stops. -->
+    <string name="reverse_route">Обрни руту</string>
+    <!-- Title of the transit route details screen, shown when the user taps the public transport summary tile. -->
+    <string name="transit_details_title">Детаљи путовања</string>
+    <!-- Heading for a user-added intermediate point (Add Stop) in the transit details breakdown (%1$d = its order in the route, starting at 1). -->
+    <string name="transit_waypoint_label">Међуодредиште %1$d</string>
+    <!-- Number of stops ridden on a single transit line. -->
+    <plurals name="transit_stops_count">
+        <item quantity="one">%d станица</item>
+        <item quantity="few">%d станице</item>
+        <item quantity="other">%d станица</item>
+    </plurals>
+    <!-- Spoken name of the bus transport type, read by screen readers before a line number on transit line badges (route summary and details). -->
+    <string name="transit_type_bus">Аутобус</string>
+    <!-- Spoken name of the train transport type, read by screen readers before a line number on transit line badges (route summary and details). -->
+    <string name="transit_type_train">Воз</string>
+    <!-- Spoken name of the tram (streetcar) transport type, read by screen readers before a line number on transit line badges (route summary and details). -->
+    <string name="transit_type_tram">Трамвај</string>
+    <!-- Error message in Editor when a user enters an invalid floor (level) of a place -->
+    <string name="error_enter_correct_level">Унесите важећи број спрата</string>
+    <!-- Hint for the floor (level) field in the place editor. In OpenStreetMap the ground floor is level 0, basements are negative -->
+    <string name="editor_level">Спрат (приземље је 0)</string>
+    <!-- Start navigation along the selected track. -->
+    <string name="navigate_track">Навигација</string>
+    <!-- Route planner label for the selected entry point on an unnamed track. -->
+    <string name="navigate_track_entry">Изабрана тачка</string>
+    <!-- Destination when following a track backwards to the start of a section after a gap. -->
+    <string name="navigate_track_section_start">Почетак деонице</string>
+    <!-- Destination when following a track forwards to the end of a section before a gap. -->
+    <string name="navigate_track_section_finish">Крај деонице</string>
+    <!-- Track start point label. -->
+    <string name="navigate_track_start">Почетак путање</string>
+    <!-- Track finish point label. -->
+    <string name="navigate_track_finish">Крај путање</string>
+    <!-- Error when the selected connected track section has no geometry left in the requested direction. -->
+    <string name="track_no_remaining_geometry">У овом смеру више нема путање. Изаберите другу тачку.</string>
 </resources>

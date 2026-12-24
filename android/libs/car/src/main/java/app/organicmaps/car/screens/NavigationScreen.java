@@ -1,9 +1,12 @@
 package app.organicmaps.car.screens;
 
+import android.content.Context;
 import android.location.Location;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
+import androidx.annotation.VisibleForTesting;
 import androidx.car.app.CarContext;
 import androidx.car.app.CarToast;
 import androidx.car.app.model.Action;
@@ -13,11 +16,13 @@ import androidx.car.app.model.CarIcon;
 import androidx.car.app.model.Template;
 import androidx.car.app.navigation.NavigationManager;
 import androidx.car.app.navigation.NavigationManagerCallback;
+import androidx.car.app.navigation.model.Destination;
 import androidx.car.app.navigation.model.NavigationTemplate;
 import androidx.car.app.navigation.model.Step;
 import androidx.car.app.navigation.model.TravelEstimate;
 import androidx.car.app.navigation.model.Trip;
 import androidx.core.graphics.drawable.IconCompat;
+import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.LifecycleOwner;
 import app.organicmaps.car.R;
 import app.organicmaps.car.screens.settings.DrivingOptionsScreen;
@@ -27,16 +32,20 @@ import app.organicmaps.car.util.UiHelpers;
 import app.organicmaps.routing.NavigationService;
 import app.organicmaps.sdk.Framework;
 import app.organicmaps.sdk.OrganicMaps;
+import app.organicmaps.sdk.bookmarks.data.MapObject;
 import app.organicmaps.sdk.car.RoutingUtils;
 import app.organicmaps.sdk.car.renderer.Renderer;
 import app.organicmaps.sdk.car.screens.BaseMapScreen;
 import app.organicmaps.sdk.location.LocationListener;
 import app.organicmaps.sdk.location.LocationUtils;
+import app.organicmaps.sdk.routing.FollowedTrackInfo;
 import app.organicmaps.sdk.routing.JunctionInfo;
 import app.organicmaps.sdk.routing.RoutingController;
 import app.organicmaps.sdk.routing.RoutingInfo;
 import app.organicmaps.sdk.sound.TtsPlayer;
+import app.organicmaps.sdk.util.Assert;
 import app.organicmaps.sdk.util.StringUtils;
+import app.organicmaps.sdk.util.concurrency.UiThread;
 import app.organicmaps.sdk.util.log.Logger;
 import java.util.List;
 import java.util.Objects;
@@ -65,7 +74,6 @@ public class NavigationScreen extends BaseMapScreen implements RoutingController
   // True: navigation is cancelled by the user or host -> don't show toast
   private boolean mNavigationCancelled = false;
 
-  // Used only in debug builds to simulate route following
   private boolean mRouteSimulationEnabled = false;
 
   private NavigationScreen(@NonNull Builder builder)
@@ -91,16 +99,44 @@ public class NavigationScreen extends BaseMapScreen implements RoutingController
     if (destinationTravelEstimate != null)
       builder.setDestinationTravelEstimate(destinationTravelEstimate);
 
-    builder.setNavigationInfo(getNavigationInfo());
+    final NavigationTemplate.NavigationInfo navigationInfo = getNavigationInfo();
+    if (navigationInfo != null)
+      builder.setNavigationInfo(navigationInfo);
     return builder.build();
   }
 
   @Override
   public void onStopNavigation()
   {
+    // The host has already ended its navigation, so a location update must not reach updateTrip().
     getLocationHelper().removeListener(mLocationListener);
+    // AndroidX also reports Stop while the session is destroyed; the phone keeps navigating then.
+    UiThread.runLater(() -> {
+      if (getLifecycle().getCurrentState() != Lifecycle.State.DESTROYED)
+        stopNavigation(false);
+    });
+  }
+
+  // A cached Stop action can outlive its screen, the trip that showed it and the session. AndroidX delivers
+  // clicks regardless of the lifecycle; only the top screen is started.
+  private void onStopClicked()
+  {
+    if (getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.STARTED))
+      stopNavigation(true);
+  }
+
+  // The host's Stop can arrive after the phone has taken over routing.
+  private void stopNavigation(boolean deleteSavedRoute)
+  {
     mNavigationCancelled = true;
-    mRoutingController.cancel(false);
+    if (isTrackLeftToPhone())
+    {
+      finish();
+      return;
+    }
+    getLocationHelper().removeListener(mLocationListener);
+    mRoutingController.cancel(deleteSavedRoute);
+    updateSpeedLimit(null);
   }
 
   /**
@@ -113,7 +149,12 @@ public class NavigationScreen extends BaseMapScreen implements RoutingController
   @Override
   public void onAutoDriveEnabled()
   {
+    // A track returned to the phone has no car route to simulate.
+    if (isTrackLeftToPhone())
+      return;
     Logger.i(TAG);
+    if (mRouteSimulationEnabled)
+      return;
 
     /// @todo Pass maxDistM from RouteSimulationProvider?
     /// Result speed between points will be in range (25, 50] km/h (for 1 second update interval).
@@ -146,14 +187,29 @@ public class NavigationScreen extends BaseMapScreen implements RoutingController
   }
 
   @Override
+  public void onNavigationStartFailed()
+  {
+    CarToast.makeText(getCarContext(), R.string.navigation_start_error, CarToast.LENGTH_LONG).show();
+    getScreenManager().popToRoot();
+    getScreenManager().push(new PlaceScreen.Builder(getCarContext(), getOrganicMapsContext(), getSurfaceRenderer())
+                                .setMapObject(mRoutingController.getEndPoint())
+                                .setAutoStart(false)
+                                .setDebugMode(mIsDebug)
+                                .build());
+  }
+
+  @Override
   public void onCreate(@NonNull LifecycleOwner owner)
   {
     super.onCreate(owner);
+    Assert.debug(!isTrackLeftToPhone(), "Car navigation screen created for a track left to the phone");
     mRoutingController.attach(this);
-    ThemeUtils.update(getCarContext());
-    mNavigationManager.setNavigationManagerCallback(this);
+    ThemeUtils.update(getCarContext(), getSurfaceRenderer().isRenderingActive());
+    // The host's Stop is delivered inline: AndroidX ends its navigation before a posted callback runs.
+    mNavigationManager.setNavigationManagerCallback(Runnable::run, this);
     mNavigationManager.navigationStarted();
 
+    updateSpeedLimitSignType();
     getLocationHelper().addListener(mLocationListener);
     TtsPlayer.addStateChangedListener(mTtsStateListener);
     if (LocationUtils.checkFineLocationPermission(getCarContext()))
@@ -165,7 +221,13 @@ public class NavigationScreen extends BaseMapScreen implements RoutingController
   public void onResume(@NonNull LifecycleOwner owner)
   {
     super.onResume(owner);
+    if (isTrackLeftToPhone())
+    {
+      finish();
+      return;
+    }
     mRoutingController.attach(this);
+    mRoutingController.restore();
   }
 
   @Override
@@ -174,17 +236,18 @@ public class NavigationScreen extends BaseMapScreen implements RoutingController
     super.onDestroy(owner);
     if (mRouteSimulationEnabled)
       onAutodriveDisabled();
-    NavigationService.stopService(getCarContext());
     getLocationHelper().removeListener(mLocationListener);
     TtsPlayer.removeStateChangedListener(mTtsStateListener);
 
     if (mRoutingController.isNavigating())
-      mRoutingController.onSaveState();
-    mRoutingController.detach();
-    ThemeUtils.update(getCarContext());
+      mRoutingController.onSaveState(this);
+    mRoutingController.detach(this);
+    // With the car renderer disabled the phone shows the map and updates the shared map style itself.
+    if (getSurfaceRenderer().isRenderingActive())
+      ThemeUtils.update(getCarContext(), true);
     mNavigationManager.navigationEnded();
     mNavigationManager.clearNavigationManagerCallback();
-    getSurfaceRenderer().hideSpeedLimit();
+    updateSpeedLimit(null);
   }
 
   @NonNull
@@ -193,10 +256,7 @@ public class NavigationScreen extends BaseMapScreen implements RoutingController
     final Action.Builder stopActionBuilder = new Action.Builder();
     stopActionBuilder.setIcon(
         new CarIcon.Builder(IconCompat.createWithResource(getCarContext(), R.drawable.ic_close)).build());
-    stopActionBuilder.setOnClickListener(() -> {
-      mNavigationCancelled = true;
-      mRoutingController.cancel();
-    });
+    stopActionBuilder.setOnClickListener(this::onStopClicked);
 
     final ActionStrip.Builder builder = new ActionStrip.Builder();
     if (mIsDebug)
@@ -220,7 +280,8 @@ public class NavigationScreen extends BaseMapScreen implements RoutingController
     return travelEstimates.get(0);
   }
 
-  @NonNull
+  // Off a followed track the trip has no maneuver to show.
+  @Nullable
   private NavigationTemplate.NavigationInfo getNavigationInfo()
   {
     final androidx.car.app.navigation.model.RoutingInfo.Builder builder =
@@ -235,7 +296,7 @@ public class NavigationScreen extends BaseMapScreen implements RoutingController
     final List<Step> steps = mTrip.getSteps();
     final List<TravelEstimate> stepsEstimates = mTrip.getStepTravelEstimates();
     if (steps.isEmpty())
-      throw new RuntimeException("Steps size must be at least 1");
+      return null;
 
     builder.setCurrentStep(steps.get(0), Objects.requireNonNull(stepsEstimates.get(0).getRemainingDistance()));
     if (steps.size() > 1)
@@ -305,19 +366,80 @@ public class NavigationScreen extends BaseMapScreen implements RoutingController
 
   private void updateTrip(@Nullable Location location)
   {
+    // A location update queued before removeListener() can arrive after phone takeover.
+    if (isTrackLeftToPhone())
+      return;
     final RoutingInfo info = Framework.nativeGetRouteFollowingInfo();
-    mTrip = RoutingUtils.createTrip(getCarContext(), info, RoutingController.get().getEndPoint(), Colors.DISTANCE);
+    mTrip = RoutingUtils.createTrip(getCarContext(), info, mRoutingController.getEndPoint(), getTrackDestination(),
+                                    Colors.DISTANCE);
     mNavigationManager.updateTrip(mTrip);
-    if (info != null)
-      updateSpeedLimit(info, location);
+    updateSpeedLimit(info);
     invalidate();
   }
 
-  private void updateSpeedLimit(@NonNull final RoutingInfo info, @Nullable Location location)
+  @Nullable
+  private Destination getTrackDestination()
   {
-    final boolean speedLimitExceeded =
-        location != null && info.speedLimitMps > 0 && info.speedLimitMps < location.getSpeed();
-    getSurfaceRenderer().setSpeedLimit(StringUtils.nativeFormatSpeed(info.speedLimitMps), speedLimitExceeded);
+    final FollowedTrackInfo track = mRoutingController.getFollowedTrackInfo();
+    return track == null ? null : createTrackDestination(getCarContext(), track);
+  }
+
+  // A followed track has no Finish mark to name the destination. The endpoint label tells
+  // a reversed or section-ended track apart, so the track name goes to the address.
+  @VisibleForTesting
+  @NonNull
+  static Destination createTrackDestination(@NonNull Context context, @NonNull FollowedTrackInfo track)
+  {
+    return new Destination.Builder()
+        .setName(context.getString(getTrackEndpointLabel(track)))
+        .setAddress(track.getName())
+        .build();
+  }
+
+  // Keep in sync with RoutePointLabels.trackDestination(), the endpoint label of the phone's route planner.
+  @VisibleForTesting
+  @StringRes
+  static int getTrackEndpointLabel(@NonNull FollowedTrackInfo track)
+  {
+    if (track.endsAtGap())
+      return track.isReversed() ? R.string.navigate_track_section_start : R.string.navigate_track_section_finish;
+    return track.isReversed() ? R.string.navigate_track_start : R.string.navigate_track_finish;
+  }
+
+  // Track previews and walking or cycling tracks are not shown on the car.
+  private boolean isTrackLeftToPhone()
+  {
+    return mRoutingController.isFollowingTrack() && !mRoutingController.isVehicleNavigation();
+  }
+
+  private void updateSpeedLimit(@Nullable RoutingInfo info)
+  {
+    updateSpeedLimit(getSurfaceRenderer(), mRoutingController.isNavigating(), info);
+  }
+
+  private void updateSpeedLimitSignType()
+  {
+    final Location location = getLocationHelper().getSavedLocation();
+    @Framework.SpeedLimitSignType
+    int type = Framework.SpeedLimitSignType.VIENNA;
+    if (location != null)
+      type = Framework.nativeGetSpeedLimitSignType(location.getLatitude(), location.getLongitude());
+    else
+    {
+      final MapObject startPoint = mRoutingController.getStartPoint();
+      if (startPoint != null)
+        type = Framework.nativeGetSpeedLimitSignType(startPoint.getLat(), startPoint.getLon());
+    }
+    getSurfaceRenderer().setSpeedLimitSignType(type);
+  }
+
+  @VisibleForTesting
+  static void updateSpeedLimit(@NonNull Renderer renderer, boolean navigating, @Nullable RoutingInfo info)
+  {
+    renderer.setSpeedLimit(navigating && info != null && info.speedLimitMps > 0
+                               ? StringUtils.nativeFormatSpeed(info.speedLimitMps)
+                               : null);
+    renderer.setAlertForced(navigating && info != null && info.isSpeedCamLimitExceeded());
   }
 
   /**

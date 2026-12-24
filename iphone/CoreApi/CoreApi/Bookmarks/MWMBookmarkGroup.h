@@ -2,6 +2,7 @@
 
 #import "MWMTypes.h"
 
+@class MWMArea;
 @class MWMBookmark;
 @class MWMTrack;
 
@@ -20,10 +21,10 @@ NS_SWIFT_NAME(BookmarkGroup)
 @property(nonatomic, readonly) NSString * author;
 @property(nonatomic, readonly) NSString * annotation;
 @property(nonatomic, readonly) NSString * detailedAnnotation;
-@property(nonatomic, readonly) NSString * serverId;
 @property(nonatomic, readonly, nullable) NSURL * imageUrl;
 @property(nonatomic, readonly) NSInteger bookmarksCount;
 @property(nonatomic, readonly) NSInteger trackCount;
+@property(nonatomic, readonly) NSInteger areaCount;
 @property(nonatomic, readonly, getter=isVisible) BOOL visible;
 @property(nonatomic, readonly, getter=isEmpty) BOOL empty;
 @property(nonatomic, readonly) BOOL hasDescription;
@@ -31,9 +32,7 @@ NS_SWIFT_NAME(BookmarkGroup)
 @property(nonatomic, readonly) MWMBookmarkGroupAccessStatus accessStatus;
 @property(nonatomic, readonly) NSArray<MWMBookmark *> * bookmarks;
 @property(nonatomic, readonly) NSArray<MWMTrack *> * tracks;
-@property(nonatomic, readonly) NSArray<MWMBookmarkGroup *> * collections;
-@property(nonatomic, readonly) NSArray<MWMBookmarkGroup *> * categories;
-@property(nonatomic, readonly) MWMBookmarkGroupType type;
+@property(nonatomic, readonly) NSArray<MWMArea *> * areas;
 
 @end
 

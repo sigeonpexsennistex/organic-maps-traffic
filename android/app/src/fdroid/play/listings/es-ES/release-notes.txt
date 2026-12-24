@@ -1,8 +1,9 @@
-NUEVAS FUNCIONES:
-• Se ha actualizado la interfaz de usuario de búsqueda y cálculo de rutas
-• Rutas de transporte público (autobús, tranvía, metro, tren ligero)
-• Rutas alternativas más rápidas y más cortas
-• Avisos en la ruta sobre escalones, puertas y barreras levadizas
-• Selecciona cualquier color para los marcadores
-• Compatibilidad con las coordenadas UK OS Grid, Irish Grid y ITM
-…más información en omaps.org/es/news
+• Sigue un trayecto guardado en ambos sentidos desde un punto del mapa o del perfil de altitud
+• Mejor búsqueda de direcciones en EE. UU. y Canadá. Más rapidez en todo el mundo
+• Datos de OSM del 2 de diciembre
+• Evita escaleras a pie o en bici y vías sin pavimentar en bici
+• Las rutas a pie señalan los senderos difíciles para que puedas evitarlos
+• Mejor grabación de trayectos y recuperación del GPS
+• Correcciones en Android Auto
+• Animaciones más rápidas y fluidas
+Más en omaps.org/es/news

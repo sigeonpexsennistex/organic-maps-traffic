@@ -16,7 +16,7 @@
 /* Choose measurement on first launch alert - choose metric system button */
 "kilometres" = "Kilometre";
 
-/* Choose measurement on first launch alert - choose imperial system button */
+/* Imperial measurement option: 1 mile = 1609.344 m; Swedish/Norwegian "mil" = 10 km */
 "miles" = "Mil";
 
 /* Update maps later button text */
@@ -45,9 +45,6 @@
 "close" = "Kapat";
 "download" = "İndir";
 
-/* REMOVE THIS STRING AFTER REFACTORING */
-"continue_button" = "Sürdür";
-
 /* "Add new bookmark list" dialog title */
 "add_new_set" = "Yeni Liste Ekle";
 
@@ -59,6 +56,9 @@
 
 /* "Bookmarks and Tracks" dialog title. Also used in iPhone home screen quick actions. */
 "bookmarks_and_tracks" = "Yer İmleri ve İzler";
+
+/* Add bookmark dialog - bookmark name */
+"name" = "Adı";
 
 /* Editor title above street and house number, duplicates [type.building.address] in types_strings.txt */
 "address" = "Adres";
@@ -115,7 +115,7 @@
 /* Search category sight seeings and touristic attractions; any changes should be duplicated in categories.txt @category_tourism! */
 "category_tourism" = "Görülecek yerler";
 
-/* Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! */
+/* Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! Also a bookmarks list group header when sorting by type. */
 "category_entertainment" = "Eğlence";
 
 /* Search category for ATMs; any changes should be duplicated in categories.txt @category_atm! */
@@ -148,7 +148,7 @@
 /* Search category for recycling; any changes should be duplicated in categories.txt @category_recycling! */
 "category_recycling" = "Geri dönüşüm";
 
-/* Search category for water; any changes should be duplicated in categories.txt @category_water! also used to sort bookmarks by type */
+/* Search category for water; any changes should be duplicated in categories.txt @category_water! Also a bookmarks list group header when sorting by type. */
 "category_water" = "Su";
 
 /* Search category for RV facilities; any changes should be duplicated in categories.txt @category_rv! */
@@ -174,11 +174,23 @@
 /* Warning message when doing search around current position */
 "unknown_current_position" = "Konumunuz henüz belirlenmedi";
 
-/* Subject for emailed bookmark */
-"bookmark_share_email_subject" = "Hey, Organic Maps'teki imimi incele!";
+/* Text shown before a shared "my position" link, and the email subject when sharing the current location. */
+"share_my_position" = "Organic Maps'te buradayım";
 
-/* Subject for emailed position */
-"my_position_share_email_subject" = "Hey, Organic Maps’te geçerli konumumu incele!";
+/* Email subject when sharing a place. %1$@ is the place name or address. */
+"share_place_subject" = "%1$@ Organic Maps'te";
+
+/* Email subject when sharing a place that has no name or address. */
+"share_place_subject_default" = "Organic Maps'te bir yer";
+
+/* Shared email link text; opens the shared place in Organic Maps or in a web browser. */
+"share_open_in_om_or_browser" = "Organic Maps'te veya tarayıcıda aç";
+
+/* Shared email link text; leads to the Organic Maps download page. */
+"share_get_om" = "Organic Maps'i indir";
+
+/* Title for the "Open in Another App" button on the PlacePage; also shared email link text: opens the shared place in another (geo:) maps app. */
+"open_in_app" = "Başka Uygulamada Aç";
 
 /* Share by email button text, also used in editor and About. */
 "email" = "E-posta";
@@ -192,9 +204,16 @@
 /* Title for tracks category in bookmarks manager */
 "tracks_title" = "İzler";
 
+/* Title for the section of imported polygon areas (zones or regions) in a bookmark list */
+"areas_title" = "Alanlar";
+
+/* Placeholder for an imported polygon area without a name. */
+"unnamed_area" = "Adsız";
+
 /* Length of track in cell that describes route */
 "length" = "Uzunluk";
 "share_my_location" = "Konumumu Paylaş";
+"prefs_group_network" = "Ağ";
 "prefs_group_route" = "Navigasyon";
 
 /* Setting name which enables or disables zoom buttons on the map screen. */
@@ -251,8 +270,14 @@
 /* Settings «Navigation» category: «Voice language» footer */
 "pref_tts_download_voices_description" = "Daha yüksek kaliteli bir ses indirmek için Ayarlar uygulamasını açın ve Erişilebilirlik → VoiceOver → Konuşma → Ses bölümüne gidin.";
 
-/* Settings «Route» category: «Test Voice Directions» title */
-"pref_tts_test_voice_title" = "Sesli Yönlendirmeleri Sına (TTS, Text-To-Speech)";
+/* Header above Apple's group of novelty text-to-speech voices (Bells, Bubbles, Zarvox...), shown after the regional voice sections and Eloquence group. Use Apple's term for this group from Settings > Accessibility > VoiceOver > Speech. */
+"pref_tts_voice_group_novelty" = "Novelty";
+
+/* Accessibility label of the button that plays a sample of a text-to-speech voice. */
+"pref_tts_voice_preview_play" = "Play sample";
+
+/* Accessibility label of the button that stops the sample of a text-to-speech voice being played. */
+"pref_tts_voice_preview_stop" = "Stop sample";
 "pref_map_auto_zoom" = "Kendiliğinden yaklaştır";
 "placepage_distance" = "Mesafe";
 "search_show_on_map" = "Haritada görüntüle";
@@ -373,9 +398,6 @@
 /* blue gray color */
 "blue_gray" = "Mavi Gri";
 
-/* place preview title */
-"info" = "Bilgi";
-
 /* Prints version number in About dialog */
 "version" = "Organic Maps sürümü: %@";
 
@@ -387,9 +409,6 @@
 
 /* Settings "Appearance" category: "Dark" title, should be consistent with the pref_appearance_title translation. */
 "pref_appearance_dark" = "Koyu";
-
-/* Title for "Other" section in TTS settings. */
-"pref_tts_other_section_title" = "Diğer";
 
 /* Tex label above the Donate button */
 "donate_description" = "Milyonlarca kullanıcıya reklamsız ve ücretsiz haritalar hediye edin!";
@@ -408,9 +427,6 @@
 
 /* Alert title */
 "email_error_title" = "E-Posta gönderme hatası";
-
-/* Settings item title */
-"pref_calibration_title" = "Pusula kalibrasyonu";
 
 /* Downloaded maps category */
 "downloader_available_maps" = "Var";
@@ -509,6 +525,8 @@
 "twentyfour_seven" = "7/24";
 "day_off_today" = "Bugün kapalı";
 "day_off" = "Kapalı";
+"midnight" = "Gece yarısı";
+"noon" = "Öğle";
 "today" = "Bugün";
 "opens_in" = "%@ sonra açılıyor";
 "closes_in" = "%@ sonra kapanıyor";
@@ -535,7 +553,6 @@
 
 /* login text field */
 "email_or_username" = "E-posta veya kullanıcı adı";
-"level" = "Kat";
 "downloader_delete_map_dialog" = "Harita ile birlikte tüm harita değişiklikleri de silinecektir.";
 "downloader_update_maps" = "Haritaları güncelle";
 "downloader_search_field_hint" = "Harita bul";
@@ -586,15 +603,22 @@
 
 /* abbreviation for kilometers per hour */
 "kilometers_per_hour" = "km/sa";
+
+/* Short label for miles per hour (1 mile = 1609.344 m), placed after a number; e.g. mph or mi/h */
 "miles_per_hour" = "saatte mil";
+
+/* Short label for hours (time unit), placed after a number */
 "hour" = "sa";
+
+/* Short label for minutes (time unit), placed after a number */
 "minute" = "dk";
+
+/* Short label for days (time unit), placed after a number */
 "day" = "g";
+
+/* Short label for seconds (time unit), placed after a number */
 "second" = "sn";
 "placepage_more_button" = "Diğer";
-
-/* A disable button text in the explanation dialog that opens hotel details page on Kayak website. */
-"placepage_edit_bookmark_button" = "Yer İmini Düzenle";
 "placepage_personal_notes_hint" = "Kişisel notlar (metin veya html)";
 "editor_comment_hint" = "Yorum…";
 "editor_reset_edits_message" = "Tüm yerel değişiklikler sıfırlansın mı?";
@@ -639,11 +663,13 @@
 "traffic_data_unavailable" = "Trafik verileri kullanılamıyor";
 "enable_logging" = "Günlüğü etkinleştir";
 "transliteration_title" = "Latin alfabesine çevir";
-"planning_route_manage_route" = "Rotayı yönet";
-"button_plan" = "Plan";
 "placepage_remove_stop" = "Durağı Kaldır";
+
+/* Keep it short: route planner button below the destination, PlacePage button, search field hint and full-screen map point picker title shown while choosing another destination. The picked place becomes the new destination, the previous one becomes a stop. */
+"route_add_destination" = "Hedef ekle";
+
+/* Keep it short: PlacePage button, search field hint and full-screen map point picker title shown while choosing a new intermediate stop of a route. */
 "placepage_add_stop" = "Ara nokta ekle";
-"saved" = "Kaydedildi";
 "error_enter_correct_name" = "Lütfen doğru ad girin";
 "bookmark_lists" = "Listeler";
 
@@ -661,6 +687,9 @@
 "bookmarks_error_title_list_name_already_taken" = "Bu ad zaten alınmış";
 "profile" = "OpenStreetMap profili";
 "restore" = "Geri al";
+
+/* Settings privacy group in settings screen */
+"privacy" = "Gizlilik";
 "privacy_policy" = "Gizlilik politikası";
 "terms_of_use" = "Kullanım koşulları";
 
@@ -672,6 +701,8 @@
 
 /* Map layers menu: toggle button for the satellite imagery layer */
 "button_layer_satellite" = "Uydu";
+
+/* Subway map layer button; also the spoken name of the subway (metro, underground) transport type, read by screen readers before a line number on transit line badges. */
 "button_layer_subway" = "Metro";
 "layers_title" = "Harita Stilleri ve Katmanlar";
 
@@ -710,10 +741,28 @@
 /* Settings/Bookmark Text Placement */
 "bookmarks_text_placement_title" = "Haritadaki yer imi adları";
 "bookmarks_text_placement_description" = "Eğer çok yer imi varsa, adlarını haritada göstermek uygulamayı yavaşlatabilir.";
-"show_to_the_right" = "Sağa doğru göster";
+"show_to_the_right" = "Sağda göster";
 "show_at_the_bottom" = "Altta göster";
 "enable_logging_warning_message" = "Bu seçenek tanılama amacıyla günlüğe kaydetmeyi açar. Ekibimizin uygulamayla ilgili sorunları gidermesine yardımcı olabilir. Sorununuzla ilgili ayrıntılı günlükleri kaydetmek ve bize göndermek için bu seçeneği geçici olarak etkinleştirin.";
+
+/* Driving profile in routing options settings. */
+"routing_options_driving" = "Araba";
+
+/* Cycling profile in routing options settings. */
+"routing_options_cycling" = "Bisiklet";
+
+/* Walking profile in routing options settings; also the label of a walking leg in transit route details. */
+"routing_options_walking" = "Yürüyüş";
+
+/* Section heading for routing settings shared by every routing mode. */
+"routing_options_all_modes" = "Tüm ulaşım türleri";
 "driving_options_title" = "Yönlendirme seçenekleri";
+
+/* Routing setting that automatically reorders intermediate stops */
+"route_optimization" = "Rota optimizasyonu";
+
+/* Explains that route optimization automatically reorders intermediate stops */
+"route_optimization_description" = "Daha verimli bir rota oluşturmak için ara noktaları otomatik olarak yeniden sıralar.";
 
 /* Recommended length for CarPlay and Android Auto is around 25-27 characters */
 "avoid_tolls" = "Ücretli yollardan kaçın";
@@ -723,11 +772,15 @@
 
 /* Recommended length for CarPlay and Android Auto is around 25-27 characters */
 "avoid_ferry" = "Vapurdan kaçın";
+
+/* Walking routing option to avoid paths mapped as difficult, expert, or hard to see. */
+"avoid_difficult_trails" = "Zorlu patikalardan kaçın";
+
+/* Routing option to avoid stairs on walking and cycling routes */
+"avoid_steps" = "Merdivenlerden kaçın";
 "avoid_motorways" = "Otobandan kaçın";
 "unable_to_calc_alert_title" = "Rota hesaplanamıyor";
 "unable_to_calc_alert_subtitle" = "Rota bulunamadı. Bunun nedeni, belirlediğiniz seçenekler ya da eksik OpenStreetMap verisi olabilir. Lütfen rota seçeneklerinizi değiştirin ve yeniden deneyin.";
-"define_to_avoid_btn" = "Kaçınılması gereken yolları tanımlayın";
-"change_driving_options_btn" = "Sürüş seçenekleri etkinleştirildi";
 "toll_road" = "Paralı yol";
 "unpaved_road" = "Asfaltsız yol";
 "ferry_crossing" = "Vapur geçişi";
@@ -773,9 +826,6 @@
 /* Failed planning route message in navigation view */
 "routing_planning_error" = "Rota Planlaması Başarısız";
 
-/* Arrive routing message in navigation view */
-"routing_arrive" = "Varış: %@";
-
 /* Text for routing::RouterResultCode::FileTooOld dialog. */
 "dialog_routing_download_and_update_maps" = "Rota oluşturmak için lütfen rota üzerindeki tüm haritaları indirin ve güncelleyin.";
 "editor_done_dialog_1" = "Dünya haritasını değiştirdiniz. Bunu gizlemeyin! Arkadaşlarınıza anlatın ve birlikte düzenleyin.";
@@ -800,7 +850,6 @@
 "please_note" = "Lütfen dikkat";
 "migration_download_error_dialog" = "İndirme hatası";
 "editor_add_select_category" = "Kategori seç";
-"editor_add_select_category_popular_subtitle" = "Popüler";
 "editor_add_select_category_all_subtitle" = "Tüm kategoriler";
 "whatsnew_editor_message_1" = "Doğrudan uygulamadan haritaya yeni yerler ekleyin ve var olan yerleri düzenleyin.";
 "dialog_incorrect_feature_position" = "Konumu değiştir";
@@ -822,29 +871,18 @@
 "location_services_disabled_on_device_3" = "3. Konum Servisleri'ni seçin";
 "location_services_disabled_on_device_4" = "4. Konum Servislerini Açın";
 "location_services_disabled_on_device_additional_message" = "Veya Konum olmadan Organic Maps kullanmaya devam edin";
-"book_button" = "Rezervasyon";
 "placepage_call_button" = "Ara";
 "placepage_bookmark_name_hint" = "Yer İmi Adı";
 "placepage_delete_bookmark_button" = "Yer İmini Sil";
 "editor_edits_sent_message" = "Notunuz OpenStreetMap'e gönderilecektir";
 "text_more_button" = "…daha fazla";
 "refresh" = "Yenile";
-
-/* iOS dialog for the case when recent track recording is on and the app comes back from background */
-"recent_track_background_dialog_title" = "En son seyahat edilen rotanızı kaydetmeyi devre dışı bırakmak istiyor musunuz?";
-"off_recent_track_background_button" = "Devre Dışı Bırak";
-
-/* For sharing via SMS and so on */
-"sharing_call_action_look" = "İncele";
-"recent_track_background_dialog_message" = "Organic Maps, en son seyahat ettiğiniz rotayı kaydetmek için arka planda coğrafi konumunuzu kullanır.";
 "general_settings" = "Genel ayarlar";
 
 /* "traffic" as in road congestion */
 "traffic_update_app_message" = "Trafik verilerini görüntülemek için uygulamanın güncellenmesi gerekiyor.";
 "log_file_size" = "Günlük dosyası boyutu: %@";
-"planning_route_remove_title" = "Kaldırmak için buraya sürükleyin";
 "placepage_replace_stop" = "Durağı Değiştir";
-"start_from_my_position" = "Buradan başla";
 
 /* For iOS message 'alert_reauth_message' should be splitted in two parts: message + link. Here's first part */
 "alert_reauth_message_ios" = "Tüm harita düzenlemelerinizi otomatik olarak yüklemek için lütfen OpenStreetMap'e giriş yapın. Daha fazla bilgi";
@@ -864,15 +902,8 @@
 "popular_place" = "Popüler";
 "hide_from_map" = "Haritadan gizle";
 "tags_loading_error_subtitle" = "Etiketler yüklenirken bir hata oluştu, lütfen yeniden deneyin";
-
-/* Position of the name label on the map relative to the bookmark pin (on the right) */
-"right" = "Sağ";
-
-/* Position of the name label on the map relative to the bookmark pin (at the bottom) */
-"bottom" = "Alt";
 "trip_start" = "Haydi gidelim";
 "pick_destination" = "Hedef";
-"follow_my_position" = "Yeniden ortala";
 "search_results" = "Arama sonuçları";
 "then_turn" = "Sonra";
 "redirect_route_alert" = "Yeniden bir rota oluşturmak ister misiniz?";
@@ -918,19 +949,26 @@
 "medicine" = "İlaç";
 "search_in_the_list" = "Listede ara";
 "religious_places" = "Dini yerler";
+
+/* Button that starts multi-selection in a bookmark list. */
+"select" = "Seç";
+
+/* Action that selects every bookmark and track in a bookmark list. */
+"select_all" = "Tümünü seç";
+
+/* Action that clears the multi-selection in a bookmark list. */
+"deselect_all" = "Seçimi kaldır";
 "transit_not_found" = "Metro navigasyonu henüz bu bölgede kullanılamaz";
 "dialog_pedestrian_route_is_long_header" = "Metro rotası bulunamadı";
 "dialog_pedestrian_route_is_long_message" = "Metro istasyonuna en yakın rotanın başlangıç veya bitiş noktasını seçin";
-"button_layer_isolines" = "İzohipsler";
-"isolines_activation_error_dialog" = "Arazi katmanını etkinleştirmek ve kullanmak için lütfen haritayı güncelleyin veya indirin";
-"isolines_location_error_dialog" = "İzohipsler henüz bu bölgede kullanılamaz";
+
+/* Layers menu: label of the 3D terrain layer button */
+"button_layer_terrain" = "3B Arazi";
+"isolines_location_error_dialog" = "İzohipsleri görmek için bu bölgeyi güncelleyin";
 "elevation_profile_ascent" = "Tırmanış";
 "elevation_profile_descent" = "İniş";
 "elevation_profile_min_elevation" = "Min. yükselti";
 "elevation_profile_max_elevation" = "Maks. yükselti";
-
-/* Displayed in the elevation profile chart while track recording has fewer than two points. */
-"elevation_profile_placeholder" = "Yükseklik profilini görmek için hareket etmeye başlayın";
 "isolines_toast_zooms_1_10" = "İzohipsleri görmek için haritayı büyütün";
 "downloader_loading_ios" = "İndiriliyor";
 
@@ -995,11 +1033,14 @@
 "bookmarks_export" = "Tüm Yer İmlerini ve İzleri Dışa Aktar";
 "drive_through" = "Arabaya servis";
 
+/* Accessibility text for the zoom-in button on the map and visible title for the CarPlay dashboard button. Keep it short. */
+"zoom_in" = "Yakınlaştır";
+
+/* Accessibility text for the zoom-out button on the map and visible title for the CarPlay dashboard button. Keep it short. */
+"zoom_out" = "Uzaklaştır";
+
 /* Restaurant or other food place's menu URL field in the Editor */
 "website_menu" = "Menü Bağlantısı";
-
-/* Title for the "Open in Another App" button on the PlacePage. */
-"open_in_app" = "Başka Uygulamada Aç";
 
 /* To indicate if the place proposed self service… */
 "self_service" = "Self servis";
@@ -1015,11 +1056,9 @@
 
 /* Message for the toast when saving the track recording is finished but nothing to save. */
 "track_recording_toast_nothing_to_save" = "İz boş - kaydedilecek bir şey yok";
-"edit_track" = "İzi Düzenle";
-"elevation_profile_diff_level" = "Zorluk seviyesi";
-"elevation_profile_diff_level_easy" = "Kolay";
-"elevation_profile_diff_level_moderate" = "Orta";
-"elevation_profile_diff_level_hard" = "Zor";
+
+/* Title of the screen editing an imported polygon area (zone or region) of a bookmark list */
+"edit_area" = "Alanı Düzenle";
 "downloader_updating_ios" = "Güncelleniyor";
 
 /* Autoupdate dialog on start */
@@ -1040,6 +1079,12 @@
 /* The track deletion confirmaion alert message. */
 "placepage_delete_track_confirmation_alert_message" = "Bu izi silmek istediğinizden emin misiniz?";
 
+/* Confirmation alert title when deleting an ongoing track recording. */
+"placepage_delete_track_recording_confirmation_alert_title" = "Bu iz kaydı silinsin mi?";
+
+/* Button that dismisses the deletion alert and keeps the track recording running. */
+"continue_track_recording" = "Kayda devam et";
+
 /* Placeholder for track name input on track edit screen */
 "placepage_track_name_hint" = "İz Adı";
 
@@ -1051,6 +1096,18 @@
 
 /* Text for the editing the Track's color button. */
 "change_color" = "Renk Değiştir";
+
+/* Text for the hiding track. */
+"hide_track" = "İzi gizle";
+
+/* Text for the showing track. */
+"show_track" = "İzi göster";
+
+/* Button or menu item that hides an imported polygon area (zone or region) of a bookmark list on the map */
+"hide_area" = "Alanı gizle";
+
+/* Button or menu item that shows a hidden imported polygon area (zone or region) of a bookmark list on the map */
+"show_area" = "Alanı göster";
 
 /* Main screen title "Map" displayed in the navigation back button's menu. */
 "map" = "Harita";
@@ -1070,7 +1127,7 @@
 /* Message for the "iCloud is Disabled" alert. */
 "icloud_disabled_message" = "Bu özelliği kullanmak için lütfen aygıtınızın ayarlarında iCloud'u etkinleştirin.";
 
-/* Title for the "Enable iCloud Syncronization" alert's "Enable" action button. */
+/* Action button that enables a disabled feature, such as iCloud synchronization or location services. */
 "enable" = "Etkinleştir";
 
 /* Title for the "Enable iCloud Syncronization" alert's "Backup" action button. */
@@ -1132,10 +1189,10 @@
 /* abbreviation for kilometers */
 "km" = "km";
 
-/* abbreviation for mile(s) */
+/* Short label for miles (length unit, 1 mi = 1609.344 m), placed after a number */
 "mi" = "mil";
 
-/* A unit of measure */
+/* Short label for feet (1 ft = 0.3048 m), after numbers; local abbreviations and uninflected unit names are allowed */
 "ft" = "fit";
 
 /* Toast text when the maps version should be updated to display the OSM hiking and cycling routes */
@@ -1167,3 +1224,60 @@
 
 /* Toast message shown when track colors are changed in category settings */
 "toast_tracks_color_changed" = "İz rengi değiştirildi";
+
+/* Accessibility label of the icon-only button beside the search field, shown while choosing or replacing a route point; it opens a full-screen map picker with a crosshair */
+"choose_on_map" = "Haritadan seç";
+
+/* Search field hint and full-screen map point picker title shown while choosing the starting point of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"choose_start_location" = "Başlangıç";
+
+/* Search field hint and full-screen map point picker title shown while choosing the destination of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"choose_destination" = "Hedef";
+
+/* Search field hint and full-screen map point picker title shown while replacing the already set starting point of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"change_start_location" = "Başlangıcı değiştir";
+
+/* Search field hint and full-screen map point picker title shown while replacing the already set destination of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"change_destination" = "Hedefi değiştir";
+
+/* Search field hint and full-screen map point picker title shown while replacing an already added intermediate stop of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"change_stop_along_route" = "Ara noktayı değiştir";
+
+/* Toast shown when the user tries to add one more intermediate stop to a route that already holds the maximum allowed number */
+"routing_max_stops_reached" = "Maksimum ara nokta sayısına ulaşıldı";
+
+/* Toast shown when saving a planned route as a bookmark track fails */
+"routing_save_route_error" = "Rota iz olarak kaydedilemedi";
+
+/* Hint under the title of the full-screen route point picker: a crosshair stays fixed in the centre of the screen while the user moves the map under it */
+"choose_point_on_map_hint" = "Çarpı imini yerleştirmek için haritayı kaydırın ve yakınlaştırın";
+
+/* Accessibility label for the button that reverses the complete planned route, including intermediate stops. */
+"reverse_route" = "Rotayı tersine çevir";
+
+/* Error message in Editor when a user enters an invalid floor (level) of a place */
+"error_enter_correct_level" = "Geçerli bir kat numarası girin";
+
+/* Hint for the floor (level) field in the place editor. In OpenStreetMap the ground floor is level 0, basements are negative */
+"editor_level" = "Kat (zemin kat 0'dır)";
+
+/* Start navigation along the selected track. */
+"navigate_track" = "Navigasyon";
+
+/* Route planner label for the selected entry point on an unnamed track. */
+"navigate_track_entry" = "Seçilen nokta";
+
+/* Destination when following a track backwards to the start of a section after a gap. */
+"navigate_track_section_start" = "Etap başlangıcı";
+
+/* Destination when following a track forwards to the end of a section before a gap. */
+"navigate_track_section_finish" = "Etap sonu";
+
+/* Track start point label. */
+"navigate_track_start" = "İz başlangıcı";
+
+/* Track finish point label. */
+"navigate_track_finish" = "İz bitişi";
+
+/* Error when the selected connected track section has no geometry left in the requested direction. */
+"track_no_remaining_geometry" = "Bu yönde iz kalmadı. Başka bir nokta seçin.";

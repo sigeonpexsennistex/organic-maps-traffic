@@ -9,6 +9,8 @@
     <string name="type.aerialway.cable_car">Kabinelift</string>
     <string name="type.aerialway.chair_lift">Stolelift</string>
     <string name="type.aerialway.drag_lift">Træklift</string>
+    <!-- A cable car for conveying goods, passengers are usually not allowed -->
+    <string name="type.aerialway.goods">Materialesvævebane</string>
     <string name="type.aerialway.gondola">Gondol</string>
     <string name="type.aerialway.mixed_lift">Blandet lift</string>
     <string name="type.aerialway.station">Svævebanestation</string>
@@ -160,6 +162,8 @@
     <string name="type.amenity.shelter">Ly</string>
     <!-- A weather shelter by the public transport stop. -->
     <string name="type.amenity.shelter.public_transport">Læskur</string>
+    <!-- A civil defence shelter that protects people during air raids, missile or drone strikes. -->
+    <string name="type.amenity.shelter.bomb_shelter">Beskyttelsesrum</string>
     <!-- Compared to wilderness_hut its smaller and simpler, without a fireplace. -->
     <string name="type.amenity.shelter.basic_hut">Primitiv hytte</string>
     <!-- A traditional 3-walled shelter (one side open), suitable for overnight camping. -->
@@ -202,6 +206,7 @@
     <string name="type.barrier.city_wall">Bymur</string>
     <string name="type.barrier.cycle_barrier">Cykelbarriere</string>
     <string name="type.waterway.ditch">Afvandingsgrøft</string>
+    <string name="type.waterway.ditch.intermittent">Periodisk afvandingsgrøft</string>
     <string name="type.natural.water.moat">Voldgrav</string>
     <string name="type.natural.water.wastewater">Spildevand</string>
     <string name="type.barrier.entrance">Gennemgang</string>
@@ -387,49 +392,49 @@
     <!-- SECTION: Types: Roads -->
     <string name="type.highway">Hovedvej</string>
     <string name="type.highway.bridleway">Ridesti</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.bridleway.bridge">Bro</string>
     <string name="type.highway.bridleway.permissive">Ridesti</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.bridleway.tunnel">Tunnel</string>
     <string name="type.highway.busway">Busgade</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.busway.bridge">Bro</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.busway.tunnel">Tunnel</string>
     <string name="type.highway.bus_stop">Busstoppested</string>
     <string name="type.highway.construction">Vej under anlæggelse</string>
     <string name="type.highway.cycleway">Cykelsti</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.cycleway.bridge">Bro</string>
     <string name="type.highway.cycleway.permissive">Cykelsti</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.cycleway.tunnel">Tunnel</string>
     <string name="type.highway.elevator">Elevator</string>
     <string name="type.highway.footway">Gangsti</string>
     <string name="type.highway.footway.sidewalk">Fortov</string>
     <string name="type.highway.footway.crossing">Fodgængerovergang</string>
     <string name="type.highway.footway.area">Fodgængerareal</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.footway.bridge">Bro</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.footway.tunnel">Tunnel</string>
     <string name="type.highway.ford">Vadested</string>
     <string name="type.highway.living_street">Legegade</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.living_street.bridge">Bro</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.living_street.tunnel">Tunnel</string>
     <string name="type.highway.motorway">Motorvej</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.motorway.bridge">Bro</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.motorway.tunnel">Tunnel</string>
     <string name="type.highway.motorway_junction">Motorvejsafkørsel</string>
     <string name="type.highway.motorway_link">Motorvejsrampe</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.motorway_link.bridge">Bro</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.motorway_link.tunnel">Tunnel</string>
     <string name="type.highway.path">Sti</string>
     <!-- Hiking trail tagged as sac_scale=demanding_mountain_hiking (3 of 6) or trail_visibility=bad. -->
@@ -438,103 +443,104 @@
     <string name="type.highway.path.expert">Meget krævende eller usynligt vandrespor</string>
     <string name="type.highway.path.bicycle">Fællessti</string>
     <string name="type.highway.footway.bicycle">Fællessti</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.path.bridge">Bro</string>
     <string name="type.highway.path.horse">Ridesti</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.path.tunnel">Tunnel</string>
     <string name="type.highway.pedestrian">Gågade</string>
     <string name="type.highway.pedestrian.area">Gågadeareal</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.pedestrian.bridge">Bro</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.pedestrian.tunnel">Tunnel</string>
-    <string name="type.highway.platform">Stoppested</string>
+    <!-- Short label for a place where passengers wait for, board or leave public transport (bus, tram, train, metro, ferry, taxi, aerialway). Also used for highway=platform; keep the label generic. A raised platform may be absent. Do not translate as a software platform or a theatre stage. -->
+    <string name="type.highway.platform">Perron</string>
     <string name="type.highway.primary">Hovedvej</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.primary.bridge">Bro</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.primary.tunnel">Tunnel</string>
     <string name="type.highway.primary_link">Hovedvejsforbindelse</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.primary_link.bridge">Bro</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.primary_link.tunnel">Tunnel</string>
     <string name="type.highway.raceway">Væddeløbsbane</string>
     <string name="type.highway.residential">Gade</string>
     <string name="type.highway.residential.area">Gade</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.residential.bridge">Bro</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.residential.tunnel">Tunnel</string>
     <string name="type.highway.rest_area">Holdeplads</string>
     <string name="type.highway.road">Vej</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.road.bridge">Bro</string>
     <!-- A bridge structure outline. -->
     <string name="type.man_made.bridge">Bro</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.road.tunnel">Tunnel</string>
     <string name="type.highway.secondary">Sækunder hovedvej</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.secondary.bridge">Bro</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.secondary.tunnel">Tunnel</string>
     <string name="type.highway.secondary_link">Sekundær hovedvejsforbindelse</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.secondary_link.bridge">Bro</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.secondary_link.tunnel">Tunnel</string>
     <string name="type.highway.service">Servicevej</string>
     <string name="type.highway.service.area">Servicevej</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.service.bridge">Bro</string>
     <string name="type.highway.service.driveway">Indkørsel</string>
     <string name="type.highway.service.parking_aisle">Vej mellem parkeringspladser</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.service.tunnel">Tunnel</string>
     <string name="type.highway.services">Rasteplads</string>
     <string name="type.highway.speed_camera">Automatisk Fartkontrol</string>
     <string name="type.highway.steps">Trappe</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.steps.bridge">Bro</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.steps.tunnel">Tunnel</string>
     <string name="type.highway.ladder">Stige</string>
     <string name="type.highway.tertiary">Tertiær hovedvej</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.tertiary.bridge">Bro</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.tertiary.tunnel">Tunnel</string>
     <string name="type.highway.tertiary_link">Tertiær hovedvejsforbindelse</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.tertiary_link.bridge">Bro</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.tertiary_link.tunnel">Tunnel</string>
     <string name="type.highway.track">Hjulspor</string>
     <string name="type.highway.track.area">Hjulspor</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.track.bridge">Bro</string>
     <string name="type.highway.track.grade1">Adgangsvej</string>
     <string name="type.highway.track.no.access">Adgangsvej</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.track.tunnel">Tunnel</string>
     <string name="type.highway.traffic_signals">Trafiklys</string>
     <string name="type.highway.trunk">Motortrafikvej</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.trunk.bridge">Bro</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.trunk.tunnel">Tunnel</string>
     <string name="type.highway.trunk_link">Motortrafikvejsforbindelse</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.trunk_link.bridge">Bro</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.trunk_link.tunnel">Tunnel</string>
     <string name="type.highway.unclassified">Vej</string>
     <string name="type.highway.unclassified.area">Vej</string>
-    <!-- These translations are used for all type.highway.*.bridge. -->
+    <!-- Default translation for type.highway.*.bridge aliases; individual types can override it. -->
     <string name="type.highway.unclassified.bridge">Bro</string>
-    <!-- These translations are used for all type.highway.*.tunnel. -->
+    <!-- Default translation for type.highway.*.tunnel aliases; individual types can override it. -->
     <string name="type.highway.unclassified.tunnel">Tunnel</string>
     <string name="type.area_highway.cycleway">Cykelsti</string>
     <string name="type.area_highway.footway">Gangsti</string>
@@ -606,6 +612,7 @@
     <string name="type.landuse">Arealanvendelse</string>
     <string name="type.landuse.allotments">Kolonihaveområde</string>
     <string name="type.landuse.basin">Vandbassin</string>
+    <string name="type.landuse.basin.intermittent">Periodisk vandbassin</string>
     <string name="type.landuse.brownfield">Forladt område</string>
     <!-- In most (European) countries, сemeteries are usually independent of places of worship (e.g. military cemeteries), while grave yards are usually the yard of a place of worship. -->
     <string name="type.landuse.cemetery">Kirkegård</string>
@@ -636,7 +643,6 @@
     <string name="type.landuse.quarry">Brud</string>
     <string name="type.landuse.railway">Jernbaneanlæg</string>
     <string name="type.landuse.recreation_ground">Fritidsområde</string>
-    <string name="type.landuse.reservoir">Vandreservoir</string>
     <string name="type.landuse.residential">Boligområde</string>
     <string name="type.landuse.retail">Detailhandelsområde</string>
     <string name="type.landuse.salt_pond">Saltfordampningsdam</string>
@@ -657,6 +663,7 @@
     <string name="type.leisure.ice_rink">Skøjtebane</string>
     <string name="type.leisure.marina">Lystbådehavn</string>
     <string name="type.leisure.nature_reserve">Naturreservat</string>
+    <string name="type.leisure.bird_hide">Fugleskjul</string>
     <string name="type.leisure.outdoor_seating">Udendørs siddepladser</string>
     <string name="type.leisure.firepit">Bålsted</string>
     <string name="type.leisure.park">Park</string>
@@ -691,6 +698,8 @@
     <string name="type.man_made.pier">Bådebro</string>
     <string name="type.man_made.pipeline">Rørledning</string>
     <string name="type.man_made.pipeline.overground">Overjordisk rørledning</string>
+    <!-- A covered water storage reservoir, usually for drinking water -->
+    <string name="type.man_made.reservoir_covered">Overdækket reservoir</string>
     <string name="type.man_made.silo">Silo</string>
     <string name="type.man_made.storage_tank">Tank</string>
     <string name="type.man_made.surveillance">Overvågningskamera</string>
@@ -709,6 +718,8 @@
     <string name="type.man_made.water_tower">Vandtårn</string>
     <string name="type.man_made.water_well">Brønd</string>
     <string name="type.man_made.water_well.drinking_water_no">Brønd</string>
+    <!-- A facility that treats and supplies drinking water -->
+    <string name="type.man_made.water_works">Vandværk</string>
     <string name="type.man_made.windmill">Vindmølle</string>
     <string name="type.man_made.works">Fabrik</string>
     <string name="type.military">Militær</string>
@@ -743,10 +754,13 @@
     <string name="type.natural.water.reservoir">Reservoir</string>
     <string name="type.natural.water.basin">Vandbassin</string>
     <string name="type.natural.water.river">Flod</string>
+    <string name="type.natural.water.intermittent">Periodisk vandområde</string>
     <string name="type.natural.land">Land</string>
     <string name="type.natural.meadow">Eng</string>
     <string name="type.natural.orchard">Frugthave</string>
     <string name="type.natural.peak">Bjerg</string>
+    <string name="type.natural.hill">Bakke</string>
+    <string name="type.natural.arch">Klippebuen</string>
     <string name="type.natural.saddle">Bjergsadel</string>
     <string name="type.natural.rock">Sten</string>
     <string name="type.natural.scrub">Krat</string>
@@ -833,7 +847,8 @@
     <!-- A single pole supporting various public utilities, such as lighting or telephony. -->
     <string name="type.man_made.utility_pole">Stolpe</string>
     <string name="type.public_transport">Offentlig transport</string>
-    <string name="type.public_transport.platform">Stoppested</string>
+    <!-- Short label for a place where passengers wait for, board or leave public transport (bus, tram, train, metro, ferry, taxi, aerialway). Also used for highway=platform; keep the label generic. A raised platform may be absent. Do not translate as a software platform or a theatre stage. -->
+    <string name="type.public_transport.platform">Perron</string>
     <string name="type.railway">Jernbane</string>
     <string name="type.railway.abandoned">Forladt jernbane</string>
     <string name="type.railway.abandoned.bridge">Forladt jernbanebro</string>
@@ -1189,6 +1204,8 @@
     <string name="type.shop.greengrocer">Grønthandler</string>
     <string name="type.shop.grocery">Købmand</string>
     <string name="type.shop.hairdresser">Frisør</string>
+    <!-- Traditional men's haircuts and beard trimming -->
+    <string name="type.shop.hairdresser.barber">Barber</string>
     <string name="type.shop.hardware">Byggemarked</string>
     <string name="type.shop.health_food">Helsekostbutik</string>
     <string name="type.shop.hearing_aids">Høreapparatbutik</string>
@@ -1312,6 +1329,7 @@
     <string name="type.sport.rugby_union">Rugby union</string>
     <string name="type.sport.running">Løb</string>
     <string name="type.sport.softball">Softball</string>
+    <string name="type.sport.pilates">Pilates</string>
     <string name="type.tourism">Turisme</string>
     <string name="type.tourism.aquarium">Akvarium</string>
     <!-- Typically serviced, staff is present and food is available (compared to wilderness_hut). -->
@@ -1364,23 +1382,26 @@
     <string name="type.waterway">Vandløb</string>
     <string name="type.waterway.access_point">Adgangspunkt til vandvejen</string>
     <string name="type.waterway.canal">Kanal</string>
+    <string name="type.waterway.canal.intermittent">Periodisk kanal</string>
     <string name="type.waterway.canal.tunnel">Kanal</string>
     <string name="type.waterway.fish_pass">Fiskestige</string>
+    <string name="type.waterway.fish_pass.intermittent">Periodisk fiskestige</string>
     <string name="type.waterway.dam">Dæmning</string>
     <string name="type.barrier.ditch">Grøft</string>
     <string name="type.natural.water.ditch">Afvandingsgrøft</string>
     <string name="type.waterway.ditch.tunnel">Kulvert</string>
     <string name="type.waterway.dock">Dok</string>
     <string name="type.waterway.drain">Afløb</string>
+    <string name="type.waterway.drain.intermittent">Periodisk afløb</string>
     <string name="type.natural.water.drain">Afløb</string>
     <string name="type.waterway.drain.tunnel">Kulvert</string>
     <string name="type.waterway.lock_gate">Låseport</string>
     <string name="type.waterway.river">Flod</string>
+    <string name="type.waterway.river.intermittent">Periodisk flod</string>
     <string name="type.waterway.river.tunnel">Flod</string>
-    <string name="type.waterway.stream">Flod</string>
-    <string name="type.waterway.stream.ephemeral">Flod</string>
-    <string name="type.waterway.stream.intermittent">Flod</string>
-    <string name="type.waterway.stream.tunnel">Flod</string>
+    <string name="type.waterway.stream">Bæk</string>
+    <string name="type.waterway.stream.intermittent">Periodisk bæk</string>
+    <string name="type.waterway.stream.tunnel">Bæk</string>
     <string name="type.waterway.waterfall">Vandfald</string>
     <string name="type.waterway.weir">Stemmeværk</string>
     <string name="type.wheelchair">Kørestol</string>
@@ -1421,6 +1442,7 @@
     <string name="type.self_service.no">Ingen selvbetjening</string>
     <!-- https://wiki.openstreetmap.org/wiki/Key:social_facility -->
     <string name="type.amenity.social_facility">Social facilitet</string>
+    <string name="type.amenity.stage">Scene</string>
     <!-- https://wiki.openstreetmap.org/wiki/Tag:emergency=emergency_ward_entrance -->
     <string name="type.emergency.emergency_ward_entrance">Indgang til akutafdeling</string>
     <!-- https://wiki.openstreetmap.org/wiki/Tag:amenity=dojo -->
@@ -1448,6 +1470,8 @@
     <string name="type.man_made.monitoring_station.weather">Station til overvågning af vejret</string>
     <string name="type.amenity.student_accommodation">Indkvartering af studerende</string>
     <string name="type.craft.watchmaker">Urmager</string>
+    <!-- A workshop that makes and installs windows -->
+    <string name="type.craft.window_construction">Vinduesproduktion</string>
     <string name="type.xmas_feature.market">Julemarked</string>
     <string name="type.xmas_feature.tree">Juletræ</string>
     <string name="type.amenity.hookah_lounge">Vandpibecafé</string>

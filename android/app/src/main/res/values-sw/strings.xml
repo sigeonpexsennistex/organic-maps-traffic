@@ -15,7 +15,7 @@
     <string name="downloading">Inapakua…</string>
     <!-- Choose measurement on first launch alert - choose metric system button -->
     <string name="kilometres">Kilomita</string>
-    <!-- Choose measurement on first launch alert - choose imperial system button -->
+    <!-- Imperial measurement option: 1 mile = 1609.344 m; Swedish/Norwegian "mil" = 10 km -->
     <string name="miles">Maili</string>
     <!-- Update maps later button text -->
     <string name="later">Baadaye</string>
@@ -120,7 +120,7 @@
     <string name="category_hotel">Hoteli</string>
     <!-- Search category sight seeings and touristic attractions; any changes should be duplicated in categories.txt @category_tourism! -->
     <string name="category_tourism">Vivutio</string>
-    <!-- Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! -->
+    <!-- Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! Also a bookmarks list group header when sorting by type. -->
     <string name="category_entertainment">Burudani</string>
     <!-- Search category for ATMs; any changes should be duplicated in categories.txt @category_atm! -->
     <string name="category_atm">ATM</string>
@@ -142,7 +142,7 @@
     <string name="category_police">Polisi</string>
     <!-- Search category for recycling; any changes should be duplicated in categories.txt @category_recycling! -->
     <string name="category_recycling">Urejelezaji</string>
-    <!-- Search category for water; any changes should be duplicated in categories.txt @category_water! also used to sort bookmarks by type -->
+    <!-- Search category for water; any changes should be duplicated in categories.txt @category_water! Also a bookmarks list group header when sorting by type. -->
     <string name="category_water">Maji</string>
     <!-- Search category for RV facilities; any changes should be duplicated in categories.txt @category_rv! -->
     <string name="category_rv">Kwa RV</string>
@@ -171,16 +171,12 @@
     <string name="cant_change_this_setting">Samahani, mipangilio ya Uhifadhi wa Ramani imezimwa kwa sasa.</string>
     <!-- Alert message that downloading is in progress. -->
     <string name="downloading_is_active">Upakuaji wa ramani unaendelea sasa.</string>
-    <!-- Share my position using SMS, %1$@ contains om:// and %2$@ https://omaps.app link WITHOUT NAME. @NOTE non-ascii symbols in the link will result in max 70 characters SMS instead of 140. -->
-    <string name="my_position_share_sms">Angalia eneo langu la sasa kwenye Organic Maps! %1$s au %2$s Huna ramani za nje ya mtandao? Pakua hapa: https://omaps.app/get</string>
-    <!-- Subject for emailed bookmark -->
-    <string name="bookmark_share_email_subject">Hey, angalia alama yangu katika Organic Maps!</string>
-    <!-- Subject for emailed position -->
-    <string name="my_position_share_email_subject">Hey, angalia eneo langu la sasa kwenye ramani ya Organic Maps!</string>
-    <!-- Share my position using EMail, %1$@ is om:// and %2$@ is https://omaps.app link WITHOUT NAME -->
-    <string name="my_position_share_email">Habari,  Kwa sasa niko hapa: %1$s. Bofya kiungo hiki %2$s au hiki %3$s ili kuona mahali kwenye ramani.  Asante.</string>
     <!-- Share button text which opens menu with more buttons, like Message, EMail, Facebook etc. -->
     <string name="share">Shiriki</string>
+    <!-- Email subject when sharing a place. %1$@ is the place name or address. -->
+    <string name="share_place_subject">%1$s kwenye Organic Maps</string>
+    <!-- Email subject when sharing a place that has no name or address. -->
+    <string name="share_place_subject_default">Mahali kwenye Organic Maps</string>
     <!-- Share by email button text, also used in editor and About. -->
     <string name="email">Barua pepe</string>
     <!-- Text for message when used successfully copied something -->
@@ -193,6 +189,10 @@
     <string name="osm_log_out_confirmation">Je, una uhakika unataka kuondoka kwenye akaunti yako ya OpenStreetMap?</string>
     <!-- Title for tracks category in bookmarks manager -->
     <string name="tracks_title">Njia</string>
+    <!-- Title for the section of imported polygon areas (zones or regions) in a bookmark list -->
+    <string name="areas_title">Maeneo</string>
+    <!-- Placeholder for an imported polygon area without a name. -->
+    <string name="unnamed_area">Hakuna jina</string>
     <!-- Length of track in cell that describes route -->
     <string name="length">Urefu</string>
     <string name="share_my_location">Shiriki Mahali Pangu</string>
@@ -312,38 +312,6 @@
     <string name="enable_location_services">Tafadhali wezesha Huduma za Mahali</string>
     <string name="save">Hifadhi</string>
     <string name="create">unda</string>
-    <!-- red color -->
-    <string name="red">Nyekundu</string>
-    <!-- yellow color -->
-    <string name="yellow">Ujani</string>
-    <!-- blue color -->
-    <string name="blue">Bulu</string>
-    <!-- green color -->
-    <string name="green">Kijani</string>
-    <!-- purple color -->
-    <string name="purple">Zambarau</string>
-    <!-- orange color -->
-    <string name="orange">Rangi ya machungwa</string>
-    <!-- brown color -->
-    <string name="brown">Kijivu</string>
-    <!-- pink color -->
-    <string name="pink">Rangi ya waridi</string>
-    <!-- deep purple color -->
-    <string name="deep_purple">Zambarau Iliyoiva</string>
-    <!-- light blue color -->
-    <string name="light_blue">Buluu Hafifu</string>
-    <!-- cyan color -->
-    <string name="cyan">Siani</string>
-    <!-- teal color -->
-    <string name="teal">Teal</string>
-    <!-- lime color -->
-    <string name="lime">Chokaa</string>
-    <!-- deep orange color -->
-    <string name="deep_orange">Chungwa Iliyokoza</string>
-    <!-- gray color -->
-    <string name="gray">Kijivu</string>
-    <!-- blue gray color -->
-    <string name="blue_gray">Kijivu Buluu</string>
     <!-- Settings «Map» category: «Appearance» title -->
     <string name="pref_appearance_title">Muonekano</string>
     <!-- Settings "Appearance" category: "Light" title, should be consistent with the pref_appearance_title translation. -->
@@ -379,6 +347,10 @@
     <!-- The message when user did not find anything in the search. -->
     <string name="search_not_found_query">Pakua eneo ambalo unatafuta au jaribu kuongeza jina la mji/kijiji kilicho karibu.</string>
     <string name="search_history_title">Historia ya Utafutaji</string>
+    <!-- Tracks are recorded or imported GPS paths. -->
+    <string name="bookmarks_backup_title">Nakala rudufu ya alamisho na njia</string>
+    <!-- Tracks are recorded or imported GPS paths. -->
+    <string name="bookmarks_backup_description">Alamisho na njia zinaweza kujumuishwa kwenye nakala rudufu za mfumo wa Android wakati kuhifadhi nakala rudufu kumewashwa kwenye kifaa hiki na hazizidi kikomo chake cha ukubwa.</string>
     <string name="search_history_text">Tazama utafutaji wako wa hivi karibuni.</string>
     <string name="clear_search">Futa historia ya utafutaji</string>
     <!-- Place Page link to Wikipedia article (if map object has it). -->
@@ -413,20 +385,15 @@
     <string name="editor_example_values">Mifano ya Thamani</string>
     <string name="editor_correct_mistake">Sahihisha kosa</string>
     <string name="editor_add_select_location">Chagua Mahali</string>
-    <string name="editor_report_problem_desription_1">Tafadhali elezea tatizo kwa undani ili jamii ya OpenStreetMap iweze kulirekebisha.</string>
-    <string name="editor_report_problem_desription_2">Au fanya mwenyewe kwenye https://www.openstreetmap.org/</string>
     <string name="editor_report_problem_send_button">Tuma</string>
-    <string name="editor_report_problem_title">Tatizo</string>
-    <string name="editor_report_problem_no_place_title">Mahali hapa hakipo</string>
-    <string name="editor_report_problem_under_construction_title">Imefungwa kwa ajili ya matengenezo</string>
-    <string name="editor_report_problem_duplicate_place_title">Mahali maradufu</string>
     <string name="autodownload">Pakua ramani kiotomatiki</string>
     <!-- Place Page opening hours text -->
     <string name="daily">Kila siku</string>
     <string name="twentyfour_seven">24/7</string>
     <string name="day_off_today">Imefungwa leo</string>
     <string name="day_off">Imefungwa</string>
-    <string name="today">Leo</string>
+    <string name="midnight">Usiku wa manane</string>
+    <string name="noon">Adhuhuri</string>
     <string name="opens_in">Inafunguka katika %s</string>
     <string name="closes_in">Inakaribia kwa %s</string>
     <string name="closed">Imefungwa</string>
@@ -458,8 +425,6 @@
     <string name="select_cuisine">Chagua aina ya chakula</string>
     <!-- login text field -->
     <string name="email_or_username">Barua pepe au jina la mtumiaji</string>
-    <string name="editor_add_phone">Ongeza Simu</string>
-    <string name="level">Ghorofa</string>
     <!-- Building level -->
     <string name="level_value_generic">Kiwango: %s</string>
     <string name="downloader_delete_map_dialog">Marekebisho yako yote ya ramani yatafutwa pamoja na ramani.</string>
@@ -469,7 +434,6 @@
     <string name="downloader_no_space_title">Hakuna nafasi ya kutosha</string>
     <!-- Message shown when there is not enough space to download maps -->
     <string name="downloader_no_space_message">Tafadhali futa data yoyote isiyo ya lazima</string>
-    <string name="editor_login_error_dialog">Hitilafu ya kuingia.</string>
     <string name="editor_profile_changes">Mabadiliko yaliyothibitishwa</string>
     <string name="editor_focus_map_on_location">Buruta ramani ili kuweka msalaba katika eneo la mahali au biashara.</string>
     <string name="editor_edit_place_title">Uhariri</string>
@@ -478,8 +442,6 @@
     <!-- The second part of the editor_edit_place_name_hint to explain that name should be entered in a local language, see https://wiki.openstreetmap.org/wiki/Key:name -->
     <string name="editor_default_language_hint">Kama ilivyoandikwa katika lugha ya kienyeji</string>
     <string name="editor_edit_place_category_title">Kategoria</string>
-    <string name="detailed_problem_description">Maelezo ya kina ya tatizo</string>
-    <string name="editor_report_problem_other_title">Tatizo tofauti</string>
     <string name="placepage_add_business_button">Ongeza biashara</string>
     <string name="message_invalid_feature_position">Hakuna kitu kinachoweza kupatikana hapa</string>
     <!-- Text in About and OSM Login screens. First %@ is replaced by a local, human readable date. -->
@@ -514,13 +476,18 @@
     <string name="current_location_unknown_error_title">Mahali pa sasa halijulikani.</string>
     <!-- abbreviation for kilometers per hour -->
     <string name="kilometers_per_hour">km/h</string>
+    <!-- Short label for miles per hour (1 mile = 1609.344 m), placed after a number; e.g. mph or mi/h -->
     <string name="miles_per_hour">maili kwa saa</string>
+    <!-- Short label for hours (time unit), placed after a number -->
     <string name="hour">h</string>
-    <string name="minute">kidogo</string>
+    <!-- Short label for minutes (time unit), placed after a number -->
+    <string name="minute">dak</string>
+    <!-- Short label for days (time unit), placed after a number -->
     <string name="day">d</string>
+    <!-- Short label for seconds (time unit), placed after a number -->
     <string name="second">s</string>
     <string name="placepage_more_button">Zaidi</string>
-    <!-- A disable button text in the explanation dialog that opens hotel details page on Kayak website. -->
+    <!-- Toolbar title of the Edit Bookmark screen. -->
     <string name="placepage_edit_bookmark_button">Hariri alama ya ukurasa</string>
     <string name="placepage_personal_notes_hint">Vidokezo vya kibinafsi (maandishi au HTML)</string>
     <string name="editor_comment_hint">Maoni…</string>
@@ -549,7 +516,7 @@
     <string name="editor_share_to_all_dialog_message_1">Hakikisha haukuingiza data yoyote ya faragha au ya kibinafsi.</string>
     <string name="editor_share_to_all_dialog_message_2">Wahariri wa OpenStreetMap watakagua mabadiliko na kuwasiliana nawe ikiwa wana maswali yoyote.</string>
     <string name="navigation_stop_button">Simama</string>
-    <!-- Shown as toast when starting the recent track recording -->
+    <!-- Shown while a track is being recorded: the start toast, the notification title and the home screen widget status. -->
     <string name="track_recording">Kurekodi wimbo</string>
     <!-- For the first routing -->
     <string name="accept">Kubali</string>
@@ -564,11 +531,7 @@
     <string name="mobile_data_description">Intaneti ya simu inahitajika kwa arifa za masasisho ya ramani na kupakia marekebisho.</string>
     <string name="mobile_data_option_never">Usitumie kamwe</string>
     <string name="mobile_data_option_ask">Daima Uliza</string>
-    <string name="traffic_update_maps_text">Ili kuonyesha data za trafiki, ramani lazima zisasishwe.</string>
     <string name="big_font">Ongeza ukubwa wa lebo za ramani</string>
-    <string name="traffic_update_app">Tafadhali sasisha Organic Maps</string>
-    <!-- "traffic" as in "road congestion" -->
-    <string name="traffic_data_unavailable">Takwimu za trafiki hazipatikani</string>
     <string name="enable_logging">Wezesha kurekodi</string>
     <!-- Settings: "Send general feedback" button -->
     <string name="feedback_general">Maoni Jumla</string>
@@ -577,12 +540,12 @@
     <string name="prefs_languages_information_off_link">Kwa maelezo zaidi tafadhali tazama mwongozo huu.</string>
     <string name="transliteration_title">Tafsiri kwa lugha ya Kilatini</string>
     <string name="learn_more">Jua mengi zaidi</string>
-    <string name="planning_route_manage_route">Dhibiti njia ya kufuata</string>
-    <string name="button_plan">Panga</string>
     <string name="placepage_remove_stop">Ondoa eneo la kusimama</string>
-    <string name="placepage_add_stop">Ongeza eneo la kusimama</string>
+    <!-- Keep it short: route planner button below the destination, PlacePage button, search field hint and full-screen map point picker title shown while choosing another destination. The picked place becomes the new destination, the previous one becomes a stop. -->
+    <string name="route_add_destination">Ongeza marudio</string>
+    <!-- Keep it short: PlacePage button, search field hint and full-screen map point picker title shown while choosing a new intermediate stop of a route. -->
+    <string name="placepage_add_stop">Ongeza kituo</string>
     <string name="drag_to_reorder">Panga upya</string>
-    <string name="saved">Imehifadhiwa</string>
     <!-- Alert to ask user relogin to OpenStreetMap with OAuth2 flow after OAuth1 authentication is deprecated. -->
     <string name="alert_reauth_message">Tafadhali ingia kwenye OpenStreetMap ili kupakia kiotomatiki hariri zako zote za ramani. Pata maelezo zaidi <a href="https://github.com/organicmaps/organicmaps/issues/6144">hapa</a>.</string>
     <string name="dialog_error_storage_title">Tatizo la kufikia hifadhi</string>
@@ -608,6 +571,7 @@
     <string name="bookmarks_error_title_list_name_already_taken">Jina hili tayari limechukuliwa</string>
     <string name="bookmarks_error_message_list_name_already_taken">Tafadhali chagua jina lingine</string>
     <string name="please_wait">Tafadhali subiri…</string>
+    <!-- Placeholder for phone input in editor UI -->
     <string name="phone_number">Nambari ya simu</string>
     <string name="profile">Wasifu wa OpenStreetMap</string>
     <plurals name="bookmarks_detect_message">
@@ -615,6 +579,11 @@
         <item quantity="other">Files %d zimepatikana. Utaziona baada ya uongofu.</item>
     </plurals>
     <string name="restore">Rejesha</string>
+    <!-- Number of imported polygon areas (zones or regions) saved in a bookmark list, not their surface size. -->
+    <plurals name="areas">
+        <item quantity="one">eneo %d</item>
+        <item quantity="other">maeneo %d</item>
+    </plurals>
     <plurals name="tracks">
         <item quantity="one">Njia %d</item>
         <item quantity="other">Njia %d</item>
@@ -630,6 +599,7 @@
     <string name="button_layer_cycling">Baiskeli</string>
     <!-- Map layers menu: toggle button for the satellite imagery layer -->
     <string name="button_layer_satellite">Setilaiti</string>
+    <!-- Subway map layer button; also the spoken name of the subway (metro, underground) transport type, read by screen readers before a line number on transit line badges. -->
     <string name="button_layer_subway">Njia ya chini</string>
     <string name="layers_title">Mitindo ya Ramani na Tabaka</string>
     <string name="bookmarks_empty_list_title">Orodha hii ni tupu</string>
@@ -667,18 +637,32 @@
     <string name="show_to_the_right">Onyesha upande wa kulia</string>
     <string name="show_at_the_bottom">Onyesha chini</string>
     <string name="enable_logging_warning_message">Chaguo huwasha data kwa madhumuni ya uchunguzi. Itakuwa muhimu kwa wafanyakazi wetu ambao wanatatua matatizo ya programu. Washa chaguo hili kwa maombi ya mhudumu wa Organic Maps tu.</string>
+    <!-- Driving profile in routing options settings. -->
+    <string name="routing_options_driving">Kwa gari</string>
+    <!-- Cycling profile in routing options settings. -->
+    <string name="routing_options_cycling">Kwa baiskeli</string>
+    <!-- Walking profile in routing options settings; also the label of a walking leg in transit route details. -->
+    <string name="routing_options_walking">Kwa miguu</string>
+    <!-- Section heading for routing settings shared by every routing mode. -->
+    <string name="routing_options_all_modes">Njia zote za usafiri</string>
     <string name="driving_options_title">Machaguo ya njia</string>
+    <!-- Routing setting that automatically reorders intermediate stops -->
+    <string name="route_optimization">Uboreshaji wa njia</string>
+    <!-- Explains that route optimization automatically reorders intermediate stops -->
+    <string name="route_optimization_description">Hupanga upya vituo vya kati kiotomatiki ili kuunda njia yenye ufanisi zaidi.</string>
     <!-- Recommended length for CarPlay and Android Auto is around 25-27 characters -->
     <string name="avoid_tolls">Epuka barabara za ushuru</string>
     <!-- Recommended length for CarPlay and Android Auto is around 25-27 characters -->
     <string name="avoid_unpaved">Epuka barabara za vumbi</string>
     <!-- Recommended length for CarPlay and Android Auto is around 25-27 characters -->
     <string name="avoid_ferry">Epuka vivuko vya feri</string>
+    <!-- Walking routing option to avoid paths mapped as difficult, expert, or hard to see. -->
+    <string name="avoid_difficult_trails">Epuka njia ngumu za kutembea</string>
+    <!-- Routing option to avoid stairs on walking and cycling routes -->
+    <string name="avoid_steps">Epuka ngazi</string>
     <string name="avoid_motorways">Epuka barabara</string>
     <string name="unable_to_calc_alert_title">Haiwezi kukokotoa njia</string>
     <string name="unable_to_calc_alert_subtitle">Bahati mbaya hatukuweza kupata njia labda kwa sababu ya machaguo msingi. Tafadhali badili mipangilio na jaribu tena</string>
-    <string name="define_to_avoid_btn">Fafanua njia za kuziepuka</string>
-    <string name="change_driving_options_btn">Machaguo ya njia yamewezeshwa</string>
     <string name="toll_road">Barabara ya kulipia</string>
     <string name="unpaved_road">Barabara ya vumbi</string>
     <string name="ferry_crossing">Kivuko cha feri</string>
@@ -716,6 +700,10 @@
     <string name="moreyear_ago_sorttype">Zaidi ya mwaka mmoja uliopita</string>
     <string name="near_me_sorttype">Karibu yangu</string>
     <string name="others_sorttype">Nyingine</string>
+    <!-- Shown when Android refuses to start navigation; the route remains available for retry -->
+    <string name="navigation_start_error">Haiwezekani kuanzisha urambazaji. Tafadhali jaribu tena.</string>
+    <!-- Failed planning route message in navigation view -->
+    <string name="routing_planning_error">Uratibu wa njia umeshindikana</string>
     <!-- Place Page opening hours text -->
     <string name="closed_now">Imefungwa sasa</string>
     <string name="opens_tomorrow_at">Inafunguliwa kesho saa %s</string>
@@ -742,17 +730,21 @@
     <string name="medicine">Dawa</string>
     <string name="search_in_the_list">Tafuta kwenye orodha</string>
     <string name="religious_places">Sehemu za ibada</string>
+    <!-- Button that starts multi-selection in a bookmark list. -->
+    <string name="select">Chagua</string>
+    <!-- Action that selects every bookmark and track in a bookmark list. -->
+    <string name="select_all">Chagua zote</string>
+    <!-- Action that clears the multi-selection in a bookmark list. -->
+    <string name="deselect_all">Ondoa uteuzi</string>
     <string name="select_list">Chagua orodha</string>
-    <string name="button_layer_isolines">Topografia</string>
-    <string name="isolines_activation_error_dialog">Kuamilisha na kutumia tabaka la nchi tafadhali sasisha au pakua ramani ya eneo hilo</string>
-    <string name="isolines_location_error_dialog">Mistari ya mwinuko bado haipatikani katika eneo hili</string>
+    <!-- Layers menu: label of the 3D terrain layer button -->
+    <string name="button_layer_terrain">Topografia ya 3D</string>
+    <string name="isolines_location_error_dialog">Sasisha eneo hili ili kuona mistari ya mwinuko</string>
     <string name="elevation_profile_ascent">Upandaji</string>
     <string name="elevation_profile_descent">Ushukaji</string>
     <string name="elevation_profile_min_elevation">Min. mwinuko</string>
     <string name="elevation_profile_max_elevation">Max. mwinuko</string>
     <string name="elevation_profile_difficulty">Ugumu</string>
-    <string name="elevation_profile_distance">Umbali:</string>
-    <string name="elevation_profile_time">Muda:</string>
     <string name="isolines_toast_zooms_1_10">Vuta karibu kutalii mistari ya kontua</string>
     <string name="downloader_loading_ios">Inapakua</string>
     <string name="download_map_title">Pakua ramani ya muhtasari wa dunia</string>
@@ -826,15 +818,14 @@
     <string name="pref_tts_no_system_tts">Mipangilio ya Usanisi wa Matamshi haikupatikana, una uhakika kuwa kifaa chako kinaitumia?</string>
     <string name="drive_through">Kuendesha-kupitia</string>
     <string name="clear_the_search">Futa utafutaji</string>
+    <!-- Accessibility text for the zoom-in button on the map and visible title for the CarPlay dashboard button. Keep it short. -->
     <string name="zoom_in">Vuta karibu</string>
-    <!-- Accessibility text for the zoom-out button on the map -->
-    <string name="zoom_out">Kuza nje</string>
+    <!-- Accessibility text for the zoom-out button on the map and visible title for the CarPlay dashboard button. Keep it short. -->
+    <string name="zoom_out">Vuta mbali</string>
     <!-- Restaurant or other food place's menu URL field in the Editor -->
     <string name="website_menu">Kiungo cha menyu</string>
     <!-- Button in the Place Page which opens a restaurant or other food place's menu in a browser -->
     <string name="view_menu">Tazama Menyu</string>
-    <!-- Title for the "Open in Another App" button on the PlacePage. -->
-    <string name="open_in_app">Fungua Katika Programu Nyingine</string>
     <!-- To indicate if the place proposed self service… -->
     <string name="self_service">Kujihudumia</string>
     <string name="select_option">Chagua chaguo</string>
@@ -842,39 +833,59 @@
     <string name="outdoor_seating">Viti vya nje</string>
     <!-- Disclaimer summary shown when Power Saving Mode is enabled -->
     <string name="power_save_dialog_summary">Kwa urambazaji sahihi zaidi, tunapendekeza kuzima hali ya kuokoa nishati katika mipangilio ya betri ya simu.</string>
+    <!-- Title of the one-time Android dialog shown when starting track recording, warning that battery restrictions may interrupt it. -->
+    <string name="background_recording_warning_title">Kurekodi njia kunaweza kusitishwa</string>
+    <!-- One-time warning when starting track recording on Android. "Never sleeping apps" is a Samsung setting. The Settings button opens Samsung's list when available, with fallbacks to Android battery optimization settings or general settings. -->
+    <string name="background_recording_warning_message">Ili urekodi wa njia uendelee hata skrini inapozimwa, zima uboreshaji wa betri kwa Organic Maps. Kwenye vifaa vya Samsung, iongeze kwenye orodha ya “Programu zisizolala kamwe”.</string>
     <!-- Prompt to start recording a track. -->
     <string name="start_track_recording">Rekodi njia</string>
     <!-- Prompt for stopping a track recording. -->
     <string name="stop_track_recording">Acha kurekodi</string>
-    <!-- Title for the "Stop Without Saving" action for the alert when saving a track recording. -->
+    <!-- Subtitle of the place page of the track being recorded, and the name and title of the home screen widget. -->
     <string name="track_recording_title">Kurekodi njia</string>
-    <!-- Title for the "Stop Without Saving" action for the alert when saving a track recording. -->
-    <string name="stop_without_saving">Acha bila kuhifadhi</string>
-    <!-- Title for the "Stop Without Saving" action for the alert when saving a track recording. -->
-    <string name="continue_recording">Endelea kurekodi</string>
-    <!-- Title for the alert when saving a track recording. -->
-    <string name="track_recording_alert_title">Ungependa kuhifadhi katika alama na njia?</string>
     <!-- Message for the toast when saving the track recording is finished but nothing to save. -->
     <string name="track_recording_toast_nothing_to_save">Njia ni tupu - hakuna cha kuhifadhi</string>
     <!-- Error message when there are no File Manager apps installed to select a folder when importing Bookmarks and Tracks -->
     <string name="error_no_file_manager_app">Haiwezi kuonyesha kidirisha cha kuchagua folda kwa sababu hakuna programu inayofaa iliyosakinishwa kwenye kifaa chako. Tafadhali sakinisha programu ya kidhibiti faili na ujaribu tena</string>
     <string name="choose_color">Chagua Rangi</string>
     <string name="edit_track">Hariri Njia</string>
+    <!-- Title of the screen editing an imported polygon area (zone or region) of a bookmark list -->
+    <string name="edit_area">Hariri Eneo</string>
     <string name="uri_open_location_failed">Hakuna Programu iliyosakinishwa inayoweza kufungua eneo</string>
-    <!-- preference string for using auto theme only in navigation mode -->
-    <string name="nav_auto">Urambazaji otomatiki</string>
     <!-- Setting option to sync the app's theme with the operating system's dark/light mode -->
     <string name="follow_system">Fuata mfumo</string>
     <!-- Title of the bottom sheet when sharing the track -->
     <string name="share_track">Shiriki Njia</string>
-    <!-- Title for the dialog when deleting a track with the track name passed in %@ -->
-    <string name="delete_track_dialog_title">Futa %s?</string>
+    <!-- Title for the dialog when deleting a track or an area with its name passed in %@ -->
+    <string name="delete_item_dialog_title">Futa %s?</string>
+    <!-- Bookmark list title in multi-selection mode. %d is the number of selected bookmarks, tracks and areas. -->
+    <plurals name="n_items_selected">
+        <item quantity="one">%d kimechaguliwa</item>
+        <item quantity="other">%d vimechaguliwa</item>
+    </plurals>
+    <!-- Title for the dialog when deleting several bookmarks, tracks and areas at once. %d is their number. -->
+    <plurals name="delete_n_items_dialog_title">
+        <item quantity="one">Futa kipengee %d?</item>
+        <item quantity="other">Futa vipengee %d?</item>
+    </plurals>
+    <!-- move track or bookmark from the list button text -->
+    <string name="move">Sogeza</string>
+    <!-- Text for the editing the Track's color button. -->
+    <string name="change_color">Badilisha rangi</string>
+    <!-- Text for the hiding track. -->
+    <string name="hide_track">Ficha njia</string>
+    <!-- Text for the showing track. -->
+    <string name="show_track">Onyesha njia</string>
+    <!-- Button or menu item that hides an imported polygon area (zone or region) of a bookmark list on the map -->
+    <string name="hide_area">Ficha eneo</string>
+    <!-- Button or menu item that shows a hidden imported polygon area (zone or region) of a bookmark list on the map -->
+    <string name="show_area">Onyesha eneo</string>
+
+    <!-- SECTION: Uncategorized -->
+    <!-- Short label of the user's position marker on the elevation profile chart. Where a bare pronoun would be unnatural or gendered, a location noun ("My location") is preferred. -->
+    <string name="you">Wewe</string>
 
     <!-- SECTION: gps strings -->
-    <!-- Login to OSM button text -->
-    <string name="login_osm_credentials">Ingia kwa nenosiri</string>
-    <!-- Login to OSM button text -->
-    <string name="login_osm_browser">Ingia kwa kutumia kivinjari</string>
     <!-- Editor section title that shows recently used categories (types of objects) when adding a place on the map -->
     <string name="editor_add_select_category_recent_subtitle">Iliyotumiwa Hivi Karibuni</string>
     <!-- Toast message shown when bookmark colors are changed in category settings -->
@@ -897,4 +908,61 @@
     <string name="color_picker_grid">Grid</string>
     <!-- Accessibility label for the voice-search mic button in the search bar -->
     <string name="voice_search">Utafutaji kwa sauti</string>
+    <!-- Accessibility label of the icon-only button beside the search field, shown while choosing or replacing a route point; it opens a full-screen map picker with a crosshair -->
+    <string name="choose_on_map">Chagua kwenye ramani</string>
+    <!-- Search field hint and full-screen map point picker title shown while choosing the starting point of a route. Kept short because shortcut and voice-search buttons narrow the field -->
+    <string name="choose_start_location">Kuanzia</string>
+    <!-- Search field hint and full-screen map point picker title shown while choosing the destination of a route. Kept short because shortcut and voice-search buttons narrow the field -->
+    <string name="choose_destination">Marudio</string>
+    <!-- Search field hint and full-screen map point picker title shown while replacing the already set starting point of a route. Kept short because shortcut and voice-search buttons narrow the field -->
+    <string name="change_start_location">Badilisha kuanzia</string>
+    <!-- Search field hint and full-screen map point picker title shown while replacing the already set destination of a route. Kept short because shortcut and voice-search buttons narrow the field -->
+    <string name="change_destination">Badilisha marudio</string>
+    <!-- Search field hint and full-screen map point picker title shown while replacing an already added intermediate stop of a route. Kept short because shortcut and voice-search buttons narrow the field -->
+    <string name="change_stop_along_route">Badilisha kituo</string>
+    <!-- Toast shown when the user tries to add one more intermediate stop to a route that already holds the maximum allowed number -->
+    <string name="routing_max_stops_reached">Idadi ya juu ya vituo imefikiwa</string>
+    <!-- Toast shown when saving a planned route as a bookmark track fails -->
+    <string name="routing_save_route_error">Imeshindikana kuhifadhi njia kama rekodi ya GPS</string>
+    <!-- Hint under the title of the full-screen route point picker: a crosshair stays fixed in the centre of the screen while the user moves the map under it -->
+    <string name="choose_point_on_map_hint">Sogeza na zuma ramani ili kuweka msalaba</string>
+    <!-- Track recording notification button: stops the recording and saves the recorded track. -->
+    <string name="track_recording_stop_and_save">Acha na hifadhi</string>
+    <!-- Track recording home screen widget button: opens the app to save or delete the recorded track. -->
+    <string name="track_recording_finish">Maliza</string>
+    <!-- Accessibility label for the button that reverses the complete planned route, including intermediate stops. -->
+    <string name="reverse_route">Geuza mwelekeo wa njia</string>
+    <!-- Title of the transit route details screen, shown when the user taps the public transport summary tile. -->
+    <string name="transit_details_title">Maelezo ya safari</string>
+    <!-- Heading for a user-added intermediate point (Add Stop) in the transit details breakdown (%1$d = its order in the route, starting at 1). -->
+    <string name="transit_waypoint_label">Kituo %1$d</string>
+    <!-- Number of stops ridden on a single transit line. -->
+    <plurals name="transit_stops_count">
+        <item quantity="one">kituo %d</item>
+        <item quantity="other">vituo %d</item>
+    </plurals>
+    <!-- Spoken name of the bus transport type, read by screen readers before a line number on transit line badges (route summary and details). -->
+    <string name="transit_type_bus">Basi</string>
+    <!-- Spoken name of the train transport type, read by screen readers before a line number on transit line badges (route summary and details). -->
+    <string name="transit_type_train">Treni</string>
+    <!-- Spoken name of the tram (streetcar) transport type, read by screen readers before a line number on transit line badges (route summary and details). -->
+    <string name="transit_type_tram">Tramu</string>
+    <!-- Error message in Editor when a user enters an invalid floor (level) of a place -->
+    <string name="error_enter_correct_level">Weka nambari halali ya ghorofa</string>
+    <!-- Hint for the floor (level) field in the place editor. In OpenStreetMap the ground floor is level 0, basements are negative -->
+    <string name="editor_level">Ghorofa (ghorofa ya chini ni 0)</string>
+    <!-- Start navigation along the selected track. -->
+    <string name="navigate_track">Uelekezi</string>
+    <!-- Route planner label for the selected entry point on an unnamed track. -->
+    <string name="navigate_track_entry">Sehemu iliyochaguliwa</string>
+    <!-- Destination when following a track backwards to the start of a section after a gap. -->
+    <string name="navigate_track_section_start">Mwanzo wa sehemu</string>
+    <!-- Destination when following a track forwards to the end of a section before a gap. -->
+    <string name="navigate_track_section_finish">Mwisho wa sehemu</string>
+    <!-- Track start point label. -->
+    <string name="navigate_track_start">Mwanzo wa njia</string>
+    <!-- Track finish point label. -->
+    <string name="navigate_track_finish">Mwisho wa njia</string>
+    <!-- Error when the selected connected track section has no geometry left in the requested direction. -->
+    <string name="track_no_remaining_geometry">Hakuna njia iliyobaki katika mwelekeo huu. Chagua sehemu nyingine.</string>
 </resources>

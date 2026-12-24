@@ -13,8 +13,10 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
+import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -28,21 +30,25 @@ import androidx.lifecycle.ViewModelProvider;
 import app.organicmaps.MwmActivity;
 import app.organicmaps.R;
 import app.organicmaps.api.Const;
+import app.organicmaps.bookmarks.ChooseBookmarkCategoryFragment;
 import app.organicmaps.intent.Factory;
 import app.organicmaps.sdk.ChoosePositionMode;
 import app.organicmaps.sdk.Framework;
+import app.organicmaps.sdk.bookmarks.data.Bookmark;
 import app.organicmaps.sdk.bookmarks.data.BookmarkManager;
 import app.organicmaps.sdk.bookmarks.data.MapObject;
 import app.organicmaps.sdk.bookmarks.data.RoadWarningMarkType;
 import app.organicmaps.sdk.bookmarks.data.Track;
-import app.organicmaps.sdk.location.TrackRecorder;
+import app.organicmaps.sdk.routing.FollowTrackResult;
 import app.organicmaps.sdk.routing.RouteMarkType;
 import app.organicmaps.sdk.routing.RoutingController;
 import app.organicmaps.sdk.settings.RoadType;
 import app.organicmaps.sdk.util.log.Logger;
 import app.organicmaps.util.UiUtils;
+import app.organicmaps.util.Utils;
 import app.organicmaps.util.bottomsheet.MenuBottomSheetFragment;
 import app.organicmaps.util.bottomsheet.MenuBottomSheetItem;
+import app.organicmaps.widget.colorpicker.ColorPickerFragment;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.util.ArrayList;
@@ -55,6 +61,11 @@ public class PlacePageController
   private static final String TAG = PlacePageController.class.getSimpleName();
   private static final String PLACE_PAGE_BUTTONS_FRAGMENT_TAG = "PLACE_PAGE_BUTTONS";
   private static final String PLACE_PAGE_FRAGMENT_TAG = "PLACE_PAGE";
+  private static final String COLOR_REQUEST_KEY = "PlacePageColor";
+  private static final String CATEGORY_REQUEST_KEY = "PlacePageCategory";
+  private static final String TARGET_ID = "TargetId";
+  private static final String TARGET_IS_TRACK = "TargetIsTrack";
+  private static final String COLOR_TARGET_INITIAL = "ColorTargetInitial";
   // Slide offset threshold below collapsed (0.0) at which the sheet is dismissed.
   private static final float EASY_DISMISS_SLIDE_THRESHOLD = -0.15f;
 
@@ -83,6 +94,7 @@ public class PlacePageController
 
   private ValueAnimator mCustomPeekHeightAnimator;
   private PlacePageListener mPlacePageListener;
+  @Nullable
   private Dialog mAlertDialog;
 
   private final BottomSheetBehavior.BottomSheetCallback mDefaultBottomSheetCallback =
@@ -104,6 +116,8 @@ public class PlacePageController
           if (PlacePageUtils.isHiddenState(newState))
           {
             mEasyDismissEnabled = false;
+            // Clear before onHiddenInternal(): it may restore a transit PP, which sets the flag again.
+            mPlacePageListener.onPlacePageActiveChanged(false);
             onHiddenInternal();
           }
         }
@@ -133,6 +147,10 @@ public class PlacePageController
     super.onViewCreated(view, savedInstanceState);
     final FragmentActivity activity = requireActivity();
     mPlacePageListener = (MwmActivity) activity;
+    activity.getSupportFragmentManager().setFragmentResultListener(COLOR_REQUEST_KEY, getViewLifecycleOwner(),
+                                                                   (key, result) -> onColorPicked(result));
+    activity.getSupportFragmentManager().setFragmentResultListener(CATEGORY_REQUEST_KEY, getViewLifecycleOwner(),
+                                                                   (key, result) -> onCategoryPicked(result));
 
     final Resources res = activity.getResources();
     mViewportMinHeight = res.getDimensionPixelSize(R.dimen.viewport_min_height);
@@ -183,16 +201,18 @@ public class PlacePageController
   }
 
   // Returns the "avoid" routing button for an avoidable warning, or null otherwise.
-  // STEPS/GATE/LIFT_GATE warnings have no routing option to avoid them, and UNKNOWN is not a warning.
+  @VisibleForTesting
   @Nullable
-  private static PlacePageButtons.ButtonType toPlacePageButton(@NonNull RoadWarningMarkType type)
+  static PlacePageButtons.ButtonType toPlacePageButton(@NonNull RoadWarningMarkType type)
   {
     return switch (type)
     {
       case DIRTY -> PlacePageButtons.ButtonType.ROUTE_AVOID_UNPAVED;
       case FERRY -> PlacePageButtons.ButtonType.ROUTE_AVOID_FERRY;
       case TOLL -> PlacePageButtons.ButtonType.ROUTE_AVOID_TOLL;
-      default -> null;
+      case STEPS -> PlacePageButtons.ButtonType.ROUTE_AVOID_STEPS;
+      case DIFFICULT_TRAIL, EXPERT_TRAIL -> PlacePageButtons.ButtonType.ROUTE_AVOID_DIFFICULT_TRAILS;
+      case GATE, LIFT_GATE, UNKNOWN -> null;
     };
   }
 
@@ -231,10 +251,13 @@ public class PlacePageController
   public ArrayList<MenuBottomSheetItem> getMenuBottomSheetItems(String id)
   {
     final List<PlacePageButtons.ButtonType> currentItems = mViewModel.getCurrentButtons().getValue();
-    if (currentItems == null || currentItems.size() <= mMaxButtons)
+    if (currentItems == null)
+      return null;
+    final int maxButtons = PlacePageButtons.getMaxButtons(currentItems, mMaxButtons);
+    if (currentItems.size() <= maxButtons)
       return null;
     ArrayList<MenuBottomSheetItem> items = new ArrayList<>();
-    for (int i = mMaxButtons - 1; i < currentItems.size(); i++)
+    for (int i = maxButtons - 1; i < currentItems.size(); i++)
     {
       final PlacePageButton bsItem = PlacePageButtonFactory.createButton(currentItems.get(i), requireActivity());
       items.add(
@@ -252,11 +275,67 @@ public class PlacePageController
     mPlacePageContainer.setEnabled(enabled);
   }
 
+  static void showColorPicker(@NonNull FragmentManager fm, long id, boolean isTrack, @ColorInt int color)
+  {
+    final Bundle target = new Bundle();
+    target.putLong(TARGET_ID, id);
+    target.putBoolean(TARGET_IS_TRACK, isTrack);
+    target.putInt(COLOR_TARGET_INITIAL, color);
+    ColorPickerFragment.showForResult(fm, color, COLOR_REQUEST_KEY, target);
+  }
+
+  static void showCategoryPicker(@NonNull FragmentManager fm, long id, boolean isTrack, long categoryId)
+  {
+    final Bundle target = new Bundle();
+    target.putLong(TARGET_ID, id);
+    target.putBoolean(TARGET_IS_TRACK, isTrack);
+    ChooseBookmarkCategoryFragment.showForResult(fm, categoryId, CATEGORY_REQUEST_KEY, target);
+  }
+
+  private void onColorPicked(@NonNull Bundle result)
+  {
+    final int color = result.getInt(ColorPickerFragment.RESULT_COLOR);
+    if (color == result.getInt(COLOR_TARGET_INITIAL))
+      return;
+    final long id = result.getLong(TARGET_ID);
+    final boolean isTrack = result.getBoolean(TARGET_IS_TRACK);
+    final long[] ids = {id};
+    final long[] none = {};
+    BookmarkManager.INSTANCE.changeBookmarksAndTracksColor(isTrack ? none : ids, isTrack ? ids : none, none, color);
+
+    refreshMatchingPlacePage(id, isTrack);
+  }
+
+  private void onCategoryPicked(@NonNull Bundle result)
+  {
+    final long categoryId = result.getLong(ChooseBookmarkCategoryFragment.RESULT_CATEGORY_ID);
+    final long id = result.getLong(TARGET_ID);
+    final boolean isTrack = result.getBoolean(TARGET_IS_TRACK);
+    final long[] ids = {id};
+    final long[] none = {};
+    BookmarkManager.INSTANCE.moveBookmarksAndTracks(isTrack ? none : ids, isTrack ? ids : none, none, categoryId);
+
+    refreshMatchingPlacePage(id, isTrack);
+  }
+
+  private void refreshMatchingPlacePage(long id, boolean isTrack)
+  {
+    if (isTrack && mMapObject instanceof Track track && track.getTrackId() == id)
+      BookmarkManager.INSTANCE.updateTrackPlacePage();
+    else if (!isTrack && mMapObject instanceof Bookmark bookmark && bookmark.getBookmarkId() == id)
+      BookmarkManager.INSTANCE.updateBookmarkPlacePage(id);
+  }
+
   private void close()
   {
     setPlacePageInteractions(false);
-    mPlacePageBehavior.setState(BottomSheetBehavior.STATE_HIDDEN);
-    mPlacePageListener.onPlacePageActiveChanged(false);
+    // Normally the flag is cleared in onStateChanged(HIDDEN), but setState() fires no callback when
+    // the sheet is already hidden: on re-entry from onHiddenInternal() -> setMapObject(null) ->
+    // onChanged(null), which happens on every close, and when dismissed before the open animation.
+    if (PlacePageUtils.isHiddenState(mPlacePageBehavior.getState()))
+      mPlacePageListener.onPlacePageActiveChanged(false);
+    else
+      mPlacePageBehavior.setState(BottomSheetBehavior.STATE_HIDDEN);
   }
 
   private void resetPlacePageHeightBounds()
@@ -435,18 +514,21 @@ public class PlacePageController
     switch (item)
     {
     case BOOKMARK_SAVE, BOOKMARK_DELETE -> onBookmarkBtnClicked();
+    case TRACK_NAVIGATE -> onTrackNavigateClicked();
     case TRACK_DELETE -> onTrackRemoveClicked();
     case TRACK_RECORDING_SAVE -> mPlacePageListener.onTrackRecordingSaved();
     case TRACK_RECORDING_DELETE -> mPlacePageListener.onTrackRecordingCancelled();
     case BACK -> onBackBtnClicked();
     case ROUTE_FROM -> onRouteFromBtnClicked();
     case ROUTE_TO -> onRouteToBtnClicked();
-    case ROUTE_ADD -> onRouteAddBtnClicked();
+    case ROUTE_ADD, ROUTE_APPEND -> onRouteAddBtnClicked();
     case ROUTE_REPLACE -> onRouteReplaceBtnClicked();
     case ROUTE_REMOVE -> onRouteRemoveBtnClicked();
-    case ROUTE_AVOID_TOLL -> onAvoidTollBtnClicked();
-    case ROUTE_AVOID_UNPAVED -> onAvoidUnpavedBtnClicked();
-    case ROUTE_AVOID_FERRY -> onAvoidFerryBtnClicked();
+    case ROUTE_AVOID_TOLL -> onAvoidBtnClicked(RoadType.Toll);
+    case ROUTE_AVOID_UNPAVED -> onAvoidBtnClicked(RoadType.Dirty);
+    case ROUTE_AVOID_FERRY -> onAvoidBtnClicked(RoadType.Ferry);
+    case ROUTE_AVOID_STEPS -> onAvoidBtnClicked(RoadType.Steps);
+    case ROUTE_AVOID_DIFFICULT_TRAILS -> onAvoidBtnClicked(RoadType.DifficultTrail);
     }
   }
 
@@ -463,45 +545,48 @@ public class PlacePageController
       BookmarkManager.INSTANCE.addNewBookmark(mMapObject.getLat(), mMapObject.getLon());
   }
 
+  private void onTrackNavigateClicked()
+  {
+    // A tap can arrive while the place page is closing.
+    if (mMapObject == null)
+      return;
+    final FollowTrackResult result = RoutingController.get().navigateTrack(((Track) mMapObject).getTrackId());
+    if (result == FollowTrackResult.Ok)
+      // Planning closes the sheet, but recreation can replay the native selection before the animation ends.
+      Framework.nativeDeactivatePopup();
+    else
+      Utils.showFollowTrackError(requireContext(), result);
+  }
+
   private void onTrackRemoveClicked()
   {
     // mMapObject is set to null when the place page closes
     // We don't want users to interact with the buttons when the PP is closing
-    if (mMapObject == null)
+    if (!(mMapObject instanceof Track track))
       return;
-    showTrackDeleteAlertDialog();
-  }
-
-  void showTrackDeleteAlertDialog()
-  {
-    if (mMapObject == null)
-      return;
+    // A second tap on the button may be queued behind the one that shows the dialog.
     dismissAlertDialog();
-    mViewModel.isAlertDialogShowing = true;
-    if (mAlertDialog != null)
-    {
-      mAlertDialog.show();
-      return;
-    }
+    final long trackId = track.getTrackId();
     mAlertDialog = new MaterialAlertDialogBuilder(requireContext(), R.style.MwmTheme_AlertDialog)
-                       .setTitle(requireContext().getString(R.string.delete_track_dialog_title, mMapObject.getTitle()))
+                       .setTitle(requireContext().getString(R.string.delete_item_dialog_title, track.getTitle()))
                        .setCancelable(true)
                        .setNegativeButton(R.string.cancel, null)
                        .setPositiveButton(R.string.delete,
                                           (dialog, which) -> {
-                                            BookmarkManager.INSTANCE.deleteTrack(((Track) mMapObject).getTrackId());
-                                            close();
+                                            // A queued second tap comes after the first one's dismissal.
+                                            if (((Dialog) dialog).isShowing())
+                                              BookmarkManager.INSTANCE.deleteTrack(trackId);
                                           })
-                       .setOnDismissListener(dialog -> dismissAlertDialog())
                        .show();
   }
 
-  void dismissAlertDialog()
+  private void dismissAlertDialog()
   {
-    if (mAlertDialog == null)
-      return;
-    mAlertDialog.dismiss();
-    mViewModel.isAlertDialogShowing = false;
+    if (mAlertDialog != null)
+    {
+      mAlertDialog.dismiss();
+      mAlertDialog = null;
+    }
   }
 
   private void onBackBtnClicked()
@@ -544,17 +629,16 @@ public class PlacePageController
 
   private void commitRoutePoint(@NonNull RouteMarkType type, @NonNull MapObject point)
   {
-    // Close search up front: dismissing this place page (via close() below, or via the route build's
-    // native place-page deactivation when both endpoints are set) resurfaces the still-enabled search
-    // sheet hidden behind it over the route plan card.
-    ((MwmActivity) requireActivity()).forceCloseSearchFragment();
     final RoutingController controller = RoutingController.get();
     switch (type)
     {
     case Start -> controller.setStartPoint(point);
     case Finish -> controller.setEndPoint(point);
-    case Intermediate -> throw new AssertionError("Intermediate points are committed via addStop, not here");
+    case Intermediate -> throw new AssertionError("Intermediate points are committed via commitStopPick, not here");
     }
+    // After the setter, which must apply a pending pick before closing search cancels it. Before close(), which
+    // would otherwise resurface a search sheet hidden behind this place page.
+    ((MwmActivity) requireActivity()).forceCloseSearchFragment();
     close();
   }
 
@@ -567,28 +651,13 @@ public class PlacePageController
   private void onRouteAddBtnClicked()
   {
     if (mMapObject != null)
-      RoutingController.get().addStop(mMapObject);
+      RoutingController.get().commitStopPick(mMapObject);
   }
 
   private void onRouteRemoveBtnClicked()
   {
     if (mMapObject != null)
       RoutingController.get().removeStop(mMapObject);
-  }
-
-  private void onAvoidUnpavedBtnClicked()
-  {
-    onAvoidBtnClicked(RoadType.Dirty);
-  }
-
-  private void onAvoidFerryBtnClicked()
-  {
-    onAvoidBtnClicked(RoadType.Ferry);
-  }
-
-  private void onAvoidTollBtnClicked()
-  {
-    onAvoidBtnClicked(RoadType.Toll);
   }
 
   private void onAvoidBtnClicked(@NonNull RoadType roadType)
@@ -636,11 +705,11 @@ public class PlacePageController
   {
     List<PlacePageButtons.ButtonType> buttons = new ArrayList<>();
     PlacePageButtons.ButtonType roadAvoidButton = toPlacePageButton(mapObject.getRoadWarningMarkType());
-    if (roadAvoidButton != null)
+    if (roadAvoidButton != null && !RoutingController.get().isFollowingTrack())
     {
       buttons.add(roadAvoidButton);
     }
-    else if (RoutingController.get().isRoutePoint(mapObject))
+    else if (RoutingController.get().isRoutePoint(mapObject) && !RoutingController.get().isFollowingTrack())
     {
       buttons.add(PlacePageButtons.ButtonType.ROUTE_REMOVE);
     }
@@ -652,26 +721,31 @@ public class PlacePageController
       boolean needToShowRoutingButtons =
           (RoutingController.get().isPlanning() || showRoutingButton) && !mapObject.isTrackRecording();
 
-      // The single-action branch below is only meaningful for an intermediate-stop pick (replace an
-      // existing stop or add a new one). For a Start/Finish pick (e.g. opened from the plan sheet's
-      // partial-slot row when the start or destination is missing) it would hide ROUTE_FROM/ROUTE_TO
-      // and leave only the bookmark button, so fall through to the regular routing buttons in that case.
-      final boolean isIntermediateStopPick =
-          RoutingController.get().isWaitingPoiPick()
-          && (RoutingController.get().isPoiPickReplaceStop()
-              || RoutingController.get().getWaitingPoiPickType() == RouteMarkType.Intermediate);
-      if (isIntermediateStopPick)
+      // A pick for an empty start or finish slot (the plan sheet's partial-slot row) must fall through to the regular
+      // routing buttons: this branch would hide ROUTE_FROM/ROUTE_TO and leave only the bookmark button.
+      if (RoutingController.get().isWaitingStopPick() && !mapObject.isTrackRecording())
       {
         if (RoutingController.get().isPoiPickReplaceStop())
         {
           buttons.add(PlacePageButtons.ButtonType.ROUTE_REPLACE);
         }
-        else if (RoutingController.get().isStopPointAllowed())
+        else
         {
-          buttons.add(PlacePageButtons.ButtonType.ROUTE_ADD);
+          // Unlike Add Stop, appending needs no built route; the points limit was checked when the pick started.
+          buttons.add(PlacePageButtons.ButtonType.ROUTE_APPEND);
         }
         buttons.add(mapObject.isBookmark() ? PlacePageButtons.ButtonType.BOOKMARK_DELETE
                                            : PlacePageButtons.ButtonType.BOOKMARK_SAVE);
+      }
+      else if (mapObject instanceof Track track)
+      {
+        // The core refuses to follow a track during active navigation. Other refusals are explained on tap:
+        // the chart can still move the selection while this page is open. A pending Start refuses as Busy,
+        // which is ignored without a message, as in the planner.
+        final boolean canNavigate = !RoutingController.get().isNavigating();
+        // A relation track is a transient preview: only saved tracks can be deleted.
+        PlacePageButtons.addTrackButtons(buttons, mMaxButtons, RoutingController.get().isStopPointAllowed(),
+                                         canNavigate, !track.isRelationTrack());
       }
       else
       {
@@ -685,15 +759,12 @@ public class PlacePageController
         else if (mapObject.isTrackRecording())
         {
           buttons.add(PlacePageButtons.ButtonType.TRACK_RECORDING_DELETE);
-          if (!TrackRecorder.nativeIsTrackRecordingEmpty())
-            buttons.add(PlacePageButtons.ButtonType.TRACK_RECORDING_SAVE);
+          buttons.add(PlacePageButtons.ButtonType.TRACK_RECORDING_SAVE);
         }
         else
         {
           buttons.add(mapObject.isBookmark() ? PlacePageButtons.ButtonType.BOOKMARK_DELETE
                                              : PlacePageButtons.ButtonType.BOOKMARK_SAVE);
-          if (mapObject.isTrack() && !((Track) mapObject).isRelationTrack())
-            buttons.add(PlacePageButtons.ButtonType.TRACK_DELETE);
         }
 
         if (needToShowRoutingButtons)
@@ -731,14 +802,15 @@ public class PlacePageController
       // Place page will automatically open when the bottom sheet content is loaded so we can compute the peek height
       createPlacePageFragments();
       updateButtons(mapObject, showBackButton, !(mMapObject.isMyPosition() || mMapObject.isTrackRecording()));
-      mAlertDialog = null;
-      if (mViewModel.isAlertDialogShowing)
-        showTrackDeleteAlertDialog();
       if (mMapObject.isTrackRecording())
         onTrackRecordingSelected();
     }
     else
+    {
+      // The track deletion confirmation needs the current selection.
+      dismissAlertDialog();
       close();
+    }
   }
 
   @Override
@@ -753,13 +825,21 @@ public class PlacePageController
   public void onResume()
   {
     super.onResume();
-    if (mPlacePageBehavior.getState() != BottomSheetBehavior.STATE_HIDDEN && !Framework.nativeHasPlacePageInfo())
+    if (mPlacePageBehavior.getState() != BottomSheetBehavior.STATE_HIDDEN
+        && (mMapObject == null || !mMapObject.isTrackRecording()) && !Framework.nativeHasPlacePageInfo())
       mViewModel.setMapObject(null);
+    // Fragments restored after recreation without a map object, e.g. the track recording PP after the recording
+    // stopped: remove them, or the restored layout opens an empty sheet.
+    else if (mMapObject == null && !Framework.nativeHasPlacePageInfo()
+             && getChildFragmentManager().findFragmentByTag(PLACE_PAGE_FRAGMENT_TAG) != null)
+      removePlacePageFragments();
   }
 
   @Override
   public void onDestroyView()
   {
+    // Not restored after the view recreation, like other plain dialogs.
+    dismissAlertDialog();
     if (mCustomPeekHeightAnimator != null)
     {
       mCustomPeekHeightAnimator.cancel();

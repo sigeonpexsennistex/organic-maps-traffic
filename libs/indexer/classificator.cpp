@@ -133,12 +133,6 @@ Classificator & classif(MapStyle mapStyle)
   return GetClassifImpl(mapStyle);
 }
 
-Classificator & GetOutdoorClassif()
-{
-  auto const style = GetStyleReader().GetCurrentStyle();
-  return GetClassifImpl(MapStyleIsDark(style) ? MapStyleOutdoorsDark : MapStyleOutdoorsLight);
-}
-
 namespace ftype
 {
 uint8_t const bits_count = 7;
@@ -416,6 +410,9 @@ uint32_t Classificator::GetTypeByPath(base::StringIL const & lst) const
 uint32_t Classificator::GetTypeByReadableObjectName(std::string const & name) const
 {
   ASSERT(!name.empty(), ());
+  // KML bookmarks store readable type names, so they need the same replacement as numeric map indices.
+  if (name == "waterway-stream-ephemeral")
+    return GetTypeByPath({"waterway", "stream", "intermittent"});
   return GetTypeByPathSafe(strings::Tokenize(name, "-"));
 }
 

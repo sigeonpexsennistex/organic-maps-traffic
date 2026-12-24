@@ -1,8 +1,9 @@
-NIEUWE FUNCTIES:
-• De gebruikersinterface voor zoeken en routebepaling is bijgewerkt
-• Routebepaling voor het openbaar vervoer (bus, tram, metro, lightrail)
-• Alternatieve snelste en kortste routes
-• Routewaarschuwingen over trappen, hekken en slagbomen
-• Kies een willekeurige kleur voor bladwijzers
-• Ondersteuning voor coördinaten van UK OS Grid, Irish Grid en ITM
-…meer op omaps.org/nl/news
+• Kies het startpunt op de kaart of het hoogteprofiel en volg een opgeslagen track in beide richtingen
+• Beter zoeken naar adressen in de VS en Canada. Overal sneller zoeken
+• OpenStreetMap-gegevens van 2 december
+• Vermijd trappen te voet of op de fiets, en onverharde wegen op de fiets
+• Moeilijke paden staan op wandelroutes aangegeven en zijn te vermijden
+• Verbeterde trackopname en GPS-herstel
+• Oplossingen voor Android Auto
+• Snellere, vloeiendere kaartanimaties
+Meer op omaps.org/nl/news

@@ -10,6 +10,7 @@
 #include "platform/style_utils.hpp"
 
 #include "qt/qt_common/helpers.hpp"
+#include "qt/qt_common/translations.hpp"
 
 #include <QLocale>
 #include <QtGui/QIcon>
@@ -39,18 +40,18 @@ PreferencesDialog::PreferencesDialog(QWidget * parent, Framework & framework)
 {
   QIcon icon(":/ui/logo.png");
   setWindowIcon(icon);
-  setWindowTitle(tr("Preferences"));
+  setWindowTitle(Tr("settings"));
 
   QButtonGroup * unitsGroup = new QButtonGroup(this);
-  QGroupBox * unitsRadioBox = new QGroupBox("System of measurement");
+  QGroupBox * unitsRadioBox = new QGroupBox(Tr("measurement_units"));
   {
     QHBoxLayout * layout = new QHBoxLayout();
 
-    QRadioButton * radioButton = new QRadioButton("Metric");
+    QRadioButton * radioButton = new QRadioButton(Tr("kilometres"));
     layout->addWidget(radioButton);
     unitsGroup->addButton(radioButton, static_cast<int>(Units::Metric));
 
-    radioButton = new QRadioButton("Imperial (foot)");
+    radioButton = new QRadioButton(Tr("miles"));
     layout->addWidget(radioButton);
     unitsGroup->addButton(radioButton, static_cast<int>(Units::Imperial));
 
@@ -83,34 +84,33 @@ PreferencesDialog::PreferencesDialog(QWidget * parent, Framework & framework)
     });
   }
 
-  QCheckBox * largeFontCheckBox = new QCheckBox("Use larger font on the map");
+  QCheckBox * largeFontCheckBox = new QCheckBox(Tr("big_font"));
   {
     largeFontCheckBox->setChecked(framework.LoadLargeFontsSize());
-    connect(largeFontCheckBox, &QCheckBox::stateChanged,
-            [&framework](int i) { framework.SetLargeFontsSize(static_cast<bool>(i)); });
+    connect(largeFontCheckBox, &QCheckBox::toggled,
+            [&framework](bool enabled) { framework.SetLargeFontsSize(enabled); });
   }
 
-  QCheckBox * transliterationCheckBox = new QCheckBox("Transliterate to Latin");
+  QCheckBox * transliterationCheckBox = new QCheckBox(Tr("transliteration_title"));
   {
     transliterationCheckBox->setChecked(framework.LoadTransliteration());
-    connect(transliterationCheckBox, &QCheckBox::stateChanged, [&framework](int i)
+    connect(transliterationCheckBox, &QCheckBox::toggled, [&framework](bool enable)
     {
-      bool const enable = i > 0;
       framework.SaveTransliteration(enable);
       framework.AllowTransliteration(enable);
     });
   }
 
-  QCheckBox * developerModeCheckBox = new QCheckBox("Developer Mode");
+  QCheckBox * developerModeCheckBox = new QCheckBox(Tr("developer_mode"));
   {
     bool developerMode;
     if (settings::Get(settings::kDeveloperMode, developerMode) && developerMode)
       developerModeCheckBox->setChecked(developerMode);
-    connect(developerModeCheckBox, &QCheckBox::stateChanged,
-            [](int i) { settings::Set(settings::kDeveloperMode, static_cast<bool>(i)); });
+    connect(developerModeCheckBox, &QCheckBox::toggled,
+            [](bool enabled) { settings::Set(settings::kDeveloperMode, enabled); });
   }
 
-  QLabel * mapLanguageLabel = new QLabel("Map Language");
+  QLabel * mapLanguageLabel = new QLabel(Tr("change_map_locale"));
   QComboBox * mapLanguageComboBox = new QComboBox();
   {
     // The property maxVisibleItems is ignored for non-editable comboboxes in styles that
@@ -139,25 +139,23 @@ PreferencesDialog::PreferencesDialog(QWidget * parent, Framework & framework)
     });
   }
 
-  QLabel * bookmarksPlacementLabel = new QLabel("Bookmark's text placement");
+  QLabel * bookmarksPlacementLabel = new QLabel(Tr("bookmarks_text_placement_title"));
   QComboBox * bookmarksPlacementCB = new QComboBox();
   {
     using settings::Placement;
 
-    QStringList lst;
-    for (int i = 0; i < static_cast<int>(Placement::Count); ++i)
-      lst << QString::fromStdString(ToString(static_cast<Placement>(i)));
-
-    bookmarksPlacementCB->addItems(lst);
-
-    bookmarksPlacementCB->setCurrentText(QString::fromStdString(ToString(Framework::GetBookmarksTextPlacement())));
+    static_assert(static_cast<int>(Placement::Count) == 3);
+    bookmarksPlacementCB->addItem(Tr("off"));
+    bookmarksPlacementCB->addItem(Tr("show_to_the_right"));
+    bookmarksPlacementCB->addItem(Tr("show_at_the_bottom"));
+    bookmarksPlacementCB->setCurrentIndex(static_cast<int>(Framework::GetBookmarksTextPlacement()));
 
     connect(bookmarksPlacementCB, &QComboBox::activated,
             [&framework](int index) { framework.SetBookmarksTextPlacement(static_cast<Placement>(index)); });
   }
 
   QButtonGroup * nightModeGroup = new QButtonGroup(this);
-  QGroupBox * nightModeRadioBox = new QGroupBox("Night Mode");
+  QGroupBox * nightModeRadioBox = new QGroupBox(Tr("pref_map_style_title"));
   {
     using namespace style_utils;
     QHBoxLayout * layout = new QHBoxLayout();
@@ -169,9 +167,9 @@ PreferencesDialog::PreferencesDialog(QWidget * parent, Framework & framework)
       nightModeGroup->addButton(button, static_cast<int>(mode));
     };
 
-    addButton("Off", NightMode::Off);
-    addButton("On", NightMode::On);
-    addButton(tr("Follow system"), NightMode::System);
+    addButton(Tr("off"), NightMode::Off);
+    addButton(Tr("on"), NightMode::On);
+    addButton(Tr("follow_system"), NightMode::System);
 
     nightModeRadioBox->setLayout(layout);
 
@@ -202,7 +200,7 @@ PreferencesDialog::PreferencesDialog(QWidget * parent, Framework & framework)
     });
   }
 
-  QGroupBox * tilesBox = new QGroupBox("Satellite Imagery");
+  QGroupBox * tilesBox = new QGroupBox(Tr("pref_bg_tiles_title"));
   {
     QVBoxLayout * layout = new QVBoxLayout();
 
@@ -213,20 +211,19 @@ PreferencesDialog::PreferencesDialog(QWidget * parent, Framework & framework)
     QSpinBox * sizeSpin = new QSpinBox();
     sizeSpin->setRange(1, 1000);
     sizeSpin->setValue(static_cast<int>(framework.GetBackgroundTilesCacheSize()));
-    sizeSpin->setSuffix(" MB");
 
     // Opacity of vector area objects drawn over the imagery: 0 % hides them, 100 % is fully opaque.
     QSpinBox * opacitySpin = new QSpinBox();
     opacitySpin->setRange(0, 100);
     opacitySpin->setValue(static_cast<int>(framework.GetBackgroundTilesAreaOpacity()));
-    opacitySpin->setSuffix(" %");
+    opacitySpin->setSuffix(" " + QLocale().percent());
 
     QFormLayout * form = new QFormLayout();
-    form->addRow("Server URL", urlEdit);
-    form->addRow("Cache size", sizeSpin);
-    form->addRow("Area objects opacity", opacitySpin);
+    form->addRow(Tr("pref_bg_tiles_url_title"), urlEdit);
+    form->addRow(Tr("pref_bg_tiles_size_title"), sizeSpin);
+    form->addRow(Tr("pref_bg_tiles_opacity_title"), opacitySpin);
 
-    QCheckBox * enableCheckBox = new QCheckBox("Satellite Imagery");
+    QCheckBox * enableCheckBox = new QCheckBox(Tr("pref_bg_tiles_title"));
     enableCheckBox->setChecked(framework.IsBackgroundTilesEnabled());
     auto const updateEnabled = [urlEdit, sizeSpin, opacitySpin](bool en)
     {
@@ -236,7 +233,7 @@ PreferencesDialog::PreferencesDialog(QWidget * parent, Framework & framework)
     };
     updateEnabled(enableCheckBox->isChecked());
     // Only update the field availability live; the values are applied once when the dialog closes.
-    connect(enableCheckBox, &QCheckBox::stateChanged, [updateEnabled](int i) { updateEnabled(i > 0); });
+    connect(enableCheckBox, &QCheckBox::toggled, updateEnabled);
 
     // Apply all tile settings together when the Preferences dialog is closed.
     connect(this, &QDialog::finished, [&framework, enableCheckBox, urlEdit, sizeSpin, opacitySpin](int)
@@ -246,9 +243,7 @@ PreferencesDialog::PreferencesDialog(QWidget * parent, Framework & framework)
                                    static_cast<uint32_t>(opacitySpin->value()));
     });
 
-    QLabel * disclaimer = new QLabel(
-        "Custom tile sources are provided by you. Use only services you are allowed to access. You are "
-        "responsible for attribution, license terms, API keys, quotas, and usage limits.");
+    QLabel * disclaimer = new QLabel(Tr("pref_bg_tiles_disclaimer"));
     disclaimer->setWordWrap(true);
 
     layout->addWidget(enableCheckBox);
@@ -258,20 +253,20 @@ PreferencesDialog::PreferencesDialog(QWidget * parent, Framework & framework)
   }
 
 #ifdef BUILD_DESIGNER
-  QCheckBox * indexRegenCheckBox = new QCheckBox("Enable auto regeneration of geometry index");
+  QCheckBox * indexRegenCheckBox = new QCheckBox(Tr("enable_auto_regeneration_geometry_index"));
   {
     bool enabled = false;
     if (!settings::Get(kEnabledAutoRegenGeomIndex, enabled))
       settings::Set(kEnabledAutoRegenGeomIndex, false);
     indexRegenCheckBox->setChecked(enabled);
-    connect(indexRegenCheckBox, &QCheckBox::stateChanged,
-            [](int i) { settings::Set(kEnabledAutoRegenGeomIndex, static_cast<bool>(i)) });
+    connect(indexRegenCheckBox, &QCheckBox::toggled,
+            [](bool enabled) { settings::Set(kEnabledAutoRegenGeomIndex, enabled); });
   }
 #endif
 
   QHBoxLayout * bottomLayout = new QHBoxLayout();
   {
-    QPushButton * closeButton = new QPushButton(tr("Close"));
+    QPushButton * closeButton = new QPushButton(Tr("close"));
     closeButton->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
     closeButton->setDefault(true);
     connect(closeButton, &QAbstractButton::clicked, [this]() { done(0); });

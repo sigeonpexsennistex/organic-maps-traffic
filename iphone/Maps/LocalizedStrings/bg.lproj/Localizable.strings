@@ -16,7 +16,7 @@
 /* Choose measurement on first launch alert - choose metric system button */
 "kilometres" = "Километри";
 
-/* Choose measurement on first launch alert - choose imperial system button */
+/* Imperial measurement option: 1 mile = 1609.344 m; Swedish/Norwegian "mil" = 10 km */
 "miles" = "Мили";
 
 /* Update maps later button text */
@@ -45,9 +45,6 @@
 "close" = "Затваряне";
 "download" = "Изтегляне";
 
-/* REMOVE THIS STRING AFTER REFACTORING */
-"continue_button" = "Възобновяване";
-
 /* "Add new bookmark list" dialog title */
 "add_new_set" = "Добавяне на нова група";
 
@@ -59,6 +56,9 @@
 
 /* "Bookmarks and Tracks" dialog title. Also used in iPhone home screen quick actions. */
 "bookmarks_and_tracks" = "Отметки и пътеки";
+
+/* Add bookmark dialog - bookmark name */
+"name" = "Име";
 
 /* Editor title above street and house number, duplicates [type.building.address] in types_strings.txt */
 "address" = "Адрес";
@@ -115,7 +115,7 @@
 /* Search category sight seeings and touristic attractions; any changes should be duplicated in categories.txt @category_tourism! */
 "category_tourism" = "Забележителности";
 
-/* Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! */
+/* Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! Also a bookmarks list group header when sorting by type. */
 "category_entertainment" = "Развлечения";
 
 /* Search category for ATMs; any changes should be duplicated in categories.txt @category_atm! */
@@ -148,7 +148,7 @@
 /* Search category for recycling; any changes should be duplicated in categories.txt @category_recycling! */
 "category_recycling" = "Рециклиране";
 
-/* Search category for water; any changes should be duplicated in categories.txt @category_water! also used to sort bookmarks by type */
+/* Search category for water; any changes should be duplicated in categories.txt @category_water! Also a bookmarks list group header when sorting by type. */
 "category_water" = "Вода";
 
 /* Search category for RV facilities; any changes should be duplicated in categories.txt @category_rv! */
@@ -174,11 +174,23 @@
 /* Warning message when doing search around current position */
 "unknown_current_position" = "Местоположението ви още не е определено";
 
-/* Subject for emailed bookmark */
-"bookmark_share_email_subject" = "Хей, виж какво съм отбелязал в Organic Maps!";
+/* Text shown before a shared "my position" link, and the email subject when sharing the current location. */
+"share_my_position" = "Тук съм на картата Organic Maps";
 
-/* Subject for emailed position */
-"my_position_share_email_subject" = "Хей, виж текущото ми местоположение на картата в Organic Maps!";
+/* Email subject when sharing a place. %1$@ is the place name or address. */
+"share_place_subject" = "%1$@ в Organic Maps";
+
+/* Email subject when sharing a place that has no name or address. */
+"share_place_subject_default" = "Място в Organic Maps";
+
+/* Shared email link text; opens the shared place in Organic Maps or in a web browser. */
+"share_open_in_om_or_browser" = "Отваряне в Organic Maps или в браузър";
+
+/* Shared email link text; leads to the Organic Maps download page. */
+"share_get_om" = "Изтеглете Organic Maps";
+
+/* Title for the "Open in Another App" button on the PlacePage; also shared email link text: opens the shared place in another (geo:) maps app. */
+"open_in_app" = "Отваряне в друго приложение";
 
 /* Share by email button text, also used in editor and About. */
 "email" = "Имейл";
@@ -192,9 +204,16 @@
 /* Title for tracks category in bookmarks manager */
 "tracks_title" = "Пътеки";
 
+/* Title for the section of imported polygon areas (zones or regions) in a bookmark list */
+"areas_title" = "Зони";
+
+/* Placeholder for an imported polygon area without a name. */
+"unnamed_area" = "Без име";
+
 /* Length of track in cell that describes route */
 "length" = "Дължина";
 "share_my_location" = "Споделяне на местоположение";
+"prefs_group_network" = "Мрежа";
 "prefs_group_route" = "Навигация";
 
 /* Setting name which enables or disables zoom buttons on the map screen. */
@@ -251,8 +270,14 @@
 /* Settings «Navigation» category: «Voice language» footer */
 "pref_tts_download_voices_description" = "За да изтеглите глас с по-високо качество, отворете приложението Настройки и отидете в Достъпност → VoiceOver → Реч → Глас.";
 
-/* Settings «Route» category: «Test Voice Directions» title */
-"pref_tts_test_voice_title" = "Тестване на гласови указания (TTS, Text-To-Speech)";
+/* Header above Apple's group of novelty text-to-speech voices (Bells, Bubbles, Zarvox...), shown after the regional voice sections and Eloquence group. Use Apple's term for this group from Settings > Accessibility > VoiceOver > Speech. */
+"pref_tts_voice_group_novelty" = "Novelty";
+
+/* Accessibility label of the button that plays a sample of a text-to-speech voice. */
+"pref_tts_voice_preview_play" = "Play sample";
+
+/* Accessibility label of the button that stops the sample of a text-to-speech voice being played. */
+"pref_tts_voice_preview_stop" = "Stop sample";
 "pref_map_auto_zoom" = "Автоматично мащабиране";
 "placepage_distance" = "Разстояние";
 "search_show_on_map" = "Преглед на картата";
@@ -373,9 +398,6 @@
 /* blue gray color */
 "blue_gray" = "Синкаво Сиво";
 
-/* place preview title */
-"info" = "Информация";
-
 /* Prints version number in About dialog */
 "version" = "Версия на Organic Maps: %@";
 
@@ -387,9 +409,6 @@
 
 /* Settings "Appearance" category: "Dark" title, should be consistent with the pref_appearance_title translation. */
 "pref_appearance_dark" = "Тъмен";
-
-/* Title for "Other" section in TTS settings. */
-"pref_tts_other_section_title" = "Друго";
 
 /* Tex label above the Donate button */
 "donate_description" = "Подарете безплатни карти без реклами на милиони потребители!";
@@ -408,9 +427,6 @@
 
 /* Alert title */
 "email_error_title" = "Грешка при изпращане на поща";
-
-/* Settings item title */
-"pref_calibration_title" = "Калибриране на компас";
 
 /* Downloaded maps category */
 "downloader_available_maps" = "Наличен";
@@ -509,6 +525,8 @@
 "twentyfour_seven" = "24 часа";
 "day_off_today" = "Затворено днес";
 "day_off" = "Затворено";
+"midnight" = "Полунощ";
+"noon" = "Пладне";
 "today" = "Днес";
 "opens_in" = "Отваря се в %@";
 "closes_in" = "Приключва в %@";
@@ -535,7 +553,6 @@
 
 /* login text field */
 "email_or_username" = "Имейл или потребителско име";
-"level" = "Етаж";
 "downloader_delete_map_dialog" = "Всички ваши редакции на картата ще бъдат изтрити заедно с нея.";
 "downloader_update_maps" = "Обновяване на карти";
 "downloader_search_field_hint" = "Намиране на карта";
@@ -586,15 +603,22 @@
 
 /* abbreviation for kilometers per hour */
 "kilometers_per_hour" = "км/ч";
+
+/* Short label for miles per hour (1 mile = 1609.344 m), placed after a number; e.g. mph or mi/h */
 "miles_per_hour" = "мили/ч";
+
+/* Short label for hours (time unit), placed after a number */
 "hour" = "ч";
+
+/* Short label for minutes (time unit), placed after a number */
 "minute" = "мин";
+
+/* Short label for days (time unit), placed after a number */
 "day" = "д";
+
+/* Short label for seconds (time unit), placed after a number */
 "second" = "сек";
 "placepage_more_button" = "Още";
-
-/* A disable button text in the explanation dialog that opens hotel details page on Kayak website. */
-"placepage_edit_bookmark_button" = "Редакция на отметка";
 "placepage_personal_notes_hint" = "Лични бележки (текст или html)";
 "editor_comment_hint" = "Коментиране…";
 "editor_reset_edits_message" = "Отхвърляне на всички локални промени?";
@@ -639,11 +663,13 @@
 "traffic_data_unavailable" = "Няма налични данни за трафика";
 "enable_logging" = "Активиране на запис на дневник";
 "transliteration_title" = "Изпиши на латиница";
-"planning_route_manage_route" = "Управление на маршрут";
-"button_plan" = "Планиране";
 "placepage_remove_stop" = "Премахване на спирка";
-"placepage_add_stop" = "Добавяне на спирка";
-"saved" = "Запазено";
+
+/* Keep it short: route planner button below the destination, PlacePage button, search field hint and full-screen map point picker title shown while choosing another destination. The picked place becomes the new destination, the previous one becomes a stop. */
+"route_add_destination" = "Добави дестинация";
+
+/* Keep it short: PlacePage button, search field hint and full-screen map point picker title shown while choosing a new intermediate stop of a route. */
+"placepage_add_stop" = "Добави спирка";
 "error_enter_correct_name" = "Моля, въведете правилно име";
 "bookmark_lists" = "Списъци";
 
@@ -661,6 +687,9 @@
 "bookmarks_error_title_list_name_already_taken" = "Това име вече е заето";
 "profile" = "Профил в OpenStreetMap";
 "restore" = "Възстановяване";
+
+/* Settings privacy group in settings screen */
+"privacy" = "Поверителност";
 "privacy_policy" = "Политика за поверителност";
 "terms_of_use" = "Условия за ползване";
 
@@ -672,6 +701,8 @@
 
 /* Map layers menu: toggle button for the satellite imagery layer */
 "button_layer_satellite" = "Сателит";
+
+/* Subway map layer button; also the spoken name of the subway (metro, underground) transport type, read by screen readers before a line number on transit line badges. */
 "button_layer_subway" = "Метро";
 "layers_title" = "Стилове и слоеве на картата";
 
@@ -713,7 +744,25 @@
 "show_to_the_right" = "Показване вдясно";
 "show_at_the_bottom" = "Показване в долната част";
 "enable_logging_warning_message" = "Тази настройка е разрешена, за да се записват действия за диагностични цели, които помагат на нашия екип да идентифицира проблеми с приложението. Временно активирайте тази настройка само за изпращане на подробна информация за проблема, който сте открили с приложението.";
+
+/* Driving profile in routing options settings. */
+"routing_options_driving" = "С автомобил";
+
+/* Cycling profile in routing options settings. */
+"routing_options_cycling" = "С велосипед";
+
+/* Walking profile in routing options settings; also the label of a walking leg in transit route details. */
+"routing_options_walking" = "Пеша";
+
+/* Section heading for routing settings shared by every routing mode. */
+"routing_options_all_modes" = "Всички начини на придвижване";
 "driving_options_title" = "Опции за маршрутизация";
+
+/* Routing setting that automatically reorders intermediate stops */
+"route_optimization" = "Оптимизация на маршрута";
+
+/* Explains that route optimization automatically reorders intermediate stops */
+"route_optimization_description" = "Автоматично пренарежда междинните спирки, за да създаде по-ефективен маршрут.";
 
 /* Recommended length for CarPlay and Android Auto is around 25-27 characters */
 "avoid_tolls" = "Избягвайте платените пътища";
@@ -723,11 +772,15 @@
 
 /* Recommended length for CarPlay and Android Auto is around 25-27 characters */
 "avoid_ferry" = "Избягване на преходи с ферибот";
+
+/* Walking routing option to avoid paths mapped as difficult, expert, or hard to see. */
+"avoid_difficult_trails" = "Избягване на трудни пътеки";
+
+/* Routing option to avoid stairs on walking and cycling routes */
+"avoid_steps" = "Избягване на стълби";
 "avoid_motorways" = "Избягвайте магистралата";
 "unable_to_calc_alert_title" = "Не е възможнос изчисляване на маршрут";
 "unable_to_calc_alert_subtitle" = "За съжаление не успяхме да намерим маршрут, вероятно поради избраните от вас параметри. Моля, променете настройките и опитайте отново.";
-"define_to_avoid_btn" = "Определяне пътищата, които да се избягват";
-"change_driving_options_btn" = "Разрешени опции за маршрутизиране";
 "toll_road" = "Път с винетка";
 "unpaved_road" = "Път без настилка";
 "ferry_crossing" = "Преминаване с ферибот";
@@ -773,9 +826,6 @@
 /* Failed planning route message in navigation view */
 "routing_planning_error" = "Неуспешно планиране на маршрут";
 
-/* Arrive routing message in navigation view */
-"routing_arrive" = "Пристигане в %@";
-
 /* Text for routing::RouterResultCode::FileTooOld dialog. */
 "dialog_routing_download_and_update_maps" = "Изтеглете и актуализирайте всички карти по проектирания път, за да изчислите маршрута.";
 "editor_done_dialog_1" = "Променили сте картата на света. Не го крийте, кажете на приятелите си и редактирайте заедно.";
@@ -800,7 +850,6 @@
 "please_note" = "Моля, имайте предвид";
 "migration_download_error_dialog" = "Грешка при изтегляне";
 "editor_add_select_category" = "Избор на категория";
-"editor_add_select_category_popular_subtitle" = "Популярно";
 "editor_add_select_category_all_subtitle" = "Всички категории";
 "whatsnew_editor_message_1" = "Добавяне на нови места в картата и редакция на съществуващите директно от приложението.";
 "dialog_incorrect_feature_position" = "Смяна на местоположение";
@@ -822,29 +871,18 @@
 "location_services_disabled_on_device_3" = "3. Изберете Услуги за местоположение";
 "location_services_disabled_on_device_4" = "4. Включете услугите за местоположение";
 "location_services_disabled_on_device_additional_message" = "Или продължете да използвате Organic Maps без местоположение";
-"book_button" = "Резервиране";
 "placepage_call_button" = "Обаждане";
 "placepage_bookmark_name_hint" = "Име на отметка";
 "placepage_delete_bookmark_button" = "Изтриване на отметки";
 "editor_edits_sent_message" = "Вашата бележка ще бъде изпратена до OpenStreetMap";
 "text_more_button" = "…още";
 "refresh" = "Обновление";
-
-/* iOS dialog for the case when recent track recording is on and the app comes back from background */
-"recent_track_background_dialog_title" = "Деактивиране на записването на последния ви маршрут?";
-"off_recent_track_background_button" = "Деактивиране";
-
-/* For sharing via SMS and so on */
-"sharing_call_action_look" = "Виж";
-"recent_track_background_dialog_message" = "Organic Maps използва геопозицията ви във фонов режим за записване на последния ви маршрут.";
 "general_settings" = "Общи настройки";
 
 /* "traffic" as in road congestion */
 "traffic_update_app_message" = "За да се показват данни за трафика, приложението трябва да се актуализира.";
 "log_file_size" = "Размер на регистрационния файл: %@";
-"planning_route_remove_title" = "Плъзнете тук, за да премахнете";
 "placepage_replace_stop" = "Замяна на спирката";
-"start_from_my_position" = "Започнете от";
 
 /* For iOS message 'alert_reauth_message' should be splitted in two parts: message + link. Here's first part */
 "alert_reauth_message_ios" = "Моля, влезте в OpenStreetMap, за да качвате автоматично всичките си редакции на картата. Научете повече";
@@ -864,15 +902,8 @@
 "popular_place" = "Популярно";
 "hide_from_map" = "Скриване от картата";
 "tags_loading_error_subtitle" = "Възникна грешка при зареждането на таговете, моля, опитайте отново";
-
-/* Position of the name label on the map relative to the bookmark pin (on the right) */
-"right" = "Вдясно";
-
-/* Position of the name label on the map relative to the bookmark pin (at the bottom) */
-"bottom" = "Дъно";
 "trip_start" = "Да вървим";
 "pick_destination" = "Дестинация";
-"follow_my_position" = "Повторно съсредоточаване на";
 "search_results" = "Резултати от търсенето";
 "then_turn" = "След това";
 "redirect_route_alert" = "Искате ли да възстановите маршрута?";
@@ -918,19 +949,26 @@
 "medicine" = "Лечение";
 "search_in_the_list" = "Търсене в списъка";
 "religious_places" = "Храмове";
+
+/* Button that starts multi-selection in a bookmark list. */
+"select" = "Избор";
+
+/* Action that selects every bookmark and track in a bookmark list. */
+"select_all" = "Избор на всички";
+
+/* Action that clears the multi-selection in a bookmark list. */
+"deselect_all" = "Отмяна на избора";
 "transit_not_found" = "Навигацията за метро все още не е налична в региона";
 "dialog_pedestrian_route_is_long_header" = "Не е открит маршрут за метро";
 "dialog_pedestrian_route_is_long_message" = "Моля, изберете начална или крайна точка по-близо до метростанция";
-"button_layer_isolines" = "Терен";
-"isolines_activation_error_dialog" = "За да активирате и използвате топографския слой, моля, актуализирайте или изтеглете картата на района";
-"isolines_location_error_dialog" = "Топографският слой все още не е наличен в тази област";
+
+/* Layers menu: label of the 3D terrain layer button */
+"button_layer_terrain" = "3D терен";
+"isolines_location_error_dialog" = "Актуализирайте този регион, за да видите хоризонталите";
 "elevation_profile_ascent" = "Изкачване";
 "elevation_profile_descent" = "Спускане";
 "elevation_profile_min_elevation" = "Мин. височина";
 "elevation_profile_max_elevation" = "Макс. височина";
-
-/* Displayed in the elevation profile chart while track recording has fewer than two points. */
-"elevation_profile_placeholder" = "Започнете да се движите, за да видите профила на височината";
 "isolines_toast_zooms_1_10" = "Увеличете мащаба, за да разгледате изолиниите";
 "downloader_loading_ios" = "Изтегляне";
 
@@ -995,11 +1033,14 @@
 "bookmarks_export" = "Експортиране на всички отметки и следи";
 "drive_through" = "С прозорец за шофьори";
 
+/* Accessibility text for the zoom-in button on the map and visible title for the CarPlay dashboard button. Keep it short. */
+"zoom_in" = "Увеличаване на мащаба";
+
+/* Accessibility text for the zoom-out button on the map and visible title for the CarPlay dashboard button. Keep it short. */
+"zoom_out" = "Намаляване на мащаба";
+
 /* Restaurant or other food place's menu URL field in the Editor */
 "website_menu" = "Връзка към менюто";
-
-/* Title for the "Open in Another App" button on the PlacePage. */
-"open_in_app" = "Отваряне в друго приложение";
 
 /* To indicate if the place proposed self service… */
 "self_service" = "Самообслужване";
@@ -1015,11 +1056,9 @@
 
 /* Message for the toast when saving the track recording is finished but nothing to save. */
 "track_recording_toast_nothing_to_save" = "Маршрутът е празен - няма какво да запазвате";
-"edit_track" = "Редактиране на маршрут";
-"elevation_profile_diff_level" = "Степен на трудност";
-"elevation_profile_diff_level_easy" = "Лесно";
-"elevation_profile_diff_level_moderate" = "Умерен";
-"elevation_profile_diff_level_hard" = "Трудно";
+
+/* Title of the screen editing an imported polygon area (zone or region) of a bookmark list */
+"edit_area" = "Редактиране на зона";
 "downloader_updating_ios" = "Актуализиране на";
 
 /* Autoupdate dialog on start */
@@ -1035,10 +1074,16 @@
 "whats_new_auto_update_button_later" = "Ръчно актуализиране по-късно";
 
 /* Delete track button on track edit screen */
-"placepage_delete_track_button" = "Изтриване на песента";
+"placepage_delete_track_button" = "Изтриване на маршрут";
 
 /* The track deletion confirmaion alert message. */
 "placepage_delete_track_confirmation_alert_message" = "Сигурни ли сте, че искате да изтриете този трак?";
+
+/* Confirmation alert title when deleting an ongoing track recording. */
+"placepage_delete_track_recording_confirmation_alert_title" = "Да се изтрие ли този запис на маршрут?";
+
+/* Button that dismisses the deletion alert and keeps the track recording running. */
+"continue_track_recording" = "Продължи записа";
 
 /* Placeholder for track name input on track edit screen */
 "placepage_track_name_hint" = "Име на песента";
@@ -1051,6 +1096,18 @@
 
 /* Text for the editing the Track's color button. */
 "change_color" = "Промяна на цвета";
+
+/* Text for the hiding track. */
+"hide_track" = "Скриване на маршрут";
+
+/* Text for the showing track. */
+"show_track" = "Показване на маршрут";
+
+/* Button or menu item that hides an imported polygon area (zone or region) of a bookmark list on the map */
+"hide_area" = "Скриване на зона";
+
+/* Button or menu item that shows a hidden imported polygon area (zone or region) of a bookmark list on the map */
+"show_area" = "Показване на зона";
 
 /* Main screen title "Map" displayed in the navigation back button's menu. */
 "map" = "Карта";
@@ -1070,8 +1127,8 @@
 /* Message for the "iCloud is Disabled" alert. */
 "icloud_disabled_message" = "За да използвате тази функция, разрешете iCloud в настройките на устройството си.";
 
-/* Title for the "Enable iCloud Syncronization" alert's "Enable" action button. */
-"enable" = "Активиране на";
+/* Action button that enables a disabled feature, such as iCloud synchronization or location services. */
+"enable" = "Активиране";
 
 /* Title for the "Enable iCloud Syncronization" alert's "Backup" action button. */
 "backup" = "Резервно копие";
@@ -1132,10 +1189,10 @@
 /* abbreviation for kilometers */
 "km" = "км";
 
-/* abbreviation for mile(s) */
+/* Short label for miles (length unit, 1 mi = 1609.344 m), placed after a number */
 "mi" = "ми";
 
-/* A unit of measure */
+/* Short label for feet (1 ft = 0.3048 m), after numbers; local abbreviations and uninflected unit names are allowed */
 "ft" = "фут";
 
 /* Toast text when the maps version should be updated to display the OSM hiking and cycling routes */
@@ -1167,3 +1224,60 @@
 
 /* Toast message shown when track colors are changed in category settings */
 "toast_tracks_color_changed" = "Цветът на маршрутите е променен";
+
+/* Accessibility label of the icon-only button beside the search field, shown while choosing or replacing a route point; it opens a full-screen map picker with a crosshair */
+"choose_on_map" = "Избери на картата";
+
+/* Search field hint and full-screen map point picker title shown while choosing the starting point of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"choose_start_location" = "Начало";
+
+/* Search field hint and full-screen map point picker title shown while choosing the destination of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"choose_destination" = "Дестинация";
+
+/* Search field hint and full-screen map point picker title shown while replacing the already set starting point of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"change_start_location" = "Смени началото";
+
+/* Search field hint and full-screen map point picker title shown while replacing the already set destination of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"change_destination" = "Смени дестинацията";
+
+/* Search field hint and full-screen map point picker title shown while replacing an already added intermediate stop of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"change_stop_along_route" = "Смени спирката";
+
+/* Toast shown when the user tries to add one more intermediate stop to a route that already holds the maximum allowed number */
+"routing_max_stops_reached" = "Достигнат е максималният брой спирки";
+
+/* Toast shown when saving a planned route as a bookmark track fails */
+"routing_save_route_error" = "Маршрутът не можа да се запази като трак";
+
+/* Hint under the title of the full-screen route point picker: a crosshair stays fixed in the centre of the screen while the user moves the map under it */
+"choose_point_on_map_hint" = "Преместете и мащабирайте картата, за да позиционирате кръстчето";
+
+/* Accessibility label for the button that reverses the complete planned route, including intermediate stops. */
+"reverse_route" = "Обърни маршрута";
+
+/* Error message in Editor when a user enters an invalid floor (level) of a place */
+"error_enter_correct_level" = "Въведете валиден номер на етаж";
+
+/* Hint for the floor (level) field in the place editor. In OpenStreetMap the ground floor is level 0, basements are negative */
+"editor_level" = "Етаж (първият етаж е 0)";
+
+/* Start navigation along the selected track. */
+"navigate_track" = "Навигация";
+
+/* Route planner label for the selected entry point on an unnamed track. */
+"navigate_track_entry" = "Избрана точка";
+
+/* Destination when following a track backwards to the start of a section after a gap. */
+"navigate_track_section_start" = "Начало на участъка";
+
+/* Destination when following a track forwards to the end of a section before a gap. */
+"navigate_track_section_finish" = "Край на участъка";
+
+/* Track start point label. */
+"navigate_track_start" = "Начало на следата";
+
+/* Track finish point label. */
+"navigate_track_finish" = "Край на следата";
+
+/* Error when the selected connected track section has no geometry left in the requested direction. */
+"track_no_remaining_geometry" = "В тази посока не остава следа. Изберете друга точка.";

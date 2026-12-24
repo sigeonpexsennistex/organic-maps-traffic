@@ -28,19 +28,15 @@
 
 class DataSource;
 
-namespace search
-{
-struct EverywhereSearchParams;
-}
-
 namespace android
 {
-// Keep in sync `public @interface ChoosePositionMode`in Framework.java.
+// Keep in sync with app.organicmaps.sdk.ChoosePositionMode.
 enum class ChoosePositionMode
 {
   None = 0,
   Editor = 1,
   Api = 2,
+  Routing = 3,
 };
 
 class Framework : private power_management::PowerManager::Subscriber
@@ -52,8 +48,6 @@ private:
 
   math::LowPassVector<float, 3> m_sensors[2];
   double m_lastCompass = 0;
-
-  std::string m_searchQuery;
 
   std::map<gui::EWidget, gui::Position> m_guiPositions;
 
@@ -121,15 +115,9 @@ public:
 
   void Touch(int action, Finger const & f1, Finger const & f2, uint8_t maskedPointer);
 
-  bool Search(search::EverywhereSearchParams const & params);
-  std::string GetLastSearchQuery() { return m_searchQuery; }
-  void ClearLastSearchQuery() { m_searchQuery.clear(); }
-
   void AddLocalMaps();
   void RemoveLocalMaps();
   void ReloadWorldMaps();
-
-  m2::PointD GetViewportCenter() const;
 
   void AddString(std::string const & name, std::string const & value);
 
@@ -138,7 +126,6 @@ public:
 
   void ChangeTrackColor(kml::TrackId trackId, dp::Color color);
   void ReplaceBookmark(kml::MarkId markId, kml::BookmarkData & bm);
-  void ReplaceTrack(kml::TrackId trackId, kml::TrackData & trackData);
   void MoveBookmark(kml::MarkId markId, kml::MarkGroupId curCat, kml::MarkGroupId newCat);
   void MoveTrack(kml::TrackId trackId, kml::MarkGroupId curCat, kml::MarkGroupId newCat);
 
@@ -195,11 +182,6 @@ public:
   void OnPowerFacilityChanged(power_management::Facility const facility, bool enabled) override;
   void OnPowerSchemeChanged(power_management::Scheme const actualScheme) override;
 };
-
-namespace framework
-{
-jint registerNativeMethods(JNIEnv * env);
-}  // namespace framework
 }  // namespace android
 
 extern CheckedPtr<android::Framework> g_framework;

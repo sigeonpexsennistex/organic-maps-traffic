@@ -1,4 +1,5 @@
 #include "drape_frontend/selection_shape.hpp"
+#include "drape_frontend/animation/interpolations.hpp"
 #include "drape_frontend/map_shape.hpp"
 #include "drape_frontend/screen_operations.hpp"
 #include "drape_frontend/selection_shape_generator.hpp"
@@ -16,58 +17,47 @@ namespace df
 {
 namespace
 {
+// clang-format off
 std::array<float, 20> const kHalfLineWidthInPixel = {
     // 1   2     3     4     5     6     7     8     9     10
     1.0f, 1.2f, 1.5f, 1.5f, 1.7f, 2.0f, 2.0f, 2.3f, 2.5f, 2.7f,
     // 11   12    13    14    15   16    17    18    19     20
     3.0f, 3.5f, 4.5f, 5.5f, 7.0, 9.0f, 10.0f, 14.0f, 22.0f, 27.0f};
+// clang-format on
 }  // namespace
 
 SelectionShape::SelectionShape(ref_ptr<dp::GraphicsContext> context, ref_ptr<dp::TextureManager> mng)
   : m_position(m2::PointD::Zero())
   , m_positionZ(0.0)
-  , m_animation(false, 0.25)
   , m_selectedObject(OBJECT_EMPTY)
 {
   m_renderNode = SelectionShapeGenerator::GenerateSelectionMarker(context, mng);
   m_trackRenderNode = SelectionShapeGenerator::GenerateTrackSelectionMarker(context, mng);
   m_radius = 15.0f * VisualParams::Instance().GetVisualScale();
-  m_mapping.AddRangePoint(0.6, 1.3 * m_radius);
-  m_mapping.AddRangePoint(0.85, 0.8 * m_radius);
-  m_mapping.AddRangePoint(1.0, m_radius);
 }
 
-void SelectionShape::Show(ESelectedObject obj, m2::PointD const & position, double positionZ, bool isAnimate)
+void SelectionShape::Show(ESelectedObject obj, m2::PointD const & position, double positionZ, bool animateSelection)
 {
-  m_animation.Hide();
   m_position = position;
   m_positionZ = positionZ;
   m_selectedObject = obj;
-  if (isAnimate)
-    m_animation.ShowAnimated();
+  ResetSelectionGeometry();
+  if (animateSelection && obj != OBJECT_TRACK)
+    m_scaleAnimation.emplace(kPopUpTimeSec, 0.0, 1.0);
   else
-    m_animation.Show();
-  m_recacheId++;
-  m_selectionGeometry.clear();
+    m_scaleAnimation.reset();
 }
 
 void SelectionShape::Hide()
 {
-  m_animation.Hide();
   m_selectedObject = OBJECT_EMPTY;
-  m_recacheId++;
-  m_selectionGeometry.clear();
+  m_scaleAnimation.reset();
+  ResetSelectionGeometry();
 }
 
-bool SelectionShape::SelectionShape::IsVisible() const
+std::optional<m2::PointD> SelectionShape::GetPixelPosition(ScreenBase const & screen) const
 {
-  auto const state = m_animation.GetState();
-  return (state == ShowHideAnimation::STATE_VISIBLE || state == ShowHideAnimation::STATE_SHOW_DIRECTION);
-}
-
-std::optional<m2::PointD> SelectionShape::GetPixelPosition(ScreenBase const & screen, int zoomLevel) const
-{
-  if (!IsVisible())
+  if (m_selectedObject == OBJECT_EMPTY)
     return {};
 
   m2::PointD pos = m_position;
@@ -87,7 +77,7 @@ std::optional<m2::PointD> SelectionShape::GetPixelPosition(ScreenBase const & sc
 void SelectionShape::Render(ref_ptr<dp::GraphicsContext> context, ref_ptr<gpu::ProgramManager> mng,
                             ScreenBase const & screen, int zoomLevel, FrameValues const & frameValues)
 {
-  if (!IsVisible())
+  if (m_selectedObject == OBJECT_EMPTY)
     return;
 
   if (m_selectionGeometry.empty())
@@ -102,7 +92,13 @@ void SelectionShape::Render(ref_ptr<dp::GraphicsContext> context, ref_ptr<gpu::P
     m2::PointD const pos = MapShape::ConvertToLocal(adjustedPos, key.GetGlobalRect().Center(), kShapeCoordScalar);
     params.m_position = glsl::vec3(pos.x, pos.y, -m_positionZ);
 
-    float accuracy = m_selectedObject == OBJECT_TRACK ? 1.0 : m_mapping.GetValue(m_animation.GetT());
+    float accuracy = m_selectedObject == OBJECT_TRACK ? 1.0f : static_cast<float>(m_radius);
+    if (m_scaleAnimation)
+    {
+      accuracy *= static_cast<float>(GetPopUpScale(m_scaleAnimation->GetOpacity()));
+      if (m_scaleAnimation->IsFinished())
+        m_scaleAnimation.reset();
+    }
     if (screen.isPerspective())
     {
       m2::PointD const pt1 = screen.GtoP(adjustedPos);
@@ -148,6 +144,7 @@ void SelectionShape::AddSelectionGeometry(drape_ptr<RenderNode> && renderNode, i
   if (m_recacheId != recacheId)
     return;
 
+  m_scaleAnimation.reset();
   m_selectionGeometry.push_back(std::move(renderNode));
 }
 

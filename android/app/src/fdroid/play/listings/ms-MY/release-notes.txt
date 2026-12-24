@@ -1,9 +1,9 @@
-CIRI BARU:
-• Antaramuka pengguna carian dan penjejakan yang dikemas kini
-• Laluan pengangkutan awam (bas, trem, kereta api bawah tanah, kereta api ringan)
-• Laluan alternatif terpantas dan terpendek
-• Amaran laluan tentang tangga, pintu pagar, dan pintu angkat
-• Pilih mana-mana warna untuk penanda buku
-• Sokongan untuk koordinat UK OS Grid, Irish Grid, ITM
-• Aktifkan Imej Satelit dalam tetapan Organic Maps dengan URL pelayan jubin raster tersuai
-…lebih lanjut di omaps.org/news
+• Pilih titik mula pada peta atau profil ketinggian dan ikuti jejak yang disimpan dalam mana-mana arah
+• Carian lebih pantas, hasil alamat lebih baik di AS dan Kanada
+• Data OSM: 2 Disember
+• Elak tangga jika berjalan atau berbasikal, dan jalan tidak berturap jika berbasikal
+• Laluan sukar semasa berjalan: amaran dan pilihan untuk mengelakkannya
+• Perekodan jejak yang lebih baik dan pemulihan GPS
+• Pembetulan Android Auto
+• Animasi peta yang lebih pantas dan lancar
+Selanjutnya di omaps.org/news

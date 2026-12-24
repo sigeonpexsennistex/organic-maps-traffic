@@ -4,6 +4,7 @@
 #include "routing/routing_options.hpp"
 #include "routing/routing_settings.hpp"
 #include "routing/segment.hpp"
+#include "routing/track_matcher.hpp"
 #include "routing/transit_info.hpp"
 #include "routing/turns.hpp"
 
@@ -170,6 +171,7 @@ public:
   Segment const & GetSegment() const { return m_segment; }
   Segment & GetSegment() { return m_segment; }
   geometry::PointWithAltitude const & GetJunction() const { return m_junction; }
+  void SetAltitude(geometry::Altitude altitude) { m_junction.SetAltitude(altitude); }
   RoadNameInfo const & GetRoadNameInfo() const { return m_roadNameInfo; }
   turns::TurnItem const & GetTurn() const { return m_turn; }
   void ClearTurnLanes() { m_turn.m_lanes.clear(); }
@@ -234,7 +236,7 @@ private:
   traffic::SpeedGroup m_traffic = traffic::SpeedGroup::Unknown;
   float m_trafficConfidence = 1.0f;
 
-  /// Information needed to display transit segments properly.
+  /// Transit metadata for rendering and physical ride-time interpolation.
   TransitInfoWrapper m_transitInfo;
 
   // List of speed cameras, sorted by segment direction (from start to end).
@@ -294,6 +296,9 @@ public:
 
   RouteBase() = default;
 
+  void SetRoadRoutingPreferences(RoadRoutingPreferences const & preferences) { m_roadRoutingPreferences = preferences; }
+  std::optional<RoadRoutingPreferences> const & GetRoadRoutingPreferences() const { return m_roadRoutingPreferences; }
+
   std::vector<RouteSegment> & GetRouteSegments() { return m_routeSegments; }
   std::vector<RouteSegment> const & GetRouteSegments() const { return m_routeSegments; }
 
@@ -321,7 +326,7 @@ public:
 
   /// \brief Polyline midpoint of segments [beginIdx, endIdx] interpolated to half their geodesic
   /// length. The 0-based indexing is into m_routeSegments; the previous "junction" of segment 0
-  /// is the first subroute's start point. Both bounds are inclusive.
+  /// is the start point of the first subroute containing segments. Both bounds are inclusive.
   m2::PointD GetMidpoint(size_t beginIdx, size_t endIdx) const;
   /// \returns Midpoint of the whole route, or PointD{} when the route has no segments.
   m2::PointD GetMidpoint() const
@@ -337,7 +342,11 @@ public:
 
   double GetTotalTimeSec() const;
 
-  /// \brief Mercator bounding rect of the route's points, derived from segments + first subroute start.
+  double GetSegmentStartDistanceMerc(size_t index) const
+  {
+    return index == 0 ? 0.0 : m_routeSegments[index - 1].GetDistFromBeginningMerc();
+  }
+
   m2::RectD GetLimitRect() const;
 
   // Subroute interface.
@@ -351,7 +360,11 @@ public:
   SubrouteAttrs const & GetSubrouteAttrs(size_t subrouteIdx) const;
 
   void GetAltitudes(geometry::Altitudes & altitudes) const;
-  bool HaveAltitudes() const { return m_haveAltitudes; }
+  bool HaveAltitudes() const;
+  // Unset for ordinary routes; zero when a geometric track starts without an approach.
+  std::optional<double> GetTrackStartDistanceMeters() const { return m_trackStartDistanceM; }
+  bool IsTrack() const { return m_trackStartDistanceM.has_value(); }
+  void SetTrackStartDistanceMeters(double distance) { m_trackStartDistanceM = distance; }
   traffic::SpeedGroup GetTraffic(size_t segmentIdx) const;
 
   void GetTurnsForTesting(std::vector<turns::TurnItem> & turns) const;
@@ -373,16 +386,20 @@ public:
   void SetWarnings(std::vector<RouteWarning> && warnings) { m_warnings = std::move(warnings); }
   std::vector<RouteWarning> const & GetWarnings() const { return m_warnings; }
 
+  /// \brief Iterate via segment's points starting from the first subroute containing them.
   template <class FnT>
   void ForEachPoint(FnT && fn) const
   {
-    if (!m_subrouteAttrs.empty())
-    {
-      fn(m_subrouteAttrs.front().GetStart());
-      for (auto const & s : m_routeSegments)
-        fn(s.GetJunction());
-    }
+    if (m_routeSegments.empty())
+      return;
+
+    fn(GetFirstNonEmptySubroute().GetStart());
+    for (auto const & s : m_routeSegments)
+      fn(s.GetJunction());
   }
+
+private:
+  SubrouteAttrs const & GetFirstNonEmptySubroute() const;
 
 protected:
   void SetRouteSegments(std::vector<RouteSegment> && routeSegments);
@@ -393,8 +410,10 @@ protected:
   std::optional<m2::PointD> FindMaxDiffMidpointImpl(DiffFnT const & isDiff) const;
 
   std::vector<RouteSegment> m_routeSegments;
-  // |m_haveAltitudes| is true if and only if all route points have altitude information.
-  bool m_haveAltitudes = false;
+  // True if every segment's end junction has a valid altitude.
+  bool m_haveSegmentAltitudes = false;
+  std::optional<double> m_trackStartDistanceM;
+  std::optional<RoadRoutingPreferences> m_roadRoutingPreferences;
 
   // Subroute
   size_t m_currentSubrouteIdx = 0;
@@ -420,11 +439,12 @@ public:
 
   Route() = default;
 
-  /// \brief Promote an alternative (RouteBase) to a followed Route. The base's segments + first subroute
-  /// start are used to (re)build the FollowedPolyline for follow-time matching.
+  /// \brief Promote an alternative (RouteBase) to a followed Route. The base's segments and their start
+  /// point are used to (re)build the FollowedPolyline for follow-time matching.
   explicit Route(RouteBase const & base) : RouteBase(base) { RebuildFollowedPolyline(); }
 
   Route(Route const & rhs) = default;
+  Route & operator=(Route const & rhs) = default;
 
   template <class TIter>
   void SetGeometry(TIter beg, TIter end)
@@ -518,6 +538,7 @@ public:
   void GetCurrentDirectionPoint(m2::PointD & pt) const;
 
   bool MoveIterator(location::GpsInfo const & info);
+  void CopyTrackMatchingState(Route const & previous);
 
   /// \brief Finds projection of |location| to the nearest route and sets |routeMatchingInfo|.
   /// fields accordingly.
@@ -536,7 +557,7 @@ private:
   /// \returns Estimated time from the beginning.
   double GetCurrentTimeFromBeginSec() const;
 
-  /// \brief Rebuild the FollowedPolyline from RouteBase segments + first subroute start.
+  /// \brief Rebuild the FollowedPolyline from RouteBase segments and their start point.
   /// Used by the Route(RouteBase) promote constructors.
   void RebuildFollowedPolyline();
 
@@ -548,9 +569,8 @@ private:
 
   void UpdatePolyFakeIdx();
 
-  // The followed polyline (geometry + matched-position state + projection cache + fake-segment marks).
-  // For "fresh" Routes built via SetGeometry/SetRouteSegments the polyline is set directly;
-  // for promoted alternatives, it is reconstructed from base segments by RebuildFollowedPolyline().
+  TrackMatcher m_trackMatcher;
+  // Geometry, matching position and projection cache; rebuilt when promoting a RouteBase.
   FollowedPolyline m_poly;
 
   // Vehicle-specific tuning (matching threshold, finish tolerance, etc.). Set by RoutingSession after

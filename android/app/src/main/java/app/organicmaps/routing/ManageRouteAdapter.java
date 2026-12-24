@@ -10,9 +10,11 @@ import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.content.res.AppCompatResources;
 import androidx.recyclerview.widget.RecyclerView;
 import app.organicmaps.R;
+import app.organicmaps.sdk.routing.FollowedTrackInfo;
 import app.organicmaps.sdk.routing.RouteMarkData;
 import app.organicmaps.sdk.routing.RouteMarkType;
 import app.organicmaps.sdk.util.Assert;
@@ -20,15 +22,15 @@ import app.organicmaps.util.ThemeUtils;
 import app.organicmaps.util.UiUtils;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 
 public class ManageRouteAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
 {
   private final Context mContext;
   private final ArrayList<RouteMarkData> mRoutePoints;
   private final ManageRouteListener mManageRouteListener;
+  private boolean mTrackRoute;
   private static final int TYPE_POINT = 0;
-  private static final int TYPE_ADD_BUTTON = 1;
+  static final int TYPE_ADD_BUTTON = 1;
   public interface ManageRouteListener
   {
     void startDrag(RecyclerView.ViewHolder viewHolder);
@@ -92,6 +94,7 @@ public class ManageRouteAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
     if (!(holder instanceof ManageRouteViewHolder pointHolder))
       return;
 
+    pointHolder.mImageViewDelete.setOnClickListener(v -> mManageRouteListener.onRoutePointDeleted(pointHolder));
     if (isPartial())
     {
       bindPartialSlot(pointHolder, position);
@@ -109,7 +112,9 @@ public class ManageRouteAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
       break;
     case Intermediate:
       TypedArray iconArray = mContext.getResources().obtainTypedArray(R.array.route_stop_icons);
-      iconId = iconArray.getResourceId(mRoutePoints.get(position).mIntermediateIndex, R.drawable.route_point_20);
+      // The last item is the generic marker for stops beyond the numbered drawables.
+      final int stopIndex = Math.min(mRoutePoints.get(position).mIntermediateIndex, iconArray.length() - 1);
+      iconId = iconArray.getResourceId(stopIndex, R.drawable.route_point_20);
       iconArray.recycle();
       break;
     case Finish: iconId = R.drawable.route_point_finish; break;
@@ -127,14 +132,13 @@ public class ManageRouteAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
     }
     pointHolder.mTextViewTitle.setText(title);
     pointHolder.mTextViewTitle.setTextColor(ThemeUtils.getColor(mContext, android.R.attr.textColorPrimary));
-    UiUtils.show(pointHolder.mImageViewDrag);
-    // Show 'Delete' icon button only if we have intermediate stops...
-    UiUtils.showIf(mRoutePoints.size() > 2 && mRoutePoints.get(position).mPointType != RouteMarkType.Start
-                       && mRoutePoints.get(position).mPointType != RouteMarkType.Finish,
-                   pointHolder.mImageViewDelete);
-    pointHolder.mImageViewDelete.setOnClickListener(v -> mManageRouteListener.onRoutePointDeleted(pointHolder));
-    pointHolder.itemView.setOnClickListener(
-        v -> { mManageRouteListener.onRoutePointClicked(pointHolder.getBindingAdapterPosition()); });
+    UiUtils.showIf(!mTrackRoute, pointHolder.mImageViewDrag, pointHolder.mImageViewDelete);
+    pointHolder.itemView.setOnClickListener(v -> {
+      if (!mTrackRoute)
+        mManageRouteListener.onRoutePointClicked(pointHolder.getBindingAdapterPosition());
+    });
+    // After the listener, which makes the view clickable: a recycled track row must not show a ripple.
+    pointHolder.itemView.setClickable(!mTrackRoute);
 
     // touch listener on drag handle to initiate drag !
     pointHolder.mImageViewDrag.setOnTouchListener((v, event) -> {
@@ -168,8 +172,9 @@ public class ManageRouteAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
     final int titleColorAttr = isPlaceholder ? android.R.attr.textColorSecondary : android.R.attr.textColorPrimary;
     pointHolder.mTextViewTitle.setTextColor(ThemeUtils.getColor(mContext, titleColorAttr));
 
-    UiUtils.hide(pointHolder.mImageViewDelete, pointHolder.mImageViewDrag);
+    UiUtils.hide(pointHolder.mImageViewDrag);
     pointHolder.mImageViewDrag.setOnTouchListener(null);
+    UiUtils.showIf(!isPlaceholder, pointHolder.mImageViewDelete);
 
     if (isPlaceholder)
     {
@@ -187,7 +192,7 @@ public class ManageRouteAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
   {
     if (isPartial())
       return 2;
-    return mRoutePoints.size() + 1;
+    return mTrackRoute ? mRoutePoints.size() : mRoutePoints.size() + 1;
   }
 
   public void moveRoutePoint(@NonNull RecyclerView.ViewHolder draggedItem, @NonNull RecyclerView.ViewHolder targetItem)
@@ -196,19 +201,9 @@ public class ManageRouteAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
     final int targetIndex = targetItem.getBindingAdapterPosition();
     if (draggedItemIndex == targetIndex) // Dragged to the same spot, nothing to reorder.
       return;
-    Collections.swap(mRoutePoints, draggedItemIndex, targetIndex);
+    mRoutePoints.add(targetIndex, mRoutePoints.remove(draggedItemIndex));
     updateRoutePointsData();
     notifyItemMoved(draggedItemIndex, targetIndex);
-  }
-
-  public void deleteRoutePoint(RecyclerView.ViewHolder viewHolder)
-  {
-    final int position = viewHolder.getBindingAdapterPosition();
-    mRoutePoints.remove(position);
-    updateRoutePointsData();
-    notifyItemRemoved(position);
-    // Remaining points may need renumbered icons or updated delete-button visibility after the removal.
-    notifyItemRangeChanged(0, getItemCount());
   }
 
   private void updateRoutePointsData()
@@ -232,12 +227,38 @@ public class ManageRouteAdapter extends RecyclerView.Adapter<RecyclerView.ViewHo
     return mRoutePoints;
   }
 
+  @NonNull
+  public RouteMarkData getRoutePointAt(int position)
+  {
+    return mRoutePoints.get(isPartial() ? 0 : position);
+  }
+
   // Resync the existing adapter with the native route points, keeping the same adapter/touch-helper instances.
   public void setRoutePoints(@NonNull RouteMarkData[] routePoints)
   {
+    mTrackRoute = false;
     mRoutePoints.clear();
     mRoutePoints.addAll(Arrays.asList(routePoints));
     notifyDataSetChanged();
+  }
+
+  public void setTrackPoints(@NonNull FollowedTrackInfo track)
+  {
+    mTrackRoute = true;
+    mRoutePoints.clear();
+    mRoutePoints.add(trackRow(null, RouteMarkType.Start, true));
+    final String trackName = track.getName();
+    mRoutePoints.add(trackRow(trackName.isEmpty() ? mContext.getString(R.string.navigate_track_entry) : trackName,
+                              RouteMarkType.Intermediate, false));
+    mRoutePoints.add(
+        trackRow(mContext.getString(RoutePointLabels.trackDestination(track)), RouteMarkType.Finish, false));
+    notifyDataSetChanged();
+  }
+
+  @NonNull
+  private static RouteMarkData trackRow(@Nullable String title, @NonNull RouteMarkType type, boolean isMyPosition)
+  {
+    return new RouteMarkData(title, null, type, 0, true, isMyPosition, false, 0, 0);
   }
 
   static class ManageRouteViewHolder extends RecyclerView.ViewHolder

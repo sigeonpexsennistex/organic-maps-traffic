@@ -1,3 +1,5 @@
+#import "MWMRoutePoint.h"
+
 typedef NS_ENUM(NSUInteger, MWMNavigationDashboardState) {
   MWMNavigationDashboardStateClosed,
   MWMNavigationDashboardStateHidden,
@@ -8,8 +10,6 @@ typedef NS_ENUM(NSUInteger, MWMNavigationDashboardState) {
   MWMNavigationDashboardStateNavigation
 };
 
-@class MWMRoutePoint;
-
 @interface MWMNavigationDashboardManager : NSObject
 
 + (nonnull MWMNavigationDashboardManager *)sharedManager;
@@ -18,6 +18,9 @@ typedef NS_ENUM(NSUInteger, MWMNavigationDashboardState) {
 @property(weak, nonatomic, readonly, nullable) UIView * availableAreaView;
 @property(nonatomic, readonly, nullable) MWMRoutePoint * selectedRoutePoint;
 @property(nonatomic, readonly) BOOL shouldAppendNewPoints;
+@property(nonatomic, readonly) BOOL isRoutePointSelectionActive;
+@property(nonatomic, readonly) NSString * _Nonnull routePointSelectionTitle;
+@property(nonatomic, readonly) BOOL canSelectCurrentLocation;
 
 - (instancetype _Nonnull)init __attribute__((unavailable("init is not available")));
 - (instancetype _Nonnull)initWithParentViewController:(UIViewController * _Nonnull)viewController;
@@ -26,11 +29,16 @@ typedef NS_ENUM(NSUInteger, MWMNavigationDashboardState) {
 - (void)onSelectPlacePage:(BOOL)selected;
 - (void)onRoutePrepare;
 - (void)onRoutePlanning;
+- (void)onRouteCancelled;
 - (void)onRouteError:(NSString * _Nonnull)error;
 - (void)onRouteReady:(BOOL)hasWarnings;
 - (void)onRouteStart;
 - (void)onRouteStop;
 - (void)onRoutePointsUpdated;
+
+- (BOOL)selectCurrentLocationForRoute;
+- (BOOL)selectRoutePoint:(MWMRoutePoint * _Nonnull)point;
+- (void)cancelRoutePointSelection;
 
 + (void)updateNavigationInfoAvailableArea:(CGRect)frame;
 

@@ -3,6 +3,7 @@
 #include "drape/pointers.hpp"
 #include "drape_frontend/gui/skin.hpp"
 #include "drape_frontend/user_event_stream.hpp"
+#include "shaders/program_params.hpp"
 
 #include "qt/qt_common/qtoglcontextfactory.hpp"
 
@@ -16,12 +17,10 @@ class Framework;
 class QMouseEvent;
 class QWidget;
 class ScreenBase;
-class QOpenGLShaderProgram;
-class QOpenGLVertexArrayObject;
-class QOpenGLBuffer;
 
 namespace qt::common
 {
+class FrameBlit;
 class ScaleSlider;
 
 class MapWidget : public QOpenGLWidget
@@ -45,6 +44,12 @@ public slots:
   void ScaleMinus();
   void ScalePlusLight();
   void ScaleMinusLight();
+  void LightRotateCW();
+  void LightRotateCCW();
+  void LightHigher();
+  void LightLower();
+  void ShadowSofter();
+  void ShadowHarder();
   void MoveRight();
   void MoveRightSmooth();
   void MoveLeft();
@@ -65,6 +70,12 @@ public:
   Q_SIGNAL void BeforeEngineCreation();
 
 protected:
+  // The terrain hillshade light state (ALT + SHIFT + arrows / , / .), see ApplyTerrainLight.
+  void ApplyTerrainLight();
+  double m_lightAzimuthDeg = gpu::kDefaultTerrainLightAzimuthDeg;
+  double m_lightAltitudeDeg = gpu::kDefaultTerrainLightAltitudeDeg;
+  double m_shadowGamma = gpu::kDefaultTerrainShadowGamma;
+
   enum class SliderState
   {
     Pressed,
@@ -78,7 +89,6 @@ protected:
   df::Touch GetSymmetrical(df::Touch const & touch) const;
 
   void UpdateScaleControl();
-  void Build();
   void ShowInfoPopup(QMouseEvent * e, m2::PointD const & pt);
 
   void OnViewportChanged(ScreenBase const & screen);
@@ -105,9 +115,8 @@ protected:
 
   std::unique_ptr<QTimer> m_updateTimer;
 
-  std::unique_ptr<QOpenGLShaderProgram> m_program;
-  std::unique_ptr<QOpenGLVertexArrayObject> m_vao;
-  std::unique_ptr<QOpenGLBuffer> m_vbo;
+private:
+  std::unique_ptr<FrameBlit> m_frameBlit;
 };
 
 }  // namespace qt::common

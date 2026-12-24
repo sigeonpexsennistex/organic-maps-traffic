@@ -22,7 +22,7 @@ on:
 env:
   RELEASE_NOTES: android/app/src/google/play/release-notes/en-US/default.txt
   FDROID_VERSION: android/app/src/fdroid/play/version.yaml
-  JAVA_HOME: /usr/lib/jvm/temurin-17-jdk-amd64  # Java 17 is required for Android Gradle 8 plugin
+  JAVA_HOME: /usr/lib/jvm/temurin-21-jdk-amd64  # Java 21 is required by Android Gradle plugin lint
 
 jobs:
   setup:
@@ -128,9 +128,6 @@ jobs:
           fetch-depth: 100 # enough to get all commits for the current day
           ref: 'refs/tags/${{ needs.tag.outputs.tag }}'
 
-      - name: Cache Boost submodule
-        uses: ./.github/actions/cache-boost
-
       - name: Check tag
         shell: bash
         run: |
@@ -166,10 +163,6 @@ jobs:
           AGCONNECT_SERVICES_JSON: ${{ secrets.AGCONNECT_SERVICES_JSON }}
           SECURE_PROPERTIES: ${{ secrets.SECURE_PROPERTIES }}
           RELEASE_KEYSTORE: ${{ secrets.RELEASE_KEYSTORE }}
-
-      - name: Configure repository
-        shell: bash
-        run: ./configure.sh
 
       - name: Set up SDK
         shell: bash
@@ -207,6 +200,14 @@ jobs:
         with:
           name: OrganicMaps-${{ needs.tag.outputs.code }}-google-release.aab
           path: ./android/app/build/outputs/bundle/googleRelease/OrganicMaps-${{ needs.tag.outputs.code }}-google-release.aab
+
+      - name: Upload Google R8 mapping to GitHub artifacts # Needed to retrace stack traces in user logs.
+        if: ${{ matrix.flavor == 'google' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: OrganicMaps-${{ needs.tag.outputs.code }}-google-release-mapping.txt
+          path: ./android/app/build/outputs/mapping/googleRelease/mapping.txt
+          if-no-files-found: error
 
       - name: Upload Huawei aab to GitHub artifacts
         if: ${{ matrix.flavor == 'huawei' }}

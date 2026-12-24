@@ -17,13 +17,14 @@ import app.organicmaps.R;
 import app.organicmaps.sdk.routing.RoutingInfo;
 import app.organicmaps.sdk.sound.TtsPlayer;
 import app.organicmaps.sdk.util.StringUtils;
+import app.organicmaps.sdk.widgets.speedlimit.Mode;
+import app.organicmaps.sdk.widgets.speedlimit.SpeedThresholds;
 import app.organicmaps.util.Graphics;
 import app.organicmaps.util.ThemeUtils;
 import app.organicmaps.util.UiUtils;
+import app.organicmaps.util.Utils;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
-import java.time.LocalTime;
-import java.time.format.DateTimeFormatter;
 import java.util.concurrent.TimeUnit;
 
 public class NavMenu implements DefaultLifecycleObserver
@@ -33,6 +34,7 @@ public class NavMenu implements DefaultLifecycleObserver
   private final View mHeaderFrame;
 
   private final ImageView mTts;
+  private final ImageView mTrackRecording;
   private final View mSpeedViewContainer;
   private final TextView mSpeedValue;
   private final TextView mSpeedUnits;
@@ -50,6 +52,8 @@ public class NavMenu implements DefaultLifecycleObserver
   private final Runnable mTtsStateListener = this::refreshTts;
 
   private int currentPeekHeight = 0;
+  private Mode mSpeedMode = Mode.Normal;
+  private int mSpeedLimit = 0;
 
   public interface OnMenuSizeChangedListener
   {
@@ -113,6 +117,8 @@ public class NavMenu implements DefaultLifecycleObserver
     mSettings.setOnClickListener(v -> onSettingsClicked());
     mTts = bottomFrame.findViewById(R.id.tts_volume);
     mTts.setOnClickListener(v -> onTtsClicked());
+    mTrackRecording = bottomFrame.findViewById(R.id.track_recording);
+    mTrackRecording.setOnClickListener(v -> mNavMenuListener.onTrackRecordingClicked());
     Button stop = bottomFrame.findViewById(R.id.stop);
     stop.setOnClickListener(v -> onStopClicked());
     UiUtils.updateRedButton(stop);
@@ -201,6 +207,13 @@ public class NavMenu implements DefaultLifecycleObserver
     mTts.setImageDrawable(icon);
   }
 
+  public void refreshTrackRecording(boolean isRecording)
+  {
+    mTrackRecording.setActivated(isRecording);
+    mTrackRecording.setContentDescription(
+        mActivity.getString(isRecording ? R.string.track_recording_title : R.string.start_track_recording));
+  }
+
   private void updateTime(int seconds)
   {
     updateTimeLeft(seconds);
@@ -209,11 +222,13 @@ public class NavMenu implements DefaultLifecycleObserver
 
   private void updateTimeLeft(int seconds)
   {
-    final long hours = TimeUnit.SECONDS.toHours(seconds);
-    final long minutes = TimeUnit.SECONDS.toMinutes(seconds) % 60;
+    final long totalMinutes = Utils.getRoutingMinutes(seconds);
+    final long hours = TimeUnit.MINUTES.toHours(totalMinutes);
+    final long minutes = totalMinutes % 60;
     mTimeMinuteValue.setText(String.valueOf(minutes));
     String min = mActivity.getResources().getString(R.string.minute);
     mTimeMinuteUnits.setText(min);
+    UiUtils.showIf(hours == 0 || minutes > 0, mTimeMinuteUnits, mTimeMinuteValue);
     if (hours == 0)
     {
       UiUtils.hide(mTimeHourUnits, mTimeHourValue);
@@ -226,10 +241,7 @@ public class NavMenu implements DefaultLifecycleObserver
 
   private void updateTimeEstimate(int seconds)
   {
-    final String format =
-        android.text.format.DateFormat.is24HourFormat(mTimeMinuteValue.getContext()) ? "HH:mm" : "h:mm a";
-    final LocalTime localTime = LocalTime.now().plusSeconds(seconds);
-    mTimeEstimate.setText(localTime.format(DateTimeFormatter.ofPattern(format)));
+    mTimeEstimate.setText(Utils.formatArrivalTime(mActivity, seconds));
   }
 
   private void updateSpeedView(@NonNull RoutingInfo info)
@@ -238,21 +250,37 @@ public class NavMenu implements DefaultLifecycleObserver
     if (last == null)
       return;
 
-    Pair<String, String> speedAndUnits = StringUtils.nativeFormatSpeedAndUnits(last.getSpeed());
+    final double speedMps = last.hasSpeed() ? last.getSpeed() : 0;
+    final Pair<String, String> speedAndUnits = StringUtils.nativeFormatSpeedAndUnits(speedMps);
     mSpeedValue.setText(speedAndUnits.first);
 
-    if (info.speedLimitMps > 0.0 && last.getSpeed() > info.speedLimitMps)
+    final int speed = StringUtils.nativeFormatSpeed(speedMps);
+    final int speedLimit = info.speedLimitMps > 0 ? StringUtils.nativeFormatSpeed(info.speedLimitMps) : 0;
+    if (mSpeedLimit != speedLimit || !speedAndUnits.second.contentEquals(mSpeedUnits.getText()))
+      mSpeedMode = Mode.Normal;
+    mSpeedLimit = speedLimit;
+    mSpeedMode = SpeedThresholds.DEFAULT.modeFor(speed, speedLimit, mSpeedMode);
+
+    switch (info.isSpeedCamLimitExceeded() ? Mode.Alert : mSpeedMode)
     {
-      if (info.isSpeedCamLimitExceeded())
-        mSpeedValue.setTextColor(ContextCompat.getColor(mActivity, R.color.white_primary));
-      else
-        mSpeedValue.setTextColor(ContextCompat.getColor(mActivity, R.color.base_red));
-    }
-    else
+    case Normal ->
+    {
+      mSpeedViewContainer.setActivated(false);
       mSpeedValue.setTextColor(ThemeUtils.getColor(mActivity, android.R.attr.textColorPrimary));
+    }
+    case Warning ->
+    {
+      mSpeedViewContainer.setActivated(false);
+      mSpeedValue.setTextColor(ContextCompat.getColor(mActivity, R.color.base_yellow));
+    }
+    case Alert ->
+    {
+      mSpeedViewContainer.setActivated(true);
+      mSpeedValue.setTextColor(ContextCompat.getColor(mActivity, R.color.white_primary));
+    }
+    }
 
     mSpeedUnits.setText(speedAndUnits.second);
-    mSpeedViewContainer.setActivated(info.isSpeedCamLimitExceeded());
   }
 
   public void update(@NonNull RoutingInfo info)
@@ -271,5 +299,7 @@ public class NavMenu implements DefaultLifecycleObserver
     void onSettingsClicked();
 
     void onTtsVoiceSettingsClicked();
+
+    void onTrackRecordingClicked();
   }
 }

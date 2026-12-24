@@ -4,6 +4,12 @@ final class PlacePageUserDescriptionWebView: UIView {
   private enum Constants {
     static let previewHeight: CGFloat = 70
     static let baseURL = URL(string: "https://organicmaps.app")
+    static let contentHeightRatioScript = """
+    (() => {
+      const root = document.documentElement;
+      return root.clientWidth > 0 ? root.getBoundingClientRect().height / root.clientWidth : null;
+    })()
+    """
   }
 
   private static let webViewPool = WebViewPool()
@@ -14,6 +20,9 @@ final class PlacePageUserDescriptionWebView: UIView {
   private var contentSizeObservation: NSKeyValueObservation?
   private var webViewConstraints = [NSLayoutConstraint]()
   private var isLoadingHTMLString = false
+  private var needsHTMLReload = false
+  private var currentNavigation: WKNavigation?
+  private var finishedNavigation: WKNavigation?
   private var measuredHTMLHeight: CGFloat = 0
   private var htmlString: String
   private var networkPolicy: NetworkPolicy
@@ -38,13 +47,17 @@ final class PlacePageUserDescriptionWebView: UIView {
     detachWebView()
   }
 
+  override func didMoveToWindow() {
+    super.didMoveToWindow()
+    loadHTMLIfNeeded()
+  }
+
   override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
     super.traitCollectionDidChange(previousTraitCollection)
     guard webView != nil else { return }
-    let userInterfaceStyleChanged = previousTraitCollection?.userInterfaceStyle != traitCollection.userInterfaceStyle
     let contentSizeCategoryChanged = previousTraitCollection?.preferredContentSizeCategory !=
       traitCollection.preferredContentSizeCategory
-    guard userInterfaceStyleChanged || contentSizeCategoryChanged else { return }
+    guard contentSizeCategoryChanged else { return }
     loadHTML(htmlString)
   }
 
@@ -70,9 +83,9 @@ final class PlacePageUserDescriptionWebView: UIView {
     ]
     NSLayoutConstraint.activate(webViewConstraints)
 
-    contentSizeObservation = webView.scrollView.observe(\.contentSize, options: [.new]) { [weak self] scrollView, _ in
+    contentSizeObservation = webView.scrollView.observe(\.contentSize) { [weak self] _, _ in
       guard let self, self.webView === webView else { return }
-      self.applyMeasuredHeight(scrollView.contentSize.height)
+      self.updateContentHeight()
     }
   }
 
@@ -87,13 +100,46 @@ final class PlacePageUserDescriptionWebView: UIView {
   }
 
   private func loadHTML(_ htmlString: String) {
+    // Preserve the last height during same-content trait reloads so the section keeps its layout while re-rendering.
+    if self.htmlString != htmlString {
+      self.htmlString = htmlString
+      measuredHTMLHeight = 0
+    }
+    needsHTMLReload = true
+    loadHTMLIfNeeded()
+  }
+
+  private func loadHTMLIfNeeded() {
+    guard window != nil, needsHTMLReload, currentNavigation == nil else { return }
     attachWebView()
     guard let webView else { return }
-    self.htmlString = htmlString
-    measuredHTMLHeight = 0
+    needsHTMLReload = false
     isLoadingHTMLString = true
+    finishedNavigation = nil
     let html = Self.htmlDocumentBuilder.buildHTML(with: htmlString)
-    webView.loadHTMLString(html, baseURL: Constants.baseURL)
+    currentNavigation = webView.loadHTMLString(html, baseURL: Constants.baseURL)
+    if currentNavigation == nil {
+      resetLoadState()
+      assertionFailure("WebKit refused to start the description load")
+    }
+  }
+
+  private func resetLoadState() {
+    isLoadingHTMLString = false
+    currentNavigation = nil
+    finishedNavigation = nil
+    needsHTMLReload = true
+  }
+
+  private func failHTMLNavigation(_ webView: WKWebView, navigation: WKNavigation?) {
+    guard self.webView === webView, let currentNavigation,
+          navigation == nil || navigation === currentNavigation else { return }
+    let hasQueuedReload = needsHTMLReload
+    resetLoadState()
+    // Retry only a queued change, not the same failed load.
+    if hasQueuedReload {
+      loadHTMLIfNeeded()
+    }
   }
 
   private func applyMeasuredHeight(_ height: CGFloat) {
@@ -116,14 +162,12 @@ final class PlacePageUserDescriptionWebView: UIView {
       return .allow
     }
     defer { isLoadingHTMLString = false }
-    guard isLoadingHTMLString else { return .cancel }
-    guard navigationAction.navigationType == .other else { return .cancel }
+    guard isLoadingHTMLString, navigationAction.navigationType == .other else { return .cancel }
     return .allow
   }
 
   private func navigationNeedsNetworkPermission(_ navigationAction: WKNavigationAction) -> Bool {
-    guard navigationAction.navigationType != .linkActivated else { return false }
-    guard let url = navigationAction.request.url else { return false }
+    guard navigationAction.navigationType != .linkActivated, let url = navigationAction.request.url else { return false }
     if isLoadingHTMLString, navigationAction.targetFrame?.isMainFrame != false, navigationAction.navigationType == .other {
       return false
     }
@@ -136,9 +180,31 @@ final class PlacePageUserDescriptionWebView: UIView {
 // MARK: - WKNavigationDelegate
 
 extension PlacePageUserDescriptionWebView: WKNavigationDelegate {
-  func webView(_ webView: WKWebView, didFinish _: WKNavigation!) {
-    guard self.webView === webView else { return }
+  func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+    guard self.webView === webView, let currentNavigation,
+          navigation == nil || navigation === currentNavigation else { return }
+    self.currentNavigation = nil
+    isLoadingHTMLString = false
+    if needsHTMLReload {
+      loadHTMLIfNeeded()
+      return
+    }
+    finishedNavigation = currentNavigation
     updateContentHeight()
+  }
+
+  func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError _: Error) {
+    failHTMLNavigation(webView, navigation: navigation)
+  }
+
+  func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError _: Error) {
+    failHTMLNavigation(webView, navigation: navigation)
+  }
+
+  func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+    guard self.webView === webView else { return }
+    resetLoadState()
+    loadHTMLIfNeeded()
   }
 
   func webView(_ webView: WKWebView,
@@ -166,25 +232,25 @@ extension PlacePageUserDescriptionWebView: WKNavigationDelegate {
 
 extension PlacePageUserDescriptionWebView: ExpandableTextContainer {
   func configure(with text: String) {
-    guard htmlString != text else { return }
+    guard htmlString != text || needsHTMLReload else { return }
     loadHTML(text)
   }
 
   func updateContentHeight() {
-    guard let webView else { return }
-    // WebView content height is known only after rendering. Keep this as a lightweight best-effort measurement
-    // instead of adding document-status tracking and extra JavaScript injection points.
-    webView.evaluateJavaScript("document.documentElement.scrollHeight") { [weak self] result, _ in
-      guard let self, self.webView === webView else { return }
-      let domHeight = CGFloat(htmlHeight: result) ?? 0
-      let scrollHeight = webView.scrollView.contentSize.height
-      let height = max(domHeight, scrollHeight)
+    guard let webView, let navigation = finishedNavigation else { return }
+    // Root bounds avoid the viewport floor imposed by scrollHeight/contentSize. Normalizing by clientWidth also
+    // converts CSS pixels for full documents without viewport metadata. contentSize is only a failure fallback.
+    webView.evaluateJavaScript(Constants.contentHeightRatioScript) { [weak self] result, _ in
+      guard let self, self.webView === webView, self.finishedNavigation === navigation else { return }
+      let height = CGFloat(javaScriptNumber: result).map { $0 * webView.bounds.width }
+        ?? webView.scrollView.contentSize.height
       self.applyMeasuredHeight(height)
     }
   }
 
   func expandedHeight(for _: CGFloat) -> CGFloat {
-    measuredHTMLHeight
+    // Use the collapsed height until WebKit measures so it has a renderable frame and More stays hidden.
+    measuredHTMLHeight > 0 ? measuredHTMLHeight : Constants.previewHeight
   }
 
   func collapsedHeight(for _: CGFloat) -> CGFloat {
@@ -257,19 +323,11 @@ private extension URL {
   }
 }
 
-// MARK: - CGFloat + HtmlHeight
+// MARK: - CGFloat + JavaScript number
 
 private extension CGFloat {
-  init?(htmlHeight value: Any?) {
-    switch value {
-    case let value as CGFloat:
-      self = value
-    case let value as Double:
-      self = CGFloat(value)
-    case let value as Int:
-      self = CGFloat(value)
-    default:
-      return nil
-    }
+  init?(javaScriptNumber value: Any?) {
+    guard let number = value as? NSNumber else { return nil }
+    self = CGFloat(number.doubleValue)
   }
 }

@@ -7,6 +7,9 @@
 
 #include "geometry/mercator.hpp"
 
+#include "base/logging.hpp"
+#include "base/string_utils.hpp"
+
 #include "coding/file_reader.hpp"
 
 #include "platform/platform.hpp"
@@ -54,7 +57,8 @@ std::string Serialize(kml::FileData const & dataFromFile)
 
 std::string ReadFileAndSerialize(char const * testFile)
 {
-  kml::FileData const dataFromFile = LoadGpxFromFile(testFile);
+  auto dataFromFile = LoadGpxFromFile(testFile);
+  kml::NormalizeImportedTracks(dataFromFile);
   return Serialize(dataFromFile);
 }
 
@@ -193,8 +197,6 @@ UNIT_TEST(Gpx_Test_Track_Without_Timestamps)
     TEST(geometry.m_timestamps[0].empty(), ());
     TEST(geometry.m_timestamps[1].empty(), ());
     TEST(!geometry.HasTimestamps(), ());
-    TEST(!geometry.HasTimestampsFor(0), ());
-    TEST(!geometry.HasTimestampsFor(1), ());
   }
 }
 
@@ -207,23 +209,19 @@ UNIT_TEST(Gpx_Test_Track_With_Timestamps)
   TEST_EQUAL(geometry.m_timestamps.size(), 2, ());
   TEST(geometry.IsValid(), ());
   TEST(geometry.HasTimestamps(), ());
-  TEST(geometry.HasTimestampsFor(0), ());
-  TEST(geometry.HasTimestampsFor(1), ());
+  TEST(!geometry.m_timestamps[0].empty(), ());
+  TEST(!geometry.m_timestamps[1].empty(), ());
 }
 
-UNIT_TEST(Gpx_Test_Track_With_Timestamps_Mismatch)
+UNIT_TEST(Gpx_RejectsIncompleteTrackTimestamps)
 {
-  auto const fileName = GetPlatform().TestsDataPathForFile("test_data/gpx/track_with_timestamps_broken.gpx");
-  std::string text;
-  FileReader(fileName).ReadAsString(text);
-
-  kml::FileData data;
-  kml::DeserializerGpx(data).Deserialize(MemReader(text));
-
+  auto data = LoadGpxFromFile("test_data/gpx/track_with_timestamps_broken.gpx");
+  kml::NormalizeImportedTracks(data);
   TEST_EQUAL(data.m_tracksData.size(), 1, ());
-  TEST_EQUAL(data.m_tracksData[0].m_geometry.m_timestamps.size(), 2, ());
-  TEST(data.m_tracksData[0].m_geometry.HasTimestampsFor(0), ());
-  TEST(data.m_tracksData[0].m_geometry.HasTimestampsFor(1), ());
+  auto const & geometry = data.m_tracksData.front().m_geometry;
+  TEST_EQUAL(geometry.m_lines.size(), 2, ());
+  TEST(geometry.IsValid(), ());
+  TEST(!geometry.HasTimestamps(), ());
 }
 
 UNIT_TEST(Gpx_Altitude_Issues)
@@ -245,96 +243,65 @@ UNIT_TEST(Gpx_Altitude_Issues)
 </gpx>
 )";
 
-  kml::FileData const dataFromText = LoadGpxFromString(input);
+  auto dataFromText = LoadGpxFromString(input);
+  kml::NormalizeImportedTracks(dataFromText);
   auto const & line = dataFromText.m_tracksData[0].m_geometry.m_lines[0];
   TEST_EQUAL(line.size(), 6, ());
-  TEST_EQUAL(line[0], geometry::PointWithAltitude(mercator::FromLatLon(1, 1), geometry::kInvalidAltitude), ());
-  TEST_EQUAL(line[1], geometry::PointWithAltitude(mercator::FromLatLon(2, 2), 1), ());
-  TEST_EQUAL(line[2], geometry::PointWithAltitude(mercator::FromLatLon(3, 3), geometry::kInvalidAltitude), ());
-  TEST_EQUAL(line[3], geometry::PointWithAltitude(mercator::FromLatLon(4, 4), 2), ());
-  TEST_EQUAL(line[4], geometry::PointWithAltitude(mercator::FromLatLon(5, 5), geometry::kInvalidAltitude), ());
-  TEST_EQUAL(line[5], geometry::PointWithAltitude(mercator::FromLatLon(6, 6), 3), ());
+  geometry::Altitude constexpr kMissing = geometry::kInvalidAltitude;
+  geometry::Altitude const altitudes[] = {kMissing, 1, kMissing, 2, kMissing, 3};
+  for (size_t i = 0; i < line.size(); ++i)
+    TEST_EQUAL(line[i], geometry::PointWithAltitude(mercator::FromLatLon(i + 1, i + 1), altitudes[i]), (i));
+  auto const reloaded = LoadGpxFromString(Serialize(dataFromText));
+  TEST_EQUAL(reloaded.m_tracksData.front().m_geometry, dataFromText.m_tracksData.front().m_geometry, ());
 }
 
-UNIT_TEST(Gpx_Export_MixedAltitudes)
+UNIT_TEST(Gpx_Track_Invalid_Coordinates)
 {
-  // A track whose first point has no <ele> but later points do must still export elevation
-  // (TrackHasAltitudes scans every point, not just the first), and points without altitude
-  // must be skipped instead of being written as the kInvalidAltitude sentinel (-32768).
+  // Waypoints and track points with missing or out-of-range WGS84 coordinates are skipped;
+  // skipped track points do not leave timestamps behind.
   std::string_view constexpr input = R"(<?xml version="1.0" encoding="UTF-8"?>
-<gpx version="1.0">
-<trk>
-    <name>mixed</name>
+<gpx version="1.1">
+  <wpt lat="95.0" lon="8.0"><name>north</name></wpt>
+  <wpt lat="47.0"><name>missing longitude</name></wpt>
+  <wpt lat="47.0" lon="8.0"><name>ok</name></wpt>
+  <trk>
     <trkseg>
-      <trkpt lat="1" lon="1"></trkpt>
-      <trkpt lat="2" lon="2"><ele>100</ele></trkpt>
-      <trkpt lat="3" lon="3"><ele>200</ele></trkpt>
+      <trkpt lat="47.0" lon="8.0"><time>2026-05-31T12:34:56Z</time></trkpt>
+      <trkpt lat="95.0" lon="8.1"><time>2026-05-31T12:35:01Z</time></trkpt>
+      <trkpt lat="47.2" lon="1e300"><time>2026-05-31T12:35:06Z</time></trkpt>
+      <trkpt lon="8.2"><time>2026-05-31T12:35:08Z</time></trkpt>
+      <trkpt lat="47.3" lon="8.3"><time>2026-05-31T12:35:11Z</time></trkpt>
     </trkseg>
-</trk>
+  </trk>
 </gpx>
 )";
 
-  std::string const exported = Serialize(LoadGpxFromString(input));
-  TEST(exported.find("<ele>100</ele>") != std::string::npos, (exported));
-  TEST(exported.find("<ele>200</ele>") != std::string::npos, (exported));
-  TEST(exported.find("-32768") == std::string::npos, (exported));
-}
-
-UNIT_TEST(Gpx_Timestamp_Issues)
-{
-  std::string_view constexpr input = R"(<?xml version="1.0" encoding="UTF-8"?>
-<gpx version="1.0">
-<trk>
-    <name>new</name>
-    <type>Cycling</type>
-    <trkseg>
-      <trkpt lat="0" lon="0"></trkpt>
-      <trkpt lat="1" lon="1"><time>2024-05-04T19:00:00Z</time></trkpt>
-      <trkpt lat="2" lon="2"><time>2024-05-04T19:00:01Z</time></trkpt>
-      <trkpt lat="3" lon="3"></trkpt>
-      <trkpt lat="4" lon="4"><time>Abra-hadabra</time></trkpt>
-      <trkpt lat="5" lon="5"><time>2024-05-04T19:00:04Z</time></trkpt>
-      <trkpt lat="6" lon="6"><time>2024-05-04T19:00:05Z</time></trkpt>
-      <trkpt lat="7" lon="7"></trkpt>
-    </trkseg>
-</trk>
-</gpx>
-)";
-
-  kml::FileData const dataFromText = LoadGpxFromString(input);
-  auto const & times = dataFromText.m_tracksData[0].m_geometry.m_timestamps[0];
-  TEST_EQUAL(times.size(), 8, ());
-  TEST_EQUAL(times[0], base::StringToTimestamp("2024-05-04T19:00:00Z"), ());
-  TEST_EQUAL(times[1], base::StringToTimestamp("2024-05-04T19:00:00Z"), ());
-  TEST_EQUAL(times[2], base::StringToTimestamp("2024-05-04T19:00:01Z"), ());
-  TEST_EQUAL(times[3], base::StringToTimestamp("2024-05-04T19:00:02Z"), ());
-  TEST_EQUAL(times[4], base::StringToTimestamp("2024-05-04T19:00:03Z"), ());
-  TEST_EQUAL(times[5], base::StringToTimestamp("2024-05-04T19:00:04Z"), ());
-  TEST_EQUAL(times[6], base::StringToTimestamp("2024-05-04T19:00:05Z"), ());
-  TEST_EQUAL(times[7], base::StringToTimestamp("2024-05-04T19:00:05Z"), ());
+  kml::FileData const data = LoadGpxFromString(input);
+  TEST_EQUAL(data.m_bookmarksData.size(), 1, ());
+  TEST_EQUAL(kml::GetDefaultStr(data.m_bookmarksData[0].m_name), "ok", ());
+  TEST_EQUAL(data.m_bookmarksData[0].m_point, mercator::FromLatLon(47.0, 8.0), ());
+  TEST_EQUAL(data.m_tracksData.size(), 1, ());
+  auto const & geometry = data.m_tracksData[0].m_geometry;
+  kml::TrackGeometry const expectedLine = {{mercator::FromLatLon(47.0, 8.0), geometry::kInvalidAltitude},
+                                           {mercator::FromLatLon(47.3, 8.3), geometry::kInvalidAltitude}};
+  TEST_EQUAL(geometry.m_lines, std::vector<kml::TrackGeometry>{expectedLine}, ());
+  kml::MultiGeometry::TimeT const expectedTimes = {base::StringToTimestamp("2026-05-31T12:34:56Z"),
+                                                   base::StringToTimestamp("2026-05-31T12:35:11Z")};
+  TEST_EQUAL(geometry.m_timestamps, std::vector<kml::MultiGeometry::TimeT>{expectedTimes}, ());
 }
 
 UNIT_TEST(GoMap)
 {
   kml::FileData const dataFromFile = LoadGpxFromFile("test_data/gpx/go_map.gpx");
   auto const & line = dataFromFile.m_tracksData[0].m_geometry.m_lines[0];
-  TEST_EQUAL(line.size(), 101, ());
+  TEST_EQUAL(line.size(), 124, ());
 }
 
 UNIT_TEST(GpxStudio)
 {
   kml::FileData const dataFromFile = LoadGpxFromFile("test_data/gpx/gpx_studio.gpx");
   auto const & line = dataFromFile.m_tracksData[0].m_geometry.m_lines[0];
-  TEST_EQUAL(line.size(), 328, ());
-}
-
-UNIT_TEST(OsmTrack)
-{
-  kml::FileData const dataFromFile = LoadGpxFromFile("test_data/gpx/osm_track.gpx");
-  auto const & line = dataFromFile.m_tracksData[0].m_geometry.m_lines[0];
-  auto const & timestamps = dataFromFile.m_tracksData[0].m_geometry.m_timestamps[0];
-  TEST_EQUAL(line.size(), 182, ());
-  TEST_EQUAL(timestamps.size(), 182, ());
+  TEST_EQUAL(line.size(), 331, ());
 }
 
 UNIT_TEST(TowerCollector)
@@ -363,6 +330,141 @@ UNIT_TEST(Route)
              ());
   TEST_EQUAL(line[1], geometry::PointWithAltitude(mercator::FromLatLon(48.209503040543545, 16.381065845489506), 187),
              ());
+}
+
+// Stop occurrences are distinct even when consecutive route points share coordinates.
+UNIT_TEST(Gpx_Route_Stops_Import)
+{
+  std::string_view constexpr input = R"(<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1">
+<rte>
+  <name>Route with stops</name>
+  <rtept lat="1" lon="1"><name>Start point</name></rtept>
+  <rtept lat="1" lon="1"><name>Stop at the start</name></rtept>
+  <rtept lat="2" lon="2"></rtept>
+  <rtept lat="3" lon="3"><name>Coffee break</name></rtept>
+  <rtept lat="1" lon="1"><name>Back at the start</name></rtept>
+  <rtept lat="4" lon="4"><name>Stop at the finish</name></rtept>
+  <rtept lat="4" lon="4"><name>Finish point</name></rtept>
+</rte>
+<rte>
+  <rtept lat="5" lon="5"><name>Next start</name></rtept>
+  <rtept lat="6" lon="6"><name>Next finish</name></rtept>
+</rte>
+</gpx>
+)";
+
+  kml::FileData const dataFromText = LoadGpxFromString(input);
+  TEST_EQUAL(dataFromText.m_tracksData.size(), 2, ());
+  auto const & track = dataFromText.m_tracksData[0];
+  TEST_EQUAL(track.m_geometry.m_lines[0].size(), 7, ());
+  std::vector<kml::TrackStopData> const expectedStops = {{mercator::FromLatLon(1, 1), "Stop at the start"},
+                                                         {mercator::FromLatLon(3, 3), "Coffee break"},
+                                                         {mercator::FromLatLon(1, 1), "Back at the start"},
+                                                         {mercator::FromLatLon(4, 4), "Stop at the finish"}};
+  TEST_EQUAL(track.m_stops, expectedStops, ());
+  TEST(dataFromText.m_tracksData[1].m_stops.empty(), ());
+}
+
+// Rejected endpoints must not turn the first/last valid route points into stops.
+// An orphan rtept must not leak a stop into the following track.
+UNIT_TEST(Gpx_Route_Stops_Invalid)
+{
+  std::string_view constexpr input = R"(<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1">
+<rte>
+  <rtept lat="91" lon="1"><name>Rejected start</name></rtept>
+  <rtept lat="1" lon="1"><name>Start</name></rtept>
+  <rtept lat="48,85" lon="2"><name>Broken coords</name></rtept>
+  <rtept lat="91" lon="2"><name>Invalid latitude</name></rtept>
+  <rtept lat="3" lon="181"><name>Invalid longitude</name></rtept>
+  <rtept lat="inf" lon="2"><name>Infinite latitude</name></rtept>
+  <rtept lat="3" lon="nan"><name>NaN longitude</name></rtept>
+  <rtept lon="3"><name>Missing latitude</name></rtept>
+  <rtept lat="3"><name>Missing longitude</name></rtept>
+  <rtept lat="3" lon="3"><name>Good stop</name></rtept>
+  <rtept lat="4" lon="4"><name>Finish</name></rtept>
+  <rtept lat="91" lon="4"><name>Rejected finish</name></rtept>
+</rte>
+<rtept lat="5" lon="5"><name>Orphan</name></rtept>
+<trk>
+  <trkseg>
+    <trkpt lat="6" lon="6"></trkpt>
+    <trkpt lat="7" lon="7"></trkpt>
+  </trkseg>
+</trk>
+</gpx>
+)";
+
+  // Malformed coordinates are reported via LOG(LERROR, ...), which aborts in test binaries.
+  base::ScopedLogAbortLevelChanger const logAbortGuard;
+  kml::FileData const dataFromText = LoadGpxFromString(input);
+  TEST_EQUAL(dataFromText.m_tracksData.size(), 2, ());
+  auto const & route = dataFromText.m_tracksData[0];
+  kml::TrackGeometry const expectedLine = {{mercator::FromLatLon(1, 1), geometry::kInvalidAltitude},
+                                           {mercator::FromLatLon(3, 3), geometry::kInvalidAltitude},
+                                           {mercator::FromLatLon(4, 4), geometry::kInvalidAltitude}};
+  TEST_EQUAL(route.m_geometry.m_lines, std::vector<kml::TrackGeometry>{expectedLine}, ());
+  TEST_EQUAL(route.m_stops, (std::vector<kml::TrackStopData>{{mercator::FromLatLon(3, 3), "Good stop"}}), ());
+  TEST(dataFromText.m_tracksData[1].m_stops.empty(), ());
+}
+
+// Track stops are exported as plain waypoints before the <trk> element (GPX schema order).
+UNIT_TEST(Gpx_Track_Stops_Export)
+{
+  kml::FileData data;
+  kml::TrackData trackData;
+  trackData.m_name[kml::kDefaultLang] = "Track";
+  trackData.m_geometry.AddLine({{mercator::FromLatLon(47, 8), 1}, {mercator::FromLatLon(48, 9), 2}});
+  trackData.m_geometry.AddTimestamps({});
+  trackData.m_stops = {{mercator::FromLatLon(47.1, 8.1), "Stop A"}, {mercator::FromLatLon(47.2, 8.2), "Stop B"}};
+  data.m_tracksData.push_back(std::move(trackData));
+
+  auto const exported = Serialize(data);
+  auto const wptPos = exported.find("<wpt");
+  auto const trkPos = exported.find("<trk>");
+  TEST(wptPos != std::string::npos, (exported));
+  TEST(trkPos != std::string::npos, (exported));
+  TEST_LESS(wptPos, trkPos, (exported));
+
+  TEST(exported.find("<name>Stop A</name>", wptPos) < trkPos, (exported));
+  TEST(exported.find("<name>Stop B</name>", wptPos) < trkPos, (exported));
+
+  struct Waypoints
+  {
+    bool Push(std::string_view tag)
+    {
+      m_isWaypoint = tag == "wpt";
+      if (m_isWaypoint)
+        m_points.emplace_back();
+      return true;
+    }
+    void AddAttr(std::string_view attr, std::string_view value)
+    {
+      if (!m_isWaypoint)
+        return;
+      if (attr == "lat")
+        TEST(strings::to_double(value, m_points.back().m_lat), (value));
+      else if (attr == "lon")
+        TEST(strings::to_double(value, m_points.back().m_lon), (value));
+    }
+    void Pop(std::string_view) {}
+    void CharData(std::string &) {}
+
+    std::vector<ms::LatLon> m_points;
+    bool m_isWaypoint = false;
+  } waypoints;
+
+  MemReader reader(exported);
+  NonOwningReaderSource source(reader);
+  TEST(ParseXML(source, waypoints), (exported));
+  std::vector<ms::LatLon> const expectedPoints = {{47.1, 8.1}, {47.2, 8.2}};
+  TEST_EQUAL(waypoints.m_points.size(), expectedPoints.size(), ());
+  for (size_t i = 0; i < expectedPoints.size(); ++i)
+  {
+    TEST_ALMOST_EQUAL_ABS(waypoints.m_points[i].m_lat, expectedPoints[i].m_lat, 1e-6, (i));
+    TEST_ALMOST_EQUAL_ABS(waypoints.m_points[i].m_lon, expectedPoints[i].m_lon, 1e-6, (i));
+  }
 }
 
 UNIT_TEST(Color)
@@ -493,6 +595,55 @@ UNIT_TEST(MapGarminColor)
   TEST_EQUAL("DarkYellow", kml::MapGarminColor(0xb4b820ff), ());
   TEST_EQUAL("DarkYellow", kml::MapGarminColor(0xb6b820ff), ());
   TEST_EQUAL("DarkYellow", kml::MapGarminColor(0xb5b721ff), ());
+}
+
+UNIT_TEST(Gpx_Export_Names)
+{
+  auto const exportBookmark = [](kml::BookmarkData bookmark)
+  {
+    bookmark.m_point = mercator::FromLatLon(52.48982, 13.39712);
+    kml::FileData fileData;
+    fileData.m_bookmarksData.push_back(std::move(bookmark));
+    return Serialize(fileData);
+  };
+
+  // A name typed by the user (m_customName) wins over the one the bookmark was created with.
+  kml::BookmarkData renamed;
+  renamed.m_name[kml::kDefaultLang] = "28 July 2026 at 20:14";
+  renamed.m_customName[kml::kDefaultLang] = "Скважина 12";
+  TEST(exportBookmark(renamed).find("<name>Скважина 12</name>") != std::string::npos, ());
+
+  // A POI tagged with name:ru/name:en only has no default-language name, but must not be
+  // exported nameless.
+  kml::BookmarkData localized;
+  localized.m_name[StringUtf8Multilang::GetLangIndex("ru")] = "Эрмитаж";
+  localized.m_name[StringUtf8Multilang::kEnglishCode] = "Hermitage";
+  TEST(exportBookmark(localized).find("<name>Hermitage</name>") != std::string::npos, ());
+
+  // Several non-preferred translations still produce a name. "de" has a lower stable language
+  // code than "ru", so it is the deterministic last resort.
+  kml::BookmarkData multipleLocalized;
+  multipleLocalized.m_name[StringUtf8Multilang::GetLangIndex("ru")] = "Эрмитаж";
+  multipleLocalized.m_name[StringUtf8Multilang::GetLangIndex("de")] = "Eremitage";
+  TEST(exportBookmark(multipleLocalized).find("<name>Eremitage</name>") != std::string::npos, ());
+
+  // A bookmark with no name at all has no <name> element.
+  TEST(exportBookmark({}).find("<name>") == std::string::npos, ());
+}
+
+UNIT_TEST(Gpx_CdataTerminatorRoundTrip)
+{
+  kml::FileData data;
+  kml::BookmarkData bookmark;
+  bookmark.m_point = mercator::FromLatLon(52.48982, 13.39712);
+  bookmark.m_name[kml::kDefaultLang] = "]]]>]]>";
+  bookmark.m_description[kml::kDefaultLang] = "<tag> & ]]> inside";
+  data.m_bookmarksData.push_back(bookmark);
+
+  auto const imported = LoadGpxFromString(Serialize(data));
+  TEST_EQUAL(imported.m_bookmarksData.size(), 1, ());
+  TEST_EQUAL(imported.m_bookmarksData.front().m_name, bookmark.m_name, ());
+  TEST_EQUAL(imported.m_bookmarksData.front().m_description, bookmark.m_description, ());
 }
 
 }  // namespace gpx_tests

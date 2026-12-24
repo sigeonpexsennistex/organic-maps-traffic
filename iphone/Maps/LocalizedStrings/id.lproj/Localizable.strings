@@ -16,7 +16,7 @@
 /* Choose measurement on first launch alert - choose metric system button */
 "kilometres" = "Kilometer";
 
-/* Choose measurement on first launch alert - choose imperial system button */
+/* Imperial measurement option: 1 mile = 1609.344 m; Swedish/Norwegian "mil" = 10 km */
 "miles" = "Mil";
 
 /* Update maps later button text */
@@ -45,9 +45,6 @@
 "close" = "Tutup";
 "download" = "Unduh";
 
-/* REMOVE THIS STRING AFTER REFACTORING */
-"continue_button" = "Lanjutkan";
-
 /* "Add new bookmark list" dialog title */
 "add_new_set" = "Tambahkan Set baru";
 
@@ -59,6 +56,9 @@
 
 /* "Bookmarks and Tracks" dialog title. Also used in iPhone home screen quick actions. */
 "bookmarks_and_tracks" = "Penanda dan jalur";
+
+/* Add bookmark dialog - bookmark name */
+"name" = "Nama";
 
 /* Editor title above street and house number, duplicates [type.building.address] in types_strings.txt */
 "address" = "Alamat";
@@ -115,7 +115,7 @@
 /* Search category sight seeings and touristic attractions; any changes should be duplicated in categories.txt @category_tourism! */
 "category_tourism" = "Pemandangan";
 
-/* Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! */
+/* Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! Also a bookmarks list group header when sorting by type. */
 "category_entertainment" = "Hiburan";
 
 /* Search category for ATMs; any changes should be duplicated in categories.txt @category_atm! */
@@ -148,7 +148,7 @@
 /* Search category for recycling; any changes should be duplicated in categories.txt @category_recycling! */
 "category_recycling" = "Mendaur ulang";
 
-/* Search category for water; any changes should be duplicated in categories.txt @category_water! also used to sort bookmarks by type */
+/* Search category for water; any changes should be duplicated in categories.txt @category_water! Also a bookmarks list group header when sorting by type. */
 "category_water" = "Air";
 
 /* Search category for RV facilities; any changes should be duplicated in categories.txt @category_rv! */
@@ -174,11 +174,23 @@
 /* Warning message when doing search around current position */
 "unknown_current_position" = "Lokasi Anda belum ditentukan";
 
-/* Subject for emailed bookmark */
-"bookmark_share_email_subject" = "Hei, lihat pinku di peta Organic Maps";
+/* Text shown before a shared "my position" link, and the email subject when sharing the current location. */
+"share_my_position" = "Saya di sini di Organic Maps";
 
-/* Subject for emailed position */
-"my_position_share_email_subject" = "Hei, lihat lokasiku saat ini di peta Organic Maps!";
+/* Email subject when sharing a place. %1$@ is the place name or address. */
+"share_place_subject" = "%1$@ di Organic Maps";
+
+/* Email subject when sharing a place that has no name or address. */
+"share_place_subject_default" = "Tempat di Organic Maps";
+
+/* Shared email link text; opens the shared place in Organic Maps or in a web browser. */
+"share_open_in_om_or_browser" = "Buka di Organic Maps atau di browser";
+
+/* Shared email link text; leads to the Organic Maps download page. */
+"share_get_om" = "Dapatkan Organic Maps";
+
+/* Title for the "Open in Another App" button on the PlacePage; also shared email link text: opens the shared place in another (geo:) maps app. */
+"open_in_app" = "Buka di Aplikasi Lain";
 
 /* Share by email button text, also used in editor and About. */
 "email" = "Surel";
@@ -192,9 +204,16 @@
 /* Title for tracks category in bookmarks manager */
 "tracks_title" = "Jalur";
 
+/* Title for the section of imported polygon areas (zones or regions) in a bookmark list */
+"areas_title" = "Area";
+
+/* Placeholder for an imported polygon area without a name. */
+"unnamed_area" = "Tanpa nama";
+
 /* Length of track in cell that describes route */
 "length" = "Panjang";
 "share_my_location" = "Bagikan Lokasi Saya";
+"prefs_group_network" = "Jaringan";
 "prefs_group_route" = "Navigasi";
 
 /* Setting name which enables or disables zoom buttons on the map screen. */
@@ -251,8 +270,14 @@
 /* Settings «Navigation» category: «Voice language» footer */
 "pref_tts_download_voices_description" = "Untuk mengunduh suara berkualitas lebih tinggi, buka app Pengaturan dan buka Aksesibilitas → VoiceOver → Ucapan → Suara.";
 
-/* Settings «Route» category: «Test Voice Directions» title */
-"pref_tts_test_voice_title" = "Menguji petunjuk suara (TTS, Text-To-Speech)";
+/* Header above Apple's group of novelty text-to-speech voices (Bells, Bubbles, Zarvox...), shown after the regional voice sections and Eloquence group. Use Apple's term for this group from Settings > Accessibility > VoiceOver > Speech. */
+"pref_tts_voice_group_novelty" = "Novelty";
+
+/* Accessibility label of the button that plays a sample of a text-to-speech voice. */
+"pref_tts_voice_preview_play" = "Play sample";
+
+/* Accessibility label of the button that stops the sample of a text-to-speech voice being played. */
+"pref_tts_voice_preview_stop" = "Stop sample";
 "pref_map_auto_zoom" = "Perbesar otomatis";
 "placepage_distance" = "Jarak";
 "search_show_on_map" = "Tampilkan pada peta";
@@ -373,9 +398,6 @@
 /* blue gray color */
 "blue_gray" = "Biru Keabu-abuan";
 
-/* place preview title */
-"info" = "Info";
-
 /* Prints version number in About dialog */
 "version" = "Versi Organic Maps: %@";
 
@@ -387,9 +409,6 @@
 
 /* Settings "Appearance" category: "Dark" title, should be consistent with the pref_appearance_title translation. */
 "pref_appearance_dark" = "Gelap";
-
-/* Title for "Other" section in TTS settings. */
-"pref_tts_other_section_title" = "Lainnya";
 
 /* Tex label above the Donate button */
 "donate_description" = "Hadiahkan peta gratis tanpa iklan untuk jutaan pengguna!";
@@ -408,9 +427,6 @@
 
 /* Alert title */
 "email_error_title" = "Gangguan pengiriman surel";
-
-/* Settings item title */
-"pref_calibration_title" = "Kalibrasi kompas";
 
 /* Downloaded maps category */
 "downloader_available_maps" = "Tersedia";
@@ -509,6 +525,8 @@
 "twentyfour_seven" = "siang dan malam";
 "day_off_today" = "Tutup hari ini";
 "day_off" = "Tutup";
+"midnight" = "Tengah malam";
+"noon" = "Tengah hari";
 "today" = "Hari ini";
 "opens_in" = "Dibuka dalam %@";
 "closes_in" = "Ditutup dalam %@";
@@ -535,7 +553,6 @@
 
 /* login text field */
 "email_or_username" = "Surel atau nama pengguna";
-"level" = "Tingkat";
 "downloader_delete_map_dialog" = "Semua perubahan peta akan dihapus bersama dengan peta.";
 "downloader_update_maps" = "Perbarui peta";
 "downloader_search_field_hint" = "Temukan peta";
@@ -586,15 +603,22 @@
 
 /* abbreviation for kilometers per hour */
 "kilometers_per_hour" = "km/j";
+
+/* Short label for miles per hour (1 mile = 1609.344 m), placed after a number; e.g. mph or mi/h */
 "miles_per_hour" = "mpj";
+
+/* Short label for hours (time unit), placed after a number */
 "hour" = "j";
+
+/* Short label for minutes (time unit), placed after a number */
 "minute" = "mnt";
+
+/* Short label for days (time unit), placed after a number */
 "day" = "hr";
+
+/* Short label for seconds (time unit), placed after a number */
 "second" = "dtk";
 "placepage_more_button" = "Lainnya";
-
-/* A disable button text in the explanation dialog that opens hotel details page on Kayak website. */
-"placepage_edit_bookmark_button" = "Edit Penanda";
 "placepage_personal_notes_hint" = "Catatan pribadi (teks atau html)";
 "editor_comment_hint" = "Komentar…";
 "editor_reset_edits_message" = "Atur ulang perubahan lokal?";
@@ -639,11 +663,13 @@
 "traffic_data_unavailable" = "Data lalu lintas tidak tersedia";
 "enable_logging" = "Aktifkan pencatatan";
 "transliteration_title" = "Transliterasi ke dalam bahasa Latin";
-"planning_route_manage_route" = "Kelola rute";
-"button_plan" = "Rencana";
 "placepage_remove_stop" = "Hapus pemberhentian";
+
+/* Keep it short: route planner button below the destination, PlacePage button, search field hint and full-screen map point picker title shown while choosing another destination. The picked place becomes the new destination, the previous one becomes a stop. */
+"route_add_destination" = "Tambah tujuan";
+
+/* Keep it short: PlacePage button, search field hint and full-screen map point picker title shown while choosing a new intermediate stop of a route. */
 "placepage_add_stop" = "Tambah perhentian";
-"saved" = "Tersimpan";
 "error_enter_correct_name" = "Harap masukkan nama yang benar";
 "bookmark_lists" = "Daftar";
 
@@ -661,6 +687,9 @@
 "bookmarks_error_title_list_name_already_taken" = "Nama ini sudah dipakai";
 "profile" = "Profil OpenStreetMap";
 "restore" = "Mengembalikan";
+
+/* Settings privacy group in settings screen */
+"privacy" = "Privasi";
 "privacy_policy" = "Kebijakan privasi";
 "terms_of_use" = "Ketentuan penggunaan";
 
@@ -672,6 +701,8 @@
 
 /* Map layers menu: toggle button for the satellite imagery layer */
 "button_layer_satellite" = "Satelit";
+
+/* Subway map layer button; also the spoken name of the subway (metro, underground) transport type, read by screen readers before a line number on transit line badges. */
 "button_layer_subway" = "Kereta bawah tanah";
 "layers_title" = "Gaya dan Lapisan Peta";
 
@@ -710,10 +741,28 @@
 /* Settings/Bookmark Text Placement */
 "bookmarks_text_placement_title" = "Menandai nama di peta";
 "bookmarks_text_placement_description" = "Jika ada terlalu banyak penanda, menampilkan nama mereka di peta dapat memperlambat aplikasi.";
-"show_to_the_right" = "Tunjukkan ke kanan";
+"show_to_the_right" = "Tampilkan di sebelah kanan";
 "show_at_the_bottom" = "Tampilkan di bagian bawah";
 "enable_logging_warning_message" = "Opsi ini mengaktifkan pencatatan untuk tujuan diagnostik. Bisa amat membantu bagi staf dukungan kami yang memecahkan masalah dalam aplikasi. Aktifkan opsi ini hanya saat diminta oleh dukungan Organic Maps.";
+
+/* Driving profile in routing options settings. */
+"routing_options_driving" = "Mengemudi";
+
+/* Cycling profile in routing options settings. */
+"routing_options_cycling" = "Bersepeda";
+
+/* Walking profile in routing options settings; also the label of a walking leg in transit route details. */
+"routing_options_walking" = "Berjalan kaki";
+
+/* Section heading for routing settings shared by every routing mode. */
+"routing_options_all_modes" = "Semua moda perjalanan";
 "driving_options_title" = "Pilihan berkendara";
+
+/* Routing setting that automatically reorders intermediate stops */
+"route_optimization" = "Pengoptimalan rute";
+
+/* Explains that route optimization automatically reorders intermediate stops */
+"route_optimization_description" = "Menyusun ulang perhentian antara secara otomatis untuk membuat rute yang lebih efisien.";
 
 /* Recommended length for CarPlay and Android Auto is around 25-27 characters */
 "avoid_tolls" = "Hindari jalan tol";
@@ -723,11 +772,15 @@
 
 /* Recommended length for CarPlay and Android Auto is around 25-27 characters */
 "avoid_ferry" = "Hindari feri";
+
+/* Walking routing option to avoid paths mapped as difficult, expert, or hard to see. */
+"avoid_difficult_trails" = "Hindari jalur pendakian yang sulit";
+
+/* Routing option to avoid stairs on walking and cycling routes */
+"avoid_steps" = "Hindari tangga";
 "avoid_motorways" = "Hindari jalan raya";
 "unable_to_calc_alert_title" = "Tidak dapat menghitung rute";
 "unable_to_calc_alert_subtitle" = "Sayangnya kami tidak dapat menemukan rute karena opsi pilihan Anda. Harap ubah pengaturan lalu coba lagi";
-"define_to_avoid_btn" = "Tentukan jalan yang dihindari";
-"change_driving_options_btn" = "Opsi perutean diaktifkan";
 "toll_road" = "Jalan tol";
 "unpaved_road" = "Jalan tanah";
 "ferry_crossing" = "Penyeberangan kapal feri";
@@ -771,10 +824,7 @@
 "others_sorttype" = "Lainnya";
 
 /* Failed planning route message in navigation view */
-"routing_planning_error" = "Sudah sampai di tujuan";
-
-/* Arrive routing message in navigation view */
-"routing_arrive" = "Kedatangan: %@";
+"routing_planning_error" = "Gagal merencanakan rute";
 
 /* Text for routing::RouterResultCode::FileTooOld dialog. */
 "dialog_routing_download_and_update_maps" = "Untuk membuat rute, silakan unduh dan perbarui semua peta sepanjang rute.";
@@ -800,7 +850,6 @@
 "please_note" = "Harap diperhatikan";
 "migration_download_error_dialog" = "Unduh kesalahan";
 "editor_add_select_category" = "Pilih kategori";
-"editor_add_select_category_popular_subtitle" = "Populer";
 "editor_add_select_category_all_subtitle" = "Semua kategori";
 "whatsnew_editor_message_1" = "Tambahkan tempat-tempat baru di peta, dan edit peta-peta yang ada langsung dari aplikasi.";
 "dialog_incorrect_feature_position" = "Ubah lokasi";
@@ -822,29 +871,18 @@
 "location_services_disabled_on_device_3" = "3. Pilih Layanan Lokasi";
 "location_services_disabled_on_device_4" = "4. Aktifkan Layanan Lokasi";
 "location_services_disabled_on_device_additional_message" = "Atau lanjutkan menggunakan Organic Maps tanpa Lokasi";
-"book_button" = "Pesan";
 "placepage_call_button" = "Hubungi";
 "placepage_bookmark_name_hint" = "Nama Bookmark";
 "placepage_delete_bookmark_button" = "Hapus Bookmark";
 "editor_edits_sent_message" = "Catatan Anda akan dikirim ke OpenStreetMap";
 "text_more_button" = "…selebihnya";
 "refresh" = "Memperbarui";
-
-/* iOS dialog for the case when recent track recording is on and the app comes back from background */
-"recent_track_background_dialog_title" = "Nonaktifkan rekaman dari rute yang baru Anda lalui?";
-"off_recent_track_background_button" = "Nonaktifkan";
-
-/* For sharing via SMS and so on */
-"sharing_call_action_look" = "Lihat";
-"recent_track_background_dialog_message" = "Organic Maps menggunakan geoposisi di latar belakang untuk merekam rute yang baru Anda lalui.";
 "general_settings" = "Setelan umum";
 
 /* "traffic" as in road congestion */
 "traffic_update_app_message" = "Untuk menampilkan data lalu lintas, aplikasi ini harus diperbarui.";
 "log_file_size" = "Ukuran file log: %@";
-"planning_route_remove_title" = "Seret ke sini untuk menghapus";
 "placepage_replace_stop" = "Ganti Berhenti";
-"start_from_my_position" = "Mulai dari";
 
 /* For iOS message 'alert_reauth_message' should be splitted in two parts: message + link. Here's first part */
 "alert_reauth_message_ios" = "Silahkan login ke OpenStreetMap untuk mengupload semua hasil edit peta Anda secara otomatis. Pelajari lebih lanjut";
@@ -864,15 +902,8 @@
 "popular_place" = "Populer";
 "hide_from_map" = "Sembunyikan dari peta";
 "tags_loading_error_subtitle" = "Kesalahan terjadi saat memuat tag, silakan coba lagi";
-
-/* Position of the name label on the map relative to the bookmark pin (on the right) */
-"right" = "Kasus";
-
-/* Position of the name label on the map relative to the bookmark pin (at the bottom) */
-"bottom" = "Bawah";
 "trip_start" = "Ayo";
 "pick_destination" = "Tujuan";
-"follow_my_position" = "Pusatkan ulang";
 "search_results" = "Hasil pencarian";
 "then_turn" = "Lalu";
 "redirect_route_alert" = "Anda ingin membuat ulang rute?";
@@ -918,19 +949,26 @@
 "medicine" = "Obat";
 "search_in_the_list" = "Cari dalam daftar";
 "religious_places" = "Tempat ibadah";
+
+/* Button that starts multi-selection in a bookmark list. */
+"select" = "Pilih";
+
+/* Action that selects every bookmark and track in a bookmark list. */
+"select_all" = "Pilih semua";
+
+/* Action that clears the multi-selection in a bookmark list. */
+"deselect_all" = "Batalkan pilihan";
 "transit_not_found" = "Navigasi kereta bawah tanah di wilayah ini belum tersedia";
 "dialog_pedestrian_route_is_long_header" = "Jalur kereta bawah tanah tidak ditemukan";
 "dialog_pedestrian_route_is_long_message" = "Silakan pilih titik awal atau akhir yang lebih dekat ke stasiun kereta bawah tanah";
-"button_layer_isolines" = "Isometrik";
-"isolines_activation_error_dialog" = "Untuk mengaktifkan dan menggunakan lapisan topografi, silakan perbarui atau unduh peta area";
-"isolines_location_error_dialog" = "Lapisan topografi belum tersedia untuk wilayah ini";
+
+/* Layers menu: label of the 3D terrain layer button */
+"button_layer_terrain" = "Medan 3D";
+"isolines_location_error_dialog" = "Perbarui wilayah ini untuk melihat garis kontur";
 "elevation_profile_ascent" = "Menanjak";
 "elevation_profile_descent" = "Menurun";
 "elevation_profile_min_elevation" = "Min. tinggi";
 "elevation_profile_max_elevation" = "Maks. tinggi";
-
-/* Displayed in the elevation profile chart while track recording has fewer than two points. */
-"elevation_profile_placeholder" = "Mulai bergerak untuk melihat profil ketinggian";
 "isolines_toast_zooms_1_10" = "Perbesar untuk menjelajahi garis kontur";
 "downloader_loading_ios" = "Mengunduh";
 
@@ -995,11 +1033,14 @@
 "bookmarks_export" = "Mengekspor semua Penanda dan Trek";
 "drive_through" = "Berkendara melewati";
 
+/* Accessibility text for the zoom-in button on the map and visible title for the CarPlay dashboard button. Keep it short. */
+"zoom_in" = "Perbesar";
+
+/* Accessibility text for the zoom-out button on the map and visible title for the CarPlay dashboard button. Keep it short. */
+"zoom_out" = "Perkecil";
+
 /* Restaurant or other food place's menu URL field in the Editor */
 "website_menu" = "Tautan menu";
-
-/* Title for the "Open in Another App" button on the PlacePage. */
-"open_in_app" = "Buka di Aplikasi Lain";
 
 /* To indicate if the place proposed self service… */
 "self_service" = "Layanan mandiri";
@@ -1015,11 +1056,9 @@
 
 /* Message for the toast when saving the track recording is finished but nothing to save. */
 "track_recording_toast_nothing_to_save" = "Jalur kosong - tidak ada yang bisa disimpan";
-"edit_track" = "Edit Jalur";
-"elevation_profile_diff_level" = "Tingkat kesulitan";
-"elevation_profile_diff_level_easy" = "Mudah";
-"elevation_profile_diff_level_moderate" = "Sedang";
-"elevation_profile_diff_level_hard" = "Sulit";
+
+/* Title of the screen editing an imported polygon area (zone or region) of a bookmark list */
+"edit_area" = "Edit Area";
 "downloader_updating_ios" = "Memperbarui";
 
 /* Autoupdate dialog on start */
@@ -1040,6 +1079,12 @@
 /* The track deletion confirmaion alert message. */
 "placepage_delete_track_confirmation_alert_message" = "Apakah Anda yakin ingin menghapus trek ini?";
 
+/* Confirmation alert title when deleting an ongoing track recording. */
+"placepage_delete_track_recording_confirmation_alert_title" = "Hapus rekaman jalur ini?";
+
+/* Button that dismisses the deletion alert and keeps the track recording running. */
+"continue_track_recording" = "Lanjutkan merekam";
+
 /* Placeholder for track name input on track edit screen */
 "placepage_track_name_hint" = "Nama Trek";
 
@@ -1051,6 +1096,18 @@
 
 /* Text for the editing the Track's color button. */
 "change_color" = "Mengubah warna";
+
+/* Text for the hiding track. */
+"hide_track" = "Sembunyikan jalur";
+
+/* Text for the showing track. */
+"show_track" = "Tampilkan jalur";
+
+/* Button or menu item that hides an imported polygon area (zone or region) of a bookmark list on the map */
+"hide_area" = "Sembunyikan area";
+
+/* Button or menu item that shows a hidden imported polygon area (zone or region) of a bookmark list on the map */
+"show_area" = "Tampilkan area";
 
 /* Main screen title "Map" displayed in the navigation back button's menu. */
 "map" = "Peta";
@@ -1070,7 +1127,7 @@
 /* Message for the "iCloud is Disabled" alert. */
 "icloud_disabled_message" = "Aktifkan iCloud di pengaturan perangkat Anda untuk menggunakan fitur ini.";
 
-/* Title for the "Enable iCloud Syncronization" alert's "Enable" action button. */
+/* Action button that enables a disabled feature, such as iCloud synchronization or location services. */
 "enable" = "Aktifkan";
 
 /* Title for the "Enable iCloud Syncronization" alert's "Backup" action button. */
@@ -1132,10 +1189,10 @@
 /* abbreviation for kilometers */
 "km" = "km";
 
-/* abbreviation for mile(s) */
+/* Short label for miles (length unit, 1 mi = 1609.344 m), placed after a number */
 "mi" = "mil";
 
-/* A unit of measure */
+/* Short label for feet (1 ft = 0.3048 m), after numbers; local abbreviations and uninflected unit names are allowed */
 "ft" = "kaki";
 
 /* Toast text when the maps version should be updated to display the OSM hiking and cycling routes */
@@ -1167,3 +1224,60 @@
 
 /* Toast message shown when track colors are changed in category settings */
 "toast_tracks_color_changed" = "Warna trek diubah";
+
+/* Accessibility label of the icon-only button beside the search field, shown while choosing or replacing a route point; it opens a full-screen map picker with a crosshair */
+"choose_on_map" = "Pilih di peta";
+
+/* Search field hint and full-screen map point picker title shown while choosing the starting point of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"choose_start_location" = "Titik awal";
+
+/* Search field hint and full-screen map point picker title shown while choosing the destination of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"choose_destination" = "Tujuan";
+
+/* Search field hint and full-screen map point picker title shown while replacing the already set starting point of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"change_start_location" = "Ubah titik awal";
+
+/* Search field hint and full-screen map point picker title shown while replacing the already set destination of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"change_destination" = "Ubah tujuan";
+
+/* Search field hint and full-screen map point picker title shown while replacing an already added intermediate stop of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"change_stop_along_route" = "Ubah perhentian";
+
+/* Toast shown when the user tries to add one more intermediate stop to a route that already holds the maximum allowed number */
+"routing_max_stops_reached" = "Jumlah perhentian maksimum telah tercapai";
+
+/* Toast shown when saving a planned route as a bookmark track fails */
+"routing_save_route_error" = "Rute tidak dapat disimpan sebagai trek";
+
+/* Hint under the title of the full-screen route point picker: a crosshair stays fixed in the centre of the screen while the user moves the map under it */
+"choose_point_on_map_hint" = "Gerakkan dan perbesar/perkecil peta untuk menempatkan tanda silang";
+
+/* Accessibility label for the button that reverses the complete planned route, including intermediate stops. */
+"reverse_route" = "Balikkan rute";
+
+/* Error message in Editor when a user enters an invalid floor (level) of a place */
+"error_enter_correct_level" = "Masukkan nomor lantai yang valid";
+
+/* Hint for the floor (level) field in the place editor. In OpenStreetMap the ground floor is level 0, basements are negative */
+"editor_level" = "Lantai (lantai dasar adalah 0)";
+
+/* Start navigation along the selected track. */
+"navigate_track" = "Navigasi";
+
+/* Route planner label for the selected entry point on an unnamed track. */
+"navigate_track_entry" = "Titik yang dipilih";
+
+/* Destination when following a track backwards to the start of a section after a gap. */
+"navigate_track_section_start" = "Awal segmen";
+
+/* Destination when following a track forwards to the end of a section before a gap. */
+"navigate_track_section_finish" = "Akhir segmen";
+
+/* Track start point label. */
+"navigate_track_start" = "Awal trek";
+
+/* Track finish point label. */
+"navigate_track_finish" = "Akhir trek";
+
+/* Error when the selected connected track section has no geometry left in the requested direction. */
+"track_no_remaining_geometry" = "Tidak ada trek tersisa ke arah ini. Pilih titik lain.";

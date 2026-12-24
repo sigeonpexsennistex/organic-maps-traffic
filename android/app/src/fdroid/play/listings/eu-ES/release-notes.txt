@@ -1,8 +1,9 @@
-FUNTZIO BERRIAK:
-• Bilaketa eta ibilbideetarako erabiltzaile-interfazea eguneratu da
-• Garraio publikoaren ibilbideak (autobusa, tranbia, metroa, tren arina)
-• Alternatibo azkarren eta laburren ibilbideak
-• Igoera-mailen, ateen eta altxagailu-ateen inguruko ibilbide-ohartarazpenak
-• Markatzaileentzako edozein kolore hautatu
-• UK OS Grid, Irish Grid eta ITM koordenatuen laguntza
-…gehiago omaps.org/eu/news helbidean
+• Aukeratu hasiera mapan edo altuera-profilean eta jarraitu gordetako arrastoari bi noranzkoetan
+• Bilaketa azkarragoa, AEBetan eta Kanadan helbide hobeak
+• OSM datuak: abenduaren 2a
+• Oinez edo bizikletaz eskailerak saihestu, eta bizikletaz asfaltatu gabeko errepideak
+• Ibilbideetako bide zailak: ohartarazpenak eta haiek saihesteko aukera
+• Arrastoen grabaketa eta GPSaren berreskurapena hobetuta
+• Android Auto konponketak
+• Mapen animazio azkarrago eta leunagoak
+Gehiago hemen: omaps.org/eu/news

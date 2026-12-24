@@ -16,7 +16,7 @@
 /* Choose measurement on first launch alert - choose metric system button */
 "kilometres" = "Kilometry";
 
-/* Choose measurement on first launch alert - choose imperial system button */
+/* Imperial measurement option: 1 mile = 1609.344 m; Swedish/Norwegian "mil" = 10 km */
 "miles" = "Mile";
 
 /* Update maps later button text */
@@ -45,9 +45,6 @@
 "close" = "Zamknij";
 "download" = "Pobierz";
 
-/* REMOVE THIS STRING AFTER REFACTORING */
-"continue_button" = "Kontynuuj";
-
 /* "Add new bookmark list" dialog title */
 "add_new_set" = "Dodaj nowy zestaw";
 
@@ -59,6 +56,9 @@
 
 /* "Bookmarks and Tracks" dialog title. Also used in iPhone home screen quick actions. */
 "bookmarks_and_tracks" = "Zakładki i trasy";
+
+/* Add bookmark dialog - bookmark name */
+"name" = "Nazwa";
 
 /* Editor title above street and house number, duplicates [type.building.address] in types_strings.txt */
 "address" = "Adres";
@@ -115,7 +115,7 @@
 /* Search category sight seeings and touristic attractions; any changes should be duplicated in categories.txt @category_tourism! */
 "category_tourism" = "Atrakcje turystyczne";
 
-/* Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! */
+/* Search category for entertainment; any changes should be duplicated in categories.txt @category_entertainment! Also a bookmarks list group header when sorting by type. */
 "category_entertainment" = "Rozrywka";
 
 /* Search category for ATMs; any changes should be duplicated in categories.txt @category_atm! */
@@ -148,7 +148,7 @@
 /* Search category for recycling; any changes should be duplicated in categories.txt @category_recycling! */
 "category_recycling" = "Recykling";
 
-/* Search category for water; any changes should be duplicated in categories.txt @category_water! also used to sort bookmarks by type */
+/* Search category for water; any changes should be duplicated in categories.txt @category_water! Also a bookmarks list group header when sorting by type. */
 "category_water" = "Woda";
 
 /* Search category for RV facilities; any changes should be duplicated in categories.txt @category_rv! */
@@ -174,11 +174,23 @@
 /* Warning message when doing search around current position */
 "unknown_current_position" = "Nie określono jeszcze aktualnego położenia";
 
-/* Subject for emailed bookmark */
-"bookmark_share_email_subject" = "Hej, spójrz na mój znacznik w Organic Maps!";
+/* Text shown before a shared "my position" link, and the email subject when sharing the current location. */
+"share_my_position" = "Jestem tutaj na mapie Organic Maps";
 
-/* Subject for emailed position */
-"my_position_share_email_subject" = "Zobacz moją aktualną lokalizację na mapie przy użyciu Organic Maps";
+/* Email subject when sharing a place. %1$@ is the place name or address. */
+"share_place_subject" = "%1$@ w Organic Maps";
+
+/* Email subject when sharing a place that has no name or address. */
+"share_place_subject_default" = "Miejsce w Organic Maps";
+
+/* Shared email link text; opens the shared place in Organic Maps or in a web browser. */
+"share_open_in_om_or_browser" = "Otwórz w Organic Maps lub w przeglądarce";
+
+/* Shared email link text; leads to the Organic Maps download page. */
+"share_get_om" = "Pobierz Organic Maps";
+
+/* Title for the "Open in Another App" button on the PlacePage; also shared email link text: opens the shared place in another (geo:) maps app. */
+"open_in_app" = "Otwórz w innej aplikacji";
 
 /* Share by email button text, also used in editor and About. */
 "email" = "E-mail";
@@ -192,9 +204,16 @@
 /* Title for tracks category in bookmarks manager */
 "tracks_title" = "Trasy";
 
+/* Title for the section of imported polygon areas (zones or regions) in a bookmark list */
+"areas_title" = "Obszary";
+
+/* Placeholder for an imported polygon area without a name. */
+"unnamed_area" = "Brak nazwy";
+
 /* Length of track in cell that describes route */
 "length" = "Długość";
 "share_my_location" = "Udostępnij aktualne położenie";
+"prefs_group_network" = "Sieć";
 "prefs_group_route" = "Nawigacja";
 
 /* Setting name which enables or disables zoom buttons on the map screen. */
@@ -251,8 +270,14 @@
 /* Settings «Navigation» category: «Voice language» footer */
 "pref_tts_download_voices_description" = "Aby pobrać głos wyższej jakości, otwórz aplikację Ustawienia i przejdź do Dostępność → VoiceOver → Mowa → Głos.";
 
-/* Settings «Route» category: «Test Voice Directions» title */
-"pref_tts_test_voice_title" = "Testuj wskazówki głosowe (TTS, Text-To-Speech)";
+/* Header above Apple's group of novelty text-to-speech voices (Bells, Bubbles, Zarvox...), shown after the regional voice sections and Eloquence group. Use Apple's term for this group from Settings > Accessibility > VoiceOver > Speech. */
+"pref_tts_voice_group_novelty" = "Novelty";
+
+/* Accessibility label of the button that plays a sample of a text-to-speech voice. */
+"pref_tts_voice_preview_play" = "Play sample";
+
+/* Accessibility label of the button that stops the sample of a text-to-speech voice being played. */
+"pref_tts_voice_preview_stop" = "Stop sample";
 "pref_map_auto_zoom" = "Automatyczne powiększanie";
 "placepage_distance" = "Dystans";
 "search_show_on_map" = "Wyświetl na mapie";
@@ -373,9 +398,6 @@
 /* blue gray color */
 "blue_gray" = "Szaroniebieski";
 
-/* place preview title */
-"info" = "Informacje";
-
 /* Prints version number in About dialog */
 "version" = "Wersja Organic Maps: %@";
 
@@ -387,9 +409,6 @@
 
 /* Settings "Appearance" category: "Dark" title, should be consistent with the pref_appearance_title translation. */
 "pref_appearance_dark" = "Ciemny";
-
-/* Title for "Other" section in TTS settings. */
-"pref_tts_other_section_title" = "Inny";
 
 /* Tex label above the Donate button */
 "donate_description" = "Podaruj darmowe mapy bez reklam milionom użytkowników!";
@@ -408,9 +427,6 @@
 
 /* Alert title */
 "email_error_title" = "Błąd wysyłania wiadomości";
-
-/* Settings item title */
-"pref_calibration_title" = "Kalibracja kompasu";
 
 /* Downloaded maps category */
 "downloader_available_maps" = "Dostępne";
@@ -509,6 +525,8 @@
 "twentyfour_seven" = "24/7";
 "day_off_today" = "Dziś nieczynne";
 "day_off" = "Nieczynne";
+"midnight" = "Północ";
+"noon" = "Południe";
 "today" = "Dzisiaj";
 "opens_in" = "Otwarcie za %@";
 "closes_in" = "Zamknięcie za %@";
@@ -535,7 +553,6 @@
 
 /* login text field */
 "email_or_username" = "Email lub nazwa użytkownika";
-"level" = "Kondygnacja";
 "downloader_delete_map_dialog" = "Wszystkie zmiany dotyczące mapy zostaną usunięte wraz z nią.";
 "downloader_update_maps" = "Aktualizuj mapy";
 "downloader_search_field_hint" = "Znajdź mapę";
@@ -586,15 +603,22 @@
 
 /* abbreviation for kilometers per hour */
 "kilometers_per_hour" = "km/h";
+
+/* Short label for miles per hour (1 mile = 1609.344 m), placed after a number; e.g. mph or mi/h */
 "miles_per_hour" = "mph";
+
+/* Short label for hours (time unit), placed after a number */
 "hour" = "godz";
+
+/* Short label for minutes (time unit), placed after a number */
 "minute" = "min";
+
+/* Short label for days (time unit), placed after a number */
 "day" = "d";
+
+/* Short label for seconds (time unit), placed after a number */
 "second" = "s";
 "placepage_more_button" = "Więcej";
-
-/* A disable button text in the explanation dialog that opens hotel details page on Kayak website. */
-"placepage_edit_bookmark_button" = "Edytuj zakładkę";
 "placepage_personal_notes_hint" = "Notatki osobiste (tekst lub html)";
 "editor_comment_hint" = "Komentarz…";
 "editor_reset_edits_message" = "Usunąć wszystkie lokalne zmiany?";
@@ -639,11 +663,13 @@
 "traffic_data_unavailable" = "Dane o ruchu są niedostępne";
 "enable_logging" = "Włącz zbieranie danych";
 "transliteration_title" = "Transkrypcja na alfabet łaciński";
-"planning_route_manage_route" = "Zarządzaj trasą";
-"button_plan" = "Zaplanuj";
 "placepage_remove_stop" = "Usuń postój";
+
+/* Keep it short: route planner button below the destination, PlacePage button, search field hint and full-screen map point picker title shown while choosing another destination. The picked place becomes the new destination, the previous one becomes a stop. */
+"route_add_destination" = "Dodaj cel";
+
+/* Keep it short: PlacePage button, search field hint and full-screen map point picker title shown while choosing a new intermediate stop of a route. */
 "placepage_add_stop" = "Dodaj postój";
-"saved" = "Zapisano";
 "error_enter_correct_name" = "Wprowadź poprawną nazwę";
 "bookmark_lists" = "Listy";
 
@@ -661,6 +687,9 @@
 "bookmarks_error_title_list_name_already_taken" = "Ta nazwa jest już zajęta";
 "profile" = "Profil OpenStreetMap";
 "restore" = "Przywróć";
+
+/* Settings privacy group in settings screen */
+"privacy" = "Prywatność";
 "privacy_policy" = "Polityka prywatności";
 "terms_of_use" = "Warunki użytkowania";
 
@@ -672,6 +701,8 @@
 
 /* Map layers menu: toggle button for the satellite imagery layer */
 "button_layer_satellite" = "Satelita";
+
+/* Subway map layer button; also the spoken name of the subway (metro, underground) transport type, read by screen readers before a line number on transit line badges. */
 "button_layer_subway" = "Metro";
 "layers_title" = "Style i warstwy mapy";
 
@@ -711,9 +742,27 @@
 "bookmarks_text_placement_title" = "Nazwy zakładek na mapie";
 "bookmarks_text_placement_description" = "Jeśli zakładek jest zbyt wiele, wyświetlanie ich nazw na mapie może spowolnić działanie aplikacji.";
 "show_to_the_right" = "Pokaż po prawej stronie";
-"show_at_the_bottom" = "Pokaż na środku";
+"show_at_the_bottom" = "Pokaż na dole";
 "enable_logging_warning_message" = "Ta opcja zostaje włączona do zbierania danych działań w celach diagnostycznych. Pomaga to zespołowi zidentyfikować problemy z aplikacją. Włączaj opcję tylko na żądanie wsparcia technicznego Organic Maps.";
+
+/* Driving profile in routing options settings. */
+"routing_options_driving" = "Samochodem";
+
+/* Cycling profile in routing options settings. */
+"routing_options_cycling" = "Rowerem";
+
+/* Walking profile in routing options settings; also the label of a walking leg in transit route details. */
+"routing_options_walking" = "Pieszo";
+
+/* Section heading for routing settings shared by every routing mode. */
+"routing_options_all_modes" = "Wszystkie sposoby podróżowania";
 "driving_options_title" = "Ustawienia nawigacji";
+
+/* Routing setting that automatically reorders intermediate stops */
+"route_optimization" = "Optymalizacja trasy";
+
+/* Explains that route optimization automatically reorders intermediate stops */
+"route_optimization_description" = "Automatycznie zmienia kolejność postojów pośrednich, aby utworzyć bardziej efektywną trasę.";
 
 /* Recommended length for CarPlay and Android Auto is around 25-27 characters */
 "avoid_tolls" = "Unikaj płatnych dróg";
@@ -723,11 +772,15 @@
 
 /* Recommended length for CarPlay and Android Auto is around 25-27 characters */
 "avoid_ferry" = "Unikaj przepraw promowych";
+
+/* Walking routing option to avoid paths mapped as difficult, expert, or hard to see. */
+"avoid_difficult_trails" = "Unikaj trudnych szlaków";
+
+/* Routing option to avoid stairs on walking and cycling routes */
+"avoid_steps" = "Unikaj schodów";
 "avoid_motorways" = "Unikaj autostrad";
 "unable_to_calc_alert_title" = "Brak możliwości zbudowania trasy";
 "unable_to_calc_alert_subtitle" = "Wyznaczanie trasy nie powiodło się. Przyczyną mogą być ustawienia nawigacji lub niekompletne dane OpenStreetMap. Zmień ustawienia i spróbuj ponownie";
-"define_to_avoid_btn" = "Dostosuj ścieżkę objazdu";
-"change_driving_options_btn" = "Ustawienia objazdu są włączone";
 "toll_road" = "Droga płatna";
 "unpaved_road" = "Droga gruntowa";
 "ferry_crossing" = "Przeprawa promowa";
@@ -773,9 +826,6 @@
 /* Failed planning route message in navigation view */
 "routing_planning_error" = "Planowanie trasy nieudane";
 
-/* Arrive routing message in navigation view */
-"routing_arrive" = "Przybycie: %@";
-
 /* Text for routing::RouterResultCode::FileTooOld dialog. */
 "dialog_routing_download_and_update_maps" = "Aby utworzyć trasę, pobierz i zaktualizuj wszystkie właściwe dla niej mapy.";
 "editor_done_dialog_1" = "Dokonałeś zmian na mapie świata. Nie kryj się z tym! Powiadom znajomych i edytujcie mapę razem.";
@@ -800,7 +850,6 @@
 "please_note" = "Uwaga!";
 "migration_download_error_dialog" = "Błąd pobierania";
 "editor_add_select_category" = "Wybierz kategorię";
-"editor_add_select_category_popular_subtitle" = "Popularne";
 "editor_add_select_category_all_subtitle" = "Wszystkie kategorie";
 "whatsnew_editor_message_1" = "Dodawaj nowe miejsca do mapy i edytuj już istniejące bezpośrednio z poziomu aplikacji.";
 "dialog_incorrect_feature_position" = "Zmień lokalizację";
@@ -822,29 +871,18 @@
 "location_services_disabled_on_device_3" = "3. Wybierz Usługi lokalizacji";
 "location_services_disabled_on_device_4" = "4. Włącz usługi lokalizacji";
 "location_services_disabled_on_device_additional_message" = "Lub kontynuuj korzystanie z Organic Maps bez lokalizacji";
-"book_button" = "Zarezerwuj";
 "placepage_call_button" = "Zadzwoń";
 "placepage_bookmark_name_hint" = "Nazwa zakładki";
 "placepage_delete_bookmark_button" = "Usuń zakładkę";
 "editor_edits_sent_message" = "Twoja notatka zostanie wysłana do OpenStreetMap";
 "text_more_button" = "…więcej";
 "refresh" = "Aktualizuj";
-
-/* iOS dialog for the case when recent track recording is on and the app comes back from background */
-"recent_track_background_dialog_title" = "Wyłączyć rejestrowanie niedawno przebytej trasy?";
-"off_recent_track_background_button" = "Wyłącz";
-
-/* For sharing via SMS and so on */
-"sharing_call_action_look" = "Sprawdź";
-"recent_track_background_dialog_message" = "Organic Maps używa w tle geolokalizacji w celu rejestrowania niedawno przebytej trasy.";
 "general_settings" = "Ustawienia ogólne";
 
 /* "traffic" as in road congestion */
 "traffic_update_app_message" = "Aby wyświetlić dane o ruchu, należy zaktualizować aplikację.";
 "log_file_size" = "Rozmiar pliku dziennika: %@";
-"planning_route_remove_title" = "Przeciągnij tu, aby usunąć";
 "placepage_replace_stop" = "Zastąp przystanek";
-"start_from_my_position" = "Zacznij od";
 
 /* For iOS message 'alert_reauth_message' should be splitted in two parts: message + link. Here's first part */
 "alert_reauth_message_ios" = "Zaloguj się do OpenStreetMap, aby automatycznie przesyłać wszystkie zmiany na mapie. Dowiedz się więcej";
@@ -864,15 +902,8 @@
 "popular_place" = "Popularne";
 "hide_from_map" = "Ukryj mapy";
 "tags_loading_error_subtitle" = "Wystąpił błąd podczas pobierania tagów, spróbuj ponownie";
-
-/* Position of the name label on the map relative to the bookmark pin (on the right) */
-"right" = "Prawo";
-
-/* Position of the name label on the map relative to the bookmark pin (at the bottom) */
-"bottom" = "Przycisk";
 "trip_start" = "Jedźmy";
 "pick_destination" = "Meta";
-"follow_my_position" = "Wyśrodkuj";
 "search_results" = "Wyniki wyszukiwania";
 "then_turn" = "Dalej";
 "redirect_route_alert" = "Czy chcesz wyznaczyć trasę ponownie?";
@@ -918,19 +949,26 @@
 "medicine" = "Lecznictwo";
 "search_in_the_list" = "Wyszukaj na liście";
 "religious_places" = "Święte miejsca";
+
+/* Button that starts multi-selection in a bookmark list. */
+"select" = "Zaznacz";
+
+/* Action that selects every bookmark and track in a bookmark list. */
+"select_all" = "Zaznacz wszystko";
+
+/* Action that clears the multi-selection in a bookmark list. */
+"deselect_all" = "Odznacz wszystko";
 "transit_not_found" = "Nawigacja metrem nie jest jeszcze tutaj dostępna";
 "dialog_pedestrian_route_is_long_header" = "Nie znaleziono trasy metra";
 "dialog_pedestrian_route_is_long_message" = "Wybierz punkt początkowy lub końcowy trasy najbliżej do stacji metra";
-"button_layer_isolines" = "Poziomice";
-"isolines_activation_error_dialog" = "Do skorzystania z poziomic, pobierz mapę tego obszaru.";
-"isolines_location_error_dialog" = "Poziomice nie są jeszcze dostępne w tym regionie";
+
+/* Layers menu: label of the 3D terrain layer button */
+"button_layer_terrain" = "Teren 3D";
+"isolines_location_error_dialog" = "Zaktualizuj ten region, aby zobaczyć poziomice";
 "elevation_profile_ascent" = "Wejście";
 "elevation_profile_descent" = "Zejście";
 "elevation_profile_min_elevation" = "Min. wysokość";
 "elevation_profile_max_elevation" = "Maks. wysokość";
-
-/* Displayed in the elevation profile chart while track recording has fewer than two points. */
-"elevation_profile_placeholder" = "Zacznij się poruszać, aby zobaczyć profil wysokości";
 "isolines_toast_zooms_1_10" = "Powiększ mapę, aby zobaczyć poziomice";
 "downloader_loading_ios" = "Pobieranie";
 
@@ -995,11 +1033,14 @@
 "bookmarks_export" = "Eksportuj wszystkie zakładki i ścieżki";
 "drive_through" = "Przejazd";
 
+/* Accessibility text for the zoom-in button on the map and visible title for the CarPlay dashboard button. Keep it short. */
+"zoom_in" = "Powiększ";
+
+/* Accessibility text for the zoom-out button on the map and visible title for the CarPlay dashboard button. Keep it short. */
+"zoom_out" = "Pomniejsz";
+
 /* Restaurant or other food place's menu URL field in the Editor */
 "website_menu" = "Link do menu";
-
-/* Title for the "Open in Another App" button on the PlacePage. */
-"open_in_app" = "Otwórz w innej aplikacji";
 
 /* To indicate if the place proposed self service… */
 "self_service" = "Samoobsługa";
@@ -1015,11 +1056,9 @@
 
 /* Message for the toast when saving the track recording is finished but nothing to save. */
 "track_recording_toast_nothing_to_save" = "Trasa jest pusta - nic do zapisania";
-"edit_track" = "Edytuj trasę";
-"elevation_profile_diff_level" = "Poziom trudności";
-"elevation_profile_diff_level_easy" = "Łatwy";
-"elevation_profile_diff_level_moderate" = "Umiarkowany";
-"elevation_profile_diff_level_hard" = "Skomplikowany";
+
+/* Title of the screen editing an imported polygon area (zone or region) of a bookmark list */
+"edit_area" = "Edytuj obszar";
 "downloader_updating_ios" = "Aktualizacja";
 
 /* Autoupdate dialog on start */
@@ -1040,6 +1079,12 @@
 /* The track deletion confirmaion alert message. */
 "placepage_delete_track_confirmation_alert_message" = "Czy na pewno chcesz usunąć ten ślad?";
 
+/* Confirmation alert title when deleting an ongoing track recording. */
+"placepage_delete_track_recording_confirmation_alert_title" = "Usunąć to nagranie trasy?";
+
+/* Button that dismisses the deletion alert and keeps the track recording running. */
+"continue_track_recording" = "Kontynuuj nagrywanie";
+
 /* Placeholder for track name input on track edit screen */
 "placepage_track_name_hint" = "Nazwa śladu";
 
@@ -1051,6 +1096,18 @@
 
 /* Text for the editing the Track's color button. */
 "change_color" = "Zmień kolor";
+
+/* Text for the hiding track. */
+"hide_track" = "Ukryj trasę";
+
+/* Text for the showing track. */
+"show_track" = "Pokaż trasę";
+
+/* Button or menu item that hides an imported polygon area (zone or region) of a bookmark list on the map */
+"hide_area" = "Ukryj obszar";
+
+/* Button or menu item that shows a hidden imported polygon area (zone or region) of a bookmark list on the map */
+"show_area" = "Pokaż obszar";
 
 /* Main screen title "Map" displayed in the navigation back button's menu. */
 "map" = "Mapa";
@@ -1070,7 +1127,7 @@
 /* Message for the "iCloud is Disabled" alert. */
 "icloud_disabled_message" = "Aby korzystać z tej funkcji, włącz usługę iCloud w ustawieniach urządzenia.";
 
-/* Title for the "Enable iCloud Syncronization" alert's "Enable" action button. */
+/* Action button that enables a disabled feature, such as iCloud synchronization or location services. */
 "enable" = "Włącz";
 
 /* Title for the "Enable iCloud Syncronization" alert's "Backup" action button. */
@@ -1132,10 +1189,10 @@
 /* abbreviation for kilometers */
 "km" = "km";
 
-/* abbreviation for mile(s) */
+/* Short label for miles (length unit, 1 mi = 1609.344 m), placed after a number */
 "mi" = "mi";
 
-/* A unit of measure */
+/* Short label for feet (1 ft = 0.3048 m), after numbers; local abbreviations and uninflected unit names are allowed */
 "ft" = "ft";
 
 /* Toast text when the maps version should be updated to display the OSM hiking and cycling routes */
@@ -1167,3 +1224,60 @@
 
 /* Toast message shown when track colors are changed in category settings */
 "toast_tracks_color_changed" = "Kolor tras zmieniony";
+
+/* Accessibility label of the icon-only button beside the search field, shown while choosing or replacing a route point; it opens a full-screen map picker with a crosshair */
+"choose_on_map" = "Wybierz na mapie";
+
+/* Search field hint and full-screen map point picker title shown while choosing the starting point of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"choose_start_location" = "Początek";
+
+/* Search field hint and full-screen map point picker title shown while choosing the destination of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"choose_destination" = "Cel";
+
+/* Search field hint and full-screen map point picker title shown while replacing the already set starting point of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"change_start_location" = "Zmień początek";
+
+/* Search field hint and full-screen map point picker title shown while replacing the already set destination of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"change_destination" = "Zmień cel";
+
+/* Search field hint and full-screen map point picker title shown while replacing an already added intermediate stop of a route. Kept short because shortcut and voice-search buttons narrow the field */
+"change_stop_along_route" = "Zmień postój";
+
+/* Toast shown when the user tries to add one more intermediate stop to a route that already holds the maximum allowed number */
+"routing_max_stops_reached" = "Osiągnięto maksymalną liczbę postojów";
+
+/* Toast shown when saving a planned route as a bookmark track fails */
+"routing_save_route_error" = "Nie udało się zapisać trasy jako śladu";
+
+/* Hint under the title of the full-screen route point picker: a crosshair stays fixed in the centre of the screen while the user moves the map under it */
+"choose_point_on_map_hint" = "Przesuń i powiększ mapę, aby ustawić krzyżyk";
+
+/* Accessibility label for the button that reverses the complete planned route, including intermediate stops. */
+"reverse_route" = "Odwróć trasę";
+
+/* Error message in Editor when a user enters an invalid floor (level) of a place */
+"error_enter_correct_level" = "Wprowadź poprawny numer kondygnacji";
+
+/* Hint for the floor (level) field in the place editor. In OpenStreetMap the ground floor is level 0, basements are negative */
+"editor_level" = "Kondygnacja (parter to 0)";
+
+/* Start navigation along the selected track. */
+"navigate_track" = "Nawiguj";
+
+/* Route planner label for the selected entry point on an unnamed track. */
+"navigate_track_entry" = "Wybrany punkt";
+
+/* Destination when following a track backwards to the start of a section after a gap. */
+"navigate_track_section_start" = "Początek odcinka";
+
+/* Destination when following a track forwards to the end of a section before a gap. */
+"navigate_track_section_finish" = "Koniec odcinka";
+
+/* Track start point label. */
+"navigate_track_start" = "Początek śladu";
+
+/* Track finish point label. */
+"navigate_track_finish" = "Koniec śladu";
+
+/* Error when the selected connected track section has no geometry left in the requested direction. */
+"track_no_remaining_geometry" = "W tym kierunku nie ma już śladu. Wybierz inny punkt.";

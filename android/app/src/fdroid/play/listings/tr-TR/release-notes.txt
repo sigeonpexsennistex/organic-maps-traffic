@@ -1,8 +1,9 @@
-YENİ ÖZELLİKLER:
-• Arama ve rota belirleme kullanıcı arayüzü güncellendi
-• Toplu taşıma güzergâhları (otobüs, tramvay, metro, hafif raylı sistem)
-• En hızlı ve en kısa alternatif rotalar
-• Merdivenler, kapılar ve asansör kapıları ile ilgili rota uyarıları
-• Yer imleri için istediğiniz rengi seçin
-• UK OS Grid, Irish Grid ve ITM koordinatları için destek
-…daha fazlası için omaps.org/tr/news
+• Haritada veya yükseklik profilinde başlangıç noktasını seçip kayıtlı izi istediğiniz yönde takip edin
+• Daha hızlı arama, ABD ve Kanada'da daha iyi adres sonuçları
+• OSM verileri: 2 Aralık
+• Yürürken veya bisikletle merdivenlerden, bisikletle ise asfaltsız yollardan kaçının
+• Yürüyüşlerdeki zorlu yollar: uyarılar ve bunları önleme seçeneği
+• Daha iyi iz kaydı ve GPS kurtarma
+• Android Auto düzeltmeleri
+• Daha hızlı, daha akıcı harita animasyonları
+Ayrıntılar: omaps.org/tr/news

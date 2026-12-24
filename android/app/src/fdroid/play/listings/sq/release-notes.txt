@@ -1,8 +1,9 @@
-KARAKTERISTIKA TË REJA:
-• Ndërfaqe e përditësuar e përdoruesit për kërkim dhe navigim
-• Planifikimi i itinerarit të transportit publik (autobus, tramvaj, metro, hekurudhë e lehtë)
-• Rrugët alternative më të shpejta dhe më të shkurtra
-• Paralajmërime për itinerarin lidhur me shkallët, portat dhe dyert e ngritjes
-• Zgjidhni çdo ngjyrë për shënimet
-• Mbështetje për koordinatat UK OS Grid, Irish Grid, ITM
-…më shumë në omaps.org/news
+• Gjurma e ruajtur ndiqet në të dy drejtimet nga një pikë në hartë ose në profilin e lartësisë
+• Kërkim më i mirë i adresave në SHBA dhe Kanada. Kërkim më i shpejtë kudo
+• OSM: 2 dhjetor
+• Shmangni shkallët në këmbë e me biçikletë, si dhe rrugët e pashtruara me biçikletë
+• Shtigjet e vështira në rrugët për këmbësorë shënohen dhe mund të shmangen
+• Regjistrim gjurmësh dhe rikthim GPS më i mirë
+• Korrigjimet e Android Auto
+• Animacione më të shpejta e më të rrjedhshme
+Më shumë në omaps.org/news
